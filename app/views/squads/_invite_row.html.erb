@@ -1,0 +1,17 @@
+<%# locals: (squad:, row:) %>
+<% name = friend_name(row.player) %>
+<li id="<%= squad_invite_row_id(row.player.token) %>" class="squad-invite__row">
+  <%= player_avatar(row.player, class_name: "squad-invite__avatar") %>
+  <span class="squad-invite__who">
+    <span class="squad-invite__name"><%= name %></span>
+    <%= render "friends/presence", presence: row.presence %>
+  </span>
+  <span class="squad-invite__action">
+    <% if row.invited? %>
+      <span class="squad-invite__done"><%= t("squads.invite.invited") %></span>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_invitations_path(token: squad.token), method: :post, params: { invitee: row.player.token },
+            aria_label: t("squads.invite.named", name:)) do %><%= t("squads.invite.button") %><% end %>
+    <% end %>
+  </span>
+</li>

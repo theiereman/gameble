@@ -5,6 +5,8 @@ class SquadPolicy < ApplicationPolicy
 
   def settings? = player? && Game::SquadMembership.member?(player, record)
 
+  def member_sheet? = settings?
+
   def create? = standing? && Game::SquadMembership.squad_of(player).nil?
 
   def join? = create? && record.present? && !record.dissolved? && record.public?
@@ -14,6 +16,8 @@ class SquadPolicy < ApplicationPolicy
   def hand_over? = leader?
 
   def visibility? = leader?
+
+  def rename? = leader?
 
   def crest? = leader?
 

@@ -14,7 +14,7 @@
       <p id="<%= dialog_id %>-text"><% if alone %><%= t("squads.leave.text_alone") %><% elsif war_seat %><%= t("squads.leave.text_for_war") %><% else %><%= t("squads.leave.text_for") %><% end %></p>
       <div class="squad__dialog-actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leave.confirm") %><% end %>
-        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, autofocus: true, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

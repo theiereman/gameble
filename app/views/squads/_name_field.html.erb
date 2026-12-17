@@ -1,0 +1,11 @@
+<%# locals: (id:, name:, error:) %>
+<div class="squad-form__field" data-controller="name-counter" data-name-counter-max-value="<%= squad_name_limit %>">
+  <div class="squad-form__label-row">
+    <label for="<%= id %>" class="squad-form__label kicker"><%= t("squads.name.label") %></label>
+    <span class="squad-form__counter" data-name-counter-target="count"><%= t("squads.name.counter", count: name.to_s.length, max: squad_name_limit) %></span>
+  </div>
+  <%= text_field_tag :name, name, id:, class: class_names("squad-form__input", "squad-form__input--refused": error.present?), autocomplete: "off", required: true,
+        aria: { describedby: ("#{id}-error" if error.present?), invalid: (true if error.present?) }.compact,
+        data: { name_counter_target: "input", action: "input->name-counter#update" } %>
+  <% if error.present? %><p id="<%= id %>-error" class="squad-form__error" role="alert"><%= error %></p><% end %>
+</div>

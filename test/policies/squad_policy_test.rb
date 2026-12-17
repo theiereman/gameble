@@ -48,17 +48,19 @@ class SquadPolicyTest < ActiveSupport::TestCase
     assert_not policy(nil, @world.public_squad).show?
   end
 
-  test "only a member opens the settings" do
-    assert policy(@world.public_members.second, @world.public_squad).settings?
-    assert_not policy(accounts_players(:player), @world.public_squad).settings?
-    assert_not policy(@world.public_members.second, @world.full_squad).settings?
-    assert_not policy(nil, @world.public_squad).settings?
+  test "only a member opens the settings and a member's sheet" do
+    %i[settings? member_sheet?].each do |action|
+      assert policy(@world.public_members.second, @world.public_squad).public_send(action)
+      assert_not policy(accounts_players(:player), @world.public_squad).public_send(action)
+      assert_not policy(@world.public_members.second, @world.full_squad).public_send(action)
+      assert_not policy(nil, @world.public_squad).public_send(action)
+    end
   end
 
-  test "only the leader of a live squad sets its visibility and its crest, invites and removes" do
+  test "only the leader of a live squad sets its visibility, its name and its crest, invites and removes" do
     leader, member = @world.public_members.first, @world.public_members.second
 
-    %i[visibility? crest? remove?].each do |action|
+    %i[visibility? rename? crest? remove?].each do |action|
       assert policy(leader, @world.public_squad).public_send(action)
       assert_not policy(member, @world.public_squad).public_send(action)
       assert_not policy(accounts_players(:player), @world.public_squad).public_send(action)

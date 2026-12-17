@@ -32,13 +32,6 @@ module Game
         SquadMember.exists?(player_id: player.id) ? Failure(:already_in_squad) : Success()
       end
 
-      def cooled_down(state)
-        changed_at = state.squad_changed_at
-        changed_at && changed_at > SQUAD_CHANGE_COOLDOWN.ago ? Failure(:squad_cooldown) : Success()
-      end
-
-      def mark_changed(state) = state.update_columns(squad_changed_at: Time.current, updated_at: Time.current)
-
       def seat(squad, player)
         SquadMember.create!(squad:, player_id: player.id, joined_at: Time.current)
         SquadInvitation.pending.where(invitee_id: player.id).update_all(status: "void", updated_at: Time.current)

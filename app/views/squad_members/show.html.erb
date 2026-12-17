@@ -1,0 +1,7 @@
+<% content_for :title, t("squads.member.kicker") %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<%= render BottomSheetComponent.new(id: "squad-member-page", title: t("squads.member.kicker"), page: true) do %>
+  <%= turbo_frame_tag "squad-member", class: "squad-member__frame", target: "_top" do %>
+    <%= render "squad_members/member", squad: @squad, row: @row, leads_other: @leads_other, war_seat: @war_seat %>
+  <% end %>
+<% end %>

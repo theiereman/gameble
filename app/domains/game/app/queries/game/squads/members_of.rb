@@ -12,6 +12,8 @@ module Game
         rows.sort_by { [ it.leader ? 0 : 1, it.joined_at, it.player.id ] }
       end
 
+      def self.find(squad, token) = (call(squad).find { it.player.token == token } if token.is_a?(String))
+
       def self.count(squad) = SquadMember.where(squad_id: squad.id).count
     end
   end

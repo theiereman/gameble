@@ -11,10 +11,7 @@ module ProfileTitlesHelper
     t(post.match?(/\A[aeiouyàâéèêëîïôûh]/i) ? "profile_titles.after_de.elided" : "profile_titles.after_de.plain", post:)
   end
 
-  def service_star_link_attributes(label)
-    sheet = ServiceStarsHelper::SERVICE_STAR_SHEET_ID unless hotwire_native_app?
-    { aria: { haspopup: ("dialog" if sheet), label: }, data: { bottom_sheet_opens: sheet, turbo_prefetch: false } }
-  end
+  def service_star_link_attributes(label) = bottom_sheet_page_link(ServiceStarsHelper::SERVICE_STAR_SHEET_ID, label:)
 
   def active_title_tag(title, class_name: nil, star: nil)
     return unless title

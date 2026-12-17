@@ -16,7 +16,7 @@
       <p id="<%= dialog_id %>-text"><%= t("squads.leadership.text_for", name:) %></p>
       <div class="squad__dialog-actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leadership.confirm") %><% end %>
-        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, autofocus: true, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

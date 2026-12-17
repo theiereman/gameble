@@ -19,7 +19,6 @@ class Game::Squads::JoinSquadTest < ActiveSupport::TestCase
     assert join(squad).success?
     assert_equal 5, Game::SquadMember.where(squad_id: squad.id).count
     assert Game::Connections.connected?(@player, @world.public_members.second)
-    assert_in_delta Time.current, Game::PlayerState.find_by!(player_id: @player.id).squad_changed_at, 5
   end
 
   test "joining is published with the squad token and the members it concerns" do
@@ -60,12 +59,13 @@ class Game::Squads::JoinSquadTest < ActiveSupport::TestCase
     assert_equal :player_required, join(@world.public_squad, player: @world.banned).failure
   end
 
-  test "a player who changed squad within the hour is refused, then allowed after it" do
+  test "a player who leaves a squad joins another at once" do
     join(@world.public_squad).value!
     Game::Squads::LeaveSquad.new.call(player: @player).value!
+    other = Game::Squads::CreateSquad.new.call(player: accounts_players(:moderator), name: "Les Faucons").value!
 
-    assert_equal :squad_cooldown, join(@world.public_squad).failure
-    travel_to(Game::Squads::SQUAD_CHANGE_COOLDOWN.from_now + 1.minute) { assert join(@world.public_squad).success? }
+    assert join(other).success?
+    assert_equal other, Game::SquadMembership.squad_of(@player)
   end
 
   test "a refusal writes nothing" do

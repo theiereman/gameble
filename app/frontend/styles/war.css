@@ -339,6 +339,20 @@
   flex: none;
 }
 
+.war-roster__opener {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.war-roster__opener .player-name {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 .war-roster__who {
   display: flex;
   flex-direction: column;

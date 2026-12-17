@@ -15,6 +15,6 @@ class SquadLeadershipsController < ApplicationController
     else
       flash[:alert] = Game::Squads::HandOverSquadLeadership.failure_message(result.failure)
     end
-    redirect_to squad_settings_path(token: squad.token), status: :see_other
+    redirect_to squad_path(token: squad.token), status: :see_other
   end
 end

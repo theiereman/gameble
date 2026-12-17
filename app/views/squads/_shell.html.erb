@@ -17,7 +17,12 @@
         <p class="squad__war-link"><%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t("wars.panel.see_war") %><% end %></p>
       <% end %>
     </div>
-    <% if !member && SquadPolicy.new(current_player, squad).join? %>
+    <% if !member && @invitation && !squad.full? %>
+      <div class="squad__join squad__answer">
+        <%= render ButtonComponent.new(size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "accept" }, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "ignore" }) do %><%= t("squads.invitation.ignore") %><% end %>
+      </div>
+    <% elsif !member && SquadPolicy.new(current_player, squad).join? %>
       <div class="squad__join">
         <% if Game::ProfileAccess.open_to_friends?(current_player) %>
           <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>

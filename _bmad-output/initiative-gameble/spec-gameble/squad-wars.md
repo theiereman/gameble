@@ -55,7 +55,7 @@ Interface: Escouade / Squad, Guerre / War, Chef d'escouade / Squad leader, Front
 - A removed member's figures still count for their side, who loses the capsule; a deleted account's figures leave with it.
 - The war capsule holds 3 cards at the weekly goal reward's odds with at least one Épique or better; a member who left before settlement gets none.
 - Pairing is a seeded shuffle that avoids last week's opponent; an odd squad sits out.
-- First settings: 1 h cooldown between squad changes, 3 renames a day, 10 pending invitations, 500 messages per trade thread, 15 min before a pending name check counts as unchecked.
+- First settings: no cooldown between squad changes (author, 2026-12-17), 3 renames a day, 10 pending invitations, 500 messages per trade thread, 15 min before a pending name check counts as unchecked.
 - Built after the duel beta and the job titles' service measures.
 
 ## Later

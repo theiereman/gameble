@@ -253,21 +253,19 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     get squad_settings_path(locale: :fr, token: @world.public_squad.token)
     assert_response :success
     assert_select ".squad__setting", text: /Quitter l'escouade/
-    assert_select ".squad__hand-over", 0
     assert_select "dialog#squad-leave"
   end
 
-  test "the leader hands over from the settings, then leaves" do
+  test "a leader with members left hands over before leaving, then leaves" do
     leader, successor = @world.public_members.first, @world.public_members.second
     sign_in(leader)
 
     get squad_settings_path(locale: :fr, token: @world.public_squad.token)
-    assert_select ".squad__hand-over-row", 3
     assert_select "dialog#squad-leave", 0, "a leader with members left hands over first"
     assert_select ".squad__note", "Passez le rôle avant de quitter l'escouade."
 
     post squad_leadership_path(locale: :fr, token: @world.public_squad.token), params: { successor: successor.token }
-    assert_redirected_to squad_settings_path(locale: :fr, token: @world.public_squad.token)
+    assert_redirected_to squad_path(locale: :fr, token: @world.public_squad.token)
     assert_equal "Rôle transmis", flash[:toast_title]
     assert_equal successor.id, @world.public_squad.reload.leader_id
 

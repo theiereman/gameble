@@ -1,4 +1,7 @@
 module SquadsHelper
+  MEMBER_SHEET_ID = "squad-member-sheet".freeze
+  INVITE_SHEET_ID = "squad-invite-sheet".freeze
+
   def squad_name(squad) = Game::Squads::DisplayName.for(squad, current_player)
 
   def squad_wins(squad) = squad_wins_count(Game::Squads::WarWins.of(squad))
@@ -27,6 +30,12 @@ module SquadsHelper
   def squad_name_limit = Game::Squads::NameRules::LENGTH.max
 
   def squad_dialog_id(kind, token = nil) = [ "squad", kind, token ].compact.join("-")
+
+  def squad_invite_row_id(token) = "squad-invite-#{token}"
+
+  def squad_member_link(squad, player, &)
+    link_to squad_member_path(token: squad.token, member_token: player.token), class: "war-roster__opener", **bottom_sheet_page_link(MEMBER_SHEET_ID), &
+  end
 
   def crested_name(name_tag, crest, size: 16)
     tag.span(safe_join([ render(CrestComponent.new(squad: crest, size:)), name_tag ]), class: "player-name-crested")

@@ -32,7 +32,5 @@ class CreateGameSquads < ActiveRecord::Migration[8.1]
       t.datetime :joined_at, null: false
       t.timestamps
     end
-
-    add_column :game_player_states, :squad_changed_at, :datetime
   end
 end

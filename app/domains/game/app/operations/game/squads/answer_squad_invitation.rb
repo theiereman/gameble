@@ -39,17 +39,13 @@ module Game
       end
 
       def accept(invitation, squad, player)
-        state = lock_state(player)
+        lock_state(player)
         return Failure(:squad_dissolved) if squad.dissolved?
         return Failure(:already_in_squad) if SquadMember.exists?(player_id: player.id)
         return Failure(:squad_full) if squad.full?
 
-        cooldown = cooled_down(state)
-        return cooldown if cooldown.failure?
-
         invitation.update!(status: "accepted")
         seat(squad, player)
-        mark_changed(state)
         Success()
       end
 

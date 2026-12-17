@@ -4794,6 +4794,17 @@ fr:
       title: "Créer une escouade"
       visibility: "Visibilité"
     hidden_name: "Cellule opérationnelle n° %{serial}"
+    invitation:
+      ignore: "Ignorer"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+    invite:
+      button: "Inviter"
+      empty: "Aucun ami à inviter."
+      invited: "Invité"
+      named: "Inviter %{name}"
+      open: "Inviter"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Inviter dans %{name}"
     join:
       button: "Rejoindre"
       just_full: "Cette escouade vient d'être complétée."
@@ -4817,11 +4828,15 @@ fr:
       hand_over_first: "Passez le rôle avant de quitter l'escouade."
       text: "Vous avez quitté %{name}."
       text_alone: "Vous êtes le seul membre : quitter dissout l'escouade."
-      text_for: "Vous quittez l'escouade. Vous pourrez en rejoindre une autre dans une heure."
-      text_for_war: "Vous quittez l'escouade et perdez la capsule de guerre de la semaine. Vos points comptent toujours pour l'escouade. Vous pourrez en rejoindre une autre dans une heure."
+      text_for: "Vous quittez l'escouade."
+      text_for_war: "Vous quittez l'escouade et perdez la capsule de guerre de la semaine. Vos points comptent toujours pour l'escouade."
       throttled: "Trop de tentatives. Réessayez dans une minute."
       title: "Escouade quittée"
       title_for: "Quitter %{name} ?"
+    member:
+      gone: "Ce joueur ne fait plus partie de l'escouade."
+      kicker: "Membre de l'escouade"
+      role: "Membre"
     members:
       caption: "Membres, %{count} sur %{max}"
       heading: "Membres %{count} / %{max}"
@@ -4840,11 +4855,24 @@ fr:
       spoken_tiebreak: "%{result} contre %{squad}, %{fronts}, %{tiebreak}, semaine du %{week}"
       week: "semaine du %{date}"
       won: Victoire
+    removal:
+      confirm: "Exclure"
+      open: "Exclure"
+      open_for: "Exclure %{name}"
+      text: "%{name} ne fait plus partie de l'escouade."
+      text_for: "%{name} quitte l'escouade."
+      text_for_war: "%{name} ne recevra pas la capsule de la guerre en cours."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Membre exclu"
+      title_for: "Exclure %{name} ?"
+    rename:
+      save: "Enregistrer"
+      saved: "Nom de l'escouade enregistré."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
     settings:
       crest: "Blason"
       edit_crest: "Modifier le blason"
       leader: "Chef d'escouade"
-      hand_over: "Passer le rôle"
       leave: "Quitter l'escouade"
       name: "Nom de l'escouade"
       visibility: "Visibilité"
@@ -4859,8 +4887,11 @@ fr:
       directory: "Annuaire des escouades"
       title: "Cette escouade n'existe pas"
     visibility:
+      now_private: "Escouade privée : elle n'apparaît plus dans l'annuaire."
+      now_public: "Escouade publique : elle apparaît dans l'annuaire."
       private: "Privée"
       public: "Publique"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
     wins:
       one: "%{count} victoire"
       other: "%{count} victoires"
@@ -6565,7 +6596,6 @@ fr:
       squad_full: "Cette escouade n'a plus de place libre."
       already_in_squad: "Vous appartenez déjà à une escouade."
       profile_private: "Un profil privé ne peut pas rejoindre une escouade."
-      squad_cooldown: "Vous avez changé d'escouade à l'instant. Réessayez dans une heure."
       not_leader: "Seul le chef d'escouade peut faire cela."
       not_in_squad: "Vous n'appartenez à aucune escouade."
       leader_must_hand_over: "Passez le commandement avant de partir."

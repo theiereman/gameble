@@ -27,11 +27,8 @@ class Game::Squads::CreateSquadTest < ActiveSupport::TestCase
     assert_not_nil squad.serial
   end
 
-  test "a private squad can be founded, and the change time is stamped" do
-    squad = create(visibility: "private").value!
-
-    assert_not squad.public?
-    assert_in_delta Time.current, Game::PlayerState.find_by!(player_id: @player.id).squad_changed_at, 5
+  test "a private squad can be founded" do
+    assert_not create(visibility: "private").value!.public?
   end
 
   test "founding is published once, with the squad token and the founder" do
@@ -42,15 +39,6 @@ class Game::Squads::CreateSquadTest < ActiveSupport::TestCase
 
   test "a player already in a squad cannot found another" do
     assert_equal :already_in_squad, create(player: @world.public_members.first).failure
-  end
-
-  test "a second founding within an hour is refused, then allowed after it" do
-    squad = create.value!
-    Game::Squads::LeaveSquad.new.call(player: @player).value!
-
-    assert_equal :squad_cooldown, create("Les Faucons").failure
-    travel_to(Game::Squads::SQUAD_CHANGE_COOLDOWN.from_now + 1.minute) { assert create("Les Faucons").success? }
-    assert squad.reload.dissolved?
   end
 
   test "a name needs 3 to 24 characters without control or invisible ones" do

@@ -1,0 +1,12 @@
+<%# locals: (squad:, rows:) %>
+<%= render BottomSheetComponent.new(id: SquadsHelper::INVITE_SHEET_ID, title: t("squads.invite.title", name: squad_name(squad))) do %>
+  <% if rows.empty? %>
+    <%= render EmptyStateComponent.new(line: t("squads.invite.empty")) %>
+  <% else %>
+    <ul class="squad-invite__list">
+      <% rows.each do |row| %>
+        <%= render "squads/invite_row", squad:, row: %>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

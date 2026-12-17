@@ -2,16 +2,7 @@
 <% visibility = visibility == "private" ? "private" : "public" %>
 <%= render BottomSheetComponent.new(id: "squad-founding-sheet", title: t("squads.founding.title"), open: error.present?) do %>
   <%= form_with url: squads_path, class: "squad-form", data: { turbo: false } do %>
-    <div class="squad-form__field" data-controller="name-counter" data-name-counter-max-value="<%= squad_name_limit %>">
-      <div class="squad-form__label-row">
-        <label for="squad-name" class="squad-form__label kicker"><%= t("squads.name.label") %></label>
-        <span class="squad-form__counter" data-name-counter-target="count"><%= t("squads.name.counter", count: name.to_s.length, max: squad_name_limit) %></span>
-      </div>
-      <%= text_field_tag :name, name, id: "squad-name", class: class_names("squad-form__input", "squad-form__input--refused": error.present?), autocomplete: "off", required: true,
-            aria: { describedby: ("squad-name-error" if error.present?), invalid: (true if error.present?) }.compact,
-            data: { name_counter_target: "input", action: "input->name-counter#update" } %>
-      <% if error.present? %><p id="squad-name-error" class="squad-form__error" role="alert"><%= error %></p><% end %>
-    </div>
+    <%= render "squads/name_field", id: "squad-name", name:, error: %>
     <%= render SegmentedComponent.new(name: "visibility", label: t("squads.founding.visibility"), options: [
           { value: "public", label: t("squads.visibility.public"), checked: visibility == "public" },
           { value: "private", label: t("squads.visibility.private"), checked: visibility == "private" }

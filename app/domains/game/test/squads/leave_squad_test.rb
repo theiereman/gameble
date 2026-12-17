@@ -18,7 +18,6 @@ class Game::Squads::LeaveSquadTest < ActiveSupport::TestCase
     assert_not Game::SquadMember.exists?(player_id: member.id)
     assert_not squad.reload.dissolved?
     assert_not Game::Connections.connected?(member, @world.public_members.third)
-    assert_in_delta Time.current, Game::PlayerState.find_by!(player_id: member.id).squad_changed_at, 5
   end
 
   test "leaving is published with the squad token and the concerned players" do

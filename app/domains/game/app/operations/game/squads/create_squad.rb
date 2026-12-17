@@ -11,12 +11,10 @@ module Game
 
         transaction do
           player = step lock_open_player(player)
-          state = lock_state(player)
+          lock_state(player)
           step free_of_squad(player)
-          step cooled_down(state)
           squad = step found(player, name, visibility)
           seat(squad, player)
-          mark_changed(state)
           step publish(SquadCreated.new(data: { squad_token: squad.token, name_key: squad.name_key, player_ids: [ player.id ] }), stream_name: stream_name(player.id))
           squad
         end

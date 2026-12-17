@@ -2696,7 +2696,6 @@ en:
       squad_full: This squad has no free seat.
       already_in_squad: You already belong to a squad.
       profile_private: A private profile cannot join a squad.
-      squad_cooldown: You changed squad a moment ago. Try again in an hour.
       not_leader: Only the squad leader can do that.
       not_in_squad: You do not belong to a squad.
       leader_must_hand_over: Hand the leadership over before leaving.
@@ -6440,6 +6439,17 @@ en:
       title: Found a squad
       visibility: Visibility
     hidden_name: Operational cell no. %{serial}
+    invitation:
+      ignore: Dismiss
+      throttled: Too many attempts. Try again in a minute.
+    invite:
+      button: Invite
+      empty: No friend to invite.
+      invited: Invited
+      named: Invite %{name}
+      open: Invite
+      throttled: Too many attempts. Try again in a minute.
+      title: Invite to %{name}
     join:
       button: Join
       just_full: This squad has just filled up.
@@ -6463,11 +6473,15 @@ en:
       hand_over_first: Hand over the role before leaving.
       text: You left %{name}.
       text_alone: "You are the only member: leaving dissolves the squad."
-      text_for: You leave the squad. You can join another one in an hour.
-      text_for_war: You leave the squad and lose this week's war capsule. What you scored still counts for the squad. You can join another one in an hour.
+      text_for: You leave the squad.
+      text_for_war: You leave the squad and lose this week's war capsule. What you scored still counts for the squad.
       throttled: Too many attempts. Try again in a minute.
       title: Squad left
       title_for: Leave %{name}?
+    member:
+      gone: This player is no longer in the squad.
+      kicker: Squad member
+      role: Member
     members:
       caption: "Members, %{count} of %{max}"
       heading: Members %{count} / %{max}
@@ -6486,11 +6500,24 @@ en:
       spoken_tiebreak: "%{result} against %{squad}, %{fronts}, %{tiebreak}, week of %{week}"
       week: "week of %{date}"
       won: Win
+    removal:
+      confirm: Remove
+      open: Remove
+      open_for: Remove %{name}
+      text: "%{name} is no longer in the squad."
+      text_for: "%{name} leaves the squad."
+      text_for_war: "%{name} will not receive the current war's capsule."
+      throttled: Too many attempts. Try again in a minute.
+      title: Member removed
+      title_for: Remove %{name}?
+    rename:
+      save: Save
+      saved: Squad name saved.
+      throttled: Too many attempts. Try again in a minute.
     settings:
       crest: Crest
       edit_crest: Edit the crest
       leader: Squad leader
-      hand_over: Hand over the role
       leave: Leave the squad
       name: Squad name
       visibility: Visibility
@@ -6505,8 +6532,11 @@ en:
       directory: Squad directory
       title: This squad does not exist
     visibility:
+      now_private: "Private squad: it no longer shows in the directory."
+      now_public: "Public squad: it shows in the directory."
       private: Private
       public: Public
+      throttled: Too many attempts. Try again in a minute.
     wins:
       one: "%{count} win"
       other: "%{count} wins"

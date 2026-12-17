@@ -45,6 +45,16 @@
   gap: var(--space-3);
 }
 
+.squad__answer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.squad__invite {
+  margin: 0;
+}
+
 .squad__report {
   margin: 0;
   text-align: end;
@@ -65,8 +75,8 @@
   margin: 0;
 }
 
-.squad__hand-over,
-.squads__list {
+.squads__list,
+.squad-invite__list {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -74,9 +84,9 @@
   list-style: none;
 }
 
-.squad__hand-over-row,
 .squads__row,
-.squad__setting {
+.squad__setting,
+.squad-invite__row {
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -85,7 +95,8 @@
 }
 
 .squads__row:last-child,
-.squad__setting:last-child {
+.squad__setting:last-child,
+.squad-invite__row:last-child {
   border-bottom: 0;
 }
 
@@ -111,10 +122,53 @@
   overflow-wrap: anywhere;
 }
 
-.squad__hand-over-row {
+.squad__setting--field > .squad__value {
+  flex: 1;
+  text-align: left;
+}
+
+.squad__rename {
+  align-items: flex-start;
+}
+
+.squad-invite__avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.squad-invite__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.squad-invite__name {
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}
+
+.squad-invite__action {
+  display: flex;
+  flex: none;
   justify-content: flex-end;
-  border-bottom: 0;
-  min-height: var(--space-touch-min);
+}
+
+.squad-invite__done {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.squad-member {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.squad-member__profile {
+  margin: 0;
 }
 
 .squad__dialog-form {
@@ -262,6 +316,10 @@
     align-items: center;
   }
 
+  .squad__answer {
+    justify-content: center;
+  }
+
   .squad__tabs .tabs__tab {
     flex: 1 1 auto;
   }
@@ -357,4 +415,12 @@
 .squad__war-fronts {
   color: var(--color-text-max);
   font: var(--font-number);
+}
+
+.squad-member__frame {
+  display: block;
+}
+
+.squad-member__frame[busy] > * {
+  visibility: hidden;
 }

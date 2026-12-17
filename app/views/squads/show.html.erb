@@ -1,8 +1,16 @@
+<% sheet_squad = @squad if @viewer_member %>
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @members.size, member: @viewer_member } do %>
   <%= render "squads/unpaired", reason: @unpaired_reason if @unpaired_reason %>
   <% if @plays_next_war %>
     <p class="squad__note squad__war-note"><%= t("wars.late_joiner") %></p>
   <% end %>
   <h3 class="squad__heading kicker"><%= t("squads.members.heading", count: @members.size, max: Game::SquadMembership::SEATS) %></h3>
-  <%= render "wars/roster", rows: @counters || @members, counters: @counters.present?, caption: t("squads.members.caption", count: @members.size, max: Game::SquadMembership::SEATS), friends: @connected %>
+  <%= render "wars/roster", rows: @counters || @members, counters: @counters.present?, caption: t("squads.members.caption", count: @members.size, max: Game::SquadMembership::SEATS), friends: @connected, sheet_squad: %>
+  <% if @invitable %>
+    <p class="squad__invite">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: SquadsHelper::INVITE_SHEET_ID) do %><%= t("squads.invite.open") %><% end %>
+    </p>
+    <%= render "squads/invite_sheet", squad: @squad, rows: @invitable %>
+  <% end %>
+  <%= render "squad_members/sheet" if sheet_squad %>
 <% end %>

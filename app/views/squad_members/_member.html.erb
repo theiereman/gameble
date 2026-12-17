@@ -1,0 +1,22 @@
+<%# locals: (squad:, row:, leads_other:, war_seat:) %>
+<% name = friend_name(row.player) %>
+<div class="squad-member">
+  <div class="friend-profile__head">
+    <%= player_avatar(row.player, class_name: "friend-profile__avatar") %>
+    <div class="friend-profile__who">
+      <h2 class="friend-profile__name" tabindex="-1" data-bottom-sheet-arrival><%= name %></h2>
+      <p class="friend-profile__count"><%= row.leader? ? t("wars.roster.leader") : t("squads.member.role") %></p>
+    </div>
+  </div>
+  <p class="squad-member__profile">
+    <%= render ButtonComponent.new(variant: :link, href: brother_path(token: row.player.token), aria_label: t("friends.public_profile.named", name:)) do %><%= t("friends.public_profile.label") %><% end %>
+  </p>
+  <% if leads_other %>
+    <div class="squad__dialog-actions">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("leadership", row.player.token), aria_label: t("squads.leadership.open_for", name:)) do %><%= t("squads.leadership.open") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("removal", row.player.token), aria_label: t("squads.removal.open_for", name:)) do %><%= t("squads.removal.open") %><% end %>
+    </div>
+    <%= render "squads/leadership_dialog", squad:, player: row.player %>
+    <%= render "squads/removal_dialog", squad:, player: row.player, war_seat: %>
+  <% end %>
+</div>

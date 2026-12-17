@@ -257,6 +257,14 @@ Rails.application.routes.draw do
     post "messages/:token/report" => "reports#message", as: :message_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/join" => "squad_joins#create", as: :squad_join, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/leadership" => "squad_leaderships#create", as: :squad_leadership, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/removal" => "squad_removals#create", as: :squad_removal, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/name" => "squad_names#update", as: :squad_rename, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/visibility" => "squad_visibilities#update", as: :squad_visibility, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/invitations" => "squad_invitations#create", as: :squad_invitations, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/invitation" => "squad_invitation_answers#create", as: :squad_invitation_answer, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # A member as the squad's own members see them, with what the leader does to them; the app opens it in a sheet.
+    get "squads/:token/members/:member_token" => "squad_members#show", as: :squad_member,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, member_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "squads/:token/crest" => "squad_crests#edit", as: :squad_crest, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     patch "squads/:token/crest" => "squad_crests#update", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 

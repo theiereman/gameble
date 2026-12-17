@@ -1,5 +1,6 @@
 class SquadsController < ApplicationController
   include SquadLookup
+  include SquadNameRefusal
 
   throttle_player to: 5, only: :create, path: -> { squads_path }, alert: "squads.create.throttled"
 
@@ -33,6 +34,7 @@ class SquadsController < ApplicationController
     @counters = Game::Squads::WarBoard.member_rows(@members, @board)
     @unpaired_reason = Game::Squads::CurrentWar.unpaired_reason(@squad) unless @board
     @plays_next_war = @board.present? && @board.figures_of(current_player.id).nil?
+    @invitable = Game::Squads::InvitableFriends.for(@squad, current_player) if SquadPolicy.new(current_player, @squad).invite?
   end
 
   def record
@@ -42,8 +44,7 @@ class SquadsController < ApplicationController
 
   def settings
     authorize @squad, :settings?, policy_class: SquadPolicy
-    @members = Game::Squads::MembersOf.call(@squad)
-    @war_seat = Game::Squads::WarSeat.holds?(current_player)
+    load_settings
   end
 
   private
@@ -53,6 +54,7 @@ class SquadsController < ApplicationController
         @member_count = Game::Squads::MembersOf.count(@squad)
         @viewer_member = Game::SquadMembership.member?(current_player, @squad)
         @war = Game::Squads::CurrentWar.for(@squad) if @viewer_member
+        @invitation = Game::Squads::PendingInvitation.for(@squad, current_player) unless @viewer_member
         return
       end
 
@@ -65,24 +67,13 @@ class SquadsController < ApplicationController
     end
 
     def refuse_founding(code)
-      reason = founding_reason(code)
-      return redirect_to(squads_path, alert: Game::Squads::CreateSquad.failure_message(code), status: :see_other) if reason.nil?
+      refusal = squad_name_refusal(code, params[:name])
+      return redirect_to(squads_path, alert: Game::Squads::CreateSquad.failure_message(code), status: :see_other) if refusal.nil?
 
       @founding_name = params[:name].to_s
       @founding_visibility = params[:visibility].to_s
-      @founding_error = founding_message(reason)
+      @founding_error = refusal
       load_directory
       render :index, status: :unprocessable_content
-    end
-
-    def founding_message(reason)
-      { taken: t("squads.name.taken"), too_short: t("squads.name.too_short"), too_long: t("squads.name.too_long"), invalid: t("squads.name.invalid") }.fetch(reason)
-    end
-
-    def founding_reason(code)
-      case code
-      when :squad_name_taken then :taken
-      when :invalid_squad_name then Game::Squads::NameRules.refusal(params[:name]) || :invalid
-      end
     end
 end
