@@ -29,7 +29,7 @@ class Game::SquadExportTest < ActiveSupport::TestCase
     assert_equal [ "Les Veilleurs", "member", "public" ], [ squad.name, squad.role, squad.visibility ]
     assert_equal "leader", leader.role
     assert_equal @world.public_squad.crest_shape, squad.crest[:crest_shape]
-    assert_in_delta 3.days.ago, squad.joined_at, 1.minute
+    assert_in_delta 8.days.ago, squad.joined_at, 1.minute
   end
 
   test "a dissolved squad is no longer the player's squad" do

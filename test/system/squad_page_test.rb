@@ -38,7 +38,7 @@ class SquadPageTest < ApplicationSystemTestCase
 
     visit squad_path_now
     assert_selector ".war-roster__table tbody tr", count: 2
-    click_on "Settings"
+    open_tab "Settings"
     within(".squad__hand-over-row", text: "Recruit") { click_on "Hand over" }
     within("dialog[open]") { click_on "Hand over the role" }
     assert_selector ".toast", text: /role handed over/i
@@ -48,7 +48,7 @@ class SquadPageTest < ApplicationSystemTestCase
 
     using_session("recruit") do
       visit squad_path_now
-      click_on "Settings"
+      open_tab "Settings"
       click_on "Leave the squad"
       within("dialog[open]") { click_on "Leave" }
       assert_current_path squads_path(locale: :en)
@@ -110,5 +110,12 @@ class SquadPageTest < ApplicationSystemTestCase
     eventually("every tab should sit inside the viewport") do
       evaluate_script("[...document.querySelectorAll('.squad__tabs .tabs__tab')].every((tab) => { const box = tab.getBoundingClientRect(); return box.left >= 0 && box.right <= window.innerWidth })")
     end
+  end
+
+  # Turbo plays a view transition after a tab's frame visit has drawn, and a click during it is lost.
+  def open_tab(name)
+    execute_script("window.tabVisited = new Promise((done) => addEventListener('turbo:load', done, { once: true }))")
+    click_on name
+    evaluate_async_script("window.tabVisited.then(() => arguments[0]())")
   end
 end

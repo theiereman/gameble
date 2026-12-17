@@ -2,8 +2,8 @@ require_relative "../../../accounts/test/support/player_records"
 
 # The squads later tests reuse, written straight into the tables so the shared fixtures stay as they are:
 # a public squad of four, a full squad, a private squad and a dissolved one, a private-profile player and a
-# player who is banned. Members of the live squads have a daily bonus claim today, but the second of the
-# private squad, whose last claim is old.
+# player who is banned. Members of the live squads claimed a daily bonus on this week's Monday, so they are active
+# for a war paired that day, but the second of the private squad, whose last claim is old.
 module SquadFixtures
   World = Struct.new(:public_squad, :full_squad, :private_squad, :dissolved_squad, :public_members, :full_members, :private_members, :former_leader,
     :private_profile, :banned, keyword_init: true)
@@ -37,7 +37,7 @@ module SquadFixtures
   def found_squad(name, members, visibility, leader: members.first, dissolved_at: nil)
     squad = Game::Squad.create!(name:, name_key: Game::Squads::NameKey.of(name), visibility:, leader_id: leader.id, name_review: "clear", dissolved_at:,
       **Game::Squads::Crest.columns)
-    members.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: 3.days.ago) }
+    members.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: 8.days.ago) }
     squad
   end
 
@@ -45,7 +45,7 @@ module SquadFixtures
     season_id = Catalog::PublishedSeason.call.id
     card_season_ids = [ catalog_card_seasons(:common_card_one).id ] * 3
     players.each do |player|
-      day = player == inactive ? 40.days.ago.utc.to_date : Time.current.utc.to_date
+      day = player == inactive ? 40.days.ago.utc.to_date : Time.current.utc.beginning_of_week.to_date
       pack = Game::Pack.create!(**Game::Pack.row(player_id: player.id, kind: :bonus, season_id:, card_season_ids:, available_at: day.beginning_of_day))
       Game::DailyBonusClaim.create!(player_id: player.id, day:, pack_id: pack.id)
     end
