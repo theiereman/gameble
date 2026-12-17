@@ -28,19 +28,22 @@
 }
 
 .daily-pixel__stage .daily-pixel__cover,
+.daily-pixel__stage .daily-pixel__source,
 .daily-pixel__stage .daily-pixel__unveil {
   height: 100%;
   aspect-ratio: auto;
   object-fit: cover;
 }
 
-.daily-pixel__picture.is-unveiling .daily-pixel__cover {
+.daily-pixel__picture.is-unveiling .daily-pixel__cover,
+.daily-pixel__picture.is-unveiling .daily-pixel__source {
   position: absolute;
   inset: 0;
   opacity: 0;
 }
 
-.daily-pixel__picture.is-settling .daily-pixel__cover {
+.daily-pixel__picture.is-settling .daily-pixel__cover,
+.daily-pixel__picture.is-settling .daily-pixel__source {
   opacity: 1;
   transition: opacity 420ms ease-out;
 }

@@ -19,7 +19,10 @@
   <div class="daily-pixel__picture" data-controller="daily-pixel-unveil" data-daily-pixel-unveil-sizes-value="[6,8,10,13,17,22,30,40,56]" data-daily-pixel-unveil-anchor-value="0.42" data-daily-pixel-unveil-animate-value="false">
     <div class="daily-pixel__stage" data-daily-pixel-unveil-target="stage">
       <canvas class="daily-pixel__unveil" width="336" height="336" aria-hidden="true" hidden="" data-daily-pixel-unveil-target="canvas"></canvas>
-      <img class="daily-pixel__cover" alt="Revealed cover of Portal" data-daily-pixel-unveil-target="cover" src="https://images.example.test/400.jpg">
+      <span class="daily-pixel__cover" role="img" aria-label="Revealed cover of Portal" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="168" data-card-art-height-value="168" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+        <canvas class="daily-pixel__cover-art" width="168" height="168" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      </span>
+      <img class="daily-pixel__source" alt="" data-daily-pixel-unveil-target="cover" src="https://images.example.test/400.jpg">
         <p class="daily-pixel__victory" aria-hidden="true" hidden="" data-daily-pixel-unveil-target="victory">Victory!</p>
     </div>
   </div>

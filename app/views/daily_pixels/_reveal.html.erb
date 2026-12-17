@@ -5,7 +5,12 @@
     data-daily-pixel-unveil-anchor-value="<%= CardShareImage::Art::ANCHOR %>" data-daily-pixel-unveil-animate-value="<%= flash[:unveil].present? && turbo_frame_request? %>">
     <div class="daily-pixel__stage" data-daily-pixel-unveil-target="stage">
       <canvas class="daily-pixel__unveil" width="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" height="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" aria-hidden="true" hidden data-daily-pixel-unveil-target="canvas"></canvas>
-      <%= image_tag reveal.cover, class: "daily-pixel__cover", alt: t("daily_pixels.show.cover_alt", title: reveal.title), data: { daily_pixel_unveil_target: "cover" } %>
+      <span class="daily-pixel__cover" role="img" aria-label="<%= t("daily_pixels.show.cover_alt", title: reveal.title) %>" data-controller="card-art"
+        data-card-art-url-value="<%= reveal.cover %>" data-card-art-width-value="<%= DailyPixelsHelper::REVEAL_ART %>" data-card-art-height-value="<%= DailyPixelsHelper::REVEAL_ART %>"
+        data-card-art-palette-width-value="<%= CardComponent::PALETTE[:width] %>" data-card-art-palette-height-value="<%= CardComponent::PALETTE[:height] %>" data-card-art-fluid-value="true">
+        <canvas class="daily-pixel__cover-art" width="<%= DailyPixelsHelper::REVEAL_ART %>" height="<%= DailyPixelsHelper::REVEAL_ART %>" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      </span>
+      <%= image_tag reveal.cover, class: "daily-pixel__source", alt: "", data: { daily_pixel_unveil_target: "cover" } %>
       <% if game.found? %>
         <p class="daily-pixel__victory" aria-hidden="true" hidden data-daily-pixel-unveil-target="victory"><%= t("daily_pixels.show.victory") %></p>
       <% end %>
