@@ -16,7 +16,7 @@
   border: 1px solid var(--color-line-soft);
   border-radius: 12px;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(102, 192, 244, 0.1), transparent 65%),
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--color-rarity-rare) 10%, transparent), transparent 65%),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 9px), var(--color-panel-sunken);
   color: var(--color-text);
   box-sizing: border-box;
@@ -280,7 +280,7 @@ html[data-motion="reduced"] .arena {
   height: var(--arena-card-h);
   border: 1px dashed var(--color-line);
   border-radius: 8px;
-  background: rgba(11, 15, 21, 0.55);
+  background: color-mix(in srgb, var(--color-ground) 55%, transparent);
   box-sizing: border-box;
   animation: arena-slot-open calc(500ms * var(--motion)) ease-out;
 }
