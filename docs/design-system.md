@@ -58,6 +58,7 @@ A screen's text is its headings, its control labels, its figures, and the few se
   - several rule sentences where one does: a tutorial step is a title and one sentence;
   - labels on a mockup's variants (sizes, "phone", "desktop"): show the variants, don't name them.
 - **A rule needed rarely** goes in a `[data-tip]` on the label it concerns, never in a paragraph under it.
+- **The "i"** (`.help-button`) sits right after the heading or label it belongs to, in a `.with-help` row, centred vertically on the text. It is never inside the heading, which would rename the heading for screen readers.
 - **Always keep:** control labels, figures, an empty state's one short line, errors, the consequence of an irreversible action in its confirmation, legal text, and any text the author typed in a mockup.
 - **Cutting a text rebalances its screen.** Whatever was sized or aligned for the text is resized and realigned, controls left stacked go back on one line, and no hole is filled with new text.
 - `/trim-copy` audits a screen, a mockup or a branch against these rules, cuts what fails them and rebalances the layout.

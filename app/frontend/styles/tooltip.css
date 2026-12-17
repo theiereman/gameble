@@ -75,9 +75,13 @@
   border-color: var(--color-accent);
 }
 
-/* A heading or label followed by its "i". */
+/* A heading or label followed by its "i", centred on the text: the heading's own margin would push the text above the centre. */
 .with-help {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+.with-help > :is(h1, h2, h3, h4, label) {
+  margin-block: 0;
 }
