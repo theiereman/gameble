@@ -6,7 +6,7 @@ The rules sit above the visual identity (console frame, pixel art, VT323 and Jet
 
 ## Principles
 
-- **The essentials stand out, the rest is decor.** What the player has to read or act on (a count, a price, a balance, the main action) is the largest and brightest thing on the screen. Lore and flavour text is rare, short, small and muted. Never add a sentence that only repeats what the screen already shows.
+- **The essentials stand out, the rest is decor.** What the player has to read or act on (a count, a price, a balance, the main action) is the largest and brightest thing on the screen. Lore and flavour text is rare, short, small and muted. Prose follows the Copy section: none by default.
 - **One shape per screen, whatever the state.** A new player and a regular see the same structure; only the values change. A counter shows `0`; it is never replaced by a welcome block.
 - **"Go there" cue.** A link, a tile or a panel title that leads somewhere ends with the Lucide chevron-right (`chevron_icon`, `app/frontend/images/lucide/chevron-right.svg`), never a ▸ in the text or a pixel arrow. A pixel arrow is kept only where it is the control itself (previous/next, the phone back button), on what folds (its chevron turns), and on the hub menu entries.
 - **On the same screen, a frame reloads, never the page.** A tab, a filter, a sort, a period or scope switch and "clear filters" change only what they concern: they target a `turbo_frame_tag` that wraps the controls and what they change, with `turbo_action: "advance"` so the address follows (`pioneer_rankings/show`, `grand_inventories/_scopes`). The scroll stays where it is. A full visit is only for going to another screen, for a page number (the next page starts at the top), or for a link that changes the screen's context rather than what it lists (the sell screen's "all cards").
@@ -43,6 +43,23 @@ The rules sit above the visual identity (console frame, pixel art, VT323 and Jet
 - The two placements never mix for the same job.
 - Both placements use one style: `--font-kicker`, accent colour, uppercase, `--tracking-kicker`. A panel's heading is never white, grey or another size.
 - The hero and banner styles (`--font-hero`, `--font-banner`) are only for showcase screens: landing, roadmap, set album, public profile.
+
+## Copy
+
+A screen's text is its headings, its control labels, its figures, and the few sentences a player cannot do without. A new screen, panel or mockup starts with no prose at all: no subtitle, lead, intro, caption or hint. Add a sentence only when it passes the test below, or when the author asks for it. It is cheaper for the author to ask for a missing sentence than to cut ten.
+
+- **The test:** without this text, what would the player fail to do, or get wrong? If the answer is "nothing", or "they would still guess", cut it.
+- **Never write:**
+  - a subtitle or lead that restates the heading or lists what the panel shows ("The latest entries of the activity feed, and the current season.");
+  - a caption that names what a chart or table already shows;
+  - a sentence that explains what a control plainly does ("Tap a card to add it or take it out.");
+  - reassurance, praise or marketing ("Only you see it, in your menus.");
+  - counts, totals or secondary figures no decision depends on (the org chart lost its member counts and totals for this reason);
+  - several rule sentences where one does: a tutorial step is a title and one sentence;
+  - labels on a mockup's variants (sizes, "phone", "desktop"): show the variants, don't name them.
+- **A rule needed rarely** goes in a `[data-tip]` on the label it concerns, never in a paragraph under it.
+- **Always keep:** control labels, figures, an empty state's one short line, errors, the consequence of an irreversible action in its confirmation, legal text, and any text the author typed in a mockup.
+- `/trim-copy` audits a screen, a mockup or a branch against these rules and cuts what fails them.
 
 ## Components
 
