@@ -33,6 +33,14 @@
       </div>
     <% end %>
   <% end %>
+  <% if (notice = squad_name_notice(squad)) %>
+    <div class="squad__name-notice" role="status">
+      <p class="squad__note"><%= notice %> <%= t("squads.name_notice.seen_as", placeholder: Game::Squads::DisplayName.for(squad, nil)) %></p>
+      <% unless tab == :settings %>
+        <%= render ButtonComponent.new(variant: :link, size: :small, href: squad_settings_path(token: squad.token)) do %><%= t("squads.name_notice.rename") %><% end %>
+      <% end %>
+    </div>
+  <% end %>
   <% if current_player && Game::Squads::NameForReport.call(current_player, squad.token).success? && squad.leader_id != current_player.id %>
     <p class="squad__report">
       <%= render ButtonComponent.new(variant: :link, size: :small, opens: "squad-report-dialog") do %><%= t("reports.open") %><% end %>

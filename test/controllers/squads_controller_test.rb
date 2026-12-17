@@ -361,4 +361,28 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     Game::Squads::StartRound.new.call(starts_at: monday).value!
     Game::Squads::PairWar.new.call(squad_a: @world.public_squad, squad_b: @world.full_squad, starts_at: monday).value!
   end
+
+  test "only the leader reads why the name is hidden or refused, with the way to rename it" do
+    squad = @world.public_squad
+    leader, member = @world.public_members.first(2)
+
+    [ [ "flagged", "Le nom de l'escouade est masqué le temps que l'équipe de modération le vérifie." ],
+      [ "confirmed", "Ce nom a été refusé. Choisissez-en un autre." ] ].each do |review, sentence|
+      squad.update_columns(name_review: review)
+      placeholder = I18n.with_locale(:fr) { Game::Squads::DisplayName.for(squad, nil) }
+      sign_in(leader)
+
+      get squad_path(locale: :fr, token: squad.token)
+      assert_select ".squad__name-notice .squad__note", "#{sentence} Les autres joueurs voient «\u202f#{placeholder}\u202f»."
+      assert_select ".squad__name-notice a[href=?]", squad_settings_path(locale: :fr, token: squad.token), text: "Renommer"
+
+      get squad_settings_path(locale: :fr, token: squad.token)
+      assert_select ".squad__name-notice .squad__note", /#{Regexp.escape(sentence)}/
+      assert_select ".squad__name-notice a", 0
+    end
+
+    sign_in(member)
+    get squad_path(locale: :fr, token: squad.token)
+    assert_select ".squad__name-notice", 0
+  end
 end

@@ -4846,6 +4846,11 @@ fr:
       taken: "Ce nom est déjà pris."
       too_long: "24 caractères au plus."
       too_short: "3 caractères au moins."
+    name_notice:
+      hidden: "Le nom de l'escouade est masqué le temps que l'équipe de modération le vérifie."
+      refused: "Ce nom a été refusé. Choisissez-en un autre."
+      rename: "Renommer"
+      seen_as: "Les autres joueurs voient « %{placeholder} »."
     record:
       empty: "Aucune guerre pour l'instant."
       lost: Défaite

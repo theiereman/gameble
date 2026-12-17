@@ -6490,6 +6490,11 @@ en:
       taken: This name is already taken.
       too_long: 24 characters at most.
       too_short: At least 3 characters.
+    name_notice:
+      hidden: The squad's name is hidden until the moderation team checks it.
+      refused: This name was refused. Choose another.
+      rename: Rename
+      seen_as: "Other players see “%{placeholder}”."
     record:
       empty: No war played yet.
       lost: Loss

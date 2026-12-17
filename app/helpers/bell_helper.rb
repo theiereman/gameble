@@ -111,7 +111,7 @@ module BellHelper
   def bell_squad_line(line)
     return bell_war_result_line(line) if line.kind == :war_result
 
-    path = squad_path(token: line.squad_token)
+    path = line.kind.in?(%i[name_hidden name_refused]) ? squad_settings_path(token: line.squad_token) : squad_path(token: line.squad_token)
     sentence = t("shell.bell.squad_#{line.kind}", squad: line.squad_name, name: (friend_name(line.inviter) if line.inviter))
     BellLine.new(key: "squad-#{line.kind.to_s.dasherize}:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
   end

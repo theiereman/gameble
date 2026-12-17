@@ -171,7 +171,7 @@ class BellHelperTest < ActionView::TestCase
     I18n.with_locale(:fr) { assert_equal "Léa vous a écrit sur un échange.", bell_message_line(message).sentence }
   end
 
-  test "a squad line leads to the squad, speaks both languages and carries a key the bell can mark read" do
+  test "a squad line leads to the squad, a name line to its settings, speaks both languages and carries a key the bell can mark read" do
     inviter = accounts_players(:moderator)
     inviter.update!(persona_name: "Thomas")
     invitation = Game::BellItems::SquadLine.new(kind: :invitation, token: "i" * 24, squad_token: "s" * 24, squad_name: "Les Pixels Errants", inviter:,
@@ -191,6 +191,8 @@ class BellHelperTest < ActionView::TestCase
       assert_equal "Thomas vous invite dans l'escouade Les Pixels Errants.", bell_squad_line(invitation).sentence
       assert_equal "Le nom de votre escouade est masqué en attendant une vérification.", bell_squad_line(hidden).sentence
     end
+    assert_equal squad_settings_path(token: "s" * 24), bell_squad_line(hidden).href
+    assert_equal squad_settings_path(token: "s" * 24), bell_squad_line(hidden.with(kind: :name_refused)).href
   end
 
   test "a war result line leads to the record and says who won, by what score and what decided it, with the capsule for a winner" do
