@@ -56,7 +56,7 @@
 
 [data-layout="wide"] .sale-fields {
   flex-direction: row;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-6);
 }
 
@@ -276,9 +276,13 @@
   align-self: flex-start;
 }
 
-.sale-durations__choice {
+.sale-durations > legend {
+  margin-bottom: var(--space-1);
+}
+
+.sale-durations__options .sale-durations__choice {
   min-width: 5.5rem;
-  min-height: var(--space-touch-min);
+  min-height: calc(var(--space-touch-min) - 2 * var(--space-unit));
 }
 
 .sale-summary {
