@@ -1,22 +1,53 @@
-<%# locals: (squad:, row:, leads_other:, war_seat:) %>
-<% name = friend_name(row.player) %>
-<div class="squad-member">
+<%# locals: (squad:, row:, shown:, presence:, worn_title:, war_figures:, own:, trades_closed:, leads_other:, war_seat:) %>
+<% member = row.player %>
+<% name = friend_name(member) %>
+<section class="friend-profile" aria-labelledby="squad-member-name-<%= member.token %>">
   <div class="friend-profile__head">
-    <%= player_avatar(row.player, class_name: "friend-profile__avatar") %>
+    <%= player_avatar((member if shown), class_name: "friend-profile__avatar") %>
     <div class="friend-profile__who">
-      <h2 class="friend-profile__name" tabindex="-1" data-bottom-sheet-arrival><%= name %></h2>
+      <h2 id="squad-member-name-<%= member.token %>" class="friend-profile__name"><%= name %></h2>
+      <%= active_title_tag(worn_title, class_name: "friend-profile__title", star: member) %>
+      <p class="friend-profile__presence"><%= render "friends/presence", presence: %></p>
       <p class="friend-profile__count"><%= row.leader? ? t("wars.roster.leader") : t("squads.member.role") %></p>
+      <% if war_figures %>
+        <p class="friend-profile__count">
+          <% Game::Squads::WarBoard::FRONTS.each_with_index do |kind, index| %><%= "·" if index.positive? %>
+            <span><%= t("wars.counters.#{kind}.short_label") %> <%= war_figure(war_figures.public_send(kind)) %></span>
+          <% end %>
+        </p>
+      <% end %>
     </div>
   </div>
-  <p class="squad-member__profile">
-    <%= render ButtonComponent.new(variant: :link, href: brother_path(token: row.player.token), aria_label: t("friends.public_profile.named", name:)) do %><%= t("friends.public_profile.label") %><% end %>
-  </p>
-  <% if leads_other %>
-    <div class="squad__dialog-actions">
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("leadership", row.player.token), aria_label: t("squads.leadership.open_for", name:)) do %><%= t("squads.leadership.open") %><% end %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("removal", row.player.token), aria_label: t("squads.removal.open_for", name:)) do %><%= t("squads.removal.open") %><% end %>
-    </div>
-    <%= render "squads/leadership_dialog", squad:, player: row.player %>
-    <%= render "squads/removal_dialog", squad:, player: row.player, war_seat: %>
+  <div class="friend-profile__actions">
+    <% unless own %>
+      <div class="friend-profile__trade">
+        <% if trades_closed %>
+          <%= trades_closed_line(trades_closed, member) %>
+        <% else %>
+          <%= render ButtonComponent.new(href: new_trade_path(friend: member.token)) do %><%= t("friend_profiles.show.trade") %><% end %>
+        <% end %>
+      </div>
+      <%= render "friends/more_actions", player: member, menu_id: squad_member_actions_menu_id(member.token),
+            report_dialog_id: squad_member_report_dialog_id(member.token), remove_dialog_id: nil %>
+    <% end %>
+    <%= render "friends/public_profile_link", friend: member %>
+    <%= render "friends/collection_link", friend: member %>
+    <% if leads_other %>
+      <%= tag.button type: :button, class: "button button--small friend-profile__view squad-member__lead",
+            **dialog_opener_attributes(squad_dialog_id("leadership", member.token), label: t("squads.leadership.open_for", name:)) do %>
+        <span class="button__label"><%= t("squads.leadership.open") %></span>
+      <% end %>
+      <%= tag.button type: :button, class: "button button--small friend-profile__view squad-member__lead",
+            **dialog_opener_attributes(squad_dialog_id("removal", member.token), label: t("squads.removal.open_for", name:)) do %>
+        <span class="button__label"><%= t("squads.removal.open") %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <% unless own %>
+    <%= render "reports/dialog", owner: member, id: squad_member_report_dialog_id(member.token), from: "squad" %>
   <% end %>
-</div>
+  <% if leads_other %>
+    <%= render "squads/leadership_dialog", squad:, player: member %>
+    <%= render "squads/removal_dialog", squad:, player: member, war_seat: %>
+  <% end %>
+</section>

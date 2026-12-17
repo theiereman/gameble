@@ -14,13 +14,13 @@ class SquadMembersTest < ApplicationSystemTestCase
     @leader = @world.public_members.first
   end
 
-  test "the leader opens a member's sheet to remove them, then another's to hand over the role, each dialog opening on its safe button" do
+  test "the leader opens a member from MEMBRES to remove them, then another to hand over the role, each confirmation opening on its safe button" do
     removed, successor = @world.public_members.last, @world.public_members.second
     sign_in_browser(@leader.steam_id)
     visit squad_path(locale: :en, token: @squad.token)
 
     click_on removed.persona_name
-    within("dialog#squad-member-sheet[open]") do
+    within("dialog#squad-member-#{removed.token}[open]") do
       assert_selector "h2", text: removed.persona_name
       click_on "Remove"
     end
@@ -33,7 +33,7 @@ class SquadMembersTest < ApplicationSystemTestCase
     assert_selector ".war-roster__table tbody tr", count: 3
 
     click_on successor.persona_name
-    within("dialog#squad-member-sheet[open]") { click_on "Hand over" }
+    within("dialog#squad-member-#{successor.token}[open]") { click_on "Hand over" }
     within("dialog#squad-leadership-#{successor.token}[open]") do
       assert_equal "Cancel", evaluate_script("document.activeElement.textContent").strip
       click_on "Hand over the role"

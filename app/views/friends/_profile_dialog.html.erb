@@ -1,14 +1,2 @@
-<dialog id="<%= friend_dialog_id(friend.token) %>" class="modal friend-dialog" aria-label="<%= friend_name(friend) %>" data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
-    <span class="modal__handle" aria-hidden="true"></span>
-    <div class="modal__head">
-      <p class="modal__title kicker"><%= t(".title") %></p>
-      <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
-      </button>
-    </div>
-    <%= turbo_frame_tag friend_profile_frame_id(friend.token), src: friend_profile_path(token: friend.token), loading: :lazy, target: "_top" do %>
-      <p class="friend-profile__loading" role="status"><%= t(".loading") %></p>
-    <% end %>
-  <% end %>
-</dialog>
+<%= render "friends/profile_dialog_shell", id: friend_dialog_id(friend.token), label: friend_name(friend), title: t(".title"),
+      frame_id: friend_profile_frame_id(friend.token), src: friend_profile_path(token: friend.token) %>

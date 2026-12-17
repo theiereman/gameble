@@ -8,45 +8,71 @@ class SquadMembersControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include SquadFixtures
 
-  FRAME = { "Turbo-Frame" => "squad-member" }.freeze
-
   setup do
     @world = build_squad_world
     @squad = @world.public_squad
-    @leader, @member = @world.public_members.first(2)
+    @leader, @member, @third = @world.public_members.first(3)
     @free = accounts_players(:player)
   end
 
   def member_path(player, squad: @squad) = squad_member_path(locale: :fr, token: squad.token, member_token: player.token)
 
-  test "a member's rows open each member's sheet, a viewer outside the squad keeps the profile links" do
+  def frame_id(player) = "squad-member-profile-#{player.token}"
+
+  def frame_of(player) = { "Turbo-Frame" => frame_id(player) }
+
+  test "a member's rows open each other member's dialog, their own row opens nothing, and a viewer outside the squad keeps the profile links" do
     sign_in(@member)
     get squad_path(locale: :fr, token: @squad.token)
 
-    assert_select "a.war-roster__opener[href=?][data-bottom-sheet-opens=squad-member-sheet][aria-haspopup=dialog]", member_path(@world.public_members.third)
+    assert_select "a.war-roster__opener[href=?][aria-haspopup=dialog][data-turbo-prefetch=false][data-dialog-opener-dialog-value=?]", member_path(@third), "squad-member-#{@third.token}"
+    assert_select "a.war-roster__opener[href=?]", member_path(@member), 0
     assert_select ".war-roster__opener a", 0
-    assert_select "dialog#squad-member-sheet turbo-frame#squad-member[target=_top]"
+    assert_select "dialog.modal.friend-dialog", 3
+    assert_select "dialog#squad-member-#{@third.token}.friend-dialog[aria-label=?]", @third.persona_name do
+      assert_select ".modal__title", "Membre"
+      assert_select "turbo-frame##{frame_id(@third)}[src=?][loading=lazy][target=_top] .friend-profile__loading", member_path(@third)
+    end
+    assert_select "dialog#squad-member-#{@member.token}", 0
 
     sign_in(@free)
     get squad_path(locale: :fr, token: @squad.token)
 
     assert_select "a.war-roster__opener", 0
-    assert_select "dialog#squad-member-sheet", 0
+    assert_select "dialog.friend-dialog", 0
     assert_select ".war-roster__member a.player-name--linked[href=?]", brother_path(locale: :fr, token: @member.token)
   end
 
-  test "the leader's sheet on another member offers the hand-over and the removal, each behind a dialog that opens on its safe button" do
+  test "the leader's dialog on another member reads as a friend profile, with the trade, Signaler alone in the more-actions menu, the two links, and the hand-over and the removal" do
     sign_in(@leader)
 
-    get member_path(@member), headers: FRAME
+    get member_path(@member), headers: frame_of(@member)
 
     assert_response :success
-    assert_select "turbo-frame#squad-member" do
-      assert_select "h2[data-bottom-sheet-arrival]", @member.persona_name
+    assert_no_match(/<html/, response.body)
+    assert_select "turbo-frame##{frame_id(@member)}[target=_top] section.friend-profile" do
+      assert_select "h2.friend-profile__name", @member.persona_name
+      assert_select "svg.friend-profile__avatar"
+      assert_select ".friend-profile__presence .friends__presence--offline", "Hors ligne"
+      assert_select ".friend-profile__count", 1
       assert_select ".friend-profile__count", "Membre"
-      assert_select "a[href=?]", brother_path(locale: :fr, token: @member.token), text: "Voir le profil"
-      assert_select "button[aria-label=?][data-dialog-opener-dialog-value=?]", "Passer le rôle à #{@member.persona_name}", "squad-leadership-#{@member.token}"
-      assert_select "button[aria-label=?][data-dialog-opener-dialog-value=?]", "Exclure #{@member.persona_name}", "squad-removal-#{@member.token}"
+      assert_select ".friend-profile__actions" do
+        assert_select ".friend-profile__trade a.button--primary[href=?]", new_trade_path(locale: :fr, friend: @member.token), "Échange"
+        assert_select ".friend-profile__trade + .friends__more" do
+          assert_select "#squad-member-actions-#{@member.token}.friends__menu[popover]"
+          assert_select "button.friends__menu-item", 1
+          assert_select "button.friends__menu-item[aria-label=?][data-dialog-opener-dialog-value=?]", "Signaler #{@member.persona_name}",
+            "squad-member-report-#{@member.token}", "Signaler"
+        end
+        assert_select "a.friend-profile__view.friends__profile-link[href=?]", brother_path(locale: :fr, token: @member.token), "Voir le profil"
+        assert_select "a.friend-profile__view.friends__collection-link[href=?]", brother_collection_path(locale: :fr, token: @member.token), "Voir la collection"
+        assert_select "button.friend-profile__view.squad-member__lead[aria-label=?][data-dialog-opener-dialog-value=?]",
+          "Passer le rôle à #{@member.persona_name}", "squad-leadership-#{@member.token}", "Passer le rôle"
+        assert_select "button.friend-profile__view.squad-member__lead[aria-label=?][data-dialog-opener-dialog-value=?]",
+          "Exclure #{@member.persona_name}", "squad-removal-#{@member.token}", "Exclure"
+      end
+      assert_select "dialog#squad-member-report-#{@member.token} form[action=?] input[type=hidden][name=from][value=squad]",
+        brother_report_path(locale: :fr, token: @member.token)
       assert_select "dialog#squad-removal-#{@member.token}[aria-describedby=?]", "squad-removal-#{@member.token}-text" do
         assert_select ".modal__title", "Exclure #{@member.persona_name} ?"
         assert_select "p#squad-removal-#{@member.token}-text", "#{@member.persona_name} quitte l'escouade."
@@ -57,40 +83,57 @@ class SquadMembersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the removal dialog names the lost war capsule for a member on the running war's roster" do
+  test "while the squad is at war the dialog shows the member's three counters, and the removal names the lost war capsule" do
     monday = Time.current.utc.beginning_of_week
     Game::Squads::StartRound.new.call(starts_at: monday).value!
     Game::Squads::PairWar.new.call(squad_a: @squad, squad_b: @world.full_squad, starts_at: monday).value!
     sign_in(@leader)
 
-    get member_path(@member), headers: FRAME
+    get member_path(@member), headers: frame_of(@member)
 
+    assert_select ".friend-profile__count", 2
+    assert_select ".friend-profile__count", /\ADuels 0\s*·\s*Capsules 0\s*·\s*Marché 0\z/
     assert_select "p#squad-removal-#{@member.token}-text", "#{@member.persona_name} ne recevra pas la capsule de la guerre en cours."
   end
 
-  test "a member's sheet, and the leader's own, hold the profile link only; the page works without the app's script" do
+  test "a member's dialog on another holds the trade, the report and the links but not the leader's row; the page works without the app's script" do
     sign_in(@member)
+
     get member_path(@leader)
 
     assert_response :success
-    assert_select "section.sheet-page turbo-frame#squad-member"
-    assert_select ".friend-profile__count", "Chef d'escouade"
-    assert_select "turbo-frame#squad-member dialog", 0
-
-    sign_in(@leader)
-    get member_path(@leader), headers: FRAME
-    assert_select "dialog", 0
+    assert_select "main turbo-frame##{frame_id(@leader)}[target=_top]" do
+      assert_select ".friend-profile__count", "Chef d'escouade"
+      assert_select ".friend-profile__trade a.button--primary", "Échange"
+      assert_select "button.friends__menu-item", "Signaler"
+      assert_select "a.friends__profile-link", "Voir le profil"
+      assert_select ".squad-member__lead", 0
+      assert_select "dialog", 1
+      assert_select "dialog#squad-member-report-#{@leader.token}"
+    end
   end
 
-  test "only a member opens a sheet, and a player outside the squad's members answers 404" do
+  test "the leader's own profile holds the head and the links only" do
+    sign_in(@leader)
+
+    get member_path(@leader), headers: frame_of(@leader)
+
+    assert_response :success
+    assert_select ".friend-profile__count", "Chef d'escouade"
+    assert_select "a.friends__profile-link", "Voir le profil"
+    assert_select ".friend-profile__trade, .friends__more, .squad-member__lead, dialog", 0
+  end
+
+  test "only a member opens a member, and a player outside the squad's members answers 404" do
     sign_in(@free)
-    get member_path(@member), headers: FRAME
+    get member_path(@member), headers: frame_of(@member)
     assert_response :forbidden
 
+    stranger = @world.full_members.first
     sign_in(@member)
-    get member_path(@world.full_members.first), headers: FRAME
+    get member_path(stranger), headers: frame_of(stranger)
     assert_response :not_found
-    assert_select "turbo-frame#squad-member h2", "Ce joueur ne fait plus partie de l'escouade."
+    assert_select "turbo-frame##{frame_id(stranger)}[target=_top] .friend-profile--unavailable h2", "Ce joueur ne fait plus partie de l'escouade."
 
     get member_path(@member, squad: @world.dissolved_squad)
     assert_response :not_found

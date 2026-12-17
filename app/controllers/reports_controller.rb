@@ -8,8 +8,7 @@ class ReportsController < ApplicationController
     return render "public_profiles/unavailable", status: :not_found unless reportable?(reported)
 
     result = Accounts::ReportPlayer.new.call(reporter: current_player, reported:, reason: params[:reason])
-    back = params[:from] == "friends" ? friends_path : brother_path(token: reported.token)
-    answer_report(result, back, t(".sent"))
+    answer_report(result, report_origin(reported), t(".sent"))
   end
 
   def squad
@@ -43,6 +42,19 @@ class ReportsController < ApplicationController
       else
         redirect_refused Accounts::ReportPlayer, result, back
       end
+    end
+
+    def report_origin(reported)
+      case params[:from]
+      when "friends" then friends_path
+      when "squad" then squad_return_path
+      else brother_path(token: reported.token)
+      end
+    end
+
+    def squad_return_path
+      squad = Game::SquadMembership.squad_of(current_player)
+      squad ? squad_path(token: squad.token) : squads_path
     end
 
     def reportable?(reported)

@@ -165,6 +165,21 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Choose a reason to send the report.", flash[:alert]
   end
 
+  test "a report sent from a squad member's profile comes back to the reporter's squad page, or to the directory once out of it" do
+    world = build_squad_world
+    reporter, reported = world.public_members.first(2)
+    sign_in(reporter)
+
+    assert_difference -> { report_count }, 1 do
+      post report_path_of(reported), params: { reason: "harassment", from: "squad" }
+    end
+    assert_redirected_to squad_path(locale: :en, token: world.public_squad.token)
+
+    sign_in(@reporter)
+    post report_path_of(@owner), params: { reason: "cheating", from: "squad" }
+    assert_redirected_to squads_path(locale: :en)
+  end
+
   test "a player is limited per minute" do
     sign_in(@reporter)
 

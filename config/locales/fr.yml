@@ -4833,7 +4833,7 @@ fr:
       title_for: "Quitter %{name} ?"
     member:
       gone: "Ce joueur ne fait plus partie de l'escouade."
-      kicker: "Membre de l'escouade"
+      kicker: "Membre"
       role: "Membre"
     members:
       caption: "Membres, %{count} sur %{max}"

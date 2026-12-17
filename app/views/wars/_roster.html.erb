@@ -1,4 +1,4 @@
-<%# locals: (rows:, caption:, friends:, counters: true, challenges: nil, sheet_squad: nil) %>
+<%# locals: (rows:, caption:, friends:, counters: true, challenges: nil, dialog_squad: nil) %>
 <%# A squad's members, each with this war's counters: a table on a wide screen, a list with a labelled second line on a phone. %>
 <% visible = rows.to_h { [ it.player.id, Game::ProfileAccess.visible?(current_player, it.player, friends:) ] } %>
 <% preload_avatars(rows.select { visible[it.player.id] }.map(&:player)) %>
@@ -17,7 +17,7 @@
     <tbody>
       <% rows.each do |row| %>
         <tr class="war-roster__member">
-          <th scope="row"><span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends:, sheet_squad: %></span></th>
+          <th scope="row"><span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends:, dialog_squad: %></span></th>
           <% Game::Squads::WarBoard::FRONTS.each do |kind| %><td class="war-roster__figure"><%= war_figure(row.figures.public_send(kind)) %></td><% end %>
           <% if challenges %><td class="war-roster__duel"><%= render "wars/duel_cell", player: row.player, challenges: %></td><% end %>
         </tr>
@@ -28,7 +28,7 @@
 <ul class="<%= class_names("war-roster__list", "war-roster__list--only": !counters) %>" aria-label="<%= caption %>">
   <% rows.each do |row| %>
     <li class="war-roster__member">
-      <span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends:, sheet_squad: %></span>
+      <span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends:, dialog_squad: %></span>
       <% if counters %>
         <span class="war-roster__line">
           <% Game::Squads::WarBoard::FRONTS.each_with_index do |kind, index| %><%= "·" if index.positive? %>

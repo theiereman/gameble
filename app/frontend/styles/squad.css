@@ -161,14 +161,14 @@
   letter-spacing: var(--tracking-label);
 }
 
-.squad-member {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+.friend-profile__view.squad-member__lead {
+  grid-row: 3;
 }
 
-.squad-member__profile {
-  margin: 0;
+@media (max-width: 719px) {
+  .friend-profile__view.squad-member__lead {
+    grid-row: auto;
+  }
 }
 
 .squad__dialog-form {
@@ -415,12 +415,4 @@
 .squad__war-fronts {
   color: var(--color-text-max);
   font: var(--font-number);
-}
-
-.squad-member__frame {
-  display: block;
-}
-
-.squad-member__frame[busy] > * {
-  visibility: hidden;
 }

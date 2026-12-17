@@ -1,3 +1,0 @@
-<%= render BottomSheetComponent.new(id: SquadsHelper::MEMBER_SHEET_ID, title: t("squads.member.kicker")) do %>
-  <%= turbo_frame_tag "squad-member", class: "squad-member__frame", target: "_top", data: { bottom_sheet_target: "frame", action: "turbo:frame-load->bottom-sheet#arrive" } %>
-<% end %>

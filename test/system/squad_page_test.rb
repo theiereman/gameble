@@ -14,7 +14,7 @@ class SquadPageTest < ApplicationSystemTestCase
     @recruit.update!(persona_name: "Recruit")
   end
 
-  test "a player founds a squad, a second joins in one click, the leader hands over from the member's sheet then leaves, and the dissolved squad answers 404" do
+  test "a player founds a squad, a second joins in one click, the leader hands over from the member's dialog then leaves, and the dissolved squad answers 404" do
     sign_in_browser(@founder.steam_id)
     visit squads_path(locale: :en)
     assert_text "No public squad yet."
@@ -39,7 +39,7 @@ class SquadPageTest < ApplicationSystemTestCase
     visit squad_path_now
     assert_selector ".war-roster__table tbody tr", count: 2
     click_on "Recruit"
-    within("dialog#squad-member-sheet[open]") { click_on "Hand over" }
+    within("dialog#squad-member-#{@recruit.token}[open]") { click_on "Hand over" }
     within("dialog#squad-leadership-#{@recruit.token}[open]") { click_on "Hand over the role" }
     assert_selector ".toast", text: /role handed over/i
     open_tab "Settings"

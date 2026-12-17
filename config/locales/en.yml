@@ -6477,7 +6477,7 @@ en:
       title_for: Leave %{name}?
     member:
       gone: This player is no longer in the squad.
-      kicker: Squad member
+      kicker: Member
       role: Member
     members:
       caption: "Members, %{count} of %{max}"

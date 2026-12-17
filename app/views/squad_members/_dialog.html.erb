@@ -1,0 +1,3 @@
+<%# locals: (squad:, player:) %>
+<%= render "friends/profile_dialog_shell", id: squad_member_dialog_id(player.token), label: friend_name(player), title: t("squads.member.kicker"),
+      frame_id: squad_member_frame_id(player.token), src: squad_member_path(token: squad.token, member_token: player.token) %>

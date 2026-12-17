@@ -5,7 +5,7 @@ class SquadPolicy < ApplicationPolicy
 
   def settings? = player? && Game::SquadMembership.member?(player, record)
 
-  def member_sheet? = settings?
+  def member_profile? = settings?
 
   def create? = standing? && Game::SquadMembership.squad_of(player).nil?
 

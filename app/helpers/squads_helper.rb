@@ -1,5 +1,4 @@
 module SquadsHelper
-  MEMBER_SHEET_ID = "squad-member-sheet".freeze
   INVITE_SHEET_ID = "squad-invite-sheet".freeze
 
   def squad_name(squad) = Game::Squads::DisplayName.for(squad, current_player)
@@ -33,8 +32,18 @@ module SquadsHelper
 
   def squad_invite_row_id(token) = "squad-invite-#{token}"
 
+  def squad_member_dialog_id(token) = squad_dialog_id("member", token)
+
+  def squad_member_frame_id(token) = squad_dialog_id("member-profile", token)
+
+  def squad_member_actions_menu_id(token) = squad_dialog_id("member-actions", token)
+
+  def squad_member_report_dialog_id(token) = squad_dialog_id("member-report", token)
+
   def squad_member_link(squad, player, &)
-    link_to squad_member_path(token: squad.token, member_token: player.token), class: "war-roster__opener", **bottom_sheet_page_link(MEMBER_SHEET_ID), &
+    opener = dialog_opener_attributes(squad_member_dialog_id(player.token), label: nil)
+    link_to squad_member_path(token: squad.token, member_token: player.token), class: "war-roster__opener",
+      aria: opener[:aria], data: opener[:data].merge(turbo_prefetch: false), &
   end
 
   def crested_name(name_tag, crest, size: 16)

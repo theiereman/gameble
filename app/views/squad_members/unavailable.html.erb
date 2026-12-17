@@ -1,5 +1,5 @@
-<%= turbo_frame_tag "squad-member", class: "squad-member__frame", target: "_top" do %>
-  <div class="squad-member">
-    <h2 class="friend-profile__name" tabindex="-1" data-bottom-sheet-arrival><%= t("squads.member.gone") %></h2>
-  </div>
+<%= turbo_frame_tag squad_member_frame_id(params[:member_token]), target: "_top" do %>
+  <section class="friend-profile friend-profile--unavailable">
+    <h2 class="friend-profile__name"><%= t("squads.member.gone") %></h2>
+  </section>
 <% end %>

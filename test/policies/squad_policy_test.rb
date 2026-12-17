@@ -48,8 +48,8 @@ class SquadPolicyTest < ActiveSupport::TestCase
     assert_not policy(nil, @world.public_squad).show?
   end
 
-  test "only a member opens the settings and a member's sheet" do
-    %i[settings? member_sheet?].each do |action|
+  test "only a member opens the settings and a member's profile" do
+    %i[settings? member_profile?].each do |action|
       assert policy(@world.public_members.second, @world.public_squad).public_send(action)
       assert_not policy(accounts_players(:player), @world.public_squad).public_send(action)
       assert_not policy(@world.public_members.second, @world.full_squad).public_send(action)

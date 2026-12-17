@@ -1,9 +1,9 @@
-<%# locals: (row:, shown:, friends:, sheet_squad: nil) %>
+<%# locals: (row:, shown:, friends:, dialog_squad: nil) %>
 <% cell = capture do %>
   <%= player_avatar(shown ? row.player : nil, class_name: "war-roster__avatar") %>
   <span class="war-roster__who">
-    <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, linked: sheet_squad.nil?, friends:) %>
+    <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, linked: dialog_squad.nil?, friends:) %>
     <% if row.leader? %><span class="war-roster__role"><%= t("wars.roster.leader") %></span><% end %>
   </span>
 <% end %>
-<%= sheet_squad ? squad_member_link(sheet_squad, row.player) { cell } : cell %>
+<%= dialog_squad && row.player != current_player ? squad_member_link(dialog_squad, row.player) { cell } : cell %>
