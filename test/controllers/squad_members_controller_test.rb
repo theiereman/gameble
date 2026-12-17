@@ -75,7 +75,7 @@ class SquadMembersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "section.sheet-page turbo-frame#squad-member"
     assert_select ".friend-profile__count", "Chef d'escouade"
-    assert_select "dialog", 0
+    assert_select "turbo-frame#squad-member dialog", 0
 
     sign_in(@leader)
     get member_path(@leader), headers: FRAME

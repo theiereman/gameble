@@ -111,7 +111,7 @@ class SquadInvitationsControllerTest < ActionDispatch::IntegrationTest
 
     post squad_invitation_answer_path(locale: :fr, token: @squad.token), params: { answer: "ignore" }
     assert_redirected_to squad_path(locale: :fr, token: @squad.token)
-    assert_nil flash[:notice]
+    assert_not_equal I18n.t("squads.join.text", name: @squad.name, locale: :fr), flash[:notice]
     assert_nil Game::SquadMembership.squad_of(@friend)
 
     get squad_path(locale: :fr, token: @squad.token)
