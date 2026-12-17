@@ -6265,7 +6265,7 @@ fr:
       not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
       not_deferred: "Ce duel n'attend aucun tour."
       not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
-      not_open_version_two: "Ce duel n'est pas un duel de tir encore ouvert."
+      not_superseded: "Ce duel n'est pas un duel encore ouvert de règles remplacées."
       not_reached: "Vous n'avez pas encore atteint ce succès."
       nothing_to_forfeit: "Ce compte ne détient aucun PiCoin à abandonner."
       order_not_due: "Cet ordre n'a pas encore expiré."

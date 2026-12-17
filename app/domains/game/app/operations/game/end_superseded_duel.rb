@@ -5,11 +5,11 @@ module Game
     ENDINGS = { "challenged" => "lapsed", "accepted" => "lapsed", "active" => "cancelled" }.freeze
 
     def call(token:)
-      duel = step open_shooting(Duel.find_by(token:))
+      duel = step open_superseded(Duel.find_by(token:))
 
       transaction do
         duel, seats = lock_duel(duel)
-        step open_shooting(duel)
+        step open_superseded(duel)
         free_seum(duel, seats)
         step ReleaseStakes.new.call(player: nil, duel:)
         cancel_duelled_trade(duel)
@@ -29,8 +29,9 @@ module Game
       seats.each_value { it.update!(seum_ready: false) if it.seum_ready }
     end
 
-    def open_shooting(duel)
-      duel&.shooting? && ENDINGS.key?(duel.state) ? Success(duel) : Failure(:not_open_version_two)
+    def open_superseded(duel)
+      superseded = duel && duel.kind != :rounds && !duel.current_rules? && ENDINGS.key?(duel.state)
+      superseded ? Success(duel) : Failure(:not_superseded)
     end
 
     def cancel_duelled_trade(duel)

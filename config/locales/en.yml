@@ -2750,7 +2750,7 @@ en:
       not_contributor: "You did not take part in this week's goal."
       not_deferred: "This duel is not waiting for a turn."
       not_open_version_one: "This duel is not an open duel of the first rules."
-      not_open_version_two: "This duel is not an open duel of the shooting rules."
+      not_superseded: "This duel is not an open duel of replaced rules."
       not_reached: "You have not reached this achievement yet."
       nothing_to_forfeit: "This account holds no PiCoins to forfeit."
       order_not_due: "This order has not expired yet."
