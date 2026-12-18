@@ -34,7 +34,17 @@ jobs:
       contents: read
       packages: write
       pull-requests: write
+    env:
+      PREVIEW_COMMENT_URL: https://pr-${{ github.event.pull_request.number }}.${{ vars.PREVIEW_DOMAIN || 'gameble.net' }}
     steps:
+      - name: Announce the preview's link on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "$PREVIEW_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "Preview: $PREVIEW_COMMENT_URL (commit ${HEAD_SHA::7}, deploying...)"
+
       - name: Checkout the pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,13 +117,23 @@ jobs:
       - name: Deploy
         run: bin/kamal deploy -d preview --skip-hooks
 
-      - name: Link the preview from the pull request
+      - name: Mark the preview ready on the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          gh pr comment "$PREVIEW_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
-            --body "Preview: https://pr-$PREVIEW_NUMBER.$PREVIEW_DOMAIN (commit ${HEAD_SHA::7}, trimmed copy of staging's data; sign in with the Clerk development instance)"
+          gh pr comment "$PREVIEW_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last \
+            --body "Preview: $PREVIEW_COMMENT_URL (commit ${HEAD_SHA::7}, ready; trimmed copy of staging's data, sign in with the Clerk development instance)"
+
+      - name: Mark the preview failed on the pull request
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PREVIEW_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last \
+            --body "Preview: $PREVIEW_COMMENT_URL (commit ${HEAD_SHA::7}, deploy failed: $RUN_URL)"
 
       - name: Drop the replaced build caches
         continue-on-error: true
