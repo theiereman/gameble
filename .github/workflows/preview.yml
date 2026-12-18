@@ -1,13 +1,14 @@
 name: Pull request preview
 
-# Every pull request runs at https://pr-<number>.<PREVIEW_DOMAIN> on the staging LXC, with a trimmed copy of
-# staging's database, redeployed at each push whether or not its tests pass. Closing the pull request removes it.
+# A pull request labelled `preview` runs at https://pr-<number>.<PREVIEW_DOMAIN> on the staging LXC, with a trimmed
+# copy of staging's database, redeployed at each push whether or not its tests pass. Removing the label or closing
+# the pull request removes it.
 # It skips CI and the release-tag requirement, like the by-hand branch deploy, and sends no Discord message.
-# A pull request from a fork or from Dependabot gets no preview: the staging secrets stay out of their reach.
+# A pull request from a fork gets no preview: the staging secrets stay out of its reach.
 # At most MAX_PREVIEWS run at once; a pull request over the limit fails its first step until another closes.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, labeled, unlabeled, synchronize, reopened, closed]
 
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
@@ -23,8 +24,10 @@ jobs:
   deploy:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && github.actor != 'dependabot[bot]'
-      && github.event.action != 'closed'
+      && github.event.pull_request.state == 'open'
+      && contains(github.event.pull_request.labels.*.name, 'preview')
+      && github.event.action != 'unlabeled' && github.event.action != 'closed'
+      && (github.event.action != 'labeled' || github.event.label.name == 'preview')
     runs-on: ubuntu-latest
     environment: staging
     env:
@@ -137,8 +140,8 @@ jobs:
   remove:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && github.actor != 'dependabot[bot]'
-      && github.event.action == 'closed'
+      && (github.event.action == 'closed'
+          || (github.event.action == 'unlabeled' && github.event.label.name == 'preview'))
     runs-on: ubuntu-latest
     environment: staging
     env:
