@@ -63,7 +63,7 @@ gem "http_accept_language", "~> 2.1.1"
 gem "pagy", "~> 43.8.9"
 
 # Sign in with Steam over OpenID 2.0, POST-only and CSRF-protected [https://github.com/omniauth/omniauth]
-gem "omniauth", "~> 2.4.1"
+gem "omniauth", "~> 2.4.3"
 gem "omniauth-openid", "~> 2.0.2"
 gem "omniauth-rails_csrf_protection", "~> 2.0.1"
 # ruby-openid needs REXML, which Ruby 4 no longer bundles
