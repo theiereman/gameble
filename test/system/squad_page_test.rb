@@ -27,7 +27,8 @@ class SquadPageTest < ApplicationSystemTestCase
     assert_selector ".squad__name", text: "Night Watch"
     assert_selector ".war-roster__table tbody tr", count: 1
     squad_path_now = current_path
-    Game::Squad.find_by!(name: "Night Watch").update!(name_review: "clear")
+    squad = Game::Squads::SquadByToken.call(squad_path_now.split("/").last)
+    Game::Squads::RecordNameReview.new.call(squad_token: squad.token, name_key: squad.name_key, result: :ok).value!
 
     using_session("recruit") do
       sign_in_browser(@recruit.steam_id)

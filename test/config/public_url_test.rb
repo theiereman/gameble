@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/deploy_config"
 require "open3"
 
 # The public base of shared links:
@@ -102,7 +103,7 @@ class PublicUrlTest < ActiveSupport::TestCase
     destination = File.basename(path, ".yml").delete_prefix("deploy.")
 
     test "the #{destination} destination sets a valid PUBLIC_URL" do
-      deploy = YAML.safe_load(File.read(path), aliases: true)
+      deploy = DeployConfig.load(path)
       value = deploy.dig("env", "clear", "PUBLIC_URL")
 
       assert_predicate value, :present?, "config/deploy.#{destination}.yml must set env.clear.PUBLIC_URL"
@@ -110,8 +111,8 @@ class PublicUrlTest < ActiveSupport::TestCase
     end
   end
 
-  test "both destinations exist and the shared config sets no PUBLIC_URL" do
-    assert_equal %w[production staging], Dir[Rails.root.join("config/deploy.*.yml")].map { File.basename(_1, ".yml").delete_prefix("deploy.") }.sort
+  test "every destination exists and the shared config sets no PUBLIC_URL" do
+    assert_equal %w[preview production staging], Dir[Rails.root.join("config/deploy.*.yml")].map { File.basename(_1, ".yml").delete_prefix("deploy.") }.sort
     assert_nil YAML.safe_load(Rails.root.join("config/deploy.yml").read, aliases: true).dig("env", "clear", "PUBLIC_URL")
   end
 end

@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/deploy_config"
 require "open3"
 
 class LegalSettingsTest < ActiveSupport::TestCase
@@ -24,7 +25,7 @@ class LegalSettingsTest < ActiveSupport::TestCase
     destination = File.basename(path, ".yml").delete_prefix("deploy.")
 
     test "the #{destination} destination sets every legal variable" do
-      clear = YAML.safe_load(File.read(path), aliases: true).dig("env", "clear")
+      clear = DeployConfig.load(path).dig("env", "clear")
 
       VARIABLES.each { |name| assert_predicate clear[name], :present?, "config/deploy.#{destination}.yml must set env.clear.#{name}" }
     end

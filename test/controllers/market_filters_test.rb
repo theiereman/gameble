@@ -27,7 +27,7 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
       assert_select ".filter-row__pastille[aria-controls=filters-price]", text: /Price/
       assert_select ".filter-row__pastille[aria-controls=filters-more]", text: /More/
       assert_select "fieldset[data-group=rarity] input[name='rarity[]']", 5
-      assert_select "fieldset[data-group=genre] input[name='genre[]'][value=roguelike]"
+      assert_select "fieldset[data-group=genre]", 0
       assert_select "fieldset[data-group=season] input[name='season[]'][value='1']"
       assert_select "fieldset[data-group=price] label", text: /Minimum price/
       assert_select "fieldset[data-group=price] label", text: /Maximum price/
@@ -62,16 +62,16 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
   test "the sorts and Charger plus carry the filters" do
     25.times { listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:rare_card_one)) }
 
-    get market_path(locale: :en, rarity: [ "rare" ], genre: [ "roguelike" ], sort: "price_asc")
+    get market_path(locale: :en, rarity: [ "rare" ], sort: "price_asc")
 
     assert_equal 24, tokens.size
-    assert_select ".sort__option[href*='rarity%5B%5D=rare'][href*='genre%5B%5D=roguelike']", 4
+    assert_select ".sort__option[href*='rarity%5B%5D=rare']", 4
     assert_select ".sort__option[data-turbo-frame=collection-results][data-turbo-action=advance]", 4
     assert_select "#market-pages a[rel=next][href*='rarity%5B%5D=rare'][href*='page=2'][href*='sort=price_asc']"
     assert_select "form#market-filters input[name=sort]", false
     assert_select "turbo-frame#collection-results input[type=hidden][name=sort][form=market-filters][value=price_asc]"
 
-    get market_path(locale: :en, rarity: [ "rare" ], genre: [ "roguelike" ], sort: "price_asc", page: 2), as: :turbo_stream
+    get market_path(locale: :en, rarity: [ "rare" ], sort: "price_asc", page: 2), as: :turbo_stream
     assert_select "turbo-stream[action=append][target=market-tiles] .listing-tile", 2
   end
 
