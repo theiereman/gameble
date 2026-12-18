@@ -1,6 +1,8 @@
 module Game
   module Squads
     class Departure < Operation
+      LOCK_PASSES = 5
+
       def self.partner_ids(player)
         trades = Trade.in_progress.where(proposer_id: player.id).pluck(:recipient_id) + Trade.in_progress.where(recipient_id: player.id).pluck(:proposer_id)
         trades | challenge_partner_ids(player)
@@ -23,7 +25,7 @@ module Game
 
         transaction do
           leave_war(player)
-          partner_ids = lock_partners(player)
+          partner_ids = step lock_partners(player)
           partner_ids.each do |partner_id|
             partner = Accounts::PlayerById.call(partner_id)
             next if partner.nil? || Connections.connected?(player, partner)
@@ -53,14 +55,14 @@ module Game
 
       def lock_partners(player)
         locked = []
-        2.times do
+        LOCK_PASSES.times do
           wanted = self.class.partner_ids(player)
           TradeLocks.players(player.id, *wanted)
-          return wanted if (wanted - locked).empty?
+          return Success(wanted) if (wanted - locked).empty?
 
-          locked = wanted
+          locked |= wanted
         end
-        locked
+        Failure(:partners_changing)
       end
     end
   end

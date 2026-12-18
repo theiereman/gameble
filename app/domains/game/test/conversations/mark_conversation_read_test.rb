@@ -57,14 +57,28 @@ class Game::Conversations::MarkConversationReadTest < ActiveSupport::TestCase
     assert_empty unread
   end
 
-  test "the pointer never moves back and one event is published per read" do
+  test "the pointer never moves back" do
     first = post(@lea)
     mark
     Game::ConversationRead.update_all(last_read_message_id: first.id + 100)
     mark
 
     assert_equal first.id + 100, pointer
-    assert_equal 2, Rails.configuration.event_store.read.of_type(Game::ThreadRead).count
+  end
+
+  test "an event is published only when the pointer advances" do
+    post(@lea)
+    reads = -> { Rails.configuration.event_store.read.of_type(Game::ThreadRead).count }
+
+    mark
+    assert_equal 1, reads.call
+
+    assert mark.success?
+    assert_equal 1, reads.call
+
+    post(@lea, "again")
+    mark
+    assert_equal 2, reads.call
   end
 
   test "a trade without a thread is read without a write, a stranger is refused" do

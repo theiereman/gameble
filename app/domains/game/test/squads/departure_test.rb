@@ -63,7 +63,7 @@ class Game::Squads::DepartureTest < ActiveSupport::TestCase
     trade = propose(@leaver, @mate)
 
     assert_no_difference -> { Rails.configuration.event_store.read.count } do
-      Game::Squads::RemovePlayerFromSquad.new.call(player: @leaver).value!
+      Game::Squads::RemovePlayerFromSquad::Silent.new.call(player: @leaver).value!
     end
     assert_equal "cancelled", trade.reload.status
     assert_equal 0, holding_of(@leaver, @mine).reserved
@@ -88,5 +88,17 @@ class Game::Squads::DepartureTest < ActiveSupport::TestCase
     propose(@other, @leaver)
 
     assert_equal [ @mate.id, @other.id ].sort, Game::Squads::Departure.partner_ids(@leaver).sort
+  end
+
+  test "partners that keep changing fail the departure and leave the squad" do
+    Game::Squads::Departure.singleton_class.alias_method(:real_partner_ids, :partner_ids)
+    calls = 0
+    base = @mate.id
+    Game::Squads::Departure.define_singleton_method(:partner_ids) { |_player| [ base + (calls += 1) ] }
+
+    assert_equal :partners_changing, Game::Squads::Departure.new.call(player: @leaver).failure
+  ensure
+    Game::Squads::Departure.singleton_class.alias_method(:partner_ids, :real_partner_ids)
+    Game::Squads::Departure.singleton_class.remove_method(:real_partner_ids)
   end
 end

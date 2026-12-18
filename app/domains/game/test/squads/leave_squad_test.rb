@@ -54,7 +54,7 @@ class Game::Squads::LeaveSquadTest < ActiveSupport::TestCase
     assert leave(member).success?
   end
 
-  test "leaving or being removed while the war runs sets left_at on the roster row and keeps the figures" do
+  test "leaving or being removed while the war runs sets left_at on the roster row and drops them from the figures" do
     monday = Time.current.utc.beginning_of_week
     Game::Squads::StartRound.new.call(starts_at: monday).value!
     war = Game::Squads::PairWar.new.call(squad_a: @world.public_squad, squad_b: @world.full_squad, starts_at: monday).value!
@@ -70,8 +70,7 @@ class Game::Squads::LeaveSquadTest < ActiveSupport::TestCase
     assert rows.all? { it.left_at.present? }
     assert_nil Game::SquadWarMember.find_by!(player_id: @world.public_members.first.id).left_at
     assert_not Game::Squads::WarSeat.holds?(leaver)
-    figures = Game::Squads::WarFigures.for(Game::SquadWar.last).flat_map(&:members).find { it.player_id == leaver.id }
-    assert_equal 1, figures.capsules
+    assert_not_includes Game::Squads::WarFigures.for(Game::SquadWar.last).flat_map(&:members).map(&:player_id), leaver.id
   end
 
   test "a departure after the war's end leaves the roster row alone" do

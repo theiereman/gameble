@@ -141,4 +141,17 @@ class Accounts::DismissReportsTest < ActiveSupport::TestCase
     assert_equal 1, dismiss.value!
     assert_not_nil profile.reload.handled_at
   end
+
+  test "a squad name report is dismissed whatever the leader's rank, a deleted leader included, and the subject must be well formed" do
+    administrator = accounts_players(:administrator)
+    name = Accounts::Report.create!(reporter: stranger(8), reported: administrator, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "d" * 24, subject_text: "Nom")
+
+    assert_equal :outranked, Accounts::DismissReports.refusal(staff: @moderator, player: administrator)
+    assert_nil Accounts::DismissReports.refusal(staff: @moderator, player: administrator, subject_kind: "squad_name")
+    assert_equal 1, Accounts::DismissReports.new.call(staff: @moderator, player: administrator, subject_kind: "squad_name", subject_token: "d" * 24).value!
+    assert_not_nil name.reload.handled_at
+
+    assert_equal :invalid_subject, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "bogus").failure
+    assert_equal :invalid_subject, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "squad_name", subject_token: [ "x" ]).failure
+  end
 end

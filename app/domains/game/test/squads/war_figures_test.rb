@@ -55,10 +55,39 @@ class Game::Squads::WarFiguresTest < ActiveSupport::TestCase
     assert_equal [ @ours.last.id ], side_figures(@our_side).members.map(&:player_id)
   end
 
-  test "a member who left the roster still counts for the side" do
-    open_capsules!(@ours.first, 1, on: @monday + 1.day)
-    Game::SquadWarMember.where(player_id: @ours.first.id).update_all(left_at: @monday + 2.days)
+  test "a member who left the roster and a banned member count for nobody" do
+    leaver, banned = @ours
+    finish_war_duel(leaver, @theirs.first)
+    open_capsules!(leaver, 1, on: @monday + 1.day)
+    finish_war_duel(banned, @theirs.first)
+    Game::SquadWarMember.where(player_id: leaver.id).update_all(left_at: @monday + 2.days)
+    banned.update!(banned_at: Time.current)
 
-    assert_equal 1, side_figures(@our_side).capsules
+    assert_equal [ [ 0, 0, 0 ], [ 0, 0, 0 ] ], war_figures.map { counters(it) }
+    assert_empty side_figures(@our_side).members
+  end
+
+  test "at most three won duels count for the same winner and loser, and another opponent counts on its own" do
+    5.times { finish_war_duel(@ours.first, @theirs.first) }
+    2.times { finish_war_duel(@ours.first, @theirs.last) }
+
+    assert_equal 5, member_figures(@our_side, @ours.first).duels
+  end
+
+  test "duels against a tied account count for nothing" do
+    finish_war_duel(@ours.first, @theirs.first)
+    finish_war_duel(@ours.first, @theirs.last)
+    provider = Game::MarketPort.send(:provider)
+    tied = @theirs.first.id
+    ours = @ours.first.id
+    wrapper = Object.new
+    wrapper.define_singleton_method(:tied_accounts) { |player| player.id == ours ? [ tied ] : [] }
+    wrapper.define_singleton_method(:method_missing) { |name, *args, **options| provider.public_send(name, *args, **options) }
+    wrapper.define_singleton_method(:respond_to_missing?) { |*| true }
+    Game::MarketPort.provider = wrapper
+
+    assert_equal 1, member_figures(@our_side, @ours.first).duels
+  ensure
+    Game::MarketPort.provider = provider
   end
 end

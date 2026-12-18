@@ -41,6 +41,7 @@ module Game
       def dissolve(squad)
         squad.update!(dissolved_at: Time.current)
         void_invitations(squad)
+        step Accounts::HandleReports.new.call(subject_kind: "squad_name", subject_token: squad.token)
       end
 
       def void_invitations(squad) = SquadInvitation.pending.where(squad_id: squad.id).update_all(status: "void", updated_at: Time.current)

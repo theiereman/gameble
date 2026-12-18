@@ -97,11 +97,22 @@ class Accounts::ReportPlayerTest < ActiveSupport::TestCase
     assert_equal 2, Rails.configuration.event_store.read.of_type(Accounts::PlayerReported).count
   end
 
+  test "a squad renamed after a report can be reported again under its new name, reopening the reporter's row" do
+    first = report_name.value!
+    first.update!(handled_at: Time.current)
+
+    assert_no_difference "Accounts::Report.count" do
+      assert_equal first, report_name(text: "Garde Rouge").value!
+    end
+    assert_equal [ nil, "Garde Rouge" ], first.reload.then { [ it.handled_at, it.subject_text ] }
+    assert_equal 2, Rails.configuration.event_store.read.of_type(Accounts::PlayerReported).count
+  end
+
   test "a repeat of the same squad name adds nothing, another squad's name adds a report, and the text is cut at 1000 characters" do
     first = report_name.value!
 
     assert_no_difference "Accounts::Report.count" do
-      assert_equal first, report_name(text: "Autre").value!
+      assert_equal first, report_name.value!
     end
     assert_difference "Accounts::Report.count", 1 do
       assert report_name(token: "m" * 24, text: "x" * 1200).success?

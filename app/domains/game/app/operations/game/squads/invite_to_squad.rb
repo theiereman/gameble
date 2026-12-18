@@ -47,7 +47,8 @@ module Game
         pending = SquadInvitation.pending.where(squad_id: squad.id)
         return Failure(:too_many_invitations) if pending.count >= MAX_PENDING_INVITATIONS
 
-        pending.exists?(invitee_id: invitee.id) ? Failure(:already_invited) : Success()
+        standing = SquadInvitation.where(squad_id: squad.id, invitee_id: invitee.id, status: InvitableFriends::STANDING_INVITATIONS, expires_at: Time.current..)
+        standing.exists? ? Failure(:already_invited) : Success()
       end
     end
   end

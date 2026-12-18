@@ -63,13 +63,24 @@ class Game::Conversations::PostMessageTest < ActiveSupport::TestCase
     assert post(@hugo, "a" * 1000).success?
   end
 
-  test "the 501st message is refused" do
+  test "an author's 251st message is refused while the other player can still write" do
     conversation = Game::Conversation.create!(trade_id: @trade.id, kind: "trade")
-    rows = Array.new(500) { |i| { token: "t#{i}".ljust(24, "x"), conversation_id: conversation.id, author_id: @hugo.id, body: "m", created_at: Time.current } }
+    rows = Array.new(Game::Conversations::PostMessage::MAX_MESSAGES_PER_AUTHOR) do |i|
+      { token: "t#{i}".ljust(24, "x"), conversation_id: conversation.id, author_id: @hugo.id, body: "m", created_at: Time.current }
+    end
     Game::Message.insert_all!(rows)
 
-    assert_equal :thread_full, post(@lea).failure
-    assert_equal 500, Game::Message.count
+    assert_equal :too_many_messages, post(@hugo).failure
+    assert post(@lea).success?
+    assert_equal 251, Game::Message.count
+  end
+
+  test "a post that read the author before a ban committed is refused once the ban is visible" do
+    stale = @hugo
+    stale.class.where(id: stale.id).update_all(banned_at: Time.current)
+
+    assert_equal :not_connected, post(stale).failure
+    assert_equal 0, Game::Message.count
   end
 
   test "a player who is not in the trade is refused" do

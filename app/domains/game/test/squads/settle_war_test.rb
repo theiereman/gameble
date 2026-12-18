@@ -109,11 +109,51 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
   end
 
   test "the hourly job settles a war once past its grace and leaves a running one alone" do
-    Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace - 1.minute, first_war_monday: Time.utc(2099))
+    Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace - 1.minute)
     assert_equal "running", @war.reload.status
 
-    Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace, first_war_monday: Time.utc(2099))
+    Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace)
 
     assert_equal "settled", @war.reload.status
+  end
+
+  test "a member who leaves after the war ended but before its settlement is off the roster and loses the capsule" do
+    travel_to @monday + 7.days + 1.minute
+
+    Game::Squads::LeaveSquad.new.call(player: @ours.last).value!
+
+    assert_not_nil Game::SquadWarMember.find_by!(player_id: @ours.last.id).left_at
+    assert_not Game::Squads::WarSeat.holds?(@ours.last)
+  end
+
+  test "one war that cannot settle is reported and does not stop the next one" do
+    second = another_war(@monday - 7.days)
+    squads = 2.times.map do |index|
+      members = Array.new(2) { squad_player(2 + index, 0) }
+      squad = found_squad("Autre #{index}", members, "public")
+      side = Game::SquadWarSide.create!(war: second, starts_at: second.starts_at, squad:)
+      members.each { Game::SquadWarMember.create!(side:, starts_at: second.starts_at, player_id: it.id) }
+      squad
+    end
+    reported = []
+    subscriber = Object.new
+    subscriber.define_singleton_method(:report) { |error, **| reported << error.message }
+    Rails.error.subscribe(subscriber)
+    real = Game::Squads::SettleWar.new
+    failing = Object.new
+    first_id = @war.id
+    failing.define_singleton_method(:call) { |war:, now:| war.id == first_id ? raise("boom") : real.call(war:, now:) }
+    original = Game::Squads::SettleWar.method(:new)
+    Game::Squads::SettleWar.define_singleton_method(:new) { |*| failing }
+    begin
+      Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace)
+    ensure
+      Game::Squads::SettleWar.define_singleton_method(:new, original)
+      Rails.error.unsubscribe(subscriber)
+    end
+
+    assert_equal [ "running", "settled" ], [ @war, second ].map { it.reload.status }
+    assert_equal [ "boom" ], reported
+    assert_equal 2, squads.size
   end
 end

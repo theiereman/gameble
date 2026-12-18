@@ -40,6 +40,21 @@ class TradeMessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Is it still free?" ], message_bodies
   end
 
+  test "a message deleted before it is drawn answers nothing instead of failing" do
+    sign_in @hugo
+
+    thread = Game::Conversations::TradeThread
+    original = thread.method(:message)
+    thread.define_singleton_method(:message) { |*| nil }
+    begin
+      send_message "Gone", as: :turbo_stream
+    ensure
+      thread.define_singleton_method(:message, original)
+    end
+
+    assert_response :no_content
+  end
+
   test "without turbo the message redirects to the trade" do
     sign_in @hugo
 

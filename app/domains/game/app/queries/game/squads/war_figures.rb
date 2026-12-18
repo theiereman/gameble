@@ -15,7 +15,8 @@ module Game
         window = war.starts_at...war.ends_at
         sides = war.sides.includes(:members).order(:id).to_a
         rosters = sides.to_h { |side| [ side, side.members.map(&:player_id) ] }
-        present = Accounts::PlayerDirectory.call.where(id: rosters.values.flatten, deleted_at: nil).pluck(:id)
+        seated = sides.flat_map { |side| side.members.select { it.left_at.nil? }.map(&:player_id) }
+        present = Accounts::PlayerDirectory.call.in_good_standing.where(id: seated).pluck(:id)
         counted = present.empty? ? {} : { duels: duels_won(war, present, window), capsules: capsules_opened(present, window), sales: sales_made(rosters, present, window) }
 
         rosters.map do |side, ids|
@@ -25,11 +26,16 @@ module Game
       end
 
       def self.duels_won(war, player_ids, window)
-        Duel.where(squad_war_id: war.id, state: "finished", ended_at: window).where.not(mode: "practice").where("game_duels.result <> 'draw'")
+        pairs = Duel.where(squad_war_id: war.id, state: "finished", ended_at: window).where.not(mode: "practice").where("game_duels.result <> 'draw'")
           .where("game_duels.ending IS DISTINCT FROM 'removed'")
-          .joins("INNER JOIN game_duel_seats ON game_duel_seats.duel_id = game_duels.id AND game_duel_seats.role = game_duels.result")
-          .where(game_duel_seats: { player_id: player_ids }).group("game_duel_seats.player_id").count
+          .joins("INNER JOIN game_duel_seats winners ON winners.duel_id = game_duels.id AND winners.role = game_duels.result")
+          .joins("INNER JOIN game_duel_seats losers ON losers.duel_id = game_duels.id AND losers.role <> game_duels.result")
+          .where(winners: { player_id: player_ids }).pluck("winners.player_id", "losers.player_id")
+        pairs.group_by(&:itself).filter_map { |(winner, loser), wins| [ winner, [ wins.size, WAR_DUELS_PER_PAIR ].min ] unless loser.nil? || tied?(winner, loser) }
+          .each_with_object(Hash.new(0)) { |(winner, count), totals| totals[winner] += count }
       end
+
+      def self.tied?(winner, loser) = MarketPort.tied_accounts(Accounts::PlayerById.call(winner)).include?(loser)
 
       def self.capsules_opened(player_ids, window) = Pack.where(kind: "regular", player_id: player_ids, opened_at: window).group(:player_id).count
 
@@ -38,7 +44,7 @@ module Game
         MarketPort.sale_revenue(seller_ids: player_ids, window:, excluded_buyers: squadmates)
       end
 
-      private_class_method :duels_won, :capsules_opened, :sales_made
+      private_class_method :duels_won, :tied?, :capsules_opened, :sales_made
     end
   end
 end

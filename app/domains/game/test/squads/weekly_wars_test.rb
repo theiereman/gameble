@@ -17,7 +17,7 @@ class Game::Squads::WeeklyWarsTest < ActiveSupport::TestCase
     found_squad(name, members, "public")
   end
 
-  def run_job(now: Time.current, first: @monday) = Game::Squads::WeeklyWarsJob.perform_now(now:, first_war_monday: first)
+  def run_job(now: Time.current) = Game::Squads::WeeklyWarsJob.perform_now(now:)
 
   def paired_squads = Game::SquadWarSide.where(starts_at: @monday).pluck(:squad_id)
 
@@ -60,10 +60,9 @@ class Game::Squads::WeeklyWarsTest < ActiveSupport::TestCase
     assert_not_includes roster, late.id
   end
 
-  test "the deploy week and a late run pair nothing" do
+  test "a run past the pairing window pairs nothing" do
     2.times { |index| squad_of(2, "Escouade #{index}") }
 
-    run_job(first: @monday + 7.days)
     run_job(now: @monday + 25.hours)
 
     assert_equal 0, Game::SquadWar.count
@@ -169,5 +168,62 @@ class Game::Squads::WeeklyWarsTest < ActiveSupport::TestCase
     assert_includes active, inside.id
     assert_not_includes active, outside.id
     assert_not_includes active, banned.id
+  end
+
+  test "a pair that fails to open is reported and its surviving squad sits out as odd, an already paired one is not reported" do
+    squad_of(2, "Escouade A")
+    squad_of(2, "Escouade B")
+    reported = []
+    subscriber = Object.new
+    subscriber.define_singleton_method(:report) { |error, **| reported << error.message }
+    Rails.error.subscribe(subscriber)
+    failing = Object.new
+    failing.define_singleton_method(:call) { |squad_a:, squad_b:, starts_at:| squad_b.update!(dissolved_at: Time.current).then { Dry::Monads::Failure(:squad_dissolved) } }
+    original = Game::Squads::PairWar.method(:new)
+    Game::Squads::PairWar.define_singleton_method(:new) { |*| failing }
+    begin
+      run_job
+    ensure
+      Game::Squads::PairWar.define_singleton_method(:new, original)
+      Rails.error.unsubscribe(subscriber)
+    end
+
+    assert_equal [ "war pairing refused: squad_dissolved" ], reported
+    assert_equal "odd", Game::SquadSitOut.find_by!(starts_at: @monday).reason
+    assert_equal Game::Squad.live.sole.id, Game::SquadSitOut.find_by!(starts_at: @monday).squad_id
+    assert_equal 0, Game::SquadWar.count
+  end
+
+  test "an inactive member is left off the roster that the eligibility count ignored" do
+    squad = squad_of(3, "Escouade A")
+    squad_of(2, "Escouade B")
+    tired = squad.members.order(:id).last.player_id
+    Game::DailyBonusClaim.where(player_id: tired).delete_all
+
+    run_job
+
+    roster = Game::SquadWarMember.where(side_id: Game::SquadWarSide.where(squad_id: squad.id).select(:id)).pluck(:player_id)
+    assert_equal 2, roster.size
+    assert_not_includes roster, tired
+  end
+
+  test "a run that cannot take the week's lock does nothing, and the next one does" do
+    2.times { |index| squad_of(2, "Escouade #{index}") }
+    key = @monday.to_i / 1.week.to_i
+    config = ApplicationRecord.connection_db_config.configuration_hash
+    other = PG.connect(host: config[:host], port: config[:port], dbname: config[:database], user: config[:username], password: config[:password])
+    begin
+      assert_equal "t", other.exec_params("SELECT pg_try_advisory_lock($1, $2)", [ Game::Squads::WeeklyWarsJob::LOCK_NAMESPACE, key ]).getvalue(0, 0)
+
+      run_job
+      assert_equal 0, Game::SquadWar.count
+    ensure
+      other.exec("SELECT pg_advisory_unlock_all()")
+      other.close
+    end
+
+    ApplicationRecord.connection_pool.clear_query_cache
+    run_job
+    assert_equal 1, Game::SquadWar.count
   end
 end

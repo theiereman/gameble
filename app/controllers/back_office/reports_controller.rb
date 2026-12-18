@@ -17,7 +17,7 @@ module BackOffice
       authorize [ :back_office, :reports ], :dismiss?
 
       player = Accounts::PlayerByToken.call(params[:token])
-      result = Accounts::DismissReports.new.call(staff: current_player, player:, subject_kind: params[:subject_kind].presence || "profile", subject_token: params[:subject_token].presence)
+      result = Accounts::DismissReports.new.call(staff: current_player, player:, subject_kind: params[:subject_kind].to_s.presence || "profile", subject_token: params[:subject_token].to_s.presence)
       if result.success?
         redirect_to back_office_reports_path, notice: t(".dismissed", name: helpers.public_profile_title(player)), status: :see_other
       else

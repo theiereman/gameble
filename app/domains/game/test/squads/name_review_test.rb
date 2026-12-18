@@ -185,4 +185,21 @@ class Game::Squads::NameReviewTest < ActiveSupport::TestCase
     assert_equal :name_changed, confirm(key: "autre").failure
     assert_nil report.reload.handled_at
   end
+
+  test "a name staff confirmed hidden cannot be renamed away from review" do
+    @squad.update_columns(name_review: "confirmed")
+
+    assert_equal :squad_name_hidden, rename("Garde Noire").failure
+    assert_equal [ "confirmed", @squad.name ], @squad.reload.then { [ it.name_review, it.name ] }
+  end
+
+  test "a squad that dissolves closes the open reports about its name" do
+    report = name_report(6)
+
+    @world.private_members.each { Game::Squads::RemovePlayerFromSquad.new.call(player: it).value! }
+    assert_nil report.reload.handled_at
+
+    @world.public_members.each { Game::Squads::RemovePlayerFromSquad.new.call(player: it).value! }
+    assert_not_nil report.reload.handled_at
+  end
 end

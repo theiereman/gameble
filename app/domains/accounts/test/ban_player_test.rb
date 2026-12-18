@@ -159,4 +159,13 @@ class Accounts::BanPlayerTest < ActiveSupport::TestCase
     assert_nil name.reload.handled_at
     assert_not_nil profile.reload.handled_at
   end
+
+  test "banning closes the reports about the player's trade messages" do
+    message = Accounts::Report.create!(reporter: accounts_players(:administrator), reported: @target, reason: "harassment", subject_kind: "trade_message",
+      subject_token: "m" * 24, subject_text: "Insulte")
+
+    ban
+
+    assert_not_nil message.reload.handled_at
+  end
 end

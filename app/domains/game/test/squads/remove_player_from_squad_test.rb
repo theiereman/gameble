@@ -10,12 +10,14 @@ class Game::Squads::RemovePlayerFromSquadTest < ActiveSupport::TestCase
 
   def remove(player) = Game::Squads::RemovePlayerFromSquad.new.call(player:)
 
-  test "a member is taken out and publishes nothing" do
+  test "a member is taken out and the squad's players hear of it" do
     member = @world.public_members.second
 
-    assert_no_difference -> { Rails.configuration.event_store.read.count } do
-      assert remove(member).success?
-    end
+    assert remove(member).success?
+    event = game_events(member, Game::SquadLeft).sole
+    assert_equal @world.public_squad.token, event.data[:squad_token]
+    assert_equal false, event.data[:dissolved]
+    assert_equal @world.public_members.map(&:id).sort, event.data[:player_ids].sort
     assert_not Game::SquadMember.exists?(player_id: member.id)
     assert_equal @world.public_members.first.id, @world.public_squad.reload.leader_id
   end
@@ -33,10 +35,18 @@ class Game::Squads::RemovePlayerFromSquadTest < ActiveSupport::TestCase
     @world.private_members.each { remove(it).value! }
 
     assert @world.private_squad.reload.dissolved?
+    assert_equal true, game_events(@world.private_members.last, Game::SquadLeft).sole.data[:dissolved]
   end
 
   test "a player in no squad is a no-op" do
     assert remove(accounts_players(:player)).success?
+  end
+
+  test "the variant a handler calls changes the squad and publishes nothing" do
+    assert_no_difference -> { Rails.configuration.event_store.read.count } do
+      Game::Squads::RemovePlayerFromSquad::Silent.new.call(player: @world.public_members.second).value!
+    end
+    assert_not Game::SquadMember.exists?(player_id: @world.public_members.second.id)
   end
 
   test "releasing a player takes them out of their squad" do

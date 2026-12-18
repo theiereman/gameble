@@ -66,6 +66,12 @@ class Game::Squads::PrivateSquadTest < ActiveSupport::TestCase
     @outsider.update!(visibility: :public)
     invite.value!
     assert_equal :already_invited, invite.failure
+
+    Game::SquadInvitation.where(invitee_id: @outsider.id).update_all(status: "ignored")
+    assert_equal :already_invited, invite.failure
+
+    Game::SquadInvitation.where(invitee_id: @outsider.id).update_all(expires_at: 1.minute.ago)
+    assert invite.success?
   end
 
   test "a full squad cannot invite and 10 pending invitations are the limit" do

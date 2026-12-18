@@ -29,7 +29,7 @@ module Accounts
     end
 
     def self.reportable_players
-      Player.where(deleted_at: nil).where("accounts_players.banned_at IS NULL OR accounts_reports.subject_kind = 'squad_name'")
+      Player.where("accounts_reports.subject_kind = 'squad_name' OR (accounts_players.deleted_at IS NULL AND accounts_players.banned_at IS NULL)")
     end
     private_class_method :reportable_players
   end

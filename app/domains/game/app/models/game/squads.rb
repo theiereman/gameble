@@ -11,8 +11,8 @@ module Game
     VISIBILITIES = %w[public private].freeze
     PAIRING_WINDOW = 24.hours
     SETTLEMENT_GRACE = 5.minutes
-    FIRST_WAR_MONDAY = Time.utc(2099, 1, 5)
     ACTIVE_MEMBERS_NEEDED = 2
+    WAR_DUELS_PER_PAIR = 3
 
     def self.week_start(time) = time.getutc.beginning_of_week
   end

@@ -106,4 +106,12 @@ class Accounts::PendingReportsTest < ActiveSupport::TestCase
 
     assert_equal [ "squad_name" ], Accounts::PendingReports.rows(Accounts::PendingReports.subjects).map(&:subject_kind)
   end
+
+  test "a squad name reported against a leader whose account was deleted since stays in the queue" do
+    Accounts::Report.create!(reporter: stranger(2), reported: @alice, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "b" * 24, subject_text: "x")
+    report(@alice, stranger(1), "cheating", at: 1.hour.ago)
+    @alice.update_columns(steam_id: nil, deleted_at: Time.current)
+
+    assert_equal [ "squad_name" ], Accounts::PendingReports.rows(Accounts::PendingReports.subjects).map(&:subject_kind)
+  end
 end

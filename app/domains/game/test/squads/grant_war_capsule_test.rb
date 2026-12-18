@@ -135,4 +135,17 @@ class Game::Squads::GrantWarCapsuleTest < ActiveSupport::TestCase
     assert_empty capsules
     assert_nil roster_row(@winner).capsule_pack_id
   end
+
+  test "the job retries a refused grant, and the hourly job re-enqueues the capsules a settled war still owes" do
+    assert_raises(Game::Squads::GrantWarCapsuleJob::Refused) do
+      without_published_season { Game::Squads::GrantWarCapsuleJob.new.perform(@war.token, @winner.id) }
+    end
+    @war.update!(settled_at: @monday + 8.days)
+    roster_row(@ours.last).update!(capsule_pack_id: grant(@ours.last).value!.id)
+
+    assert_enqueued_jobs 1, only: Game::Squads::GrantWarCapsuleJob do
+      Game::Squads::WeeklyWarsJob.perform_now(now: @monday + 9.days)
+    end
+    assert_enqueued_with(job: Game::Squads::GrantWarCapsuleJob, args: [ @war.token, @winner.id ])
+  end
 end

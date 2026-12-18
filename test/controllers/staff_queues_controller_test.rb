@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/squad_fixtures"
+require_relative "../support/singleton_stub"
 
 class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include SquadFixtures
+  include SingletonStub
 
   FRAME = { "Turbo-Frame" => "staff-queue-items" }.freeze
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
@@ -211,5 +213,19 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
       assert_select "turbo-stream[target=staff-queue-items]"
       assert_select ".staff-queue__row--stale", false
     end
+  end
+
+  test "a decision refused for another reason shows the refusal on its row and decides nothing" do
+    sign_in(@moderator)
+    refusing = Object.new.tap { |operation| operation.define_singleton_method(:call) { |**| Dry::Monads::Failure(:staff_required) } }
+
+    stub_singleton(Game::Squads::DismissNameFlag, :new, -> { refusing }) do
+      post staff_queue_name_keep_path(locale: :en, token: @squad.token), params: { name_key: @squad.name_key }, headers: STREAM
+    end
+
+    assert_select "turbo-stream[target=?]", "staff-queue-row-#{@squad.token}" do
+      assert_select "li.staff-queue__row--stale", text: /Only the moderation team can do that\./
+    end
+    assert_equal "flagged", @squad.reload.name_review
   end
 end

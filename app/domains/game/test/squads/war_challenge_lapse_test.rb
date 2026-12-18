@@ -25,7 +25,9 @@ class Game::Squads::WarChallengeLapseTest < ActiveSupport::TestCase
     @card = catalog_card_seasons(:portal_one).id
   end
 
-  def war_challenge(**options) = Game::ChallengeFriend.new.call(player: @mine, friend_token: @rival.token, **options).value!
+  def war_challenge(**options)
+    Game::ChallengeFriend.new.call(player: @mine, friend_token: @rival.token, **options).value!
+  end
 
   def stake!(duel)
     holding = hold(@mine, @card, 2)

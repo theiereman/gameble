@@ -126,6 +126,7 @@ describe("the header's bell on the server markup", () => {
     for (const name of [
       "gameble:trades-updated",
       "gameble:friends-updated",
+      "gameble:conversations-updated",
       "gameble:reactions-updated",
       "gameble:market-updated",
       "gameble:duels-updated",
@@ -133,6 +134,6 @@ describe("the header's bell on the server markup", () => {
       dispatchGameble(name, {})
     dispatchGameble("gameble:screen-shown", null)
 
-    expect(frame.reload).toHaveBeenCalledTimes(6)
+    expect(frame.reload).toHaveBeenCalledTimes(7)
   })
 })

@@ -59,7 +59,7 @@ class Accounts::PurgeReportsTest < ActiveSupport::TestCase
   end
 
 
-  test "the text of a handled report of a deleted player is cleared, and an unhandled one after 30 days, the reports themselves staying" do
+  test "the text of a handled report of a deleted player is cleared, an unhandled one never, the reports themselves staying" do
     gone = deleted_player("76561197960400001", 1.day)
     handled = report(reported: gone, handled_at: @now - 1.hour, created_at: @now - 1.day).tap { it.update_columns(subject_text: "Nom") }
     old = report(created_at: @now - 31.days).tap { it.update_columns(subject_text: "Nom") }
@@ -68,6 +68,6 @@ class Accounts::PurgeReportsTest < ActiveSupport::TestCase
 
     purge
 
-    assert_equal [ nil, nil, "Nom", "Nom" ], [ handled, old, recent, handled_live ].map { it.reload.subject_text }
+    assert_equal [ nil, "Nom", "Nom", "Nom" ], [ handled, old, recent, handled_live ].map { it.reload.subject_text }
   end
 end

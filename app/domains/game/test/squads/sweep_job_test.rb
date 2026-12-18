@@ -1,10 +1,12 @@
 require "test_helper"
+require "support/singleton_stub"
 require "support/game_packs"
 require "support/squad_fixtures"
 
 class Game::Squads::SweepJobTest < ActiveSupport::TestCase
   include GamePacks
   include SquadFixtures
+  include SingletonStub
 
   setup { @world = build_squad_world }
 
@@ -59,5 +61,42 @@ class Game::Squads::SweepJobTest < ActiveSupport::TestCase
     @world.public_members.second.update!(banned_at: Time.current)
 
     assert_includes Game::DropFriendsAndTradesJob.players_with_ties.pluck(:id), @world.public_members.second.id
+  end
+
+  test "old notices and closed invitations are purged, recent and open ones stay" do
+    squad = @world.public_squad
+    leader = @world.public_members.first
+    invitee = accounts_players(:player)
+    old = 91.days.ago
+    Game::SquadNotice.write(invitee.id, "removed", "old")
+    Game::SquadNotice.write(invitee.id, "removed", "recent")
+    Game::SquadNotice.where(subject_token: "old").update_all(created_at: old)
+    invite = ->(status, at) { Game::SquadInvitation.create!(squad:, inviter_id: leader.id, invitee_id: invitee.id, status:, expires_at: 1.day.from_now, updated_at: at) }
+    closed = %w[accepted ignored expired void].map { invite.call(it, old) }
+    recent = invite.call("ignored", 1.day.ago)
+    open_one = invite.call("pending", old)
+
+    sweep
+
+    assert_equal %w[recent], Game::SquadNotice.where(player_id: invitee.id).pluck(:subject_token)
+    assert_equal [ recent.id, open_one.id ].sort, Game::SquadInvitation.where(id: closed.map(&:id) + [ recent.id, open_one.id ]).pluck(:id).sort
+  end
+
+  test "one member failing to reconcile does not stop the sweep" do
+    @world.public_members.values_at(1, 2).each { it.update!(visibility: :private) }
+    ids = Game::Squads::ReconcileMembers.evictable.order(:id).pluck(:id)
+    failing = ids.first
+    real = Game::Squads::ReconcileMembers.new
+    flaky = Object.new
+    flaky.define_singleton_method(:call) { |player:| player.id == failing ? raise("boom") : real.call(player:) }
+    reports = []
+
+    stub_singleton(Game::Squads::ReconcileMembers, :new, -> { flaky }) do
+      stub_singleton(Rails.error, :report, ->(error, **) { reports << error.message }) { sweep }
+    end
+
+    assert_equal [ "boom" ], reports
+    assert Game::SquadMember.exists?(player_id: failing)
+    assert_not Game::SquadMember.exists?(player_id: ids.last)
   end
 end

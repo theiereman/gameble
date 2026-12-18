@@ -393,6 +393,16 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal 0, friendship_count_of(@alice)
   end
 
+  test "a ban tells the trade partners to reload their conversations" do
+    propose.value!
+    clear_enqueued_jobs
+
+    Accounts::BanPlayer.new.call(staff: accounts_players(:administrator), player: @alice, reason: "abuse").value!
+
+    notices = stream_jobs.flat_map { it[:args].first }.map { it.slice("player_id", "topic") }
+    assert_includes notices, { "player_id" => @bob.id, "topic" => "conversations" }
+  end
+
   test "a new player's first reaction to an entry tells its owner once it commits; reacting again, changing or withdrawing tells no one" do
     entry = feed_entry_of(@alice)
 

@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../support/singleton_stub"
 require_relative "../support/squad_fixtures"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/squad_wars"
@@ -9,6 +10,7 @@ require_relative "../../app/domains/game/test/support/game_packs"
 class SquadsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include SingletonStub
   include SquadFixtures
   include Friendships
   include SquadWars
@@ -57,6 +59,7 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     get squads_path(locale: :fr, found: 1)
     assert_select "dialog#squad-founding-sheet[open]"
+    assert_html_fixture "squad_name_field", "#squad-founding-sheet [data-controller=name-counter]"
   end
 
   test "an empty directory says so" do
@@ -296,6 +299,15 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@free)
     post leave_squad_path(locale: :fr)
     assert_response :forbidden
+  end
+
+  test "a leave refused as not in squad after the squad was read goes back to the squads list" do
+    sign_in(@world.public_members.second)
+    refusing = Object.new.tap { |operation| operation.define_singleton_method(:call) { |**| Dry::Monads::Failure(:not_in_squad) } }
+
+    stub_singleton(Game::Squads::LeaveSquad, :new, -> { refusing }) { post leave_squad_path(locale: :fr) }
+
+    assert_redirected_to squads_path(locale: :fr)
   end
 
   test "the squad actions are limited per minute" do

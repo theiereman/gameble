@@ -124,7 +124,9 @@ module PlayerStream
         balance_notices([ data[:seller_id] ] + buyer_ids + owners) + market_notices(buyer_ids + owners + Game::Market::WantedNoticePlayers.call(data[:listing_ids]))
       when *BALANCE_EVENTS
         [ balance_notice(data[:player_id]) ]
-      when *CUT_OFF_EVENTS
+      when Accounts::PlayerBanned
+        counterparts_notices(data[:player_id]) + conversations_notices(data[:player_id])
+      when Accounts::PlayerDeleted
         counterparts_notices(data[:player_id])
       when Accounts::VisibilityChanged
         data[:visibility] == "private" ? [ trades_notice(data[:player_id]) ] + trade_partners_notices(data[:player_id]) : []
@@ -204,6 +206,10 @@ module PlayerStream
     def counterparts_notices(player_id)
       counterparts = counterparts_of(player_id)
       counterparts[:trades].uniq.map { trades_notice(it) } + counterparts[:friends].map { friends_notice(it) }
+    end
+
+    def conversations_notices(player_id)
+      counterparts_of(player_id)[:trades].uniq.map { { player_id: it, topic: "conversations" } }
     end
 
     def trade_partners_notices(player_id)

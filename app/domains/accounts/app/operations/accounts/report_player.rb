@@ -13,10 +13,10 @@ module Accounts
         # Serializes one reporter's reports so the daily limit cannot be raced.
         reporter.lock!
         existing = find(reporter, reported, subject)
-        next existing if existing
+        next existing if existing && !renamed_since(existing, subject)
 
         step within_limit(reporter)
-        report = Report.create!(reporter:, reported:, reason:, **subject)
+        report = existing ? reopen(existing, reported, reason, subject) : Report.create!(reporter:, reported:, reason:, **subject)
         step publish(PlayerReported.new(data: { player_id: reported.id, subject_kind: subject[:subject_kind] }), stream_name: "Accounts::Player$#{reported.id}")
         report
       end
@@ -56,6 +56,15 @@ module Accounts
       else
         Report.find_by(reporter:, subject_kind: subject[:subject_kind], subject_token: subject[:subject_token])
       end
+    end
+
+    def renamed_since(existing, subject)
+      subject[:subject_kind] == "squad_name" && existing.subject_text != subject[:subject_text]
+    end
+
+    def reopen(existing, reported, reason, subject)
+      existing.update!(reported:, reason:, subject_text: subject[:subject_text], handled_at: nil, created_at: Time.current)
+      existing
     end
 
     def within_limit(reporter)
