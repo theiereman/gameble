@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# The databases of a pull request's preview, on staging's PostgreSQL server.
+#
+#   script/preview/database create 123   # copies staging's data once; a later call keeps the preview's own
+#   script/preview/database drop 123
+#
+# The primary database is a copy of staging's. The app's db:prepare creates the
+# cache, queue and cable databases on first boot, and migrates the copy.
+# It reaches the accessory over SSH through the Cloudflare Tunnel, as Kamal does.
+set -euo pipefail
+
+action=${1:?usage: script/preview/database create|drop NUMBER}
+number=${2:?usage: script/preview/database create|drop NUMBER}
+
+if ! [[ $number =~ ^[0-9]+$ ]]; then
+  echo "the pull request number must be digits, got: $number" >&2
+  exit 1
+fi
+
+ssh -o ProxyCommand="cloudflared access ssh --hostname %h" -o BatchMode=yes \
+  root@ssh-staging.gameble.net docker exec -i gameble-db sh -s -- "$action" "$number" <<'REMOTE'
+set -eu
+action=$1
+database="gameble_pr_$2"
+
+case "$action" in
+  create)
+    if [ -n "$(psql -U gameble -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$database'")" ]; then
+      echo "$database exists, kept"
+      exit 0
+    fi
+    createdb -U gameble -O gameble_app "$database"
+    pg_dump -U gameble -Fc gameble_production | pg_restore -U gameble --no-owner --role=gameble_app -d "$database"
+    echo "$database copied from staging"
+    ;;
+  drop)
+    for suffix in "" _cache _queue _cable; do
+      psql -U gameble -d postgres -c "DROP DATABASE IF EXISTS \"$database$suffix\" WITH (FORCE)"
+    done
+    ;;
+  *)
+    echo "unknown action: $action" >&2
+    exit 1
+    ;;
+esac
+REMOTE

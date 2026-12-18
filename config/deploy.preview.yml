@@ -1,0 +1,53 @@
+# A pull request's preview: its own container next to staging's on the same
+# home lab LXC, reached at pr-<number>.<PREVIEW_DOMAIN> through the same
+# Cloudflare Tunnel. .github/workflows/preview.yml deploys it while the pull
+# request carries the `preview` label and removes it when the label goes or the
+# pull request closes.
+#   PREVIEW_NUMBER=123 PREVIEW_DOMAIN=gameble.net bin/kamal deploy -d preview
+#
+# It shares staging's PostgreSQL server, the `gameble-db` accessory, and gets
+# its own databases, copied from staging's by script/preview/database. Accessories
+# are only ever managed with `-d staging`: their container names carry the
+# service name, which differs here.
+service: gameble-pr-<%= ENV.fetch("PREVIEW_NUMBER") %>
+
+# Apart from staging's package, so the staging cleanup of its last five images
+# never counts these and these never push a staging rollback image out.
+image: theiereman/gameble-preview
+
+servers:
+  web:
+    hosts:
+      - ssh-staging.gameble.net
+    options:
+      memory: 1g                   # a preview never starves staging
+
+ssh:
+  port: 22
+  proxy_command: cloudflared access ssh --hostname %h
+
+proxy:
+  ssl: false                       # Cloudflare holds the certificate
+  host: pr-<%= ENV.fetch("PREVIEW_NUMBER") %>.<%= ENV.fetch("PREVIEW_DOMAIN") %>
+  forward_headers: true
+  response_timeout: 90
+
+volumes:
+  - "gameble_pr_<%= ENV.fetch("PREVIEW_NUMBER") %>_storage:/rails/storage"
+
+env:
+  clear:
+    SENTRY_ENVIRONMENT: preview
+    PUBLIC_URL: https://pr-<%= ENV.fetch("PREVIEW_NUMBER") %>.<%= ENV.fetch("PREVIEW_DOMAIN") %>
+    DATABASE_NAME: gameble_pr_<%= ENV.fetch("PREVIEW_NUMBER") %>
+    # One Puma process and no import worker: the preview shares staging's memory.
+    WEB_CONCURRENCY: 1
+    CLERK_PUBLISHABLE_KEY: pk_test_dGhvcm91Z2gtc2hhZC00MzYzLmNsZXJrLmFjY291bnRzLmRldiQ
+    LEGAL_CONTACT_EMAIL: contact@gameble.net
+    LEGAL_HOST_NAME: Thomas Eyermann
+    LEGAL_HOST_ADDRESS: France
+
+# Kamal needs the accessory declared to validate DB_HOST's network, but never deploys it here.
+accessories:
+  db:
+    host: ssh-staging.gameble.net
