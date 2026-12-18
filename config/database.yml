@@ -84,7 +84,7 @@ production:
   primary: &primary_production
     <<: *default
     max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 3 } %>
-    database: <%= ENV.fetch("DATABASE_NAME") { "gameble_production" } %>
+    database: gameble_production
     host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
     # Not a superuser: it owns the databases, so it migrates them, and no more
     # (script/database/hand_over_to_app_role).
@@ -92,15 +92,15 @@ production:
     password: <%= ENV["GAMEBLE_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
-    database: <%= ENV.fetch("DATABASE_NAME") { "gameble_production" } %>_cache
+    database: gameble_production_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: <%= ENV.fetch("DATABASE_NAME") { "gameble_production" } %>_queue
+    database: gameble_production_queue
     migrations_paths: db/queue_migrate
     # Solid Queue's estimate for a worker of config/queue.yml: its 3 threads, its polling thread and its heartbeat.
     max_connections: 5
   cable:
     <<: *primary_production
-    database: <%= ENV.fetch("DATABASE_NAME") { "gameble_production" } %>_cable
+    database: gameble_production_cable
     migrations_paths: db/cable_migrate

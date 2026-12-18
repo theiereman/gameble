@@ -1,9 +1,0 @@
-# Tables whose rows a preview does not copy from staging: append-only history and
-# regenerable data, the bulk of the database. Their structure is kept, and no other
-# table references them without being listed here too. One name per line.
-# Look for more with: script/preview/database sizes
-event_store_events
-event_store_events_in_streams
-game_profile_visits
-game_market_ledger_entries
-catalog_share_images
