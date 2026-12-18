@@ -4736,6 +4736,7 @@ fr:
     crest:
       color_1: "Couleur 1"
       color_2: "Couleur 2"
+      icon_color: "Couleur de l'icône"
       colors: "Couleurs"
       failed: "Le blason n'a pas été enregistré. Réessayez."
       heading: "Blason de %{name}"
@@ -4761,6 +4762,7 @@ fr:
         orange: "Orange"
         sky: "Bleu ciel"
         violet: "Violet"
+        white: "Blanc"
       pattern: "Motif"
       patterns:
         checks: "Damier"
@@ -4770,7 +4772,7 @@ fr:
         plain: "Uni"
         stripes: "Rayures"
       preview: "Aperçu"
-      preview_label: "Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}"
+      preview_label: "Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}, %{icon_color}"
       save: "Enregistrer"
       saved: "Blason enregistré."
       shape: "Forme"
@@ -4878,11 +4880,10 @@ fr:
       saved: "Nom de l'escouade enregistré."
       throttled: "Trop de tentatives. Réessayez dans une minute."
     settings:
-      crest: "Blason"
       edit_crest: "Modifier le blason"
+      edit_name: "Renommer l'escouade"
       leader: "Chef d'escouade"
       leave: "Quitter l'escouade"
-      name: "Nom de l'escouade"
       visibility: "Visibilité"
     tabs:
       label: "Sections de l'escouade"

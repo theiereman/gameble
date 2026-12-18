@@ -16,43 +16,46 @@ class SquadSettingsControllerTest < ActionDispatch::IntegrationTest
 
   def settings_path = squad_settings_path(locale: :fr, token: @squad.token)
 
-  test "the leader's settings hold the name field with its counter and the visibility as two pressed buttons, and no hand-over list" do
+  test "the leader's rename dialog holds the name field with its counter, and the settings hold the visibility as two pressed buttons, and no hand-over list" do
     sign_in(@leader)
 
     get settings_path
 
-    assert_select "form[action=?][method=post]", squad_rename_path(locale: :fr, token: @squad.token) do
+    assert_select "dialog#squad-rename form[action=?][method=post]", squad_rename_path(locale: :fr, token: @squad.token) do
       assert_select "input[name=_method][value=patch]"
       assert_select "label[for=squad-rename]", "Nom de l'escouade"
       assert_select "input#squad-rename[name=name][value=?]", "Les Veilleurs"
       assert_select ".squad-form__counter", "13 / 24"
       assert_select "button[type=submit]", "Enregistrer"
     end
+    assert_select "dialog#squad-rename[open]", 0
+    assert_select ".squad__settings #squad-rename", 0
     assert_select "form[action=?] .segmented[role=group][aria-labelledby=squad-visibility-label]", squad_visibility_path(locale: :fr, token: @squad.token) do
       assert_select "button[name=visibility][value=public][aria-pressed=true]", "Publique"
       assert_select "button[name=visibility][value=private][aria-pressed=false]", "Privée"
     end
-    assert_select "a[href=?]", squad_crest_path(locale: :fr, token: @squad.token), text: "Modifier le blason"
+    assert_select "a.squad__crest-edit[href=?][aria-label=?]", squad_crest_path(locale: :fr, token: @squad.token), "Modifier le blason"
+    assert_select "button.squad__name-edit[aria-label=?]", "Renommer l'escouade"
     assert_select "dialog[id^=squad-leadership]", 0
   end
 
-  test "a member reads the name and the visibility as plain text" do
+  test "a member reads the visibility as plain text" do
     sign_in(@member)
 
     get settings_path
 
-    assert_select ".squad__setting", text: /Nom de l'escouade\s*Les Veilleurs/
     assert_select ".squad__setting", text: /Visibilité\s*Publique/
     assert_select "form[action=?]", squad_rename_path(locale: :fr, token: @squad.token), 0
     assert_select ".squad__settings button[aria-pressed]", 0
+    assert_select ".squad__crest-edit, .squad__name-edit", 0
   end
 
-  test "the leader renames the squad and lands back on the settings" do
+  test "the leader renames the squad and lands back on the squad page" do
     sign_in(@leader)
 
     patch squad_rename_path(locale: :fr, token: @squad.token), params: { name: "Les Guetteurs" }
 
-    assert_redirected_to settings_path
+    assert_redirected_to squad_path(locale: :fr, token: @squad.token)
     assert_equal "Nom de l'escouade enregistré.", flash[:notice]
     assert_equal "Les Guetteurs", @squad.reload.name
   end
@@ -64,7 +67,7 @@ class SquadSettingsControllerTest < ActionDispatch::IntegrationTest
       patch squad_rename_path(locale: :fr, token: @squad.token), params: { name: }
 
       assert_response :unprocessable_content
-      assert_select "input#squad-rename.squad-form__input--refused[value=?][aria-invalid=true][aria-describedby=squad-rename-error]", name
+      assert_select "dialog#squad-rename[open] input#squad-rename.squad-form__input--refused[value=?][aria-invalid=true][aria-describedby=squad-rename-error]", name
       assert_select "#squad-rename-error", line
     end
     assert_equal "Les Veilleurs", @squad.reload.name
@@ -75,7 +78,7 @@ class SquadSettingsControllerTest < ActionDispatch::IntegrationTest
     [ "Les Guetteurs", "Les Vigies", "Les Sentinelles" ].each { patch squad_rename_path(locale: :fr, token: @squad.token), params: { name: it } }
 
     patch squad_rename_path(locale: :fr, token: @squad.token), params: { name: "Les Gardiens" }
-    assert_redirected_to settings_path
+    assert_redirected_to squad_path(locale: :fr, token: @squad.token)
     assert_equal I18n.t("errors.game.squad_rename_limit", locale: :fr), flash[:alert]
 
     sign_in(@member)

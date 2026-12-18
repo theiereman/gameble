@@ -1,7 +1,7 @@
 module Game
   module Squads
     module CrestsOf
-      Crest = Data.define(:token, :name, :crest_shape, :crest_pattern, :crest_color_1, :crest_color_2, :crest_icon)
+      Crest = Data.define(:token, :name, :crest_shape, :crest_pattern, :crest_color_1, :crest_color_2, :crest_icon, :crest_icon_color)
 
       def self.for(players, viewer: nil)
         ids = players.compact.map(&:id).uniq

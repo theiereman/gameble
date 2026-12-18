@@ -22,7 +22,7 @@ class Game::Squads::SquadFixturesTest < ActiveSupport::TestCase
   test "every fixture crest and name is one the rules accept" do
     Game::Squad.find_each do |squad|
       assert Game::Squads::NameKey.valid?(squad.name)
-      assert Game::Squads::Crest.valid?(shape: squad.crest_shape, pattern: squad.crest_pattern, color_1: squad.crest_color_1, color_2: squad.crest_color_2, icon: squad.crest_icon)
+      assert Game::Squads::Crest.valid?(shape: squad.crest_shape, pattern: squad.crest_pattern, color_1: squad.crest_color_1, color_2: squad.crest_color_2, icon: squad.crest_icon, icon_color: squad.crest_icon_color)
     end
   end
 

@@ -16,21 +16,21 @@ class SquadCrestEditorTest < ApplicationSystemTestCase
 
   test "the leader draws a crest, is asked before leaving it unsaved, saves it and reads it on the squad page head" do
     visit squad_settings_path(locale: :en, token: @squad.token)
-    click_on "Edit the crest"
-    assert_selector "svg[role=img][aria-label='Crest: shield, plain, deep blue and gold, star']"
+    find("a.squad__crest-edit[aria-label='Edit the crest']").click
+    assert_selector "svg[role=img][aria-label='Crest: shield, plain, deep blue and gold, star, white']"
 
     choose "Round", allow_label_click: true
     choose "Chevron", allow_label_click: true
     within(".crest-editor__colors", text: /Colour 1/i) { choose "Violet", allow_label_click: true }
     choose "Eagle", allow_label_click: true
-    assert_selector "svg[role=img][aria-label='Crest: round, chevron, violet and gold, eagle']"
+    assert_selector "svg[role=img][aria-label='Crest: round, chevron, violet and gold, eagle, white']"
     assert_selector "#crest-editor-color-1", text: /Colour 1 · Violet/i
     assert_equal "shield", @squad.reload.crest_shape
 
     execute_script("Turbo.visit('#{squad_path(locale: :en, token: @squad.token)}')")
     within("#confirm-dialog", text: "Leave without saving the crest?") { click_on "Cancel" }
     assert_current_path squad_crest_path(locale: :en, token: @squad.token)
-    assert_selector "svg[role=img][aria-label='Crest: round, chevron, violet and gold, eagle']"
+    assert_selector "svg[role=img][aria-label='Crest: round, chevron, violet and gold, eagle, white']"
 
     click_on "Save"
     assert_current_path squad_settings_path(locale: :en, token: @squad.token)

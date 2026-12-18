@@ -5,6 +5,52 @@
   gap: var(--space-7);
 }
 
+.squad__crest-wrap {
+  position: relative;
+  flex: none;
+  line-height: 0;
+}
+
+.squad__crest-edit,
+.squad__name-edit {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--color-panel-raised);
+  box-shadow: var(--pixel-outline-3);
+  color: var(--color-accent);
+}
+
+.squad__crest-edit {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+}
+
+.squad__name-edit {
+  display: inline-grid;
+  margin-left: var(--space-4);
+  vertical-align: middle;
+}
+
+.squad__crest-edit:hover,
+.squad__name-edit:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.squad__crest-edit:focus-visible,
+.squad__name-edit:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.squad__crest-pencil {
+  width: 16px;
+  height: 16px;
+}
+
 .squad__identity {
   display: flex;
   flex: 1;
@@ -134,15 +180,6 @@
   color: var(--color-text-bright);
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-.squad__setting--field > .squad__value {
-  flex: 1;
-  text-align: left;
-}
-
-.squad__rename {
-  align-items: flex-start;
 }
 
 .squad-invite__avatar {

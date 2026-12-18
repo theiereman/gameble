@@ -6379,6 +6379,7 @@ en:
     crest:
       color_1: Colour 1
       color_2: Colour 2
+      icon_color: Icon colour
       colors: Colours
       failed: The crest was not saved. Try again.
       heading: Crest of %{name}
@@ -6404,6 +6405,7 @@ en:
         orange: Orange
         sky: Sky blue
         violet: Violet
+        white: White
       pattern: Pattern
       patterns:
         checks: Checks
@@ -6413,7 +6415,7 @@ en:
         plain: Plain
         stripes: Stripes
       preview: Preview
-      preview_label: "Crest: %{shape}, %{pattern}, %{color_1} and %{color_2}, %{icon}"
+      preview_label: "Crest: %{shape}, %{pattern}, %{color_1} and %{color_2}, %{icon}, %{icon_color}"
       save: Save
       saved: Crest saved.
       shape: Shape
@@ -6521,11 +6523,10 @@ en:
       saved: Squad name saved.
       throttled: Too many attempts. Try again in a minute.
     settings:
-      crest: Crest
       edit_crest: Edit the crest
+      edit_name: Rename the squad
       leader: Squad leader
       leave: Leave the squad
-      name: Squad name
       visibility: Visibility
     tabs:
       label: Squad sections

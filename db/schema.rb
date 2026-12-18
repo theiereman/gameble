@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1673,6 +1673,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.datetime "dissolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "crest_icon_color", limit: 20, default: "white", null: false
     t.index ["leader_id"], name: "index_game_squads_on_leader_id"
     t.index ["name_key"], name: "index_game_squads_on_live_name_key", unique: true, where: "(dissolved_at IS NULL)"
     t.index ["token"], name: "index_game_squads_on_token", unique: true

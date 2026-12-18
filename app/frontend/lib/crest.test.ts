@@ -13,7 +13,14 @@ import {
   type CrestNames,
 } from "./crest"
 
-const saved: Choice = { shape: "shield", pattern: "plain", color_1: "deep", color_2: "gold", icon: "star" }
+const saved: Choice = {
+  shape: "shield",
+  pattern: "plain",
+  color_1: "deep",
+  color_2: "gold",
+  icon: "star",
+  icon_color: "white",
+}
 
 const names: CrestNames = {
   shape: { shield: "Écu", round: "Rond", banner: "Bannière" },
@@ -21,6 +28,7 @@ const names: CrestNames = {
   color_1: { deep: "Bleu profond", violet: "Violet", gold: "Or" },
   color_2: { deep: "Bleu profond", violet: "Violet", gold: "Or" },
   icon: { star: "Étoile", fleur: "Fleur de lys" },
+  icon_color: { white: "Blanc", gold: "Or" },
 }
 
 describe("the crest editor's state", () => {
@@ -52,12 +60,19 @@ describe("the crest editor's state", () => {
 })
 
 describe("what the crest editor shows", () => {
-  const choice: Choice = { shape: "banner", pattern: "stripes", color_1: "violet", color_2: "gold", icon: "fleur" }
+  const choice: Choice = {
+    shape: "banner",
+    pattern: "stripes",
+    color_1: "violet",
+    color_2: "gold",
+    icon: "fleur",
+    icon_color: "white",
+  }
 
   it("names the preview by a sentence of the choices", () => {
-    expect(previewLabel("Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}", names, choice)).toBe(
-      "Blason : bannière, rayures, violet et or, fleur de lys",
-    )
+    expect(
+      previewLabel("Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}, %{icon_color}", names, choice),
+    ).toBe("Blason : bannière, rayures, violet et or, fleur de lys, blanc")
   })
 
   it("names each choice for its heading", () => {

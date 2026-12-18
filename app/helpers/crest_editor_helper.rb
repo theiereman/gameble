@@ -1,5 +1,5 @@
 module CrestEditorHelper
-  CREST_NAME_GROUPS = { shape: "shapes", pattern: "patterns", color_1: "palette", color_2: "palette", icon: "icons" }.freeze
+  CREST_NAME_GROUPS = { shape: "shapes", pattern: "patterns", color_1: "palette", color_2: "palette", icon: "icons", icon_color: "palette" }.freeze
   CREST_ICON_VIEW_BOX = "8 10 16 16".freeze
 
   def crest_choice_name(field, key) = t("squads.crest.#{CREST_NAME_GROUPS.fetch(field)}.#{key}")
@@ -13,7 +13,7 @@ module CrestEditorHelper
 
   def crest_preview_layers
     { shape: crest_layer_data("layer swatch", layer: "shape", field: "color_1"), pattern: crest_layer_data("layer swatch", layer: "pattern", field: "color_2"),
-      icon: crest_layer_data("layer", layer: "icon") }
+      icon: crest_layer_data("layer swatch", layer: "icon", field: "icon_color") }
   end
 
   def crest_layer_data(targets, **data) = { crest_editor_target: targets, **data }

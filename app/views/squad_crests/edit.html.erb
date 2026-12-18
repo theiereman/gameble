@@ -28,7 +28,7 @@
       <% end %>
       <%= render "squad_crests/colors", choice: @choice %>
       <%= render "squad_crests/picker", field: :icon, keys: choices[:icon], choice: @choice, heading: t("squads.crest.icon") do |key| %>
-        <%= crest_drawing(crest_layer(CrestComponent.icon_file(key), "icon"), icon: true) %>
+        <%= crest_drawing(crest_layer(CrestComponent.icon_file(key), "white"), icon: true) %>
       <% end %>
     </div>
     <div class="crest-editor__save">

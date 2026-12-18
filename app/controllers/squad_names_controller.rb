@@ -11,11 +11,11 @@ class SquadNamesController < ApplicationController
     authorize squad, :rename?, policy_class: SquadPolicy
     result = Game::Squads::RenameSquad.new.call(player: current_player, name: params[:name].to_s)
     if result.success?
-      redirect_to squad_settings_path(token: squad.token), notice: t("squads.rename.saved"), status: :see_other
+      redirect_to squad_path(token: squad.token), notice: t("squads.rename.saved"), status: :see_other
     elsif (refusal = squad_name_refusal(result.failure, params[:name]))
       render_refused_name(squad, refusal)
     else
-      redirect_to squad_settings_path(token: squad.token), alert: Game::Squads::RenameSquad.failure_message(result.failure), status: :see_other
+      redirect_to squad_path(token: squad.token), alert: Game::Squads::RenameSquad.failure_message(result.failure), status: :see_other
     end
   end
 

@@ -3,15 +3,6 @@
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :settings, member_count: @member_count, member: true } do %>
   <dl class="squad__settings">
     <% if leader %>
-      <div class="squad__setting squad__setting--field">
-        <dt class="visually-hidden"><%= t("squads.settings.name") %></dt>
-        <dd class="squad__value">
-          <%= form_with url: squad_rename_path(token: @squad.token), method: :patch, class: "squad-form squad__rename", data: { turbo: false } do %>
-            <%= render "squads/name_field", id: "squad-rename", name: @name_value || @squad.name, error: @name_error %>
-            <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit) do %><%= t("squads.rename.save") %><% end %>
-          <% end %>
-        </dd>
-      </div>
       <div class="squad__setting">
         <dt id="squad-visibility-label" class="squad__label kicker"><%= t("squads.settings.visibility") %></dt>
         <dd class="squad__value">
@@ -25,17 +16,7 @@
           <% end %>
         </dd>
       </div>
-      <div class="squad__setting">
-        <dt class="squad__label kicker"><%= t("squads.settings.crest") %></dt>
-        <dd class="squad__value">
-          <%= render ButtonComponent.new(variant: :link, href: squad_crest_path(token: @squad.token)) do %><%= t("squads.settings.edit_crest") %><% end %>
-        </dd>
-      </div>
     <% else %>
-      <div class="squad__setting">
-        <dt class="squad__label kicker"><%= t("squads.settings.name") %></dt>
-        <dd class="squad__value"><%= squad_name(@squad) %></dd>
-      </div>
       <div class="squad__setting">
         <dt class="squad__label kicker"><%= t("squads.settings.visibility") %></dt>
         <dd class="squad__value"><%= t("squads.visibility.#{@squad.visibility}") %></dd>

@@ -37,7 +37,7 @@ class CrestComponent < ViewComponent::Base
       file || @layer_data ? layer(:pattern, file, @squad.crest_color_2) : nil
     end
 
-    def icon = layer(:icon, self.class.icon_file(@squad.crest_icon), "icon", transform: self.class.icon_raise(@squad.crest_shape))
+    def icon = layer(:icon, self.class.icon_file(@squad.crest_icon), @squad.crest_icon_color, transform: self.class.icon_raise(@squad.crest_shape))
 
     def layer(kind, file, swatch, **options)
       tag.g(self.class.piece(file), class: "crest-swatch--#{swatch}", data: @layer_data&.fetch(kind), **options)

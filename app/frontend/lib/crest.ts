@@ -1,6 +1,6 @@
 import { t } from "./i18n"
 
-export const CREST_FIELDS = ["shape", "pattern", "color_1", "color_2", "icon"] as const
+export const CREST_FIELDS = ["shape", "pattern", "color_1", "color_2", "icon", "icon_color"] as const
 
 export type CrestField = (typeof CREST_FIELDS)[number]
 
@@ -14,7 +14,7 @@ export type CrestLayer = (typeof CREST_LAYERS)[number]
 
 export type CrestState = { readonly saved: Choice; readonly current: Choice }
 
-export const NO_CHOICE: Choice = { shape: "", pattern: "", color_1: "", color_2: "", icon: "" }
+export const NO_CHOICE: Choice = { shape: "", pattern: "", color_1: "", color_2: "", icon: "", icon_color: "" }
 
 export function isCrestField(value: string | undefined): value is CrestField {
   return (CREST_FIELDS as readonly string[]).includes(value ?? "")

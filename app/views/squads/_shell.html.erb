@@ -5,9 +5,24 @@
 <section class="squad page page--regular" aria-labelledby="squad-heading">
   <h1 id="squad-heading" class="visually-hidden"><%= t("squads.title") %></h1>
   <%= render PanelComponent.new(tag: :header, class: "squad__head") do %>
-    <%= render CrestComponent.new(squad:, size: 96) %>
+    <% if current_player && SquadPolicy.new(current_player, squad).crest? %>
+      <span class="squad__crest-wrap">
+        <%= render CrestComponent.new(squad:, size: 96) %>
+        <%= link_to squad_crest_path(token: squad.token), class: "squad__crest-edit", aria: { label: t("squads.settings.edit_crest") } do %>
+          <%= pixel_icon("pencil", class: "squad__crest-pencil") %>
+        <% end %>
+      </span>
+    <% else %>
+      <%= render CrestComponent.new(squad:, size: 96) %>
+    <% end %>
     <div class="squad__identity">
-      <h2 class="squad__name"><%= squad_name(squad) %></h2>
+      <h2 class="squad__name"><%= squad_name(squad) %>
+        <% if current_player && SquadPolicy.new(current_player, squad).rename? %>
+          <%= tag.button type: :button, class: "squad__name-edit", **dialog_opener_attributes(squad_dialog_id("rename"), label: t("squads.settings.edit_name")) do %>
+            <%= pixel_icon("pencil", class: "squad__crest-pencil") %>
+          <% end %>
+        <% end %>
+      </h2>
       <p class="squad__facts">
         <span class="squad__visibility"><%= t("squads.visibility.#{squad.visibility}") %></span>
         <span><%= squad_members_count(member_count) %></span>
@@ -32,6 +47,9 @@
         <% end %>
       </div>
     <% end %>
+  <% end %>
+  <% if current_player && SquadPolicy.new(current_player, squad).rename? %>
+    <%= render "squads/rename_dialog", squad:, name: @name_value || squad.name, error: @name_error %>
   <% end %>
   <% if (notice = squad_name_notice(squad)) %>
     <div class="squad__name-notice" role="status">

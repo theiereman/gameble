@@ -54,7 +54,7 @@ describe("the crest editor", () => {
     expect(paths(patternOption("stripes", "pattern"))).toEqual(templatePaths("pattern", "round-stripes"))
     expect(previewLayer("icon").hasAttribute("transform")).toBe(false)
     expect(heading("shape")).toBe("Rond")
-    expect(preview().getAttribute("aria-label")).toBe("Blason : rond, uni, bleu profond et or, étoile")
+    expect(preview().getAttribute("aria-label")).toBe("Blason : rond, uni, bleu profond et or, étoile, blanc")
   })
 
   it("draws a chosen pattern on the preview and empties it again for a plain one", async () => {
@@ -74,14 +74,17 @@ describe("the crest editor", () => {
 
     pick("color_1", "violet")
     pick("color_2", "lime")
+    pick("icon_color", "gold")
 
     expect(previewLayer("shape").getAttribute("class")).toBe("crest-swatch--violet")
     expect(previewLayer("pattern").getAttribute("class")).toBe("crest-swatch--lime")
+    expect(previewLayer("icon").getAttribute("class")).toBe("crest-swatch--gold")
     const firsts = document.querySelectorAll('[data-crest-editor-target~="swatch"][data-field="color_1"]')
     expect(firsts.length).toBeGreaterThan(6)
     firsts.forEach((layer) => expect(layer.getAttribute("class")).toBe("crest-swatch--violet"))
     expect(heading("color_1")).toBe("Violet")
     expect(heading("color_2")).toBe("Lime")
+    expect(heading("icon_color")).toBe("Or")
   })
 
   it("draws the chosen icon", async () => {
