@@ -735,6 +735,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a squad member's profile shows their squad in a panel of its own, with a join for a signed-in viewer in no squad" do
     squad = Game::Squads::CreateSquad.new.call(player: @owner, name: "Night Watch").value!
+    squad.update_columns(name_review: "clear")
 
     get brother_path(locale: :en, token: @owner.token)
     assert_select "section.profile-squad[aria-labelledby=profile-squad-heading]" do

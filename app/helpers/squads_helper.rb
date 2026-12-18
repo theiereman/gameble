@@ -4,7 +4,7 @@ module SquadsHelper
   def squad_name(squad) = Game::Squads::DisplayName.for(squad, current_player)
 
   def squad_name_notice(squad)
-    return unless current_player&.id == squad.leader_id && Game::Squads::DisplayName.hidden?(squad)
+    return unless current_player&.id == squad.leader_id && Game::Squads::DisplayName.refused?(squad)
 
     squad.name_review == "confirmed" ? t("squads.name_notice.refused") : t("squads.name_notice.hidden")
   end

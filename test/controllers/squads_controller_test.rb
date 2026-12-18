@@ -151,6 +151,25 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("errors.game.squad_dissolved", locale: :fr), flash[:alert]
   end
 
+  test "a private squad shows its head alone to a player without a seat or an invitation, its members and record to a member" do
+    squad = @world.private_squad
+    sign_in(@free)
+
+    get squad_path(locale: :fr, token: squad.token)
+    assert_response :success
+    assert_select ".squad__head .squad__name", "Cercle Secret"
+    assert_select ".squad__tabs", 0
+    assert_select ".squad__frame", 0
+    assert_select ".squad__heading, .squad__roster", 0
+
+    get squad_record_path(locale: :fr, token: squad.token)
+    assert_redirected_to squad_path(locale: :fr, token: squad.token)
+
+    sign_in(@world.private_members.first)
+    get squad_path(locale: :fr, token: squad.token)
+    assert_select ".squad__tabs"
+  end
+
   test "a private squad cannot be joined from the page" do
     sign_in(@free)
 

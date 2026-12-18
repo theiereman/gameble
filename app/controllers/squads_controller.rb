@@ -26,6 +26,8 @@ class SquadsController < ApplicationController
 
   def show
     authorize :squad, :show?
+    return if @header_only
+
     @members = Game::Squads::MembersOf.call(@squad)
     @connected = Game::Connections.among(current_player, @members.map { it.player.id })
     return unless @viewer_member
@@ -39,6 +41,8 @@ class SquadsController < ApplicationController
 
   def record
     authorize :squad, :show?
+    return redirect_to squad_path(token: @squad.token), status: :see_other if @header_only
+
     @wars = Game::Squads::WarRecord.for(@squad)
   end
 
@@ -55,6 +59,7 @@ class SquadsController < ApplicationController
         @viewer_member = Game::SquadMembership.member?(current_player, @squad)
         @war = Game::Squads::CurrentWar.for(@squad) if @viewer_member
         @invitation = Game::Squads::PendingInvitation.for(@squad, current_player) unless @viewer_member
+        @header_only = !@squad.public? && !@viewer_member && @invitation.nil?
         return
       end
 

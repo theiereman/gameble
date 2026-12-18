@@ -410,6 +410,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a friend's row carries their squad's crest and name, and the friends' squads panel offers to join it" do
     sam = befriend_sam
     squad = Game::Squads::CreateSquad.new.call(player: sam, name: "Night Watch").value!
+    squad.update_columns(name_review: "clear")
     sign_in(@player)
 
     get friends_path(locale: :en)

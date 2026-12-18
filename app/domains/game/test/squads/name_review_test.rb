@@ -62,11 +62,20 @@ class Game::Squads::NameReviewTest < ActiveSupport::TestCase
     assert_equal [ @leader.id ], notices.pluck(:player_id)
   end
 
-  test "a failed check leaves the name visible as unchecked and tells nobody" do
+  test "a failed check leaves the name hidden from others as unchecked and tells nobody" do
     @squad.update_columns(name_review: "pending")
     assert_equal "unchecked", record(nil).value!.name_review
-    assert_equal @squad.name, shown_to(@world.public_members.second)
+    assert_equal I18n.t("squads.hidden_name", serial: @squad.serial), shown_to(@world.public_members.second)
+    assert_equal @squad.name, shown_to(@leader)
     assert_empty notices
+  end
+
+  test "a name waiting for its check is hidden from others, shown to its leader without a refusal notice" do
+    @squad.update_columns(name_review: "pending")
+
+    assert_equal I18n.t("squads.hidden_name", serial: @squad.serial), shown_to(@world.public_members.second)
+    assert_equal @squad.name, shown_to(@leader)
+    assert_not Game::Squads::DisplayName.refused?(@squad)
   end
 
   test "a verdict for an old name, or for a name staff decided, is ignored" do

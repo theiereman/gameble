@@ -7,7 +7,8 @@ module Game
     RENAMES_PER_DAY = 3
     NAME_REVIEW_TIMEOUT = 15.minutes
     NAME_RETRIES_PER_RUN = 20
-    HIDDEN_NAME_REVIEWS = %w[flagged confirmed].freeze
+    REFUSED_NAME_REVIEWS = %w[flagged confirmed].freeze
+    HIDDEN_NAME_REVIEWS = (REFUSED_NAME_REVIEWS + %w[pending unchecked]).freeze
     VISIBILITIES = %w[public private].freeze
     PAIRING_WINDOW = 24.hours
     SETTLEMENT_GRACE = 5.minutes

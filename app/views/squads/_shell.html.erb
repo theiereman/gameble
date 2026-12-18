@@ -1,4 +1,4 @@
-<%# locals: (squad:, tab:, member_count:, member: false) %>
+<%# locals: (squad:, tab:, member_count:, member: false, header_only: false) %>
 <% content_for :back_button, true %>
 <% content_for :title, t("squads.title") %>
 <% content_for :screen_title, t("squads.title") %>
@@ -65,15 +65,17 @@
     </p>
     <%= render "reports/squad_dialog", squad: %>
   <% end %>
-  <%= turbo_frame_tag "squad-body", class: "squad__frame", target: "_top" do %>
-    <nav class="tabs squad__tabs" aria-label="<%= t("squads.tabs.label") %>">
-      <% tabs = { members: [ t("squads.tabs.members"), squad_path(token: squad.token) ], record: [ t("squads.tabs.record"), squad_record_path(token: squad.token) ] } %>
-      <% tabs[:settings] = [ t("squads.tabs.settings"), squad_settings_path(token: squad.token) ] if member %>
-      <% tabs.each do |key, (label, path)| %>
-        <%= link_to label, path, class: class_names("tabs__tab", "tabs__tab--current": key == tab), aria: { current: ("page" if key == tab) },
-              data: { turbo_frame: "squad-body", turbo_action: "advance" } %>
-      <% end %>
-    </nav>
-    <div class="tabs__panel"><%= yield %></div>
+  <% unless header_only %>
+    <%= turbo_frame_tag "squad-body", class: "squad__frame", target: "_top" do %>
+      <nav class="tabs squad__tabs" aria-label="<%= t("squads.tabs.label") %>">
+        <% tabs = { members: [ t("squads.tabs.members"), squad_path(token: squad.token) ], record: [ t("squads.tabs.record"), squad_record_path(token: squad.token) ] } %>
+        <% tabs[:settings] = [ t("squads.tabs.settings"), squad_settings_path(token: squad.token) ] if member %>
+        <% tabs.each do |key, (label, path)| %>
+          <%= link_to label, path, class: class_names("tabs__tab", "tabs__tab--current": key == tab), aria: { current: ("page" if key == tab) },
+                data: { turbo_frame: "squad-body", turbo_action: "advance" } %>
+        <% end %>
+      </nav>
+      <div class="tabs__panel"><%= yield %></div>
+    <% end %>
   <% end %>
 </section>

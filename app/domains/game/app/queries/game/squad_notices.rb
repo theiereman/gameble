@@ -27,7 +27,7 @@ module Game
         result_line(notice, player:, now:)
       when "name_hidden"
         squad = squads[notice.subject_token]
-        build(notice, squad, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.hidden?(squad) && !squad.dissolved?
+        build(notice, squad, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.refused?(squad) && !squad.dissolved?
       end
     end
     private_class_method :line
