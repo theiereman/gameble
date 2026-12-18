@@ -5,7 +5,6 @@ name: Pull request preview
 # the pull request removes it.
 # It skips CI and the release-tag requirement, like the by-hand branch deploy, and sends no Discord message.
 # A pull request from a fork gets no preview: the staging secrets stay out of its reach.
-# At most MAX_PREVIEWS run at once; a pull request over the limit fails its first step until another closes.
 on:
   pull_request:
     types: [opened, labeled, unlabeled, synchronize, reopened, closed]
@@ -17,8 +16,6 @@ concurrency:
 env:
   PREVIEW_NUMBER: ${{ github.event.pull_request.number }}
   PREVIEW_DOMAIN: ${{ vars.PREVIEW_DOMAIN || 'gameble.net' }}
-  # Staging's LXC holds the previews in the memory it leaves free.
-  MAX_PREVIEWS: ${{ vars.MAX_PREVIEWS || 3 }}
 
 jobs:
   deploy:
@@ -70,17 +67,6 @@ jobs:
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cloudflared" "$CLOUDFLARED_URL"
           echo "$CLOUDFLARED_SHA256  $RUNNER_TEMP/cloudflared" | sha256sum --check --strict
           sudo install -m 755 "$RUNNER_TEMP/cloudflared" /usr/local/bin/cloudflared
-
-      - name: Hold the previews to the limit
-        run: |
-          running=$(ssh -o ProxyCommand="cloudflared access ssh --hostname %h" -o BatchMode=yes \
-            root@ssh-staging.gameble.net "docker ps --format '{{.Names}}'" | sed -n 's/^gameble-pr-\([0-9]*\)-web-.*/\1/p' | sort -u)
-          if echo "$running" | grep -qx "$PREVIEW_NUMBER"; then exit 0; fi
-          count=$(echo "$running" | grep -c . || true)
-          if [ "$count" -ge "$MAX_PREVIEWS" ]; then
-            echo "$count previews already run (pull requests $(echo $running)), and staging's LXC holds $MAX_PREVIEWS: close one, or raise the MAX_PREVIEWS variable"
-            exit 1
-          fi
 
       - name: Write the secret files read by .kamal/secrets.preview
         env:
