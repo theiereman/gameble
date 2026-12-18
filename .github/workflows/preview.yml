@@ -1,12 +1,13 @@
 name: Pull request preview
 
-# A pull request labelled `preview` runs at https://pr-<number>.<PREVIEW_DOMAIN> on the staging LXC, with a copy of
-# staging's database, redeployed at each push. Removing the label or closing the pull request removes it.
+# Every pull request runs at https://pr-<number>.<PREVIEW_DOMAIN> on the staging LXC, with a trimmed copy of
+# staging's database, redeployed at each push whether or not its tests pass. Closing the pull request removes it.
 # It skips CI and the release-tag requirement, like the by-hand branch deploy, and sends no Discord message.
-# A pull request from a fork gets no preview: the staging secrets stay out of its reach.
+# A pull request from a fork or from Dependabot gets no preview: the staging secrets stay out of their reach.
+# At most MAX_PREVIEWS run at once; a pull request over the limit fails its first step until another closes.
 on:
   pull_request:
-    types: [labeled, unlabeled, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
@@ -16,33 +17,24 @@ env:
   PREVIEW_NUMBER: ${{ github.event.pull_request.number }}
   PREVIEW_DOMAIN: ${{ vars.PREVIEW_DOMAIN || 'gameble.net' }}
   # Staging's LXC holds the previews in the memory it leaves free.
-  MAX_PREVIEWS: 3
+  MAX_PREVIEWS: ${{ vars.MAX_PREVIEWS || 3 }}
 
 jobs:
   deploy:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.state == 'open'
-      && contains(github.event.pull_request.labels.*.name, 'preview')
-      && github.event.action != 'unlabeled' && github.event.action != 'closed'
-      && (github.event.action != 'labeled' || github.event.label.name == 'preview')
+      && github.actor != 'dependabot[bot]'
+      && github.event.action != 'closed'
     runs-on: ubuntu-latest
     environment: staging
+    env:
+      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
+      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
     permissions:
       contents: read
       packages: write
       pull-requests: write
     steps:
-      - name: Count the open previews
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label preview --state open --json number --jq length)
-          if [ "$open" -gt "$MAX_PREVIEWS" ]; then
-            echo "$open pull requests carry the preview label, and staging's LXC holds $MAX_PREVIEWS: remove the label from one"
-            exit 1
-          fi
-
       - name: Checkout the pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,6 +67,17 @@ jobs:
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cloudflared" "$CLOUDFLARED_URL"
           echo "$CLOUDFLARED_SHA256  $RUNNER_TEMP/cloudflared" | sha256sum --check --strict
           sudo install -m 755 "$RUNNER_TEMP/cloudflared" /usr/local/bin/cloudflared
+
+      - name: Hold the previews to the limit
+        run: |
+          running=$(ssh -o ProxyCommand="cloudflared access ssh --hostname %h" -o BatchMode=yes \
+            root@ssh-staging.gameble.net "docker ps --format '{{.Names}}'" | sed -n 's/^gameble-pr-\([0-9]*\)-web-.*/\1/p' | sort -u)
+          if echo "$running" | grep -qx "$PREVIEW_NUMBER"; then exit 0; fi
+          count=$(echo "$running" | grep -c . || true)
+          if [ "$count" -ge "$MAX_PREVIEWS" ]; then
+            echo "$count previews already run (pull requests $(echo $running)), and staging's LXC holds $MAX_PREVIEWS: close one, or raise the MAX_PREVIEWS variable"
+            exit 1
+          fi
 
       - name: Write the secret files read by .kamal/secrets.preview
         env:
@@ -109,21 +112,19 @@ jobs:
           printf '%s' "$FCM_SERVICE_ACCOUNT" > config/fcm_service_account.key
           printf '%s' "$REGISTRY_PASSWORD" > config/registry_password.key
 
-      - name: Copy staging's database, once
+      - name: Clone the preview's database, once
         run: script/preview/database create "$PREVIEW_NUMBER"
 
       - name: Deploy
-        env:
-          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
-          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
         run: bin/kamal deploy -d preview --skip-hooks
 
       - name: Link the preview from the pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           gh pr comment "$PREVIEW_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
-            --body "Preview: https://pr-$PREVIEW_NUMBER.$PREVIEW_DOMAIN (commit ${GITHUB_SHA::7}, a copy of staging's data; sign in with the Clerk development instance)"
+            --body "Preview: https://pr-$PREVIEW_NUMBER.$PREVIEW_DOMAIN (commit ${HEAD_SHA::7}, trimmed copy of staging's data; sign in with the Clerk development instance)"
 
       - name: Drop the replaced build caches
         continue-on-error: true
@@ -136,10 +137,13 @@ jobs:
   remove:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && (github.event.action == 'closed'
-          || (github.event.action == 'unlabeled' && github.event.label.name == 'preview'))
+      && github.actor != 'dependabot[bot]'
+      && github.event.action == 'closed'
     runs-on: ubuntu-latest
     environment: staging
+    env:
+      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
+      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
     permissions:
       contents: read
       pull-requests: write
@@ -207,9 +211,6 @@ jobs:
           printf '%s' "$REGISTRY_PASSWORD" > config/registry_password.key
 
       - name: Remove the container and its images
-        env:
-          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
-          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
         run: bin/kamal app remove -d preview --skip-hooks
 
       - name: Remove the storage volume
