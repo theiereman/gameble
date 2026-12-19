@@ -1,0 +1,80 @@
+/* ---- A tall screen has room for bigger type, a bigger energy gem and the names centred beside the bar. ---- */
+
+@media (min-height: 541px) and (min-width: 1000px) {
+  .arena {
+    --arena-gem: 72px;
+    --arena-lane-side: 170px;
+    --arena-side: 196px;
+
+    font-size: 16px;
+  }
+
+  .arena-mid__name {
+    width: clamp(96px, 9vw, 150px);
+    font-size: 1.9rem;
+    text-align: center;
+  }
+
+  .arena-bar {
+    height: 42px;
+  }
+
+  .arena-bar__lead {
+    font-size: 1.9rem;
+  }
+
+  .arena-energy__most {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+
+  .arena-card {
+    font-size: 14px;
+  }
+
+  .arena-card__family {
+    width: 20px;
+    height: 20px;
+  }
+
+  .arena-card__family .arena-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .arena-card__power {
+    font-size: 12px;
+  }
+
+  .arena-card__cost {
+    width: 32px;
+    height: 34px;
+    font-size: 1.4rem;
+  }
+
+  .arena-card__stats {
+    font-size: 28px;
+  }
+
+  .arena-chip {
+    min-height: 40px;
+    font-size: 17px;
+  }
+
+  .arena-chip .arena-icon {
+    font-size: 19px;
+  }
+
+  .arena-player__name {
+    font-size: 1.8rem;
+  }
+
+  .arena-dock__turn-number,
+  .arena-dock__waiting {
+    font-size: 1.5rem;
+  }
+
+  .arena-mark {
+    font-size: 2.2rem;
+  }
+}
