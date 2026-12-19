@@ -359,6 +359,19 @@ body:has(.arena) .announcement {
     grid-template-columns: 120px minmax(0, 1fr) 150px;
   }
 
+  .arena-dock__turn {
+    gap: 0;
+  }
+
+  .arena-dock__turn-number {
+    font-size: 0.95rem;
+  }
+
+  .arena-dock__turn .arena-dock__end {
+    min-height: 0;
+    padding-block: 6px;
+  }
+
   .arena-mat {
     padding-right: 4px;
     padding-left: 4px;

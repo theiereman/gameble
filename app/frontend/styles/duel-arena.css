@@ -76,6 +76,7 @@ html[data-motion="reduced"] .arena {
 .arena-side {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 6px;
   min-height: 0;
   overflow: hidden;
@@ -393,8 +394,15 @@ html[data-motion="reduced"] .arena {
   height: var(--arena-dock);
 }
 
-.arena-dock__menu-button {
-  width: 100%;
+.arena-dock__menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.arena-dock__menu-button,
+.arena-dock__turn .arena-dock__end {
+  width: auto;
+  margin: 3px;
 }
 
 .arena-dock__turn {
