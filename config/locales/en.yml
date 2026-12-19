@@ -3094,6 +3094,7 @@ en:
         label: Brotherhood views
         inventory: Inventory
         chart: Org chart
+        squads: Squads
       count:
         of: "/ %{total} cards discovered by the Brotherhood"
         spoken:
@@ -3166,6 +3167,20 @@ en:
         behind: "%{gap} ahead of the runner-up"
         tied_ahead: tied with the leader
         tied_behind: tied with the runner-up
+    squads:
+      title: Squad leaderboard
+      directory: Squad directory
+      empty: No squad yet.
+      rank: "Rank %{rank}"
+      own: Your squad
+      invitation_only: Invitation only
+      columns:
+        rank: "#"
+        squad: Squad
+        members: Members
+        wars: Wars
+        wins: Wins
+        action: Action
     week:
       title: "The Brotherhood this week – week %{week}"
       figures:

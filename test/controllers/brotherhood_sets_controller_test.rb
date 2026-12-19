@@ -126,7 +126,7 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "0/16", count
     assert_select ".brotherhood-set__grid .card--not-owned", 16
     assert_select "form.filters input[type=hidden][name=seasons][value=current]"
-    assert_select "a.filters__clear[href='/en/inventory/theme/horror?seasons=current'][data-clears-filters=all]"
+    assert_select "a.filters__clear[href='/en/brotherhood/theme/horror?seasons=current'][data-clears-filters=all]"
     assert_includes css_select(".brotherhood-set__grid > li > a.card-link").first["href"], "seasons=current"
   end
 
@@ -137,12 +137,12 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
     get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory")
 
     assert_response :success
-    assert_select ".top-bar__phone-back[href='/en/inventory/theme/horror']", /The Brotherhood/
+    assert_select ".top-bar__phone-back[href='/en/brotherhood/theme/horror']", /The Brotherhood/
     assert_select "a[href*='from=inventory'][href*='set_key=horror']"
 
     get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory",
       seasons: "current")
-    assert_select ".top-bar__phone-back[href='/en/inventory/theme/horror?seasons=current']"
+    assert_select ".top-bar__phone-back[href='/en/brotherhood/theme/horror?seasons=current']"
   end
 
   test "an unknown set is not found" do

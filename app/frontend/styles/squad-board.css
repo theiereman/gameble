@@ -1,0 +1,209 @@
+/* The Brotherhood's squad leaderboard: the three first squads on a podium, the others in a table. */
+.squad-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.squad-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.squad-board__heading {
+  margin: 0;
+}
+
+.squad-board__count {
+  color: var(--color-text-max);
+}
+
+.squad-board__line {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.squad-board__podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squad-board__step {
+  --step-edge: var(--color-tier-bronze);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  background: var(--color-panel-raised);
+  box-shadow: inset 0 calc(2 * var(--space-unit)) 0 0 var(--step-edge);
+  text-align: center;
+}
+
+.squad-board__step--1 {
+  --step-edge: var(--color-gold);
+
+  order: 2;
+  padding-top: var(--space-8);
+}
+
+.squad-board__step--2 {
+  --step-edge: var(--color-tier-silver);
+
+  order: 1;
+}
+
+.squad-board__step--3 {
+  order: 3;
+}
+
+.squad-board__step .squad-board__rank {
+  color: var(--step-edge);
+}
+
+.squad-board__step .squad-board__name {
+  font: var(--font-card-title-l);
+}
+
+.squad-board__rank {
+  color: var(--color-muted);
+  font: var(--font-number);
+  letter-spacing: var(--tracking-number);
+}
+
+.squad-board__name {
+  min-width: 0;
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}
+
+.squad-board__facts,
+.squad-board__tag {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.squad-board__tag {
+  text-transform: uppercase;
+}
+
+.squad-board__tag--own {
+  color: var(--color-accent);
+}
+
+.squad-board__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.squad-board__table th {
+  padding: var(--space-3) var(--space-4);
+  box-shadow: inset 0 calc(-1 * var(--space-unit)) 0 0 var(--color-line-soft);
+  color: var(--color-dim);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.squad-board__table td {
+  height: 60px;
+  padding: var(--space-3) var(--space-4);
+  box-shadow: inset 0 calc(-1 * var(--space-unit)) 0 0 var(--color-line-soft);
+  vertical-align: middle;
+}
+
+.squad-board__row:last-child td {
+  box-shadow: none;
+}
+
+.squad-board__row--own td {
+  background: var(--color-panel-raised);
+}
+
+.squad-board__table .squad-board__number {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.squad-board__figure {
+  color: var(--color-text-bright);
+  font: var(--font-number);
+  letter-spacing: var(--tracking-number);
+}
+
+.squad-board__wins {
+  color: var(--color-text-max);
+}
+
+.squad-board__max {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.squad-board__crest {
+  width: 1%;
+  line-height: 0;
+}
+
+.squad-board__who .squad-board__name {
+  display: block;
+}
+
+.squad-board__facts--compact {
+  display: none;
+}
+
+.squad-board__action {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .squad-board__podium {
+    gap: var(--space-2);
+  }
+
+  .squad-board__step {
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .squad-board__step .squad-board__name {
+    font: var(--font-label);
+  }
+
+  .squad-board__step .squad-board__facts {
+    display: none;
+  }
+
+  .squad-board__table thead,
+  .squad-board__table .squad-board__figure {
+    display: none;
+  }
+
+  .squad-board__table td {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .squad-board__facts--compact {
+    display: block;
+  }
+
+  .squad-board__action .squad-board__tag {
+    display: none;
+  }
+}

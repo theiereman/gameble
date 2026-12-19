@@ -14,6 +14,8 @@ module Game
 
       def self.of(squad, viewer) = rows(viewer, [ squad ]).first
 
+      def self.every(viewer) = rows(viewer, Squad.live.to_a)
+
       def self.of_friends(player)
         friends = open_friends(Connections.ids_for(player, kinds: %i[friend]))
         return [] if friends.empty?

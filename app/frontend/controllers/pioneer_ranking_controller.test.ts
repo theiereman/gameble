@@ -114,10 +114,10 @@ describe("the pioneer ranking after a period switch or a streamed page", () => {
   it("moves the address to a streamed page", async () => {
     const marker = document.createElement("span")
     marker.dataset.pioneerRankingTarget = "address"
-    marker.dataset.url = "/en/inventory/pioneers?page=2"
+    marker.dataset.url = "/en/brotherhood/pioneers?page=2"
     document.querySelector("[data-controller=pioneer-ranking]")!.append(marker)
     await Promise.resolve()
 
-    expect(history.replaceState).toHaveBeenCalledWith(history.state, "", "/en/inventory/pioneers?page=2")
+    expect(history.replaceState).toHaveBeenCalledWith(history.state, "", "/en/brotherhood/pioneers?page=2")
   })
 })

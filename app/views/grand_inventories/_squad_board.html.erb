@@ -1,0 +1,60 @@
+<%# locals: (rows:) %>
+<% podium, rest = rows.partition { it.rank <= Game::Squads::Leaderboard::PODIUM } %>
+<% private_line = current_player.present? && !Game::ProfileAccess.open_to_friends?(current_player) && rows.any?(&:joinable?) %>
+<section class="squad-board" aria-labelledby="squad-board-heading">
+  <div class="squad-board__head">
+    <h2 id="squad-board-heading" class="squad-board__heading kicker"><%= t("grand_inventories.squads.title") %> <span class="squad-board__count"><%= rows.size %></span></h2>
+    <% if current_player %>
+      <%= render ButtonComponent.new(variant: :link, size: :small, href: squads_path) do %><%= t("grand_inventories.squads.directory") %><% end %>
+    <% end %>
+  </div>
+  <% if private_line %>
+    <p id="squad-board-private-line" class="squad-board__line"><%= t("squads.join.private_profile") %> <%= link_to t("squads.directory.settings"), settings_path %></p>
+  <% end %>
+  <% if rows.empty? %>
+    <%= render EmptyStateComponent.new(line: t("grand_inventories.squads.empty")) %>
+  <% else %>
+    <ol class="squad-board__podium">
+      <% podium.each do |row| %>
+        <li class="<%= class_names("squad-board__step", "squad-board__step--#{row.rank}", "squad-board__step--own": row.own?) %>">
+          <span class="squad-board__rank" aria-hidden="true"><%= row.rank %></span>
+          <span class="visually-hidden"><%= t("grand_inventories.squads.rank", rank: row.rank) %></span>
+          <%= render CrestComponent.new(squad: row.squad, size: row.rank == 1 ? 96 : 48) %>
+          <%= render "grand_inventories/squad_name", row: %>
+          <span class="squad-board__facts"><%= squad_wins_count(row.wins) %> · <%= squad_members_count(row.members) %></span>
+          <%= render "grand_inventories/squad_action", row:, private_line: %>
+        </li>
+      <% end %>
+    </ol>
+    <% if rest.any? %>
+      <table class="squad-board__table">
+        <thead>
+          <tr>
+            <th scope="col" class="squad-board__number"><%= t("grand_inventories.squads.columns.rank") %></th>
+            <th scope="col" colspan="2"><%= t("grand_inventories.squads.columns.squad") %></th>
+            <th scope="col" class="squad-board__number squad-board__figure"><%= t("grand_inventories.squads.columns.members") %></th>
+            <th scope="col" class="squad-board__number squad-board__figure"><%= t("grand_inventories.squads.columns.wars") %></th>
+            <th scope="col" class="squad-board__number squad-board__figure"><%= t("grand_inventories.squads.columns.wins") %></th>
+            <th scope="col"><span class="visually-hidden"><%= t("grand_inventories.squads.columns.action") %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rest.each do |row| %>
+            <tr class="<%= class_names("squad-board__row", "squad-board__row--own": row.own?) %>">
+              <td class="squad-board__number squad-board__rank"><%= row.rank %></td>
+              <td class="squad-board__crest"><%= render CrestComponent.new(squad: row.squad, size: 32) %></td>
+              <td class="squad-board__who">
+                <%= render "grand_inventories/squad_name", row: %>
+                <span class="squad-board__facts squad-board__facts--compact"><%= row.members %>/<%= Game::SquadMembership::SEATS %> · <%= squad_wins_count(row.wins) %></span>
+              </td>
+              <td class="squad-board__number squad-board__figure"><%= row.members %><span class="squad-board__max">/<%= Game::SquadMembership::SEATS %></span></td>
+              <td class="squad-board__number squad-board__figure"><%= number_with_delimiter(row.wars) %></td>
+              <td class="squad-board__number squad-board__figure squad-board__wins"><%= number_with_delimiter(row.wins) %></td>
+              <td class="squad-board__action"><%= render "grand_inventories/squad_action", row:, private_line: %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+</section>

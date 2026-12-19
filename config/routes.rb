@@ -109,8 +109,12 @@ Rails.application.routes.draw do
     get "library/cards" => "library#cards", as: :library_cards
     get "library/sets" => "library#sets", as: :library_sets
     # The Brotherhood's collection, open without an account; seasons=current narrows it to the published season.
-    get "inventory" => "grand_inventories#show", as: :grand_inventory
-    get "inventory/sets" => "grand_inventories#sets", as: :grand_inventory_sets
+    get "brotherhood" => "grand_inventories#show", as: :grand_inventory
+    get "brotherhood/sets" => "grand_inventories#sets", as: :grand_inventory_sets
+    # The Brotherhood once lived under "inventory"; its old addresses lead to the same page, query kept.
+    get "inventory(/*rest)" => redirect(status: 301) { |params, request|
+      [ "/#{params[:locale]}/brotherhood", params[:rest] ].compact.join("/") + (request.query_string.present? ? "?#{request.query_string}" : "")
+    }
     # The sets a player gathers themselves, by token; the editor's games
     # arrive page by page in a frame, searched and filtered.
     get "library/custom-sets/games" => "custom_sets#games", as: :custom_set_games
@@ -146,11 +150,11 @@ Rails.application.routes.draw do
     post "slots/:capacity/:slot" => "slot_purchases#create", as: :slot_purchase, constraints: { capacity: /goals|custom-sets|decks|sales/, slot: /\d+/ }
     # One set's album, by kind and key, never by id.
     get "library/:kind/:key" => "library#set", as: :library_set, constraints: { kind: Catalog::SetKind::PATTERN }
-    get "inventory/:kind/:key" => "brotherhood_sets#show", as: :brotherhood_set, constraints: { kind: Catalog::SetKind::PATTERN }
+    get "brotherhood/:kind/:key" => "brotherhood_sets#show", as: :brotherhood_set, constraints: { kind: Catalog::SetKind::PATTERN }
     # The collection's watermark: the page posts the latest gain it showed
     # as new.
     post "library/seen" => "collection_seen#create", as: :library_seen
-    get "inventory/pioneers" => "pioneer_rankings#show", as: :pioneer_ranking
+    get "brotherhood/pioneers" => "pioneer_rankings#show", as: :pioneer_ranking
 
     # A player's public profile, by their token (24 base58 characters, as
     # has_secure_token makes them, never an id): their sets, and one of

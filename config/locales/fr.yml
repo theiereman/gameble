@@ -3730,6 +3730,7 @@ fr:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
         chart: "Organigramme"
+        squads: "Escouades"
       count:
         of: "/ %{total} cartes découvertes par la Confrérie"
         spoken:
@@ -3811,6 +3812,20 @@ fr:
         behind: "%{gap} d'avance sur le 2e"
         tied_ahead: "à égalité avec le 1er"
         tied_behind: "à égalité avec le 2e"
+    squads:
+      title: "Classement des escouades"
+      directory: "Annuaire des escouades"
+      empty: "Aucune escouade pour l'instant."
+      rank: "Rang %{rank}"
+      own: "Votre escouade"
+      invitation_only: "Sur invitation"
+      columns:
+        rank: "#"
+        squad: "Escouade"
+        members: "Membres"
+        wars: "Guerres"
+        wins: "Victoires"
+        action: "Action"
     week:
       title: "La Confrérie cette semaine – semaine %{week}"
       figures:
