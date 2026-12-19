@@ -29,6 +29,8 @@
   }
 
   .arena-card {
+    --arena-frame: 5px;
+
     font-size: 14px;
   }
 

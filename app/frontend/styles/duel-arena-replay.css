@@ -22,7 +22,7 @@
   visibility: hidden;
 }
 
-.arena--replay .arena-slot[data-arrived] > .arena-slot__card,
+.arena--replay .arena-slot[data-arrived][data-side="theirs"] > .arena-slot__card,
 .arena--replay .arena-slot:has(.arena-mark[data-kind="summon"]) > .arena-slot__card {
   opacity: 0;
 }
@@ -30,10 +30,6 @@
 .arena--replay .arena-slot.arena-slot--landed > .arena-slot__card {
   opacity: 1;
   animation: arena-land calc(460ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-.arena--replay .arena-slot--landed[data-side="mine"] > .arena-slot__card {
-  --land-from: 60%;
 }
 
 .arena--replay .arena-row:has(.arena-slot--strike) {
@@ -108,7 +104,7 @@
 @keyframes arena-land {
   0% {
     opacity: 0;
-    transform: translateY(var(--land-from, -60%)) scale(1.25) rotate(-4deg);
+    transform: translateY(-60%) scale(1.25) rotate(-4deg);
   }
 
   100% {

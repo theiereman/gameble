@@ -63,7 +63,7 @@
 }
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {
-  border-color: var(--arena-gold);
+  background: var(--arena-gold);
 }
 
 @media (hover: hover) {

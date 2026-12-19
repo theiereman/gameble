@@ -28,7 +28,7 @@ export class TurnStage {
     this.root.classList.add("arena--replay")
     this.paintBar(this.before)
     this.root.addEventListener("pointerdown", () => this.finish(), { once: true })
-    const queue = beats(this.spots("[data-arrived]"), this.fighters())
+    const queue = beats(this.spots('[data-arrived][data-side="theirs"]'), this.fighters())
     let at = 0
     for (const beat of queue) {
       this.later(Math.max(at - elapsed, 0), () => this.show(beat))

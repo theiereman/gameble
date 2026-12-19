@@ -1,15 +1,17 @@
 <%# locals: (face:, attack: face.attack, defence: face.defence, full: face.defence, place: :hand) %>
 <%= tag.span class: class_names("arena-card", "arena-family--#{face.family}", "arena-card--#{face.rarity}", "arena-card--#{place}",
   "arena-card--worn": defence < full, "arena-card--boosted": attack > face.attack) do %>
-  <span class="arena-card__head">
-    <span class="arena-card__family" title="<%= arena_family_name(face.family) %>"><%= arena_family_icon(face.family) %></span>
-    <span class="arena-card__name"><%= arena_card_title(face) %></span>
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__family" title="<%= arena_family_name(face.family) %>"><%= arena_family_icon(face.family) %></span>
+      <span class="arena-card__name"><%= arena_card_title(face) %></span>
+    </span>
+    <%= arena_art(face, place) %>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack"><%= attack %></span>
+      <span class="arena-card__stat arena-card__stat--defence"><%= defence %></span>
+    </span>
+    <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
   </span>
-  <%= arena_art(face, place) %>
   <% if place != :slot %><span class="arena-card__cost"><%= face.cost %></span><% end %>
-  <span class="arena-card__stats">
-    <span class="arena-card__stat arena-card__stat--attack"><%= attack %></span>
-    <span class="arena-card__stat arena-card__stat--defence"><%= defence %></span>
-  </span>
-  <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
 <% end %>

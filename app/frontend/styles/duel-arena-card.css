@@ -118,18 +118,29 @@
 
 .arena-card {
   --arena-rarity: var(--color-rarity-commune);
+  --arena-frame: 3px;
 
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 4px;
-  border: 2px solid var(--arena-rarity);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--arena-family) 30%, #0f1724), #0e1622 60%);
+  padding: var(--arena-frame);
+  background: var(--arena-rarity);
+  box-shadow: var(--pixel-outline-3), var(--card-face-bevel);
   color: var(--color-text-bright);
   font: 700 11px / 1.15 var(--font-family-jetbrains-mono);
   text-align: start;
+}
+
+.arena-card__body {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  height: 100%;
+  padding: 3px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--arena-family) 30%, #0f1724), #0e1622 60%);
 }
 
 .arena-card--uncommon {
@@ -147,13 +158,19 @@
 .arena-card--token {
   --arena-rarity: #7d8fa3;
 
-  border-style: dashed;
+  padding: 0;
+  border: 2px dashed var(--arena-rarity);
+  background: none;
+  box-shadow: none;
 }
 
 .arena-card--legendary {
   --arena-rarity: var(--color-rarity-legendaire);
 
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-rarity-legendaire) 55%, transparent);
+  box-shadow:
+    var(--pixel-outline-3),
+    var(--card-face-bevel),
+    0 0 14px color-mix(in srgb, var(--color-rarity-legendaire) 55%, transparent);
 }
 
 .arena-card__head {
@@ -189,10 +206,35 @@
 }
 
 .arena-card__art {
+  position: relative;
   display: grid;
   min-height: 0;
   margin-top: 2px;
   overflow: hidden;
+}
+
+.arena-card__art::before,
+.arena-card__art::after {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 0 solid var(--color-text-max);
+  content: "";
+  pointer-events: none;
+}
+
+.arena-card__art::before {
+  top: 3px;
+  left: 3px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.arena-card__art::after {
+  right: 3px;
+  bottom: 3px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
 }
 
 .arena-card__canvas {
