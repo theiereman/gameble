@@ -155,7 +155,7 @@
   text-align: left;
   text-decoration: none;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 120ms var(--ease-out);
 }
 
@@ -270,7 +270,7 @@ button.menu-item:focus-visible:hover {
 
 .menu-item[aria-disabled="true"] {
   color: var(--color-disabled-text);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .menu-item[aria-disabled="true"] .menu-item__number {

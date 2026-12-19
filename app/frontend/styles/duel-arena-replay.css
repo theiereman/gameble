@@ -36,29 +36,58 @@
   --land-from: 60%;
 }
 
+.arena--replay .arena-row:has(.arena-slot--strike) {
+  position: relative;
+  z-index: 6;
+}
+
 .arena--replay .arena-slot--strike > .arena-slot__card {
-  --lunge-y: -22%;
+  --lunge-y: -78%;
   --lunge-x: 0%;
 
   position: relative;
   z-index: 4;
-  animation: arena-lunge calc(520ms * var(--motion)) ease-in-out;
+  animation: arena-lunge calc(820ms * var(--motion)) cubic-bezier(0.5, 0, 0.3, 1);
 }
 
 .arena--replay .arena-slot--strike[data-side="theirs"] > .arena-slot__card {
-  --lunge-y: 22%;
+  --lunge-y: 78%;
 }
 
 .arena--replay .arena-slot--strike[data-slot="0"] > .arena-slot__card {
-  --lunge-x: 18%;
+  --lunge-x: 70%;
 }
 
 .arena--replay .arena-slot--strike[data-slot="4"] > .arena-slot__card {
-  --lunge-x: -18%;
+  --lunge-x: -70%;
 }
 
 .arena--replay .arena-slot--struck > .arena-slot__card .arena-card {
-  animation: arena-struck calc(380ms * var(--motion)) ease-out;
+  animation: arena-struck calc(480ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-slot--struck::after {
+  position: absolute;
+  inset: -18%;
+  z-index: 5;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0 12%,
+    rgba(255, 196, 90, 0.85) 22%,
+    rgba(255, 80, 40, 0.5) 40%,
+    transparent 62%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: arena-impact calc(520ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-mark.arena-mark--shown {
+  z-index: 7;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--color-outline) 85%, transparent);
+  font-size: clamp(1.4rem, 7dvh, 2.4rem);
 }
 
 .arena--replay .arena-slot__fallen--gone {
@@ -83,12 +112,33 @@
     transform: none;
   }
 
-  25% {
-    transform: translate(calc(var(--lunge-x) * -0.3), calc(var(--lunge-y) * -0.3));
+  30% {
+    transform: translate(calc(var(--lunge-x) * -0.12), calc(var(--lunge-y) * -0.12)) scale(1.08);
   }
 
-  55% {
-    transform: translate(var(--lunge-x), var(--lunge-y)) scale(1.06);
+  50% {
+    transform: translate(var(--lunge-x), var(--lunge-y)) scale(1.12);
+  }
+
+  62% {
+    transform: translate(calc(var(--lunge-x) * 0.85), calc(var(--lunge-y) * 0.85)) scale(1.05);
+  }
+}
+
+@keyframes arena-impact {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
   }
 }
 

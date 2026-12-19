@@ -2,7 +2,8 @@ import { beats, duration, type Beat, type Side, type Spot } from "./duel_arena_r
 
 export type BarState = { fill: string; lead: string }
 
-const STRIKE_LANDS_MS = 280
+const STRIKE_LANDS_MS = 400
+const STRIKE_ENDS_MS = 820
 
 export function barState(root: HTMLElement): BarState | undefined {
   const fill = root.querySelector(".arena-bar__fill")
@@ -52,7 +53,9 @@ export class TurnStage {
       this.reveal(this.root, "summon")
     }
     if (beat.kind === "strike") {
-      for (const spot of beat.strikers) this.slot(spot)?.classList.add("arena-slot--strike")
+      const strikers = beat.strikers.map((spot) => this.slot(spot))
+      for (const slot of strikers) slot?.classList.add("arena-slot--strike")
+      this.later(STRIKE_ENDS_MS, () => strikers.forEach((slot) => slot?.classList.remove("arena-slot--strike")))
       this.later(STRIKE_LANDS_MS, () => {
         for (const spot of beat.strikers) this.reveal(this.slot(spot), "points")
         for (const spot of beat.struck) {

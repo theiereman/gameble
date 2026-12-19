@@ -49,7 +49,7 @@
   font: var(--font-body);
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .new-set-tile:hover {

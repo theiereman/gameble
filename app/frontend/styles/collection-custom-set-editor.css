@@ -167,7 +167,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .custom-set-game__toggle:focus-visible {

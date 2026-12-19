@@ -358,7 +358,7 @@ html:has(body > .ticker) {
   background: var(--color-panel-sunken);
   box-shadow: var(--control-border);
   color: var(--color-text-bright);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .toast__close:hover {

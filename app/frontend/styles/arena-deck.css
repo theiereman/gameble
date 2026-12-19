@@ -108,7 +108,7 @@
   display: block;
   aspect-ratio: 0.78;
   border-radius: 9px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .arena-pick__box {

@@ -100,7 +100,7 @@
   gap: var(--space-4);
   min-height: var(--space-touch-min);
   padding: var(--space-2) var(--space-5);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   list-style: none;
 }
 

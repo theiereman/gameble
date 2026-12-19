@@ -37,7 +37,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .booster-canister:focus-visible {
@@ -46,7 +46,7 @@
 }
 
 .booster-canister[aria-disabled="true"] {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .booster-canister :is(span, svg),

@@ -202,7 +202,7 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .player-row__name::after {
@@ -226,7 +226,7 @@
 
 .player-row__name--hidden {
   color: var(--color-muted);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .player-row__badge {

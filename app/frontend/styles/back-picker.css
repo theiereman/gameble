@@ -170,7 +170,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .back-picker__art {
@@ -259,7 +259,7 @@
   color: var(--color-text);
   font: var(--font-card-meta);
   letter-spacing: var(--tracking-card-meta);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .back-picker__season:hover {

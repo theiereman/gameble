@@ -110,7 +110,7 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .fortune__figures {

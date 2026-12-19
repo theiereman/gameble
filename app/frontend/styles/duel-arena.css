@@ -320,6 +320,10 @@ html[data-motion="reduced"] .arena {
   width: 50%;
 }
 
+.arena-bar__lead:empty {
+  display: none;
+}
+
 .arena-bar__lead {
   position: absolute;
   inset: 0;

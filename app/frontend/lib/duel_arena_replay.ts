@@ -7,7 +7,7 @@ export type Beat =
   | { kind: "settle" }
 
 const LAST_SLOT = 4
-const BEAT_MS = { arrive: 520, summon: 450, strike: 700, settle: 900 } as const
+const BEAT_MS = { arrive: 520, summon: 450, strike: 1150, settle: 900 } as const
 
 export function foe(side: Side): Side {
   return side === "mine" ? "theirs" : "mine"

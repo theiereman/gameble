@@ -22,7 +22,7 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .segmented__input {

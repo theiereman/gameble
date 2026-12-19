@@ -25,7 +25,7 @@
   border: 0;
   background: none;
   box-shadow: -6px 4px 12px rgba(0, 0, 0, 0.65);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
   transform-origin: 50% 100%;
   transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y)) rotate(var(--fan-r));
@@ -77,7 +77,7 @@
 .arena-hand__card.arena-hand__card--dragging {
   z-index: 60;
   box-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
   pointer-events: none;
   translate: var(--drag-x, 0) var(--drag-y, 0);
   rotate: var(--drag-tilt, 0deg);

@@ -41,7 +41,7 @@
   background: none;
   box-shadow: inset 0 calc(-1 * var(--space-unit)) 0 var(--color-line-soft);
   color: var(--color-accent);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .hub-fold:hover {

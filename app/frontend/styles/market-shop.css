@@ -33,7 +33,7 @@
   font: var(--font-button-sm);
   letter-spacing: var(--tracking-button-sm);
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   list-style: none;
 }
 

@@ -114,7 +114,7 @@
     gap: var(--space-3);
     min-height: 44px;
     padding-right: var(--space-6);
-    cursor: pointer;
+    cursor: var(--cursor-point);
   }
 
   .duel-thread__fold[open] > .duel-thread__head {

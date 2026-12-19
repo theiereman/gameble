@@ -25,7 +25,7 @@
   letter-spacing: var(--tracking-button-sm);
   text-decoration: none;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .tabs__tab:hover {

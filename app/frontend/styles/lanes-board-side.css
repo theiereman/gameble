@@ -87,11 +87,11 @@
   color: var(--color-text);
   font: var(--font-body-small);
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .lanes-opponent__card[aria-disabled="true"] {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .lanes-opponent__card:focus-visible {

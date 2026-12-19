@@ -66,7 +66,7 @@
 .arena-slot--aimed {
   border-color: var(--arena-gold);
   background: #191a10;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .arena-slot__arrow {
@@ -105,7 +105,7 @@
   background: none;
   box-shadow: none;
   transform: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .arena-slot--committed .arena-card,
@@ -341,7 +341,7 @@
   color: var(--arena-mute);
   font: 400 12px / 1.2 var(--font-family-jetbrains-mono);
   text-align: start;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .arena-chip .arena-icon {

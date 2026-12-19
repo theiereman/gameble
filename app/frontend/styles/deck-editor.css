@@ -88,13 +88,13 @@
   background: transparent;
   border: 0;
   color: inherit;
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: manipulation;
   user-select: none;
 }
 
 .deck-place[data-ref=""] {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .deck-place__face {
@@ -297,7 +297,7 @@
   background: transparent;
   border: 0;
   color: inherit;
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: manipulation;
   user-select: none;
 }
