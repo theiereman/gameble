@@ -179,6 +179,8 @@ export default class extends Controller<HTMLElement> {
     const refused = refusal(this.plan, pick, this.openSlots())
     if (refused) {
       if (refused === "too_expensive") this.say(this.expensiveTextValue)
+      this.choose(null)
+      card.animate?.([{ translate: "0" }, { translate: "-6px" }, { translate: "6px" }, { translate: "0" }], 260)
       return
     }
     this.plan = place(this.plan, pick, this.openSlots())

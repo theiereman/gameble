@@ -108,10 +108,17 @@
   cursor: var(--cursor-point);
 }
 
+.arena-slot.arena-slot--planned,
+.arena-slot.arena-slot--committed,
+.arena-slot.arena-slot--filled {
+  border-color: transparent;
+  background: none;
+}
+
 .arena-slot--committed .arena-card,
 .arena-slot > .arena-hand__card .arena-card {
-  outline: 2px solid var(--arena-gold);
-  outline-offset: -5px;
+  outline: 3px solid var(--color-lime);
+  outline-offset: 4px;
 }
 
 /* ---- The card: its title on top, its art, its attack and defence badges, its cost gem in the hand. ---- */

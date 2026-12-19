@@ -35,7 +35,7 @@ describe("the season duel board on the server markup", () => {
     expect(announced()).toContain(card.dataset.title)
   })
 
-  it("leaves a closed slot empty", async () => {
+  it("leaves a closed slot empty and puts the card back down in the hand", async () => {
     await start()
     const card = hand()[0]
 
@@ -44,6 +44,7 @@ describe("the season duel board on the server markup", () => {
 
     expect(slot(0).contains(card)).toBe(false)
     expect(energy()).toBe("2")
+    expect(card.getAttribute("aria-pressed")).toBe("false")
   })
 
   it("gives a played card back to the hand when it is tapped again", async () => {
