@@ -1,4 +1,4 @@
-<div id="duel-board" class="arena" data-controller="duel-arena" data-duel-arena-energy-value="2" data-duel-arena-most-value="5" data-duel-arena-open-value="true" data-duel-arena-placed-text-value="%{title} goes to slot %{slot}." data-duel-arena-removed-text-value="%{title} goes back to your hand." data-duel-arena-expensive-text-value="Not enough energy for this card." data-action="keydown@window-&gt;duel-arena#escape">
+<div id="duel-board" class="arena" data-controller="duel-arena" data-duel-arena-token-value="TOKEN" data-duel-arena-turn-value="0" data-duel-arena-energy-value="2" data-duel-arena-most-value="5" data-duel-arena-open-value="true" data-duel-arena-placed-text-value="%{title} goes to slot %{slot}." data-duel-arena-removed-text-value="%{title} goes back to your hand." data-duel-arena-expensive-text-value="Not enough energy for this card." data-action="keydown@window-&gt;duel-arena#escape">
     <span hidden="" data-controller="duel-practice-leave" data-action="turbo:visit@document-&gt;duel-practice-leave#left" data-duel-practice-leave-url-value="/en/duels/practice/TOKEN/leave"></span>
   <p class="arena__rotate">Turn your phone on its side to play.</p>
   <h1 id="duel-heading" class="visually-hidden">Season duel against Bot</h1>
@@ -163,16 +163,16 @@
       <span class="arena-energy__most">max 2</span>
     </span>
   <div class="arena-row arena-row--mine" aria-label="Your slots">
-    <div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="0" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot dragover-&gt;duel-arena#allowDrop drop-&gt;duel-arena#drop" data-open="false">
+    <div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="0" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--left"><path d="M7 17 17 7M9 7h8v8"></path></svg>
-</div><div class="arena-slot arena-slot--closed" data-slot="1" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot dragover-&gt;duel-arena#allowDrop drop-&gt;duel-arena#drop" data-open="false">
+</div><div class="arena-slot arena-slot--closed" data-slot="1" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
   
-</div><div class="arena-slot" data-slot="2" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot dragover-&gt;duel-arena#allowDrop drop-&gt;duel-arena#drop" data-open="true"></div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot dragover-&gt;duel-arena#allowDrop drop-&gt;duel-arena#drop" data-open="false">
+</div><div class="arena-slot" data-slot="2" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="true"></div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
   
-</div><div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="4" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot dragover-&gt;duel-arena#allowDrop drop-&gt;duel-arena#drop" data-open="false">
+</div><div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="4" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--right"><path d="M17 17 7 7M15 7H7v8"></path></svg>
 </div>
@@ -319,9 +319,12 @@
     <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
     <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
   <div class="arena-hand__fan" aria-label="Your hand" data-duel-arena-target="fan" data-count="4">
-      <button type="button" class="arena-hand__card" draggable="true" aria-label="Seed 8, FPS, Uncommon, cost 2, attack 3, defence 2" aria-pressed="false" data-duel-arena-target="handCard" data-index="8" data-cost="2" data-detail-key="hand-8" data-title="Seed 8" data-action="click-&gt;duel-arena#selectCard dragstart-&gt;duel-arena#dragStart contextmenu-&gt;duel-arena#showDetail:prevent">
+      <button type="button" class="arena-hand__card" aria-label="Seed 8, FPS, Uncommon, cost 2, attack 3, defence 2" aria-pressed="false" data-duel-arena-target="handCard" data-index="8" data-cost="2" data-detail-key="hand-8" data-title="Seed 8" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 8</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 8</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-8.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">2</span>
   <span class="arena-card__stats">
@@ -330,9 +333,12 @@
   </span>
   
 </span>
-</button>      <button type="button" class="arena-hand__card" draggable="true" aria-label="Seed 13, FPS, Uncommon, cost 2, attack 2, defence 3" aria-pressed="false" data-duel-arena-target="handCard" data-index="13" data-cost="2" data-detail-key="hand-13" data-title="Seed 13" data-action="click-&gt;duel-arena#selectCard dragstart-&gt;duel-arena#dragStart contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Seed 13, FPS, Uncommon, cost 2, attack 2, defence 3" aria-pressed="false" data-duel-arena-target="handCard" data-index="13" data-cost="2" data-detail-key="hand-13" data-title="Seed 13" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 13</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 13</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-13.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">2</span>
   <span class="arena-card__stats">
@@ -341,9 +347,12 @@
   </span>
   
 </span>
-</button>      <button type="button" class="arena-hand__card" draggable="true" aria-label="Seed 4, FPS, Rare, cost 3, attack 3, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="4" data-cost="3" data-detail-key="hand-4" data-title="Seed 4" data-action="click-&gt;duel-arena#selectCard dragstart-&gt;duel-arena#dragStart contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Seed 4, FPS, Rare, cost 3, attack 3, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="4" data-cost="3" data-detail-key="hand-4" data-title="Seed 4" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
-  <span class="arena-card__name">Seed 4</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 4</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">3</span>
   <span class="arena-card__stats">
@@ -352,9 +361,12 @@
   </span>
   <span class="arena-card__power">Link</span>
 </span>
-</button>      <button type="button" class="arena-hand__card" draggable="true" aria-label="Seed 9, FPS, Uncommon, cost 3, attack 3, defence 4" aria-pressed="false" data-duel-arena-target="handCard" data-index="9" data-cost="3" data-detail-key="hand-9" data-title="Seed 9" data-action="click-&gt;duel-arena#selectCard dragstart-&gt;duel-arena#dragStart contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Seed 9, FPS, Uncommon, cost 3, attack 3, defence 4" aria-pressed="false" data-duel-arena-target="handCard" data-index="9" data-cost="3" data-detail-key="hand-9" data-title="Seed 9" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 9</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 9</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-9.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">3</span>
   <span class="arena-card__stats">
@@ -367,7 +379,10 @@
     <template id="arena-detail-hand-8" data-duel-arena-target="detail" data-key="hand-8">
   <div class="arena-detail">
     <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 8</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 8</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-8.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">2</span>
   <span class="arena-card__stats">
@@ -390,7 +405,10 @@
     <template id="arena-detail-hand-13" data-duel-arena-target="detail" data-key="hand-13">
   <div class="arena-detail">
     <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 13</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 13</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-13.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">2</span>
   <span class="arena-card__stats">
@@ -413,7 +431,10 @@
     <template id="arena-detail-hand-4" data-duel-arena-target="detail" data-key="hand-4">
   <div class="arena-detail">
     <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
-  <span class="arena-card__name">Seed 4</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 4</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">3</span>
   <span class="arena-card__stats">
@@ -437,7 +458,10 @@
     <template id="arena-detail-hand-9" data-duel-arena-target="detail" data-key="hand-9">
   <div class="arena-detail">
     <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
-  <span class="arena-card__name">Seed 9</span>
+  <span class="arena-card__head">
+    <span class="arena-card__family" title="FPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__name">Seed 9</span>
+  </span>
   <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-9.jpg" data-card-art-width-value="44" data-card-art-height-value="40" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true"><canvas width="44" height="40" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
   <span class="arena-card__cost">3</span>
   <span class="arena-card__stats">

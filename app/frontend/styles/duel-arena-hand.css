@@ -39,7 +39,7 @@
   left: -6px;
 }
 
-.arena-hand__fan .arena-card__name {
+.arena-hand__fan .arena-card__head {
   padding: 0 2px 0 22px;
 }
 
@@ -72,6 +72,28 @@
     transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
       rotate(0deg) scale(1.12);
   }
+}
+
+.arena-hand__card.arena-hand__card--dragging {
+  z-index: 60;
+  box-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
+  cursor: grabbing;
+  pointer-events: none;
+  translate: var(--drag-x, 0) var(--drag-y, 0);
+  rotate: var(--drag-tilt, 0deg);
+  transition: rotate 120ms ease-out;
+}
+
+.arena-hand__fan > .arena-hand__card--dragging {
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y)) scale(1.08);
+}
+
+.arena-slot.arena-slot--hovered {
+  border-style: solid;
+  border-color: var(--arena-gold);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--arena-gold) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--arena-gold) 40%, transparent);
 }
 
 .arena-hand__card--dear .arena-card {

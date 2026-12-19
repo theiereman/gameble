@@ -1,5 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 import { affordable, cardOn, energyLeft, place, planFor, refusal, slotOf, unplace, type Plan } from "../lib/duel_arena"
+import { CardDrag, glide } from "../lib/duel_arena_drag"
+import { barState, TurnStage, type BarState } from "../lib/duel_arena_stage"
+
+type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; startedAt?: number; length?: number }
+
+const seenTurns = new Map<string, SeenTurn>()
 
 export default class extends Controller<HTMLElement> {
   static targets = [
@@ -18,6 +24,8 @@ export default class extends Controller<HTMLElement> {
   ]
 
   static values = {
+    token: String,
+    turn: Number,
     energy: Number,
     most: Number,
     open: Boolean,
@@ -41,6 +49,8 @@ export default class extends Controller<HTMLElement> {
   declare readonly announceTarget: HTMLElement
   declare readonly fanTarget: HTMLElement
   declare readonly hasFanTarget: boolean
+  declare tokenValue: string
+  declare turnValue: number
   declare energyValue: number
   declare mostValue: number
   declare openValue: boolean
@@ -50,14 +60,23 @@ export default class extends Controller<HTMLElement> {
 
   private plan: Plan = planFor(0, 0)
   private selected: HTMLButtonElement | null = null
+  private drag: CardDrag | null = null
+  private stage: TurnStage | null = null
 
   connect(): void {
     this.plan = planFor(this.energyValue, this.mostValue)
     this.paint()
+    this.replayNewTurn()
+  }
+
+  disconnect(): void {
+    this.drag?.cancel()
+    this.stage?.finish()
   }
 
   selectCard(event: Event): void {
     const card = event.currentTarget as HTMLButtonElement
+    if (this.drag?.moved) return
     if (!this.openValue) return this.showDetail(event)
     if (slotOf(this.plan, this.indexOf(card)) !== undefined) return this.takeBack(card)
     this.choose(this.selected === card ? null : card)
@@ -70,21 +89,14 @@ export default class extends Controller<HTMLElement> {
     if (this.selected) this.put(this.selected, slot)
   }
 
-  dragStart(event: DragEvent): void {
-    const card = event.currentTarget as HTMLButtonElement
-    if (!this.openValue || !event.dataTransfer) return event.preventDefault()
-    event.dataTransfer.setData("text/plain", String(this.indexOf(card)))
-    event.dataTransfer.effectAllowed = "move"
-    this.choose(card)
-  }
-
-  allowDrop(event: DragEvent): void {
-    if (this.openValue && this.selected) event.preventDefault()
-  }
-
-  drop(event: DragEvent): void {
-    event.preventDefault()
-    if (this.selected) this.put(this.selected, event.currentTarget as HTMLElement)
+  grab(event: PointerEvent): void {
+    if (!this.openValue || event.button !== 0) return
+    this.drag?.cancel()
+    this.drag = new CardDrag(event, {
+      lift: (card) => this.choose(card as HTMLButtonElement),
+      aim: (point) => this.aim(point),
+      drop: (card, point) => this.dropAt(card as HTMLButtonElement, point),
+    })
   }
 
   endTurn(): void {
@@ -117,6 +129,49 @@ export default class extends Controller<HTMLElement> {
 
   escape(event: KeyboardEvent): void {
     if (event.key === "Escape" && !this.dialogTarget.open) this.choose(null)
+  }
+
+  private replayNewTurn(): void {
+    const previous = seenTurns.get(this.tokenValue)
+    const seen: SeenTurn = { turn: this.turnValue, bar: barState(this.element) }
+    seenTurns.set(this.tokenValue, seen)
+    if (!previous || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    if (this.turnValue > previous.turn) return this.replay(seen, previous.bar, 0)
+    const elapsed = Date.now() - (previous.startedAt ?? 0)
+    if (this.turnValue === previous.turn && previous.length && elapsed < previous.length)
+      this.replay(seen, previous.from, elapsed)
+  }
+
+  private replay(seen: SeenTurn, from: BarState | undefined, elapsed: number): void {
+    this.stage = new TurnStage(this.element, from)
+    Object.assign(seen, { from, startedAt: Date.now() - elapsed, length: this.stage.play(elapsed) })
+  }
+
+  private aim(point: { x: number; y: number }): void {
+    const target = this.slotAt(point)
+    for (const slot of this.slotTargets) slot.classList.toggle("arena-slot--hovered", slot === target)
+  }
+
+  private dropAt(card: HTMLButtonElement, point: { x: number; y: number }): void {
+    this.aim({ x: -1, y: -1 })
+    const slot = this.slotAt(point)
+    const placed = slotOf(this.plan, this.indexOf(card)) !== undefined
+    glide(card, () => {
+      if (slot) this.put(card, slot)
+      else if (placed && this.overHand(point)) this.takeBack(card)
+      else this.choose(null)
+    })
+  }
+
+  private slotAt(point: { x: number; y: number }): HTMLElement | undefined {
+    const hit = document.elementFromPoint?.(point.x, point.y)
+    return this.slotTargets.find((slot) => slot.dataset.open === "true" && hit && slot.contains(hit))
+  }
+
+  private overHand(point: { x: number; y: number }): boolean {
+    if (!this.hasFanTarget) return false
+    const box = this.formTarget.getBoundingClientRect()
+    return point.y >= box.top
   }
 
   private put(card: HTMLButtonElement, slot: HTMLElement): void {

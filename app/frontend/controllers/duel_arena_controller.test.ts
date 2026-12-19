@@ -83,4 +83,24 @@ describe("the season duel board on the server markup", () => {
     expect(dialog.showModal).toHaveBeenCalledOnce()
     expect(dialog.querySelector(".arena-detail__title")!.textContent).toBe(card.dataset.title)
   })
+
+  it("drops a card dragged with the pointer onto the slot under it", async () => {
+    await start()
+    const card = hand()[0]
+    document.elementFromPoint = vi.fn(() => slot(2))
+    const pointer = (type: string, x: number, init: PointerEventInit = {}) =>
+      (type === "pointerdown" ? card : window).dispatchEvent(
+        new PointerEvent(type, { bubbles: true, clientX: x, clientY: 0, button: 0, ...init }),
+      )
+
+    pointer("pointerdown", 0)
+    pointer("pointermove", 40)
+    expect(card.classList).toContain("arena-hand__card--dragging")
+    expect(slot(2).classList).toContain("arena-slot--hovered")
+    pointer("pointerup", 40)
+
+    expect(slot(2).contains(card)).toBe(true)
+    expect(card.classList).not.toContain("arena-hand__card--dragging")
+    expect(energy()).toBe(String(2 - cost(card)))
+  })
 })

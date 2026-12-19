@@ -8,10 +8,10 @@
   <div class="arena-hand__fan" aria-label="<%= t("duels.arena.hand") %>" data-duel-arena-target="fan" data-count="<%= board.hand_left.size %>">
     <% board.hand_left.each do |face| %>
       <% key = "hand-#{face.index}" %>
-      <%= tag.button type: "button", class: "arena-hand__card", draggable: board.accepting_cards?,
+      <%= tag.button type: "button", class: "arena-hand__card",
         aria: { label: arena_card_label(face, attack: face.attack, defence: face.defence), pressed: false },
         data: { duel_arena_target: "handCard", index: face.index, cost: face.cost, detail_key: key, title: arena_card_title(face),
-          action: "click->duel-arena#selectCard dragstart->duel-arena#dragStart contextmenu->duel-arena#showDetail:prevent" } do %>
+          action: "click->duel-arena#selectCard pointerdown->duel-arena#grab contextmenu->duel-arena#showDetail:prevent" } do %>
         <%= render "duels/arena/card", face:, place: :hand %>
       <% end %>
     <% end %>

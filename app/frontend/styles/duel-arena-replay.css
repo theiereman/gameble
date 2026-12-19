@@ -1,0 +1,128 @@
+/* ---- A revealed turn played back on the new board: cards land one by one, every column strikes, the fallen leave. ---- */
+
+.arena-slot > .arena-slot__fallen {
+  display: none;
+}
+
+.arena--replay .arena-slot > .arena-slot__fallen {
+  display: block;
+}
+
+.arena--replay .arena-mark,
+.arena--replayed .arena-mark {
+  opacity: 0;
+  animation: none;
+}
+
+.arena--replay .arena-mark.arena-mark--shown {
+  animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
+}
+
+.arena--replay .arena-result {
+  visibility: hidden;
+}
+
+.arena--replay .arena-slot[data-arrived] > .arena-slot__card,
+.arena--replay .arena-slot:has(.arena-mark[data-kind="summon"]) > .arena-slot__card {
+  opacity: 0;
+}
+
+.arena--replay .arena-slot.arena-slot--landed > .arena-slot__card {
+  opacity: 1;
+  animation: arena-land calc(460ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.arena--replay .arena-slot--landed[data-side="mine"] > .arena-slot__card {
+  --land-from: 60%;
+}
+
+.arena--replay .arena-slot--strike > .arena-slot__card {
+  --lunge-y: -22%;
+  --lunge-x: 0%;
+
+  position: relative;
+  z-index: 4;
+  animation: arena-lunge calc(520ms * var(--motion)) ease-in-out;
+}
+
+.arena--replay .arena-slot--strike[data-side="theirs"] > .arena-slot__card {
+  --lunge-y: 22%;
+}
+
+.arena--replay .arena-slot--strike[data-slot="0"] > .arena-slot__card {
+  --lunge-x: 18%;
+}
+
+.arena--replay .arena-slot--strike[data-slot="4"] > .arena-slot__card {
+  --lunge-x: -18%;
+}
+
+.arena--replay .arena-slot--struck > .arena-slot__card .arena-card {
+  animation: arena-struck calc(380ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-slot__fallen--gone {
+  animation: arena-fall calc(700ms * var(--motion)) ease-in forwards;
+}
+
+@keyframes arena-land {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--land-from, -60%)) scale(1.25) rotate(-4deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes arena-lunge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translate(calc(var(--lunge-x) * -0.3), calc(var(--lunge-y) * -0.3));
+  }
+
+  55% {
+    transform: translate(var(--lunge-x), var(--lunge-y)) scale(1.06);
+  }
+}
+
+@keyframes arena-struck {
+  0%,
+  100% {
+    filter: none;
+    transform: none;
+  }
+
+  20% {
+    filter: brightness(2.2) saturate(0.3);
+    transform: translateX(-6%);
+  }
+
+  45% {
+    transform: translateX(5%);
+  }
+
+  70% {
+    transform: translateX(-3%);
+  }
+}
+
+@keyframes arena-fall {
+  0% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    filter: grayscale(1) brightness(0.5);
+    transform: translateY(12%) scale(0.85) rotate(6deg);
+  }
+}

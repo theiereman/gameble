@@ -74,6 +74,18 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".arena-dock__end", 0
   end
 
+  test "a revealed turn marks the slots its cards arrived on, so the board can play the turn back" do
+    duel = started
+    Game::PlaceCards.new.call(player: @lea, token: duel.token, turn: 1, cards: [ { card: duel.reload.draw_order(:challenger).first, slot: 2 } ])
+    Game::PlaceBotCards.new.call(token: duel.token, turn: 1)
+
+    open_board(duel)
+
+    assert_select "#duel-board[data-duel-arena-turn-value='1']"
+    assert_select ".arena-row--mine .arena-slot[data-slot='2'][data-arrived]", 1
+    assert_select ".arena-row--mine .arena-slot[data-arrived]", 1
+  end
+
   test "a card refused by the rules sends the player back to the board with the reason" do
     duel = started
     sign_in(@lea)

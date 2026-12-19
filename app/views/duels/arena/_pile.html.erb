@@ -9,7 +9,7 @@
     <% else %>
       <span class="arena-pile__fatigue">−<%= state.fatigue %></span>
     <% end %>
-    <% if tired %><span class="arena-mark arena-mark--fatigue">−<%= tired.amount %></span><% end %>
+    <% if tired %><span class="arena-mark arena-mark--fatigue" data-kind="fatigue">−<%= tired.amount %></span><% end %>
   </summary>
   <p class="arena-pile__tip">
     <%= state.deck_count.positive? ? t("duels.arena.pile.count.#{side}", count: state.deck_count) : t("duels.arena.pile.fatigue.#{side}", count: state.fatigue) %>

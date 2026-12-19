@@ -49,6 +49,12 @@ class ArenaBoard
 
   def events_at(side, slot) = last_turn ? last_turn.events.select { it.side == side && it.slot == slot } : []
 
+  def arrived?(side, slot) = last_turn ? last_turn.arrivals.any? { it.side == side && it.slot == slot } : false
+
+  def fallen_at(side, slot) = events_at(side, slot).find { it.kind == :out && it.face }&.face
+
+  def last_turn_number = last_turn&.number
+
   def fatigue_events(side) = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
 
   private

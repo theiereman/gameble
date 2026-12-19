@@ -156,9 +156,33 @@
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-rarity-legendaire) 55%, transparent);
 }
 
+.arena-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.arena-card__family {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--arena-family) 30%, transparent);
+  color: var(--arena-family);
+}
+
+.arena-card__family .arena-icon {
+  width: 11px;
+  height: 11px;
+}
+
 .arena-card__name {
   display: -webkit-box;
-  padding-right: 20px;
+  min-width: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -267,7 +291,7 @@
   display: none;
 }
 
-.arena-slot .arena-card__name {
+.arena-slot .arena-card__head {
   padding-right: 2px;
 }
 

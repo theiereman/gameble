@@ -7,8 +7,9 @@ module Game
     Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
     Family = Data.define(:family, :count, :tier, :tiers, :values)
     Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
-    Event = Data.define(:side, :slot, :kind, :amount)
-    LastTurn = Data.define(:number, :events, :gains)
+    Event = Data.define(:side, :slot, :kind, :amount, :face)
+    Arrival = Data.define(:side, :slot)
+    LastTurn = Data.define(:number, :events, :gains, :arrivals)
     Committed = Data.define(:face, :slot)
 
     def self.for(duel, seat, locale:)
@@ -27,7 +28,7 @@ module Game
         mine: side(rules, board, role, face, hand: true), theirs: side(rules, board, foe, face, hand: false),
         ready: own.any?, committed: own.reject(&:no_card?).map { Committed.new(face: face.call(role, it.card_index), slot: it.lane - 1) },
         other_ready: active && duel.placements.any? { it.turn == board.turn && it.role == foe.to_s },
-        last_turn: last_turn(board, role), deadline: (duel.move_deadline_at if active && !duel.practice?),
+        last_turn: last_turn(board, role, face), deadline: (duel.move_deadline_at if active && !duel.practice?),
         ending: duel.ending&.to_sym, outcome: outcome(duel.result, role))
     end
 
@@ -72,12 +73,23 @@ module Game
       end
     end
 
-    def self.last_turn(board, role)
+    def self.last_turn(board, role, face)
       turn = board.turns.last
       return unless turn
 
-      events = turn.events.map { Event.new(side: it.role == role ? :mine : :theirs, slot: it.slot, kind: it.kind, amount: it.amount) }
-      LastTurn.new(number: turn.number, events:, gains: { mine: turn.gains.fetch(role), theirs: turn.gains.fetch(DuelRules.arena.other(role)) })
+      seen = ->(of) { of == role ? :mine : :theirs }
+      events = turn.events.map do |event|
+        Event.new(side: seen.call(event.role), slot: event.slot, kind: event.kind, amount: event.amount, face: fallen_face(event, face))
+      end
+      arrivals = turn.placements.flat_map { |of, placed| (placed || []).map { Arrival.new(side: seen.call(of), slot: it.slot) } }
+      LastTurn.new(number: turn.number, events:, gains: { mine: turn.gains.fetch(role), theirs: turn.gains.fetch(DuelRules.arena.other(role)) },
+        arrivals:)
+    end
+
+    def self.fallen_face(event, face)
+      return unless event.kind == :out && event.card
+
+      event.card.is_a?(Integer) ? face.call(event.role, event.card) : token_face(event.card)
     end
 
     def self.outcome(result, role)
