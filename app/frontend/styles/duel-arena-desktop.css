@@ -38,8 +38,20 @@
   }
 
   .arena-card__family .arena-icon {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .arena-hand__fan .arena-card {
+    font-size: 17px;
+  }
+
+  .arena-hand__fan .arena-card__stats {
+    font-size: 30px;
+  }
+
+  .arena-hand__fan .arena-card__power {
+    font-size: 14px;
   }
 
   .arena-card__power {
