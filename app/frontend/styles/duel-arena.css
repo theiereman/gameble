@@ -22,7 +22,7 @@
   inset: var(--topbar-height, 0) 0 0;
   z-index: 1;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--arena-dock);
+  grid-template-rows: minmax(0, 1fr);
   gap: 6px;
   padding: 6px var(--arena-edge);
   background:
@@ -74,15 +74,15 @@ html[data-motion="reduced"] .arena {
 /* ---- Each side: the player's box above the six family chips. ---- */
 
 .arena-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 6px;
   min-height: 0;
   overflow: hidden;
 }
 
 .arena-player {
+  align-self: start;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -128,8 +128,8 @@ html[data-motion="reduced"] .arena {
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 4px;
   min-height: 0;
-  padding: calc(var(--arena-foe-h) * 0.4 + 2px) 10px
-    max(6px, calc(var(--arena-hand-h) * 0.72 - var(--arena-dock) - 16px));
+  padding: calc(var(--arena-foe-h) * 0.4 + 2px) 10px calc(var(--arena-hand-h) * 0.64);
+  overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--color-line) 80%, var(--color-backdrop));
   background: radial-gradient(ellipse at 50% 50%, #1d3350 0, #132339 45%, #0b1522 100%);
   box-shadow:
@@ -386,12 +386,25 @@ html[data-motion="reduced"] .arena {
 
 /* ---- The foot: the menu, the hand and the turn with its end button. ---- */
 
+.arena__board {
+  grid-area: 1 / 1;
+}
+
 .arena__dock {
+  position: relative;
+  z-index: 5;
   display: grid;
+  grid-area: 1 / 1;
   grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
   align-items: end;
+  align-self: end;
   gap: 8px;
   height: var(--arena-dock);
+  pointer-events: none;
+}
+
+.arena__dock > * {
+  pointer-events: auto;
 }
 
 .arena-dock__menu {

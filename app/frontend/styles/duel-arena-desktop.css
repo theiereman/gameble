@@ -4,6 +4,7 @@
   .arena {
     --arena-gem: 72px;
     --arena-lane-side: 170px;
+    --arena-pile-w: 124px;
     --arena-side: 196px;
 
     font-size: 16px;
@@ -60,10 +61,33 @@
     font-size: 12px;
   }
 
+  .arena-hand__fan .arena-card__cost {
+    top: -10px;
+    left: -10px;
+  }
+
+  .arena-hand__fan .arena-card__head {
+    padding-left: 32px;
+  }
+
   .arena-card__cost {
-    width: 32px;
-    height: 34px;
-    font-size: 1.4rem;
+    width: 42px;
+    height: 46px;
+    font-size: 1.8rem;
+  }
+
+  .arena-slot__arrow {
+    width: 28px;
+    height: 28px;
+  }
+
+  .arena-pile {
+    width: auto;
+    height: min(100%, calc(var(--arena-pile-w) * 1.5));
+  }
+
+  .arena-lane--theirs .arena-pile {
+    align-self: start;
   }
 
   .arena-card__stats {

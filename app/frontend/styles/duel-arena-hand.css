@@ -355,10 +355,6 @@ body:has(.arena) .announcement {
     inset: 0;
   }
 
-  .arena__dock {
-    grid-template-columns: 120px minmax(0, 1fr) 150px;
-  }
-
   .arena-dock__turn {
     gap: 0;
   }
@@ -437,30 +433,8 @@ body:has(.arena) .announcement {
     --arena-gem: 48px;
   }
 
-  .arena {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .arena__board {
-    grid-area: 1 / 1;
-  }
-
-  .arena__dock {
-    position: relative;
-    z-index: 5;
-    grid-area: 1 / 1;
-    align-self: end;
-    pointer-events: none;
-  }
-
-  .arena__dock > * {
-    pointer-events: auto;
-  }
-
   .arena-mat {
     padding-top: calc(var(--arena-foe-h) * 0.52 + 8px);
-    padding-bottom: calc(var(--arena-hand-h) * 0.64);
-    overflow: hidden;
   }
 
   .arena-foe-hand {
