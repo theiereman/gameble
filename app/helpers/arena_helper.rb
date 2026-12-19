@@ -50,7 +50,7 @@ module ArenaHelper
 
     tag.span(class: "arena-card__art", data: { controller: "card-art", card_art_url_value: face.image_url, card_art_width_value: width,
       card_art_height_value: height, card_art_palette_width_value: CardComponent::PALETTE[:width],
-      card_art_palette_height_value: CardComponent::PALETTE[:height] }) do
+      card_art_palette_height_value: CardComponent::PALETTE[:height], card_art_fluid_value: true }) do
       tag.canvas(width:, height:, class: "arena-card__canvas", data: { card_art_target: "canvas" })
     end
   end

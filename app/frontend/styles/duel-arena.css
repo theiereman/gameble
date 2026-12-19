@@ -35,7 +35,7 @@
   color: var(--arena-ink);
   font: 400 14px / 1.4 var(--font-family-jetbrains-mono);
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .arena *,

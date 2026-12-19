@@ -56,18 +56,18 @@
   right: 28%;
 }
 
-.arena-hand__card[aria-pressed="true"] {
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
   z-index: 20;
   transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
     rotate(0deg) scale(1.12);
 }
 
-.arena-hand__card[aria-pressed="true"] .arena-card {
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {
   border-color: var(--arena-gold);
 }
 
 @media (hover: hover) {
-  .arena-hand__card:hover {
+  .arena-hand__fan > .arena-hand__card:hover {
     z-index: 20;
     transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
       rotate(0deg) scale(1.12);
