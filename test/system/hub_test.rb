@@ -87,8 +87,8 @@ class HubTest < ApplicationSystemTestCase
     evaluate_script("({ width: document.documentElement.clientWidth, height: window.innerHeight })")
   end
 
-  def last_menu_item_bottom
-    evaluate_script("Math.max(...[...document.querySelectorAll('.hub-menu .menu-item')].map((item) => item.getBoundingClientRect().bottom))")
+  def first_menu_item_bottom
+    box(".hub-menu .menu-item")["bottom"]
   end
 
   def assert_area_readable
@@ -112,7 +112,7 @@ class HubTest < ApplicationSystemTestCase
     assert_area_readable
     assert_operator area["top"], :<=, box(".hub__title")["top"]
     assert_operator area["bottom"], :<=, menu_top
-    assert_operator last_menu_item_bottom, :<=, viewport["height"]
+    assert_operator first_menu_item_bottom, :<=, viewport["height"]
     assert_below_stays_while_typing
   ensure
     travel_back

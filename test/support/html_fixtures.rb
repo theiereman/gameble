@@ -37,6 +37,11 @@ module HtmlFixtures
     end
     root.css("[data-csrf-token]").each { it["data-csrf-token"] = "AUTHENTICITY_TOKEN" }
     root.css("turbo-cable-stream-source").each { it["signed-stream-name"] = "SIGNED_STREAM_NAME" }
+    root.css("[data-controller~=direction-screen]").each do |screen|
+      screen["data-direction-screen-screen-value"] = "SCREEN"
+      screen.at_css("[data-direction-screen-target=text]").content = "DIRECTION MESSAGE"
+    end
+    root.css(".brotherhood-panel__age").each { it.content = "AGE" }
     root.css("[data-hub-fold-remember-value]").each { it["data-hub-fold-remember-value"] = it["data-hub-fold-remember-value"].sub(/\d{4}-\d{2}-\d{2}/, "DATE") }
     root.to_html.gsub(ASSET_PATH, '/assets/\1\2').gsub(UUID, "UUID").gsub(ISO_TIME, "TIME").gsub(RECORD_TOKEN, "TOKEN").rstrip + "\n"
   end
