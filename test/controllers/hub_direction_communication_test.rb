@@ -28,7 +28,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
   end
 
   test "a published communication takes the evening window in the player's language and leaves the midday one" do
-    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true).value!
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true, starts_on: Date.new(2026, 12, 16)).value!
 
     travel_to Time.utc(2026, 12, 16, 18, 30) do
       get home_path(locale: :en)
@@ -106,7 +106,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
   end
 
   test "an exceptional communication at 18:30 still wins and carries no beacon" do
-    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true).value!
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true, starts_on: Date.new(2026, 12, 16)).value!
 
     travel_to Time.utc(2026, 12, 16, 18, 30) do
       get home_path(locale: :fr)
@@ -131,7 +131,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
       assert_equal "false", screen["data-exceptional"]
     end
 
-    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true).value!
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true, starts_on: Date.new(2026, 12, 16)).value!
     travel_to Time.utc(2026, 12, 16, 18, 30) do
       get home_path(locale: :en)
       assert_equal "true", screen["data-exceptional"]
