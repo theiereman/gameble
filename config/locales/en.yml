@@ -1911,7 +1911,7 @@ en:
             inventory: "Card inventory: %{carte} has been recounted several times. The total was right the first time. The department just likes looking at it."
             job_title_change: "The nameplate on your office door now reads “Holder of %{carte}”. As you have no office, the nameplate is being held by the secretariat."
             lost_property: "Lost property: a jaw, dropped when you pulled %{carte}. %{agent} is asked to collect it from the front desk."
-            minutes: "Weekly report: you opened %{capsules} and pulled %{carte}. The section headed “Achievements of the Direction” has been left blank, in the interest of brevity."
+            minutes: "Weekly report: you opened %{capsules} and pulled %{carte}. The section headed “Results of the Direction” has been left blank, in the interest of brevity."
             official_record: "For the record: the agent pulled %{carte} without prior authorization. Authorization is hereby granted, effective from the date of the draw."
             org_chart: "Following your draw, %{carte} now appears on the organization chart, directly above you. It is not issuing orders at this time."
             seminar: "A seminar will teach agents how to pull %{carte}. The full syllabus runs to a single line: be lucky."
@@ -1922,7 +1922,7 @@ en:
             displayed_pride: "We are very proud of %{carte}. Someone asked who pulled it. We said “the house”, to keep things simple."
             gift_with_a_condition: "To mark %{carte}, the house baked you a cake. It is all yours, provided you share it with the colleagues who have already started on it."
             house_veteran: "The old hands say they never saw %{carte} pulled in all their years here. They say that about every card, but this time they stood up."
-            sunday_lunch: "At Sunday lunch we will raise a glass to %{carte}. %{agent} has asked for another table; other people's success does not agree with him."
+            sunday_lunch: "At Sunday lunch we will raise a glass to %{carte}. %{agent} has asked for another table; other people's success does not agree with them."
         last_of_the_ranking:
           direction:
             case_follow_up: "File update: your Flukeometer of %{chattometre} has been read, reread, then filed. At the very bottom of the pile, for consistency."
@@ -1980,7 +1980,7 @@ en:
             displayed_pride: "You rank %{rang}, we are very proud, and we say so everywhere. We simply add that you get it from us."
             house_tradition: "House tradition has the best-placed agent thank the Direction first. You rank %{rang}, so we have started waiting."
             inheritance: "A Flukeometer of %{chattometre} is meant to be passed on. We have told the younger ones you will explain everything, unpaid, as is the Brotherhood way."
-            postcard: "A card is going round the house to salute your Flukeometer of %{chattometre}. Everyone signed it, %{agent} merely pressed harder than the rest."
+            postcard: "A card is going round the house to salute your Flukeometer of %{chattometre}. Everyone signed it; %{agent} merely pressed harder than the rest."
             souvenir_album: "We have pasted your Flukeometer of %{chattometre} into the house album. The facing page is blank, and you will know what to do with it next week."
         middle_of_the_ranking:
           direction:
@@ -1996,8 +1996,8 @@ en:
             affectionate_nickname: "Your Flukeometer of %{chattometre} has earned you a pet name in the house: \"neither here nor there\". Do answer to it, it would mean a lot to us."
             gift_with_a_condition: "The house offers you its full trust for your Flukeometer of %{chattometre}. The trust is due back, in good condition, at the end of the week."
             house_cake: "The house is celebrating your place, %{rang}, with a cake. The middle slice is yours, the decorated edges go to the others, you understand."
-            house_party: "The house is throwing drinks to mark your Flukeometer of %{chattometre}. Neither a party nor a farewell, so we did not know what to buy: bring something."
-            inheritance: "%{agent} is leaving you his motto: \"not too much, not too little\". He is in perfect health, he just wanted rid of it."
+            house_party: "The house is putting on drinks to mark your Flukeometer of %{chattometre}. Neither a party nor a farewell, so we did not know what to buy: bring something."
+            inheritance: "%{agent} is leaving you their motto: \"not too much, not too little\". They are in perfect health, they just wanted rid of it."
             postcard: "We are writing you a postcard from the middle, where you rank %{rang}. The weather is average and the stamp is at your expense."
         return_after_absence:
           direction:
@@ -2085,7 +2085,7 @@ en:
             lost_property: "Some luck was handed in to Lost Property and, given your Flukeometer of %{chattometre}, we thought of you. It belonged to %{agent}."
             official_record: "Minutes: the meeting on your Flukeometer of %{chattometre} was opened, then adjourned. Nobody wished to be the first to speak."
             org_chart: "Your Flukeometer of %{chattometre} did not fit on the org chart. We have added a basement."
-            seminar: "A seminar on luck is being held for agents with a Flukeometer of %{chattometre}. The scheduled speaker lost his notes, then missed his train."
+            seminar: "A seminar on luck is being held for agents with a Flukeometer of %{chattometre}. The scheduled speaker lost their notes, then missed their train."
           family:
             affectionate_nickname: "Around the house, your Flukeometer of %{chattometre} has earned you a fond nickname: “Lucky”. We put it to a vote, it was that or your staff number."
             anniversary: "Here, every opened capsule is celebrated like a birthday. With %{capsules} this week, we have a great many candles left."
@@ -2116,7 +2116,7 @@ en:
           direction:
             administrative_condolences: "The relevant department has noted a Flukeometer of %{chattometre} and extends its statutory regrets. They are valid for one year and may not be renewed."
             derisory_recognition: "For %{serie} of attendance, your staff number will go up on the honor roll. The honor roll hangs in a room closed to staff."
-            fictional_colleague: "We like to hold up %{agent}, who opens fewer capsules and does rather better. We have never managed to reach him to confirm."
+            fictional_colleague: "We like to hold up %{agent}, who opens fewer capsules and does rather better. We have never managed to reach them to confirm."
             form: "To contest a Flukeometer of %{chattometre}, please complete the complaint form. It is issued only to agents whose Flukeometer is positive."
             inventory: "Inventory in progress: the luck due on your %{capsules} cannot be located. Should you come across it, kindly return it to us."
             questionnaire: "Mandatory survey: after %{capsules} and a Flukeometer of %{chattometre}, how would you rate the Brotherhood? Accepted answers: “very good” and “excellent”."

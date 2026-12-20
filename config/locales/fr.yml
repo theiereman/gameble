@@ -5481,7 +5481,7 @@ fr:
             inventory: "Inventaire en cours : la chance de vos %{capsules} est introuvable. Si vous la croisez, merci de nous la rapporter."
             questionnaire: "Questionnaire obligatoire : après %{capsules} et un chattomètre de %{chattometre}, comment évaluez-vous la Confrérie ? Réponses admises : « très bien » et « excellent »."
             reorganisation: "Suite à une réorganisation, vos %{capsules} relèvent désormais du Service des Efforts Non Aboutis. Votre interlocuteur n'a pas encore été nommé."
-            retroactive_bonus: "Votre prime d'assiduité pour %{serie} de présence a été accordée, puis indexée sur votre chattomètre. Elle s'établit donc à %{chattometre}."
+            retroactive_bonus: "Votre prime d'assiduité pour %{serie} de présence a été accordée, puis indexée sur votre chattomètre. Elle s'établit donc à un chattomètre de %{chattometre}."
             secret_object_audit: "Un audit portera prochainement sur un sujet que nous ne pouvons vous communiquer. Vos %{capsules} y figurent, à un titre qui reste à préciser."
             service_memo: "Note de service : tout chattomètre négatif doit être déclaré avant d'être constaté. Le vôtre, %{chattometre}, ne nous est pourtant toujours pas parvenu."
           family:
@@ -5496,7 +5496,7 @@ fr:
             supervised_freedom: "Après %{serie}, vous êtes libre de ne pas venir demain, bien sûr. Nous n'en dirons rien, mais nous le saurons."
             unsolicited_apology: "Nous vous pardonnons ce chattomètre de %{chattometre}. Vous n'aviez rien demandé, mais cela nous faisait plaisir de pardonner quelque chose."
             we_do_not_count: "Entre proches, on ne compte pas. Nous avons simplement retenu %{capsules} et %{serie}, par pure affection."
-            we_talk_about_you: "On parle beaucoup de vous à la maison, toujours avec tendresse. Votre %{chattometre} revient souvent, mais nous changeons vite de sujet."
+            we_talk_about_you: "On parle beaucoup de vous à la maison, toujours avec tendresse. Votre chattomètre de %{chattometre} revient souvent, mais nous changeons vite de sujet."
         new_player:
           direction:
             audit: "Un audit de votre intégration est programmé ; son objet sera communiqué après ses conclusions. Ce que vous avez ouvert cette semaine, %{capsules}, y figure déjà."
