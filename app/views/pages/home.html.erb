@@ -3,7 +3,7 @@
 <% content_for :ticker do %>
   <%= render "shell/ticker", items: @ticker %>
 <% end %>
-<div class="hub" data-controller="hub-menu" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>">
+<div class="hub" data-controller="hub-menu live-refresh" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>">
   <header class="hub__kicker">
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading"><%= t(".kicker.title") %></h1>
   </header>

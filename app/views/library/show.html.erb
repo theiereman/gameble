@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% content_for :back_button, true %>
 <% content_for :screen_title, t("library.collection.title") %>
 <% content_for :title, t("library.collection.title") %>
@@ -8,7 +9,7 @@
   </section>
 <% else %>
   <% content_for :top_bar_status do %><%= render "library/status", unique: @unique, total: @season_cards %><% end %>
-  <div class="set-entry-page">
+  <div class="set-entry-page" data-controller="live-refresh" data-live-refresh-signal-value="library-updated">
     <h1 class="visually-hidden"><%= t("library.collection.title") %></h1>
     <%= render "library/entry", custom_set_tiles: @custom_set_tiles, custom_set_slots: @custom_set_slots, custom_set_slot: @custom_set_slot, goals: @goals, goal_slots: @goal_slots,
       goal_suggestions: @goal_suggestions, cards_to_order: @cards_to_order, goals_unfolded: params[:goals] == "all", steam_library_tile: @steam_library_tile,

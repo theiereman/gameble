@@ -122,14 +122,14 @@ class PlayerStreamTest < ActiveSupport::TestCase
   test "an unlocked achievement tells its player alone, with no topic; a retroactive one tells no one" do
     data = { player_id: @alice.id, achievement: "first_booster" }
 
-    assert_equal [ { player_id: @alice.id, achievement: "first_booster" } ], PlayerStream.notices(Game::AchievementUnlocked.new(data:))
+    assert_equal [ { player_id: @alice.id, achievement: "first_booster", topic: "rewards" } ], PlayerStream.notices(Game::AchievementUnlocked.new(data:))
     assert_empty PlayerStream.notices(Game::AchievementUnlocked.new(data: data.merge(retroactive: true)))
   end
 
   test "an unlock enqueues its notice once it commits; a retroactive one enqueues nothing" do
     create_pack(@alice, cards: pack_of(@one), opened_at: Time.current)
 
-    assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @alice.id, achievement: "first_booster" } ] ]) do
+    assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @alice.id, achievement: "first_booster", topic: "rewards" } ] ]) do
       Game::GrantAchievement.new.call(player: @alice, achievement: :first_booster).value!
     end
     assert_no_enqueued_jobs(only: PlayerStreamJob) do
@@ -276,10 +276,23 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal friends + trades_for(@alice, @bob), PlayerStream.notices(Game::FriendRemoved.new(data: data.merge(trade_ids: [ 1 ])))
   end
 
-  test "each squad event tells the friends topic of every player it concerns" do
-    notices = [ { player_id: @alice.id, topic: "friends" }, { player_id: @bob.id, topic: "friends" } ]
+  test "each squad event tells the friends, squads and profile topics of every player it concerns" do
+    notices = [ @alice, @bob ].flat_map { |player| %w[friends squads profile].map { |topic| { player_id: player.id, topic: } } }
     [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].each do |event|
       assert_equal notices, PlayerStream.notices(event.new(data: { squad_token: "t", player_ids: [ @alice.id, @bob.id ] }))
+    end
+  end
+
+  test "a change to a squad tells the squads and profile topics of its players, and the other player events their own topic" do
+    squad_notices = [ @alice, @bob ].flat_map { |player| %w[squads profile].map { |topic| { player_id: player.id, topic: } } }
+    PlayerStream::SQUAD_CHANGE_EVENTS.each do |event|
+      assert_equal squad_notices, PlayerStream.notices(event.new(data: { squad_token: "t", player_ids: [ @alice.id, @bob.id ] })), event.name
+    end
+
+    { PlayerStream::PROFILE_EVENTS => "profile", PlayerStream::LIBRARY_EVENTS => "library", PlayerStream::GOAL_REWARD_EVENTS => "rewards" }.each do |events, topic|
+      events.each do |event|
+        assert_equal [ { player_id: @alice.id, topic: } ], PlayerStream.notices(event.new(data: { player_id: @alice.id })), event.name
+      end
     end
   end
 

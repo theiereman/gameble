@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { askChromeElement, dispatchGameble, type BankChangedDetail } from "../lib/events"
 import { arcPoints, type Point } from "../lib/arc"
+import { holdLiveRefresh } from "../lib/live_refresh_hold"
 import { motionReduced } from "../lib/motion"
 
 const ARC_MS = 480
@@ -30,6 +31,7 @@ export default class extends Controller<HTMLElement> {
   private bumpTimer?: number
 
   disconnect(): void {
+    holdLiveRefresh(this.element, false)
     this.animation?.cancel()
     this.animation = undefined
     this.flyer?.remove()
@@ -82,9 +84,11 @@ export default class extends Controller<HTMLElement> {
     }))
     const animation = flyer.animate(frames, { duration: phone ? ARC_MS_PHONE : ARC_MS, easing: "linear", fill: "both" })
     this.animation = animation
+    holdLiveRefresh(this.element, true)
     const done = (): void => {
       if (this.animation !== animation) return
       this.animation = undefined
+      holdLiveRefresh(this.element, false)
       flyer.remove()
       if (this.flyer === flyer) this.flyer = undefined
       this.arrived(bank, true)

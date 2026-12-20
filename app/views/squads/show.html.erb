@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% dialog_squad = @squad if @viewer_member %>
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @member_count, member: @viewer_member, header_only: @header_only } do %>
   <% next if @header_only %>

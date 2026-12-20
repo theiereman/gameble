@@ -6,6 +6,13 @@ module PlayerStream
   INVITATION_EVENTS = [ Game::InvitationSent, Game::InvitationAccepted, Game::InvitationCancelled, Game::InvitationIgnored ].freeze
   FRIENDSHIP_EVENTS = [ Game::FriendRemoved ].freeze
   SQUAD_EVENTS = [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].freeze
+  SQUAD_CHANGE_EVENTS = [
+    Game::SquadMemberRemoved, Game::SquadRenamed, Game::SquadCrestSet, Game::SquadVisibilityChanged,
+    Game::SquadInvitationSent, Game::SquadInvitationAnswered
+  ].freeze
+  PROFILE_EVENTS = [ Game::ProfileTitleChosen, Game::ShowcaseCardAdded, Game::ShowcaseCardMoved, Game::ShowcaseCardRemoved ].freeze
+  LIBRARY_EVENTS = [ Game::LibrarySetCreated, Game::LibrarySetSynced, Game::LibrarySetMarkedPrivate ].freeze
+  GOAL_REWARD_EVENTS = [ Game::GoalRewardGranted, Game::GoalRewardClaimed ].freeze
   SEEN_EVENTS = [ Game::TradeSeen ].freeze
   MESSAGE_EVENTS = [ Game::MessagePosted ].freeze
   THREAD_READ_EVENTS = [ Game::ThreadRead ].freeze
@@ -22,7 +29,8 @@ module PlayerStream
   DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
-  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS +
+  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS + SQUAD_CHANGE_EVENTS +
+    PROFILE_EVENTS + LIBRARY_EVENTS + GOAL_REWARD_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
@@ -90,11 +98,19 @@ module PlayerStream
       when Game::FriendRemoved
         former_friends_notices(data)
       when *SQUAD_EVENTS
-        data[:player_ids].uniq.map { friends_notice(it) }
+        data[:player_ids].uniq.flat_map { [ friends_notice(it), squads_notice(it), profile_notice(it) ] }
+      when *SQUAD_CHANGE_EVENTS
+        data[:player_ids].uniq.flat_map { [ squads_notice(it), profile_notice(it) ] }
+      when *PROFILE_EVENTS
+        [ profile_notice(data[:player_id]) ]
+      when *LIBRARY_EVENTS
+        [ { player_id: data[:player_id], topic: "library" } ]
+      when *GOAL_REWARD_EVENTS
+        [ { player_id: data[:player_id], topic: "rewards" } ]
       when Game::AchievementUnlocked
-        data[:retroactive] ? [] : [ { player_id: data[:player_id], achievement: data[:achievement] } ]
+        data[:retroactive] ? [] : [ { player_id: data[:player_id], achievement: data[:achievement], topic: "rewards" } ]
       when Game::AchievementClaimed
-        [ { player_id: data[:player_id], claimed: true } ]
+        [ { player_id: data[:player_id], claimed: true, topic: "rewards" } ]
       when Game::CardBackUnlocked
         data[:retroactive] ? [] : [ { player_id: data[:player_id], card_back: data[:back] } ]
       when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted
@@ -194,6 +210,10 @@ module PlayerStream
     end
 
     def friends_notice(player_id) = { player_id:, topic: "friends" }
+
+    def squads_notice(player_id) = { player_id:, topic: "squads" }
+
+    def profile_notice(player_id) = { player_id:, topic: "profile" }
 
     def reactions_notice(player_id) = { player_id:, topic: "reactions" }
 

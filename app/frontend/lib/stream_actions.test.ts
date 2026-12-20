@@ -64,6 +64,18 @@ describe("the gameble-event stream action", () => {
     ])
   })
 
+  it("forgets cached pages when a signal is raised, and only then", () => {
+    let cleared = 0
+    const turbo = { StreamActions: {} as Record<string, StreamAction>, cache: { clear: () => void cleared++ } }
+    registerStreamActions(turbo, new EventTarget())
+    const action = turbo.StreamActions[STREAM_EVENT_ACTION]!
+
+    action.call(streamElement({ event: "toast" }))
+    expect(cleared).toBe(0)
+    action.call(streamElement({ event: "market-updated" }))
+    expect(cleared).toBe(1)
+  })
+
   it("raises nothing for an unknown or missing signal", () => {
     const target = new EventTarget()
     const seen: string[] = []

@@ -15,7 +15,7 @@ module Game
           step free_name(squad, key)
           step within_daily_limit(squad)
           step rename(squad, name, key)
-          step publish(SquadRenamed.new(data: { squad_token: squad.token, name_key: key, player_ids: [ player.id ] }), stream_name: stream_name(player.id))
+          step publish(SquadRenamed.new(data: { squad_token: squad.token, name_key: key, player_ids: member_ids(squad) }), stream_name: stream_name(player.id))
           squad
         end
       end

@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.friends"), friends_path %><% end %>
 <% content_for :title, friend_name(@owner) %>
