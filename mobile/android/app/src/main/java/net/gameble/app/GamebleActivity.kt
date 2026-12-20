@@ -25,6 +25,7 @@ abstract class GamebleActivity : HotwireActivity() {
     private var pullBeam: PullBeamView? = null
     private val topBarScroll = TopBarScroll()
     private var playerTouchedScreen = false
+    private var announcedOnRestart = false
     private val renderTopBar: (TopBarReport) -> Unit = { topBar?.render(it) }
     protected var tabsShown = false
 
@@ -73,6 +74,14 @@ abstract class GamebleActivity : HotwireActivity() {
     override fun onRestart() {
         super.onRestart()
         announceScreenShown()
+        announcedOnRestart = true
+    }
+
+    // The screen coming back from a screen-off or a pause never restarts; onResume follows onRestart, which already announced.
+    override fun onResume() {
+        super.onResume()
+        if (!announcedOnRestart) announceScreenShown()
+        announcedOnRestart = false
     }
 
     // A closing sheet, or pops and pushes run in one fragment transaction, restart no screen; the stack itself decides the left side.

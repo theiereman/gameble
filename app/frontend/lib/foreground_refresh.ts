@@ -15,7 +15,7 @@ export class ForegroundRefresh {
   constructor(
     private readonly turbo: TurboForRefresh,
     private readonly doc: Document,
-    private readonly now: Clock = Date.now,
+    private readonly now: Clock = () => Date.now(),
   ) {
     this.freshAt = now()
   }

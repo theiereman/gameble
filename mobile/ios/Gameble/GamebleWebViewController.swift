@@ -15,6 +15,7 @@ final class GamebleWebViewController: HotwireWebViewController {
     private var dialogOpen = false
     private var topBarScroll = TopBarScroll()
     private var scrollObservation: NSKeyValueObservation?
+    private var becameActiveObserver: NSObjectProtocol?
     private lazy var aboveTabs = visitableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
     private lazy var toScreenEdge = visitableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
@@ -29,6 +30,16 @@ final class GamebleWebViewController: HotwireWebViewController {
         })
         visitableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
         fitBottom()
+        becameActiveObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self, self.view.window != nil else { return }
+            self.announceShown(on: self.visitableView.webView)
+        }
+    }
+
+    deinit {
+        if let becameActiveObserver { NotificationCenter.default.removeObserver(becameActiveObserver) }
     }
 
     override func viewWillAppear(_ animated: Bool) {

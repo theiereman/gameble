@@ -10,8 +10,9 @@ module PlayerStream
     Game::SquadMemberRemoved, Game::SquadRenamed, Game::SquadCrestSet, Game::SquadVisibilityChanged,
     Game::SquadInvitationSent, Game::SquadInvitationAnswered
   ].freeze
+  WAR_EVENTS = [ Game::SquadWarStarted, Game::SquadWarSettled ].freeze
   PROFILE_EVENTS = [ Game::ProfileTitleChosen, Game::ShowcaseCardAdded, Game::ShowcaseCardMoved, Game::ShowcaseCardRemoved ].freeze
-  LIBRARY_EVENTS = [ Game::LibrarySetCreated, Game::LibrarySetSynced, Game::LibrarySetMarkedPrivate ].freeze
+  LIBRARY_EVENTS = [ Game::LibrarySetSynced, Game::LibrarySetMarkedPrivate ].freeze
   GOAL_REWARD_EVENTS = [ Game::GoalRewardGranted, Game::GoalRewardClaimed ].freeze
   SEEN_EVENTS = [ Game::TradeSeen ].freeze
   MESSAGE_EVENTS = [ Game::MessagePosted ].freeze
@@ -29,7 +30,7 @@ module PlayerStream
   DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
-  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS + SQUAD_CHANGE_EVENTS +
+  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS + SQUAD_CHANGE_EVENTS + WAR_EVENTS +
     PROFILE_EVENTS + LIBRARY_EVENTS + GOAL_REWARD_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
@@ -101,6 +102,8 @@ module PlayerStream
         data[:player_ids].uniq.flat_map { [ friends_notice(it), squads_notice(it), profile_notice(it) ] }
       when *SQUAD_CHANGE_EVENTS
         data[:player_ids].uniq.flat_map { [ squads_notice(it), profile_notice(it) ] }
+      when *WAR_EVENTS
+        Game::Squads::WarRoster.player_ids(data[:war_token]).map { squads_notice(it) }
       when *PROFILE_EVENTS
         [ profile_notice(data[:player_id]) ]
       when *LIBRARY_EVENTS

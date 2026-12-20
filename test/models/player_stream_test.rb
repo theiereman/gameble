@@ -3,6 +3,7 @@ require_relative "../support/feed_reactions"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/squad_wars"
 require_relative "../../app/domains/game/test/support/holdings"
 require_relative "../../app/domains/game/test/support/game_packs"
 require_relative "../../app/domains/market/test/support/market_history"
@@ -17,6 +18,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSettings
   include Friendships
+  include SquadWars
   include Holdings
   include GamePacks
   include MarketHistory
@@ -293,6 +295,15 @@ class PlayerStreamTest < ActiveSupport::TestCase
       events.each do |event|
         assert_equal [ { player_id: @alice.id, topic: } ], PlayerStream.notices(event.new(data: { player_id: @alice.id })), event.name
       end
+    end
+  end
+
+  test "a war starting or settling tells the squads topic of its whole roster" do
+    build_war
+    roster = Game::Squads::WarRoster.player_ids(@war.token)
+
+    PlayerStream::WAR_EVENTS.each do |event|
+      assert_equal roster.map { { player_id: it, topic: "squads" } }, PlayerStream.notices(event.new(data: { war_token: @war.token })), event.name
     end
   end
 

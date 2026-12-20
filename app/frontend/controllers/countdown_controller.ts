@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import "../lib/turbo"
 import { formatClock, formatDailyClock } from "../lib/booster_clock"
 import { atZero, fetchChip } from "../lib/countdown"
+import { onGameble } from "../lib/events"
 import { litSegments } from "../lib/gauge"
 
 const RETRY_MS = 5000
@@ -34,6 +35,7 @@ export default class extends Controller<HTMLElement> {
   private timer?: number
   private submitting = false
   private gone = false
+  private stopListening?: () => void
 
   private readonly submitStarted = (): void => {
     this.submitting = true
@@ -44,6 +46,11 @@ export default class extends Controller<HTMLElement> {
       (event as CustomEvent<{ success: boolean; fetchResponse?: { header(name: string): string | null } }>).detail ?? {}
     const stream = fetchResponse?.header("Content-Type")?.startsWith("text/vnd.turbo-stream.html") ?? false
     if (!success || stream) this.submitting = false
+  }
+
+  // A timer is frozen while the screen is away: the clock catches up with the deadline when it comes back.
+  private readonly resumed = (): void => {
+    if (!document.hidden && this.timer !== undefined) this.tick()
   }
 
   private readonly loaded = (): void => {
@@ -62,6 +69,8 @@ export default class extends Controller<HTMLElement> {
     document.addEventListener("turbo:submit-start", this.submitStarted)
     document.addEventListener("turbo:submit-end", this.submitEnded)
     document.addEventListener("turbo:load", this.loaded)
+    document.addEventListener("visibilitychange", this.resumed)
+    this.stopListening = onGameble("gameble:screen-shown", this.resumed)
     this.secondsValueChanged()
     this.tick()
   }
@@ -71,12 +80,16 @@ export default class extends Controller<HTMLElement> {
     document.removeEventListener("turbo:submit-start", this.submitStarted)
     document.removeEventListener("turbo:submit-end", this.submitEnded)
     document.removeEventListener("turbo:load", this.loaded)
+    document.removeEventListener("visibilitychange", this.resumed)
+    this.stopListening?.()
+    this.stopListening = undefined
     window.clearTimeout(this.timer)
     this.timer = undefined
   }
 
   private tick(): void {
     window.clearTimeout(this.timer)
+    this.timer = undefined
     const left = (this.deadline ?? 0) - performance.now()
     if (left <= -1000) {
       switch (

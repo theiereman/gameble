@@ -13,13 +13,20 @@ describe("ForegroundRefresh", () => {
     },
   } as never
 
+  const put = (tag: string, attributes: Record<string, string> = {}): HTMLElement => {
+    const element = document.createElement(tag)
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+    document.body.replaceChildren(element)
+    return element
+  }
+
   const build = (): ForegroundRefresh => new ForegroundRefresh(turbo, document, () => time)
 
   beforeEach(() => {
     time = 1_000_000
     currentVisit = undefined
     refresh.mockClear()
-    document.body.innerHTML = "<main><p>screen</p></main>"
+    put("main")
   })
 
   it("refreshes in place a screen that has been there too long", () => {
@@ -57,16 +64,16 @@ describe("ForegroundRefresh", () => {
 
   it.each([
     ["a visit is under way", () => (currentVisit = {})],
-    ["the screen opted out", () => (document.body.innerHTML = '<main data-foreground-refresh="off"></main>')],
-    ["a dialog is open", () => (document.body.innerHTML = "<dialog open></dialog>")],
+    ["the screen opted out", () => put("main", { "data-foreground-refresh": "off" })],
+    ["a dialog is open", () => put("dialog", { open: "" })],
     [
       "text is unsent",
       () => {
-        document.body.innerHTML = '<input type="text" value="">'
-        document.querySelector("input")!.value = "draft"
+        const field = put("input", { type: "text", value: "" }) as HTMLInputElement
+        field.value = "draft"
       },
     ],
-    ["a hold is set", () => (document.body.innerHTML = "<div data-live-refresh-hold></div>")],
+    ["a hold is set", () => put("div", { "data-live-refresh-hold": "" })],
   ])("waits while %s", (_name, setUp) => {
     const screen = build()
     setUp()
