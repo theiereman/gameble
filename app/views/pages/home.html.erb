@@ -8,9 +8,10 @@
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading"><%= t(".kicker.title") %></h1>
   </header>
 
+  <%= render "pages/welcome" if @welcome %>
+
   <%= render "pages/direction_communication", message: @direction_communication, window_start: @direction_window_start, fresh: @direction_fresh, personal: @personal_message if @direction_communication %>
 
-  <%= render "pages/welcome" if @welcome %>
   <%= render "pages/release_note", note: @release_note if @release_note %>
 
   <%= render "pages/menu", bank: @bank, collection: @collection, achievements: @achievements, squad: @war_panel.squad %>

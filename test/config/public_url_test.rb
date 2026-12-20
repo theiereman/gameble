@@ -112,7 +112,7 @@ class PublicUrlTest < ActiveSupport::TestCase
   end
 
   test "every destination exists and the shared config sets no PUBLIC_URL" do
-    assert_equal %w[preview production staging], Dir[Rails.root.join("config/deploy.*.yml")].map { File.basename(_1, ".yml").delete_prefix("deploy.") }.sort
+    assert_equal %w[production staging], Dir[Rails.root.join("config/deploy.*.yml")].map { File.basename(_1, ".yml").delete_prefix("deploy.") }.sort
     assert_nil YAML.safe_load(Rails.root.join("config/deploy.yml").read, aliases: true).dig("env", "clear", "PUBLIC_URL")
   end
 end

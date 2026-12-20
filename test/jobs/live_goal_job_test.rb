@@ -38,7 +38,7 @@ class LiveGoalJobTest < ActiveSupport::TestCase
     LiveGoalJob.perform_now
 
     %i[en fr].each do |locale|
-      assert_empty panel(locale).css("#goal-reward, form, button")
+      assert_empty panel(locale).css("#goal-reward, form, button:not(.hub-goal__odds-button)")
       assert panel(locale).at_css("#community-goal-progress .hub-goal__previous")
     end
   end

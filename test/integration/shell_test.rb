@@ -187,7 +187,7 @@ class ShellTest < ActionDispatch::IntegrationTest
       assert_equal names, css_select("th[scope=row] .rarity-legend__name").map { it.text.strip }
       assert_equal %w[common uncommon rare epic legendary].map { "/#{locale}/library/cards?rarity%5B%5D=#{it}" },
         css_select("tbody th[scope=row] a.rarity-legend__link").map { it["href"] }
-      shown = css_select("tbody tr, tfoot tr").map { |row| css_select(row, "td > [aria-hidden=true]").map { it.text.squish } }
+      shown = css_select("#rarity-legend tbody tr, #rarity-legend tfoot tr").map { |row| css_select(row, "td > [aria-hidden=true]").map { it.text.squish } }
       assert_equal [ [ "1 / 1" ], [ "0 / 1" ], [ "0 / 1" ], [ "1 / 1" ], [ "0 / 1" ], [ "2 / 5" ] ], shown
       assert_equal %w[3 0 0 1 0 4], css_select("td.rarity-legend__copies").map { it.text.strip }
     end
