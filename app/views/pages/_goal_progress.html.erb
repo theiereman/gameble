@@ -5,11 +5,11 @@
   <span class="visually-hidden"><%= t("pages.home.goal.progress", **figures) %></span>
   <p class="hub-goal__line"><%= t("pages.home.goal.line", target: figures[:target]) %></p>
   <%= render GaugeComponent.new(lit: goal_lit_segments(goal), class: "hub-goal__gauge") %>
-  <% if goal[:reached] %>
-    <p class="hub-goal__reward"><span class="hub-goal__status"><%= t("pages.home.goal.reached") %></span> · <%= t("pages.home.goal.reward_text") %></p>
-  <% else %>
-    <p class="hub-goal__reward"><%= t("pages.home.goal.reward", reward: t("pages.home.goal.reward_text")) %></p>
-  <% end %>
+  <p class="hub-goal__reward">
+    <% if goal[:reached] %><span class="hub-goal__status"><%= t("pages.home.goal.reached") %></span> · <%= t("pages.home.goal.reward_text") %><% else %><%= t("pages.home.goal.reward", reward: t("pages.home.goal.reward_text")) %><% end %>
+    <button type="button" class="help-button hub-goal__odds-button" popovertarget="goal-odds" aria-label="<%= t("pages.home.goal.odds.label") %>">i</button>
+  </p>
+  <%= render "pages/goal_odds" %>
   <% if (previous = goal[:previous]) %>
     <% previous_figures = "#{number_with_delimiter(previous[:total])}\u00a0/\u00a0#{number_with_delimiter(previous[:target])}" %>
     <p class="hub-goal__previous"><%= t(previous[:reached] ? "pages.home.goal.previous_reached" : "pages.home.goal.previous_missed", figures: previous_figures) %></p>

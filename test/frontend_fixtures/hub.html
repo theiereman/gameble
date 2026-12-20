@@ -1,4 +1,4 @@
-<div class="hub" data-controller="hub-menu" data-hub-menu-focus-first-value="false">
+<div class="hub" data-controller="hub-menu live-refresh" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="false">
   <header class="hub__kicker">
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading">Command bridge</h1>
   </header>
@@ -207,7 +207,34 @@
   <p class="hub-goal__line">Open 500 capsules this week.</p>
   <div class="gauge hub-goal__gauge" aria-hidden="true"><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span></div>
 
-    <p class="hub-goal__reward">Reward: a rare capsule per contributor</p>
+  <p class="hub-goal__reward">
+    Reward: rare capsule
+    <button type="button" class="help-button hub-goal__odds-button" popovertarget="goal-odds" aria-label="Drop chances of the reward capsule">i</button>
+  </p>
+  <section id="goal-odds" class="goal-odds" popover="" aria-labelledby="goal-odds-title">
+  <h3 id="goal-odds-title" class="visually-hidden">Reward capsule drop chances</h3>
+  <table class="goal-odds__table">
+    <tbody>
+        <tr class="goal-odds__row goal-odds__row--5">
+          <th scope="row" class="goal-odds__name">Legendary</th>
+          <td class="goal-odds__percent">0.12%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--4">
+          <th scope="row" class="goal-odds__name">Epic</th>
+          <td class="goal-odds__percent">5.88%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--3">
+          <th scope="row" class="goal-odds__name">Rare</th>
+          <td class="goal-odds__percent">24%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--2">
+          <th scope="row" class="goal-odds__name">Uncommon</th>
+          <td class="goal-odds__percent">70%</td>
+        </tr>
+    </tbody>
+  </table>
+</section>
+
 </div>
 
   

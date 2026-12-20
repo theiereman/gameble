@@ -4881,12 +4881,15 @@ en:
         collect_label: Collect the reward capsule
         collected: Collected
         line: Open %{target} capsules this week.
+        odds:
+          label: Drop chances of the reward capsule
+          title: Reward capsule drop chances
         previous_missed: 'Last week: %{figures}, missed'
         previous_reached: 'Last week: %{figures}'
         progress: "%{total} contributions of %{target} this week"
         reached: Accomplished
         reward: 'Reward: %{reward}'
-        reward_text: a rare capsule per contributor
+        reward_text: rare capsule
         title: Weekly mission
       goals:
         see_all: See all

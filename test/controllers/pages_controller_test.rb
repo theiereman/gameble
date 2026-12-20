@@ -187,7 +187,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :fr)
 
     assert_response :success
-    assert_select ".hub[data-controller=hub-menu]"
+    assert_select ".hub[data-controller~=hub-menu]"
     assert_select "nav.hub-menu[aria-label=?] > ol.hub-menu__list:not([hidden]) > li", "Menu du pont", count: 9
     assert_equal %w[1 2 3 4 5 6 7 8 9], main_menu_items.map { it["aria-keyshortcuts"] }
     assert_equal %w[01 02 03 04 05 06 07 08 09], css_select(".hub-menu > ol:not([hidden]) .menu-item__number").map(&:text)
@@ -495,15 +495,18 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__title + .hub-goal__figures", text: "100 / 50,000"
     assert_select "#community-goal .hub-goal__line", text: "Open 50,000 capsules this week."
-    assert_select "#community-goal .hub-goal__reward", text: "Reward: a rare capsule per contributor"
+    assert_select "#community-goal .hub-goal__reward", text: "Reward: rare capsule i"
     assert_select "#community-goal .hub-goal__status", false
+    assert_select "#community-goal button.help-button[popovertarget=goal-odds]"
+    assert_select "#goal-odds[popover] .goal-odds__row", count: 4
+    assert_select "#goal-odds .goal-odds__row--5 .goal-odds__name", text: "Legendary"
     assert_select "#community-goal .gauge__segment", count: 24
     assert_select "#community-goal .gauge__segment--lit", count: 0
     assert_select "#community-goal .hub-fold", false
 
     get home_path(locale: :fr)
     assert_select "#community-goal .hub-goal__line", text: /\AOuvrez 50[\s\u00a0\u202f]000 capsules cette semaine\.\z/
-    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: une capsule rare par contributeur"
+    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: capsule rare i"
   end
 
   test "a reached goal folds behind its title bar and reads Accomplie on its reward line with a full lime gauge, in both languages" do
@@ -512,7 +515,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
-    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Accomplished · a rare capsule per contributor" do
+    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Accomplished · rare capsule i" do
       assert_select ".hub-goal__status", text: "Accomplished"
     end
     assert_select "#community-goal .hub-goal__figures", text: "210 / 200"
@@ -523,7 +526,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(@player, origin: "/fr")
     get home_path(locale: :fr)
-    assert_select "#community-goal .hub-goal__reward", text: "Accomplie · une capsule rare par contributeur"
+    assert_select "#community-goal .hub-goal__reward", text: "Accomplie · capsule rare i"
     assert_select "#community-goal .gauge__segment--lit", count: 24
   end
 

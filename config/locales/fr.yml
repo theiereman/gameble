@@ -466,9 +466,12 @@ fr:
       goal:
         title: "Mission hebdo"
         line: "Ouvrez %{target} capsules cette semaine."
+        odds:
+          label: "Chances de la capsule de récompense"
+          title: "Chances de la capsule de récompense"
         progress: "%{total} contributions sur %{target} cette semaine"
         reward: "Récompense : %{reward}"
-        reward_text: "une capsule rare par contributeur"
+        reward_text: "capsule rare"
         reached: "Accomplie"
         previous_reached: "Semaine dernière : %{figures}"
         previous_missed: "Semaine dernière : %{figures}, manquée"
