@@ -1,5 +1,5 @@
 <%# locals: (board:) %>
-<%= tag.div id: "duel-board", class: class_names("arena", "arena--finished": board.finished?), data: {
+<%= tag.div id: "duel-board", class: class_names("arena", "arena--finished": board.finished?, "arena--opening": board.opening_hand?), data: {
   controller: "duel-arena", duel_arena_token_value: board.token, duel_arena_turn_value: board.last_turn_number.to_i, duel_arena_energy_value: board.energy.to_i, duel_arena_most_value: board.most_placements,
   duel_arena_open_value: board.accepting_cards?, duel_arena_placed_text_value: t("duels.arena.announce.placed", title: "%{title}", slot: "%{slot}"),
   duel_arena_removed_text_value: t("duels.arena.announce.removed", title: "%{title}"), duel_arena_expensive_text_value: t("duels.arena.announce.too_expensive"),

@@ -80,4 +80,15 @@ describe("the playback of a revealed turn on the board", () => {
     expect(ghost()).toContain("arena-slot__fallen--gone")
     expect(520 + 450 + 830).toBeLessThan(length - 900)
   })
+
+  it("blasts a struck slot only when no card stands in it", () => {
+    const root = board()
+    root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520 + 450 + 400)
+
+    expect(classes("theirs")).toContain("arena-slot--blasted")
+    expect(classes("mine")).not.toContain("arena-slot--blasted")
+  })
 })

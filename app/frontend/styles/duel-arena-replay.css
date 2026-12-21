@@ -30,6 +30,33 @@
   animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
 }
 
+.arena--opening:not(.arena--replayed) .arena-hand__card {
+  opacity: 0;
+}
+
+.arena-hand__card--dealt {
+  --deal-order: 0;
+
+  animation: arena-deal calc(560ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.1)
+    calc((300ms + var(--deal-order) * 220ms) * var(--motion)) backwards;
+}
+
+.arena-hand__card--dealt:nth-child(2) {
+  --deal-order: 1;
+}
+
+.arena-hand__card--dealt:nth-child(3) {
+  --deal-order: 2;
+}
+
+.arena-hand__card--dealt:nth-child(4) {
+  --deal-order: 3;
+}
+
+.arena-hand__card--dealt:nth-child(5) {
+  --deal-order: 4;
+}
+
 .arena--replay .arena-hand__card--drawn {
   visibility: hidden;
 }
@@ -98,7 +125,7 @@
 }
 
 .arena--replay .arena-slot--struck::before,
-.arena--replay .arena-slot--struck::after {
+.arena--replay .arena-slot--blasted::after {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -118,7 +145,7 @@
   animation: arena-swords calc(620ms * var(--motion)) ease-out;
 }
 
-.arena--replay .arena-slot--struck::after {
+.arena--replay .arena-slot--blasted::after {
   width: 95%;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='64'%20viewBox='0%200%2080%2016'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%23ffd95a'%20d='M8%205h1v1h-1zM5%206h6v1h-6zM6%207h1v1h-1zM10%207h1v1h-1zM5%208h1v1h-1zM10%208h1v1h-1zM8%2010h2v1h-2z'/%3E%3Cpath%20fill='%23ffffff'%20d='M7%207h3v1h-3zM6%208h4v1h-4zM7%209h2v1h-2z'/%3E%3Cpath%20fill='%23d8342a'%20d='M23%203h1v1h-1zM20%204h2v1h-2zM25%204h3v1h-3zM27%205h1v1h-1zM28%206h1v1h-1zM29%207h1v1h-1zM18%208h1v1h-1zM28%208h2v1h-2zM28%209h2v1h-2zM19%2010h1v1h-1zM19%2011h1v1h-1zM24%2011h1v1h-1zM22%2012h1v1h-1zM23%2013h2v1h-2z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M22%203h1v1h-1zM24%203h1v1h-1zM22%204h3v1h-3zM20%205h2v1h-2zM23%205h1v1h-1zM26%205h1v1h-1zM19%206h2v1h-2zM27%206h1v1h-1zM19%207h2v1h-2zM27%207h2v1h-2zM19%208h1v1h-1zM27%208h1v1h-1zM19%209h2v1h-2zM27%209h1v1h-1zM20%2010h2v1h-2zM26%2010h1v1h-1zM20%2011h4v1h-4zM25%2011h1v1h-1zM24%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M22%205h1v1h-1zM24%205h2v1h-2zM21%206h6v1h-6zM21%207h2v1h-2zM26%207h1v1h-1zM20%208h2v1h-2zM26%208h1v1h-1zM21%209h2v1h-2zM25%209h2v1h-2zM22%2010h4v1h-4z'/%3E%3Cpath%20fill='%23ffffff'%20d='M23%207h3v1h-3zM22%208h4v1h-4zM23%209h2v1h-2z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M38%200h1v1h-1zM40%200h1v1h-1zM37%201h1v1h-1zM39%201h1v1h-1zM41%201h2v1h-2zM35%202h2v1h-2zM42%202h3v1h-3zM44%203h2v1h-2zM35%204h1v1h-1zM45%204h2v1h-2zM33%205h1v1h-1zM45%205h2v1h-2zM34%206h1v1h-1zM33%207h1v1h-1zM46%207h2v1h-2zM33%209h1v1h-1zM46%209h1v1h-1zM45%2010h1v1h-1zM34%2011h1v1h-1zM44%2011h3v1h-3zM36%2012h1v1h-1zM43%2012h2v1h-2zM35%2013h4v1h-4zM42%2013h1v1h-1zM44%2013h1v1h-1zM38%2014h1v1h-1zM40%2014h1v1h-1zM43%2014h1v1h-1z'/%3E%3Cpath%20fill='%23d8342a'%20d='M40%201h1v1h-1zM37%202h5v1h-5zM35%203h5v1h-5zM41%203h3v1h-3zM36%204h2v1h-2zM41%204h4v1h-4zM34%205h2v1h-2zM43%205h2v1h-2zM35%206h1v1h-1zM44%206h2v1h-2zM34%207h1v1h-1zM36%207h1v1h-1zM45%207h1v1h-1zM33%208h2v1h-2zM44%208h2v1h-2zM34%209h2v1h-2zM44%209h2v1h-2zM34%2010h2v1h-2zM42%2010h3v1h-3zM35%2011h2v1h-2zM40%2011h1v1h-1zM42%2011h2v1h-2zM37%2012h3v1h-3zM41%2012h2v1h-2zM39%2013h3v1h-3z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M40%203h1v1h-1zM38%204h3v1h-3zM36%205h4v1h-4zM41%205h2v1h-2zM36%206h2v1h-2zM42%206h2v1h-2zM35%207h1v1h-1zM37%207h2v1h-2zM43%207h2v1h-2zM35%208h3v1h-3zM42%208h2v1h-2zM36%209h3v1h-3zM41%209h3v1h-3zM36%2010h6v1h-6zM37%2011h3v1h-3zM41%2011h1v1h-1zM40%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M40%205h1v1h-1zM38%206h4v1h-4zM39%207h4v1h-4zM38%208h4v1h-4zM39%209h2v1h-2z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M54%200h1v1h-1zM56%200h1v1h-1zM58%200h1v1h-1zM54%201h1v1h-1zM58%201h1v1h-1zM60%201h1v1h-1zM50%202h3v1h-3zM58%202h3v1h-3zM60%203h2v1h-2zM49%204h2v1h-2zM61%204h2v1h-2zM48%205h1v1h-1zM61%205h2v1h-2zM48%206h2v1h-2zM62%206h1v1h-1zM49%207h1v1h-1zM63%207h1v1h-1zM48%208h1v1h-1zM62%208h1v1h-1zM49%209h1v1h-1zM62%209h1v1h-1zM49%2010h1v1h-1zM61%2010h2v1h-2zM49%2011h1v1h-1zM62%2011h1v1h-1zM49%2012h3v1h-3zM60%2012h3v1h-3zM51%2013h1v1h-1zM53%2013h1v1h-1zM58%2013h3v1h-3zM51%2014h1v1h-1zM53%2014h3v1h-3zM57%2014h3v1h-3zM56%2015h1v1h-1z'/%3E%3Cpath%20fill='%23d8342a'%20d='M56%203h1v1h-1zM54%204h3v1h-3zM52%205h4v1h-4zM57%205h2v1h-2zM52%206h2v1h-2zM58%206h2v1h-2zM51%207h1v1h-1zM53%207h2v1h-2zM59%207h2v1h-2zM51%208h3v1h-3zM58%208h2v1h-2zM52%209h3v1h-3zM57%209h3v1h-3zM52%2010h6v1h-6zM53%2011h3v1h-3zM57%2011h1v1h-1zM56%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M56%205h1v1h-1zM54%206h4v1h-4zM55%207h4v1h-4zM54%208h4v1h-4zM55%209h2v1h-2z'/%3E%3Cpath%20fill='%236b6f78'%20d='M53%201h1v1h-1zM55%201h3v1h-3zM53%202h5v1h-5zM51%203h5v1h-5zM57%203h3v1h-3zM51%204h3v1h-3zM57%204h4v1h-4zM49%205h3v1h-3zM59%205h2v1h-2zM50%206h2v1h-2zM60%206h2v1h-2zM50%207h1v1h-1zM52%207h1v1h-1zM61%207h2v1h-2zM49%208h2v1h-2zM60%208h2v1h-2zM50%209h2v1h-2zM60%209h2v1h-2zM50%2010h2v1h-2zM58%2010h3v1h-3zM50%2011h3v1h-3zM56%2011h1v1h-1zM58%2011h4v1h-4zM52%2012h4v1h-4zM57%2012h3v1h-3zM52%2013h1v1h-1zM54%2013h4v1h-4zM56%2014h1v1h-1z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M71%204h2v1h-2zM71%205h1v1h-1zM74%205h1v1h-1zM68%207h1v1h-1zM75%207h1v1h-1zM69%2010h1v1h-1zM74%2010h1v1h-1zM71%2011h2v1h-2z'/%3E%3C/svg%3E");
   background-size: 500% 100%;
@@ -251,5 +278,13 @@
   from {
     opacity: 0;
     translate: 0 45%;
+  }
+}
+
+@keyframes arena-deal {
+  from {
+    opacity: 0;
+    translate: 40vw -25vh;
+    rotate: 25deg;
   }
 }

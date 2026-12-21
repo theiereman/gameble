@@ -25,10 +25,6 @@
   color: var(--color-lime);
 }
 
-.arena-mark--out {
-  color: var(--color-text-max);
-}
-
 .arena-mark--revive,
 .arena-mark--summon {
   color: var(--color-rarity-legendaire);

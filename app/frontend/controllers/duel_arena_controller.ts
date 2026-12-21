@@ -8,7 +8,7 @@ type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; star
 const seenTurns = new Map<string, SeenTurn>()
 
 const DRAWN = "arena-hand__card--drawn"
-const PLAYBACK_MARKS = ["arena-slot--unlocked", DRAWN]
+const PLAYBACK_MARKS = ["arena-slot--unlocked", DRAWN, "arena-hand__card--dealt"]
 
 function placeOf(element: HTMLElement): string {
   const { index, side, slot } = element.dataset
@@ -86,7 +86,23 @@ export default class extends Controller<HTMLElement> {
     this.selected = null
     this.plan = planFor(this.energyValue, this.mostValue)
     this.paint()
+    if (this.element.classList.contains("arena--opening")) {
+      if (!seenTurns.has(this.tokenValue)) this.dealOpeningHand()
+      this.element.classList.add("arena--replayed")
+    }
     this.replayNewTurn()
+  }
+
+  private dealOpeningHand(): void {
+    this.handCardTargets.forEach((card) => {
+      card.classList.add("arena-hand__card--dealt")
+      const dealt = (event: AnimationEvent) => {
+        if (event.target !== card) return
+        card.classList.remove("arena-hand__card--dealt")
+        card.removeEventListener("animationend", dealt)
+      }
+      card.addEventListener("animationend", dealt)
+    })
   }
 
   // The board arrives up to three times a turn (the answer to the post, then the broadcasts). Replacing it would
