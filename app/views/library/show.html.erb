@@ -14,6 +14,6 @@
     <%= render "library/entry", custom_set_tiles: @custom_set_tiles, custom_set_slots: @custom_set_slots, custom_set_slot: @custom_set_slot, goals: @goals, goal_slots: @goal_slots,
       goal_suggestions: @goal_suggestions, cards_to_order: @cards_to_order, goals_unfolded: params[:goals] == "all", steam_library_tile: @steam_library_tile,
       in_progress_url: library_in_progress_path, all_cards: { url: library_cards_path, unique: @unique, total: @season_cards, cards: @latest_cards },
-      all_sets: { url: library_sets_path, total: @sets_total } %>
+      all_sets: { url: library_sets_path, completed: @sets_completed, total: @sets_total, latest: @latest_completion } %>
   </div>
 <% end %>

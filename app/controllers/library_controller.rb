@@ -10,6 +10,8 @@ class LibraryController < ApplicationController
 
   ALL_CARDS_FAN = 3
 
+  LatestCompletion = Data.define(:card, :set_name)
+
   def show
     authorize :page, :play?
     @season = Catalog::PublishedSeason.call
@@ -19,6 +21,7 @@ class LibraryController < ApplicationController
     @custom_set_tiles, library_tiles = own_set_tiles(own_sets, owner: current_player, season: @season).partition { it.own_set.custom? }
     @steam_library_tile = library_tiles.first
     @sets_total = Catalog::SeasonSets.every_kind(season: @season).count + own_sets.size
+    load_completed_sets(own_sets)
     load_goals
     @goal_slots = Game::Capacity.limit(current_player, :goal)
     @custom_set_slots = Game::Capacity.limit(current_player, :custom_set)
@@ -76,6 +79,22 @@ class LibraryController < ApplicationController
       @goals = goal_marks.needs
       @cards_to_order = Game::Market::CardsToOrder.call(current_player, @goals, locale: I18n.locale)
       @goal_suggestions = @goals.empty? ? goal_suggestions(current_player, season: @season) : []
+    end
+
+    def load_completed_sets(own_sets)
+      completed = Game::SetsInProgress.call(current_player, season: @season).values.select(&:complete?)
+      @sets_completed = completed.size + own_sets.count(&:complete?)
+      @latest_completion = latest_completion(completed)
+    end
+
+    def latest_completion(completed)
+      standing = completed.max_by { [ (it.completed_at || it.gained_at).to_r, it.set_id ] }
+      return if standing.nil?
+
+      card_season_id = Game::CompletingCard.call(current_player, set_id: standing.set_id)
+      card = Catalog::CardViews.call([ card_season_id ], locale: I18n.locale)[card_season_id]
+      set = Catalog::SetsById.call([ standing.set_id ])[standing.set_id]
+      LatestCompletion.new(card:, set_name: SetLabel.for(set)) if card && set
     end
 
     def load_unique_cards

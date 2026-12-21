@@ -232,6 +232,25 @@
   gap: var(--space-4);
 }
 
+.all-cards-tile__side--set {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.all-cards-tile__side--set > .all-cards-tile__card {
+  rotate: 0deg;
+}
+
+.all-cards-tile__set {
+  overflow: hidden;
+  max-width: 16ch;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .all-cards-tile__fan {
   display: flex;
   padding-inline: var(--space-3);

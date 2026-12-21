@@ -1,10 +1,22 @@
-<%# locals: (url:, total:) %>
+<%# locals: (url:, completed:, total:, latest:) %>
+<% bar_max = [ total, 1 ].max %>
 <%= link_to url, class: "all-cards-tile" do %>
   <span class="all-cards-tile__summary">
     <span class="all-cards-tile__title kicker"><%= pixel_icon("tab-sets", class: "all-cards-tile__icon") %><%= t("library.entry.all_sets_tile.title") %></span>
-    <span class="all-cards-tile__figures">
-      <span class="all-cards-tile__count"><%= number_with_delimiter(total) %></span>
-      <span class="all-cards-tile__unit"><%= t("library.entry.all_sets_tile.unit", count: total) %></span>
+    <span class="all-cards-tile__figures" aria-hidden="true">
+      <span class="all-cards-tile__count"><%= number_with_delimiter(completed) %><span class="all-cards-tile__total">/<%= number_with_delimiter(total) %></span></span>
+      <span class="all-cards-tile__unit"><%= t("library.entry.all_sets_tile.unit", count: completed) %></span>
     </span>
+    <span class="visually-hidden"><%= t("library.entry.all_sets_tile.progress", count: completed, completed: number_with_delimiter(completed), total: number_with_delimiter(total)) %></span>
+    <progress class="set-row__bar all-cards-tile__bar" value="<%= [ completed, bar_max ].min %>" max="<%= bar_max %>" aria-hidden="true"></progress>
+    <% if latest %>
+      <span class="visually-hidden"><%= t("library.entry.all_sets_tile.latest", set: latest.set_name) %></span>
+    <% end %>
   </span>
+  <% if latest %>
+    <span class="all-cards-tile__side all-cards-tile__side--set" aria-hidden="true">
+      <span class="all-cards-tile__card"><%= render CardComponent.new(card: latest.card, size: :s) %></span>
+      <span class="all-cards-tile__set"><%= latest.set_name %></span>
+    </span>
+  <% end %>
 <% end %>

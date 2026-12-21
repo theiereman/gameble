@@ -4261,11 +4261,16 @@ en:
         title: All my cards
         unique: unique cards
       all_sets_tile:
+        latest: "Last completed set: %{set}"
+        progress:
+          one: "%{completed} completed set out of %{total}"
+          other: "%{completed} completed sets out of %{total}"
+          zero: "%{completed} completed sets out of %{total}"
         title: All sets
         unit:
-          one: set
-          other: sets
-          zero: sets
+          one: "completed set"
+          other: "completed sets"
+          zero: "completed sets"
       custom_sets:
         count: Visible to you only · %{sets} / %{max}
         count_full: Visible to you only · %{sets} / %{max} · remove a set to create another

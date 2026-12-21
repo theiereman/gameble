@@ -1882,11 +1882,16 @@ fr:
         title: "Toutes mes cartes"
         unique: "cartes uniques"
       all_sets_tile:
+        latest: "Dernier set terminé : %{set}"
+        progress:
+          one: "%{completed} set terminé sur %{total}"
+          other: "%{completed} sets terminés sur %{total}"
+          zero: "%{completed} set terminé sur %{total}"
         title: "Tous les sets"
         unit:
-          zero: "set"
-          one: "set"
-          other: "sets"
+          one: "set terminé"
+          other: "sets terminés"
+          zero: "set terminé"
       loading: "Chargement des sets en cours…"
       found:
         zero: "Aucun set trouvé"
