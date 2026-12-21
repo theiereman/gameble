@@ -232,20 +232,17 @@
       "actions";
   }
 
-  @media (min-width: 720px) {
-    .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__actions > .trade-board__decision) {
-      grid-template-areas:
-        "header"
-        "decision"
-        "friend"
-        "middle"
-        "own"
-        "actions";
-    }
-  }
-
   .trade-board__swap {
     transform: rotate(90deg);
+  }
+
+  .trade-board__actions:has(> .trade-board__decision) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trade-board__actions:has(> .trade-board__decision) .button:not(.button--link) {
+    width: 100%;
   }
 
   .trade-side {

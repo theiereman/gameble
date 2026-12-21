@@ -13,25 +13,6 @@
   row-gap: var(--space-5);
 }
 
-/* Wide, the answer to the trade leaves the actions for its own row under the header; on a phone it stays with them. */
-@media (min-width: 720px) {
-  .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__actions > .trade-board__decision) {
-    grid-template-areas:
-      "header header header"
-      "decision decision decision"
-      "friend middle own"
-      "actions actions actions";
-  }
-
-  .trade-board:not([data-editing]) .trade-board__actions:has(> .trade-board__decision) {
-    display: contents;
-  }
-
-  .trade-board__actions > .trade-board__action-set > .trade-board__pair {
-    grid-area: actions;
-  }
-}
-
 .trade-board__header {
   grid-area: header;
   display: flex;
@@ -107,18 +88,13 @@
   font: var(--font-body-small);
 }
 
-/* The answer to the trade on its top row: accept at the left, decline at the right, as wide as their labels. */
+.trade-board__actions > :is(.trade-board__decision, .trade-board__action-set) > .trade-board__pair,
 .trade-board__decision {
-  grid-area: decision;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
+  display: contents;
 }
 
-.trade-board__decision .button,
-.trade-board__decision .button-form {
+.trade-board__actions:has(> .trade-board__decision) .button,
+.trade-board__actions:has(> .trade-board__decision) .button-form {
   margin: 0;
 }
 
