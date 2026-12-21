@@ -82,7 +82,7 @@ module Game
       def searched_card(locale)
         return if query.blank?
 
-        editions = Catalog::CardSeasonFacts.call.where.not(rarity: nil).where(season_id: Catalog::SeasonFacts.call.published.reselect(:id)).matching_text(locale, pattern)
+        editions = Catalog::CardSeasonFacts.call.where.not(rarity: nil).where(season_id: Catalog::SeasonFacts.call.published.reselect(:id)).matching_text(locale, query)
         card_ids = editions.distinct.limit(2).pluck(:card_id)
         return unless card_ids.one?
 
@@ -102,12 +102,10 @@ module Game
         cards = cards.where(rarity: rarities) if rarities.any?
         cards = cards.where(season_id: Catalog::SeasonFacts.call.where(number: seasons).reselect(:id)) if seasons.any?
         cards = cards.where(id: Catalog::SetMembershipFacts.call.where(set_id: chosen_sets).reselect(:card_season_id)) if sets.any?
-        query.present? ? cards.matching_text(locale, pattern) : cards
+        query.present? ? cards.matching_text(locale, query) : cards
       end
 
       def chosen_sets = sets.map { Catalog::SetFacts.call.where(kind: it.kind, key: it.key) }.reduce(:or).reselect(:id)
-
-      def pattern = "%#{Catalog::SetFacts.call.sanitize_sql_like(query)}%"
     end
   end
 end

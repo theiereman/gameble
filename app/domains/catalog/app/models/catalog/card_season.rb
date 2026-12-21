@@ -21,9 +21,12 @@ module Catalog
     scope :with_slug, -> { joins(:card).select("catalog_cards.slug AS slug") }
     scope :of_slugs, ->(slugs) { joins(:card).where(catalog_cards: { slug: slugs }) }
     scope :of_season_numbers, ->(numbers) { joins(:season).where(catalog_seasons: { number: numbers }) }
-    scope :matching_text, lambda { |locale, pattern|
-      where(card_id: CardText.in_locale(locale).where("title ILIKE ?", pattern).select(:card_id))
-        .or(where(card_id: Card.where("publisher ILIKE ?", pattern).select(:id)))
+    scope :matching_text, lambda { |locale, text|
+      key = SearchKey.of(text)
+      next none if key.empty?
+
+      where(card_id: CardText.in_locale(locale).naming(key).select(:card_id))
+        .or(where(card_id: Card.published_by(key).select(:id)))
     }
     scope :of_season, ->(season_id) { where(season_id:) }
 

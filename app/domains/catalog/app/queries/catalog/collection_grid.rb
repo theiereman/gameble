@@ -50,12 +50,12 @@ module Catalog
     private_class_method :genre_match
 
     def self.text_match(text, locale)
-      pattern = "%#{Set.sanitize_sql_like(text)}%"
-      Set.sanitize_sql_array([
-        "catalog_card_seasons.card_id IN (SELECT card_id FROM catalog_card_texts WHERE locale = ? AND title ILIKE ?) " \
-        "OR catalog_card_seasons.card_id IN (SELECT id FROM catalog_cards WHERE publisher ILIKE ?)",
-        locale.to_s, pattern, pattern
-      ])
+      key = SearchKey.of(text)
+      return "FALSE" if key.empty?
+
+      titled = CardText.in_locale(locale).naming(key).select(:card_id).to_sql
+      published = Card.published_by(key).select(:id).to_sql
+      "catalog_card_seasons.card_id IN (#{titled}) OR catalog_card_seasons.card_id IN (#{published})"
     end
   end
 end

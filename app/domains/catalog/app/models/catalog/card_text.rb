@@ -8,6 +8,7 @@ module Catalog
 
     scope :facts, -> { select(:card_id, :locale, :title) }
     scope :in_locale, ->(locale) { where(locale: locale.to_s) }
+    scope :naming, ->(key) { where("title_key LIKE ?", "%#{key}%") }
 
     validates :locale, inclusion: { in: LOCALES }
     validates :title, presence: true

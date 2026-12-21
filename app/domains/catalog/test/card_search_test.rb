@@ -69,4 +69,29 @@ class Catalog::CardSearchTest < ActiveSupport::TestCase
 
     assert_empty search("tin")
   end
+
+  test "apostrophes, trademarks, punctuation and accents count for nothing, in the title and in the needle" do
+    game_in_season!(season_id: catalog_seasons(:one).id, slug: "shadows", title: "Assassin’s Creed® Shadows™")
+    game_in_season!(season_id: catalog_seasons(:one).id, slug: "stalker", title: "S.T.A.L.K.E.R.: Épilogue")
+
+    [ "assassin's creed sha", "assassin’s creed", "ASSASSINS CREED SHA", "creed shadows" ].each do |needle|
+      assert_equal [ "Assassin’s Creed® Shadows™" ], titles(needle), needle
+    end
+    assert_equal [ "S.T.A.L.K.E.R.: Épilogue" ], titles("stalker epilogue")
+  end
+
+  test "a close needle still finds the game, after the titles that contain it" do
+    season = catalog_seasons(:one).id
+    game_in_season!(season_id: season, slug: "shadows", title: "Assassin’s Creed Shadows")
+
+    assert_equal [ "Assassin’s Creed Shadows" ], titles("assassins's creed sha")
+    assert_empty titles("zzzz qqqq")
+  end
+
+  test "the stored title key and the needle's key follow the same rule" do
+    title = "Àssassin’s  Creed®: Shadows™ - Ÿ.É"
+    game_in_season!(season_id: catalog_seasons(:one).id, slug: "keyed", title:)
+
+    assert_equal Catalog::SearchKey.of(title), Catalog::CardText.where(title:).pick(:title_key)
+  end
 end
