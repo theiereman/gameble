@@ -40,7 +40,8 @@
 }
 
 .arena-hand__fan .arena-card__head {
-  padding: 0 20px 0 22px;
+  padding: 0 16px 0 18px;
+  font-size: clamp(8px, calc(var(--arena-hand-h) * 0.085), 11px);
 }
 
 .arena-hand__fan .arena-card__family {
@@ -65,8 +66,8 @@
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
   z-index: 20;
-  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
-    rotate(0deg) scale(1.12);
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.1))
+    rotate(0deg);
 }
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {

@@ -29,6 +29,13 @@ module ArenaHelper
 
   def arena_card_title(face) = face.token ? t("duels.arena.tokens.#{face.token}") : face.title
 
+  def arena_title_fit(title)
+    longest = title.split.map(&:length).max.to_i
+    if longest >= 12 then "arena-card__name--longer"
+    elsif longest >= 9 then "arena-card__name--long"
+    end
+  end
+
   def arena_family_name(family) = t("duels.arena.families.#{family}.name")
 
   def arena_power_text(face)

@@ -3,7 +3,8 @@
   "arena-card--worn": defence < full, "arena-card--boosted": attack > face.attack) do %>
   <span class="arena-card__body">
     <span class="arena-card__head">
-      <span class="arena-card__name"><%= arena_card_title(face) %></span>
+      <% title = arena_card_title(face) %>
+      <span class="<%= class_names("arena-card__name", arena_title_fit(title)) %>"><%= title %></span>
     </span>
     <%= arena_art(face, place) %>
     <span class="arena-card__stats">

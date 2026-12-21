@@ -36,6 +36,7 @@
   position: relative;
   display: grid;
   flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   height: min(100cqh, calc((100cqw - 4 * var(--arena-slot-gap)) / 5 * 4 / 3));
   aspect-ratio: 3 / 4;
@@ -208,8 +209,17 @@
   display: -webkit-box;
   min-width: 0;
   overflow: hidden;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.arena-card__name--long {
+  font-size: 0.8em;
+}
+
+.arena-card__name--longer {
+  font-size: 0.68em;
 }
 
 .arena-card__art {
