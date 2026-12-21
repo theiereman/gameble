@@ -106,8 +106,19 @@
   color: var(--color-text);
 }
 
+.arena-dialog[open] {
+  animation: arena-dialog-pop calc(220ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
 .arena-dialog::backdrop {
   background: rgba(5, 8, 12, 0.7);
+}
+
+@keyframes arena-dialog-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
 }
 
 .arena-detail {
@@ -152,7 +163,7 @@
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
   text-align: center;
   transform: translate(-50%, -50%);
-  animation: arena-result calc(500ms * var(--motion)) ease-out calc(2600ms * var(--motion)) both;
+  animation: arena-result calc(520ms * var(--motion)) cubic-bezier(0.2, 0.8, 0.3, 1.1) calc(2600ms * var(--motion)) both;
 }
 
 .arena-result--won {
@@ -181,9 +192,32 @@
   gap: var(--space-3);
 }
 
+.arena-result--won .arena-result__title {
+  color: var(--color-rarity-legendaire);
+  text-shadow:
+    0 3px 0 #000,
+    0 0 18px var(--color-rarity-legendaire);
+}
+
+.arena-result--won {
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 40px color-mix(in srgb, var(--color-rarity-legendaire) 45%, transparent);
+}
+
+.arena-result--lost .arena-result__title {
+  color: var(--color-danger-text);
+  text-shadow: 0 3px 0 #000;
+}
+
 @keyframes arena-result {
-  from {
+  0% {
     opacity: 0;
-    transform: translate(-50%, -40%);
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
   }
 }

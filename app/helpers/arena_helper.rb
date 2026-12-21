@@ -31,7 +31,7 @@ module ArenaHelper
 
   def arena_title_fit(title)
     longest = title.split.map(&:length).max.to_i
-    if longest >= 12 then "arena-card__name--longer"
+    if longest >= 11 then "arena-card__name--longer"
     elsif longest >= 9 then "arena-card__name--long"
     end
   end

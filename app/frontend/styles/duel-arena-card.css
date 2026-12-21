@@ -279,10 +279,15 @@
   opacity: 0.9;
 }
 
+.arena-card--deck .arena-card__head {
+  padding-left: 16px;
+  font-size: 0.86em;
+}
+
 .arena-card__cost {
   position: absolute;
   top: -6px;
-  right: -6px;
+  left: -6px;
   display: grid;
   place-items: center;
   width: 24px;

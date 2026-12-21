@@ -8,7 +8,7 @@ class ArenaHelperTest < ActionView::TestCase
   end
 
   test "a card title with a long word gets a smaller font, so the word is not cut" do
-    { "Squad" => "", "Nightmare Reaper" => "arena-card__name--long", "ULTRAKILL" => "arena-card__name--long",
+    { "Squad" => "", "Nightmare Reaper" => "arena-card__name--long", "ULTRAKILL" => "arena-card__name--long", "Pathfinder: Wrath" => "arena-card__name--longer",
       "Counter-Strike 2" => "arena-card__name--longer" }.each do |title, fit|
       assert_equal fit, arena_title_fit(title).to_s, title
     end

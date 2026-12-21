@@ -1,0 +1,61 @@
+/* ---- The tug-of-war bar: a ruled track, a fill that glows toward its leading edge, the lead in bright digits. ---- */
+
+.arena-bar {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(255 255 255 / 6%) calc(10% - 1px) 10%),
+    linear-gradient(180deg, #0a1018, #121c2a);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 60%);
+}
+
+.arena-bar__fill {
+  opacity: 1;
+}
+
+.arena-bar__fill--ahead {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--arena-good) 20%, transparent), var(--arena-good));
+  box-shadow: 4px 0 12px color-mix(in srgb, var(--arena-good) 60%, transparent);
+}
+
+.arena-bar__fill--behind {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--arena-bad) 20%, transparent), var(--arena-bad));
+  box-shadow: -4px 0 12px color-mix(in srgb, var(--arena-bad) 60%, transparent);
+}
+
+.arena-bar__fill::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  content: "";
+}
+
+.arena-bar__fill--ahead::after {
+  right: 0;
+  background: color-mix(in srgb, var(--arena-good) 45%, white);
+}
+
+.arena-bar__fill--behind::after {
+  left: 0;
+  background: color-mix(in srgb, var(--arena-bad) 45%, white);
+}
+
+.arena-bar__fill--w0::after {
+  display: none;
+}
+
+.arena-bar--ahead .arena-bar__lead,
+.arena-bar--behind .arena-bar__lead {
+  color: var(--color-text-max);
+}
+
+.arena-bar--ahead .arena-bar__lead {
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px var(--arena-good);
+}
+
+.arena-bar--behind .arena-bar__lead {
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px var(--arena-bad);
+}

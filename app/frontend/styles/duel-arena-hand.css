@@ -34,11 +34,6 @@
   -webkit-touch-callout: none;
 }
 
-.arena-hand__fan .arena-card__cost {
-  right: auto;
-  left: -6px;
-}
-
 .arena-hand__fan .arena-card__head {
   padding: 0 16px 0 18px;
   font-size: clamp(8px, calc(var(--arena-hand-h) * 0.085), 11px);
