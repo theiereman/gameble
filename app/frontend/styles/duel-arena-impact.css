@@ -1,0 +1,80 @@
+/* ---- Impacts during a playback: the mat jolts when a strike or a card lands, the bar kicks when points reach it. ---- */
+
+.arena--replay .arena-mat.arena-mat--jolted {
+  animation: arena-jolt calc(260ms * var(--motion)) linear;
+}
+
+.arena--replay .arena-mat.arena-mat--quaked {
+  animation: arena-quake calc(420ms * var(--motion)) linear;
+}
+
+.arena--replay .arena-bar.arena-bar--kicked {
+  animation: arena-kick calc(380ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-bar__fill {
+  transition: width calc(320ms * var(--motion)) cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes arena-jolt {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: -4px 3px;
+  }
+
+  50% {
+    translate: 3px -2px;
+  }
+
+  75% {
+    translate: -1px 1px;
+  }
+}
+
+@keyframes arena-quake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  12% {
+    translate: -9px 6px;
+  }
+
+  28% {
+    translate: 8px -5px;
+  }
+
+  44% {
+    translate: -6px -4px;
+  }
+
+  60% {
+    translate: 4px 3px;
+  }
+
+  80% {
+    translate: -2px 1px;
+  }
+}
+
+@keyframes arena-kick {
+  0%,
+  100% {
+    filter: none;
+    scale: 1;
+  }
+
+  25% {
+    filter: brightness(1.8);
+    scale: 1.06 1.35;
+  }
+
+  55% {
+    scale: 0.98 0.9;
+  }
+}

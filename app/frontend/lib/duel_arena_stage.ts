@@ -5,6 +5,7 @@ export type BarState = { lead: number; goal: number }
 const STRIKE_LANDS_MS = 400
 const STRIKE_ENDS_MS = 820
 const LANDING_MS = 460
+const LANDING_SLAMS_MS = 230
 const POWER_ACTS_MS = 500
 const POINTS_FLY_MS = 560
 const POWER_ENDS_MS = 1150
@@ -101,6 +102,7 @@ export class TurnStage {
       })
       this.later(STRIKE_LANDS_MS, () => {
         this.sendPoints(beat.strikers)
+        this.jolt(beat.struck.some((spot) => !this.slot(spot)?.querySelector(":scope > .arena-slot__card")))
         for (const spot of beat.struck) {
           const slot = this.slot(spot)
           if (slot?.querySelector(`[data-kind="hit"]${UNCAUSED}`)) this.strike(slot)
@@ -126,7 +128,9 @@ export class TurnStage {
     own?.classList.add("arena-mark--shown")
     this.later(POWER_ACTS_MS, () => {
       this.caused(beat.cause, "summon").forEach((slot) => this.land(slot))
-      this.caused(beat.cause, "hit").forEach((slot) => this.strike(slot))
+      const hits = this.caused(beat.cause, "hit")
+      hits.forEach((slot) => this.strike(slot))
+      if (hits.length) this.jolt()
       this.caused(beat.cause, "boost").forEach((slot) => this.flash(slot, "arena-slot--boosted"))
       this.root
         .querySelectorAll(`.arena-mark[data-cause="${beat.cause}"]:not([data-kind="power"], [data-kind="upkeep"])`)
@@ -141,6 +145,13 @@ export class TurnStage {
 
   private strike(slot: HTMLElement): void {
     this.flash(slot, "arena-slot--struck")
+  }
+
+  private jolt(hard = false): void {
+    const mat = this.root.querySelector<HTMLElement>(".arena-mat")
+    if (!mat) return
+    mat.classList.remove("arena-mat--jolted", "arena-mat--quaked")
+    this.flash(mat, hard ? "arena-mat--quaked" : "arena-mat--jolted")
   }
 
   private flash(slot: HTMLElement, look: string): void {
@@ -175,6 +186,7 @@ export class TurnStage {
 
   private land(slot: HTMLElement | null): void {
     slot?.classList.add("arena-slot--landed", "arena-slot--landing")
+    this.later(LANDING_SLAMS_MS, () => this.jolt())
     this.later(LANDING_MS, () => slot?.classList.remove("arena-slot--landing"))
   }
 
@@ -224,7 +236,10 @@ export class TurnStage {
   }
 
   private move(points: number): void {
-    if (points && this.shown) this.paintBar({ ...this.shown, lead: this.shown.lead + points })
+    if (!points || !this.shown) return
+    this.paintBar({ ...this.shown, lead: this.shown.lead + points })
+    const bar = this.root.querySelector<HTMLElement>(".arena-bar")
+    if (bar) this.flash(bar, "arena-bar--kicked")
   }
 
   private slot(spot: Spot): HTMLElement | null {

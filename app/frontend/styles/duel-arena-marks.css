@@ -68,21 +68,30 @@
 @keyframes arena-mark {
   0% {
     opacity: 0;
-    transform: translateY(30%) scale(0.7);
+    transform: translateY(30%) scale(0.3);
   }
 
-  20% {
+  12% {
     opacity: 1;
+    transform: translateY(-8%) scale(1.45);
+  }
+
+  22% {
+    transform: scale(0.92);
+  }
+
+  30% {
     transform: none;
   }
 
   80% {
     opacity: 1;
+    transform: translateY(-20%);
   }
 
   100% {
     opacity: 0;
-    transform: translateY(-80%);
+    transform: translateY(-90%) scale(0.9);
   }
 }
 

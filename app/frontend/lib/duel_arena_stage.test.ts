@@ -112,7 +112,9 @@ describe("the playback of a revealed turn on the board", () => {
     expect(lead()).toBe("2")
     vi.advanceTimersByTime(560)
     expect(lead()).toBe("4")
-    expect(root.querySelector(".arena-bar")!.classList).toContain("arena-bar--ahead")
+    expect(root.querySelector(".arena-bar")!.classList).toEqual(
+      expect.objectContaining({ value: expect.stringMatching(/arena-bar--ahead.*arena-bar--kicked/) }),
+    )
     vi.advanceTimersByTime(length)
     expect(lead()).toBe("10")
   })
@@ -132,5 +134,24 @@ describe("the playback of a revealed turn on the board", () => {
     vi.advanceTimersByTime(500)
     expect(classes("theirs")).toContain("arena-slot--struck")
     expect(root.querySelector('[data-kind="hit"]')!.classList).toContain("arena-mark--shown")
+  })
+
+  it.each([
+    ["a card lands", 230, true, true, "arena-mat--jolted"],
+    ["a strike hits a card", 400, false, true, "arena-mat--jolted"],
+    ["a strike hits an empty slot", 400, false, false, "arena-mat--quaked"],
+  ])("jolts the mat when %s", (_, at, arriving, standing, jolt) => {
+    const root = board()
+    if (!arriving) root.querySelector("[data-arrived]")!.removeAttribute("data-arrived")
+    if (!standing) root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
+    const mat = serverTemplate('<div class="arena-mat"></div>').content.firstElementChild!
+    mat.append(...root.children)
+    root.append(mat)
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(at - 1)
+    expect(mat.classList).not.toContain(jolt)
+    vi.advanceTimersByTime(1)
+    expect(mat.classList).toContain(jolt)
   })
 })
