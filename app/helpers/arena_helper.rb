@@ -78,6 +78,8 @@ module ArenaHelper
       rarity: t("duels.arena.rarities.#{face.rarity}"), cost: face.cost, attack:, defence:)
   end
 
+  def arena_pile_layers(cards) = ((cards + 3) / 4).clamp(0, 4)
+
   def arena_back_image(back, size)
     image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "arena-back"
   end

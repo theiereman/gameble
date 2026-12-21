@@ -27,6 +27,24 @@
   image-rendering: pixelated;
 }
 
+.arena-pile .arena-back ~ .arena-back {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--arena-pile-layer) * -1) calc(var(--arena-pile-layer) * -1);
+}
+
+.arena-pile__summary {
+  --arena-pile-layer: max(2px, calc(var(--arena-pile-w) * 0.05));
+}
+
+.arena-pile .arena-back:nth-of-type(3) {
+  translate: calc(var(--arena-pile-layer) * -2) calc(var(--arena-pile-layer) * -2);
+}
+
+.arena-pile .arena-back:nth-of-type(4) {
+  translate: calc(var(--arena-pile-layer) * -3) calc(var(--arena-pile-layer) * -3);
+}
+
 .arena-pile__count {
   position: absolute;
   bottom: -4px;

@@ -4,7 +4,7 @@
 <details class="<%= class_names("arena-pile", "arena-pile--#{side}", "arena-pile--empty": state.deck_count.zero?) %>">
   <summary class="arena-pile__summary" aria-label="<%= t("duels.arena.pile.label.#{side}", count: state.deck_count) %>">
     <% if state.deck_count.positive? %>
-      <%= arena_back_image(board.players.fetch(side).back, :m) %>
+      <% arena_pile_layers(state.deck_count).times do %><%= arena_back_image(board.players.fetch(side).back, :m) %><% end %>
       <b class="arena-pile__count"><%= state.deck_count %></b>
     <% else %>
       <span class="arena-pile__fatigue">−<%= state.fatigue %></span>
