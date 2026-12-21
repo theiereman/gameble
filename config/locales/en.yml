@@ -815,7 +815,7 @@ en:
         terms: "The terms of the market are in force and players can read them."
       settings:
         administrators_only: "Only an administrator can change the economy settings. Moderators see them read-only."
-        announcement_legend: "Announcement of this change"
+        announcement_legend: "Announcement of this change (optional)"
         groups:
           alerts: "Alerts"
           archive_shop: "Archive shop"

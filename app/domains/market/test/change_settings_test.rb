@@ -136,7 +136,13 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
     end
   end
 
-  test "an announcement empty or too long rolls the whole change back" do
+  test "a change without any announcement is saved and leaves the banner as it was" do
+    assert_no_difference(-> { announcement_count }) do
+      assert_equal 25, change(fr: "", en: " ", stamp_rare: 25, minimum_price_rare: 84).value!.stamp_rare
+    end
+  end
+
+  test "an announcement missing one language or too long rolls the whole change back" do
     nothing_is_written do
       assert_equal :invalid_announcement, change(fr: " ").failure
       assert_equal :invalid_announcement, change(en: "x" * (announcement_message_limit + 1)).failure

@@ -44,7 +44,7 @@
       <% end %>
 
       <%= render "back_office/markets/announcement", opening: form, disabled: !allowed, dom: "market-settings-announcement", scope: "market_settings",
-            legend: t("back_office.markets.settings.announcement_legend"), reason_id: "market-settings-reason" %>
+            legend: t("back_office.markets.settings.announcement_legend"), reason_id: "market-settings-reason", required: false %>
 
       <p class="market-opening__actions">
         <% if allowed %>

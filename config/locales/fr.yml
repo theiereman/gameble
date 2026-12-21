@@ -1226,7 +1226,7 @@ fr:
         terms: "Les conditions du marché sont en vigueur et les joueurs peuvent les lire."
       settings:
         administrators_only: "Seul un administrateur peut changer les réglages de l'économie. Les modérateurs les voient en lecture seule."
-        announcement_legend: "Annonce de ce changement"
+        announcement_legend: "Annonce de ce changement (facultative)"
         groups:
           alerts: "Alertes"
           archive_shop: "Boutique des Archives"
