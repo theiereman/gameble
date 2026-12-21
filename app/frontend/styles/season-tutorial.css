@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  height: clamp(250px, 40dvh, 340px);
+  height: clamp(168px, calc(100dvh - 436px), 340px);
   margin: 0 0 var(--space-4);
   padding: var(--space-4);
   background: var(--color-panel-sunken);
@@ -171,7 +171,7 @@
   align-content: center;
   gap: var(--space-2);
   height: auto;
-  min-height: clamp(250px, 40dvh, 340px);
+  min-height: clamp(168px, calc(100dvh - 436px), 340px);
 }
 
 .season-scene__family {
@@ -229,11 +229,45 @@
 
 .season-tutorial .duel-tutorial__foot {
   z-index: 4;
+  box-shadow: 0 var(--space-6) var(--color-panel);
 }
 
 .duels__actions .season-tutorial .duel-tutorial__opener {
   align-self: stretch;
   width: 100%;
+}
+
+/* A phone held upright with its browser bars showing. */
+@media (max-width: 719px) and (min-height: 481px) and (max-height: 740px) {
+  .season-scene {
+    padding: var(--space-3);
+  }
+
+  .season-scene__card {
+    width: 108px;
+    height: 144px;
+  }
+
+  .season-scene__legend {
+    gap: var(--space-2);
+  }
+
+  .season-scene__legend li {
+    font: var(--font-body-small);
+  }
+
+  .season-scene--strike .arena-card__head {
+    display: none;
+  }
+
+  .season-scene--families {
+    gap: var(--space-1);
+  }
+
+  .season-scene__family dd {
+    font-size: 11px;
+    line-height: 1.25;
+  }
 }
 
 /* A phone held sideways: the scene beside its title and caption, so that no step scrolls. */
