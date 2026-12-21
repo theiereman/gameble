@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Runs a pull request's latest commit in this development setup, and follows its new pushes.
+#   script/codespace/follow_pr 423
+set -euo pipefail
+
+# Wrapped in a function: checking out the pull request rewrites this very file.
+main() {
+  local number=${1:?usage: script/codespace/follow_pr PULL_REQUEST_NUMBER}
+  [[ $number =~ ^[0-9]+$ ]] || { echo "not a pull request number: $number" >&2; exit 1; }
+  [[ -n ${CODESPACE_NAME:-} ]] || { echo "only in a Codespace: it discards local changes" >&2; exit 1; }
+  cd "$(dirname "$0")/../.."
+
+  # The Codespaces files are laid over the pull request, which may not have them.
+  local overlay=(.devcontainer script/codespace script/dev_data config/initializers/codespaces.rb)
+  if git cat-file -e HEAD:script/codespace/follow_pr 2> /dev/null; then
+    git update-ref refs/codespace/overlay HEAD
+  fi
+
+  local applied="" head
+  while true; do
+    if git fetch --quiet origin "pull/$number/head"; then
+      head=$(git rev-parse FETCH_HEAD)
+      if [[ $head != "$applied" ]] && dependencies_accepted "${applied:-refs/codespace/overlay}" "$head"; then
+        apply "$head" "${overlay[@]}" || echo "!! This commit does not start, waiting for the next push."
+        applied=$head
+      fi
+    fi
+    sleep "${FOLLOW_INTERVAL:-60}"
+  done
+}
+
+# Installing a dependency runs its code, so a change to them is confirmed by hand.
+dependencies_accepted() {
+  local files=(Gemfile Gemfile.lock package.json package-lock.json)
+  git diff --quiet "$1" "$2" -- "${files[@]}" && return 0
+  git --no-pager diff "$1" "$2" -- Gemfile package.json
+  local answer
+  read -r -p "The pull request changes the dependencies. Install them? [y/N] " answer
+  [[ $answer == y ]]
+}
+
+apply() {
+  local head=$1
+  shift
+  git checkout --quiet --force --detach "$head" &&
+    git checkout --quiet refs/codespace/overlay -- "$@" &&
+    { bundle check > /dev/null || bundle install; } &&
+    npm install --silent &&
+    bin/rails db:prepare &&
+    mkdir -p tmp && touch tmp/restart.txt &&
+    echo "== $(date +%H:%M) running $(git log -1 --format='%h %s' "$head")"
+}
+
+main "$@"

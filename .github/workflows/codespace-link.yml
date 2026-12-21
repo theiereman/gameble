@@ -1,0 +1,22 @@
+name: Codespace link
+
+# pull_request_target gives a fork's pull request the right to be commented on.
+# It must never check out or run the pull request's code.
+on:
+  pull_request_target:
+    types: [ opened ]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post the link that opens the pull request in a Codespace
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$NUMBER" --body "▶ [Try this pull request in a Codespace](https://codespaces.new/$GH_REPO/pull/$NUMBER?quickstart=1)"
