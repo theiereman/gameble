@@ -40,6 +40,13 @@ export function beats(arrivals: Spot[], fighters: Spot[]): Beat[] {
   ]
 }
 
+// A card that falls this turn leaves right after the last strike it takes part in, so it never strikes once gone.
+export function lastStrike(queue: Beat[], spot: Spot): number {
+  const same = (other: Spot) => other.side === spot.side && other.slot === spot.slot
+  const touches = queue.map((beat) => beat.kind === "strike" && [...beat.strikers, ...beat.struck].some(same))
+  return touches.lastIndexOf(true)
+}
+
 export function duration(beat: Beat): number {
   return BEAT_MS[beat.kind]
 }

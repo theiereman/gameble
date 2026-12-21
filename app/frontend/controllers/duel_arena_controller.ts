@@ -7,6 +7,14 @@ type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; star
 
 const seenTurns = new Map<string, SeenTurn>()
 
+const DRAWN = "arena-hand__card--drawn"
+const PLAYBACK_MARKS = ["arena-slot--unlocked", DRAWN]
+
+function placeOf(element: HTMLElement): string {
+  const { index, side, slot } = element.dataset
+  return index ? `.arena-hand__card[data-index="${index}"]` : `.arena-slot[data-side="${side}"][data-slot="${slot}"]`
+}
+
 export default class extends Controller<HTMLElement> {
   static targets = [
     "handCard",
@@ -64,46 +72,67 @@ export default class extends Controller<HTMLElement> {
   private stage: TurnStage | null = null
 
   connect(): void {
-    this.plan = planFor(this.energyValue, this.mostValue)
-    this.paint()
-    document.addEventListener("turbo:before-stream-render", this.holdWhilePlaying)
-    this.replayNewTurn()
+    document.addEventListener("turbo:before-stream-render", this.morphBoard)
+    this.start()
   }
 
   disconnect(): void {
-    document.removeEventListener("turbo:before-stream-render", this.holdWhilePlaying)
+    document.removeEventListener("turbo:before-stream-render", this.morphBoard)
     this.drag?.cancel()
     this.stage?.finish()
   }
 
-  // The same board can arrive again while a turn plays back (the answer to the post, then the broadcast); it waits, then morphs in.
-  private holdWhilePlaying = (event: Event): void => {
+  private start(): void {
+    this.selected = null
+    this.plan = planFor(this.energyValue, this.mostValue)
+    this.paint()
+    this.replayNewTurn()
+  }
+
+  // The board arrives up to three times a turn (the answer to the post, then the broadcasts). Replacing it would
+  // rebuild every card and redraw its art for a few frames; it is morphed in instead, once any playback has ended.
+  private morphBoard = (event: Event): void => {
     const stream = event.target as Element
     const detail = (event as CustomEvent<{ render: (stream: Element) => Promise<void> }>).detail
-    const stage = this.stage
-    if (!stage?.playing || stream.getAttribute("target") !== this.element.id || !detail?.render) return
+    if (
+      stream.getAttribute("target") !== this.element.id ||
+      stream.getAttribute("action") !== "replace" ||
+      !detail?.render
+    )
+      return
     const render = detail.render
+    const stage = this.stage
     detail.render = async (streamed) => {
-      await stage.done
+      if (stage?.playing) await stage.done
       const next = (streamed as Element & { templateContent?: DocumentFragment }).templateContent?.firstElementChild
-      if (next && this.sameTurn(next)) this.morphInto(next)
+      if (next?.id === this.element.id && this.element.isConnected) this.morphInto(next)
       else await render(streamed)
     }
   }
 
-  private sameTurn(next: Element): boolean {
-    return next.getAttribute("data-duel-arena-turn-value") === String(this.turnValue)
+  private morphInto(next: Element): void {
+    const turn = this.turnValue
+    const held = new Set(this.handCardTargets.map((card) => card.dataset.index))
+    const restoreMarks = this.keepPlaybackMarks()
+    this.drag?.cancel()
+    window.Turbo.morphElements(this.element, next)
+    if (this.turnValue !== turn) {
+      for (const card of this.handCardTargets) if (!held.has(card.dataset.index)) card.classList.add(DRAWN)
+      return this.start()
+    }
+    this.selected = null
+    this.plan = planFor(this.energyValue, this.mostValue)
+    this.paint()
+    this.element.classList.add("arena--replayed")
+    restoreMarks()
   }
 
-  // Replacing the board again would redraw every card art for a frame; the turn already played back stays played.
-  private morphInto(next: Element): void {
-    const unlocked = [...this.element.querySelectorAll(".arena-slot--unlocked")].map((slot) =>
-      slot.getAttribute("data-slot"),
+  // The marks a finished playback leaves (slots it unlocked, cards it drew) outlive a morph of the same turn.
+  private keepPlaybackMarks(): () => void {
+    const kept = PLAYBACK_MARKS.flatMap((mark) =>
+      [...this.element.querySelectorAll<HTMLElement>(`.${mark}`)].map((element) => ({ mark, at: placeOf(element) })),
     )
-    window.Turbo.morphElements(this.element, next)
-    this.element.classList.add("arena--replayed")
-    for (const slot of this.element.querySelectorAll<HTMLElement>(".arena-slot[data-opening]"))
-      if (unlocked.includes(slot.dataset.slot ?? null)) slot.classList.add("arena-slot--unlocked")
+    return () => kept.forEach(({ mark, at }) => this.element.querySelector(at)?.classList.add(mark))
   }
 
   selectCard(event: Event): void {

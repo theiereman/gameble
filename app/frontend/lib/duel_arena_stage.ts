@@ -1,4 +1,4 @@
-import { beats, duration, type Beat, type Side, type Spot } from "./duel_arena_replay"
+import { beats, duration, lastStrike, type Beat, type Side, type Spot } from "./duel_arena_replay"
 
 export type BarState = { fill: string; lead: string }
 
@@ -32,12 +32,14 @@ export class TurnStage {
     this.paintBar(this.before)
     this.root.addEventListener("pointerdown", () => this.finish(), { once: true })
     const queue = beats(this.spots('[data-arrived][data-side="theirs"]'), this.fighters())
+    const falls = this.spots(":has(> .arena-slot__fallen)").map((spot) => ({ spot, at: lastStrike(queue, spot) }))
     let at = 0
-    for (const beat of queue) {
-      if (at < elapsed) this.skip(beat)
-      else this.later(at - elapsed, () => this.show(beat))
+    queue.forEach((beat, index) => {
+      const falling = falls.filter((fall) => fall.at === index).map((fall) => this.slot(fall.spot))
+      if (at < elapsed) this.skip(beat, falling)
+      else this.later(at - elapsed, () => this.show(beat, falling))
       at += duration(beat)
-    }
+    })
     this.later(Math.max(at - elapsed, 0), () => this.finish())
     return at
   }
@@ -59,14 +61,23 @@ export class TurnStage {
   }
 
   // A board rendered again mid-playback takes the beats already played as done, without playing them twice.
-  private skip(beat: Beat): void {
+  private skip(beat: Beat, falling: (HTMLElement | null)[]): void {
     const done = (slot: Element | null | undefined) => slot?.classList.add("arena-slot--landed", "arena-slot--still")
     if (beat.kind === "arrive") done(this.slot(beat.spot))
     if (beat.kind === "summon") this.summoned().forEach(done)
+    if (beat.kind === "strike") falling.forEach(done)
     if (beat.kind === "settle") this.root.querySelectorAll(".arena-slot:has(> .arena-slot__fallen)").forEach(done)
   }
 
-  private show(beat: Beat): void {
+  private fall(slots: (Element | null)[]): void {
+    for (const slot of slots) {
+      slot?.querySelector(".arena-slot__fallen")?.classList.add("arena-slot__fallen--gone")
+      this.reveal(slot, "out")
+      this.reveal(slot, "revive")
+    }
+  }
+
+  private show(beat: Beat, falling: (HTMLElement | null)[]): void {
     if (beat.kind === "arrive") this.land(this.slot(beat.spot))
     if (beat.kind === "summon") {
       for (const slot of this.summoned()) this.land(slot)
@@ -77,9 +88,10 @@ export class TurnStage {
       const clash = new Set(beat.strikers.map((spot) => spot.side)).size > 1
       for (const slot of strikers) slot?.classList.add("arena-slot--strike")
       if (clash) for (const slot of strikers) slot?.classList.add("arena-slot--clash")
-      this.later(STRIKE_ENDS_MS, () =>
-        strikers.forEach((slot) => slot?.classList.remove("arena-slot--strike", "arena-slot--clash")),
-      )
+      this.later(STRIKE_ENDS_MS, () => {
+        strikers.forEach((slot) => slot?.classList.remove("arena-slot--strike", "arena-slot--clash"))
+        this.fall(falling)
+      })
       this.later(STRIKE_LANDS_MS, () => {
         for (const spot of beat.strikers) this.reveal(this.slot(spot), "points")
         for (const spot of beat.struck) {
@@ -90,9 +102,8 @@ export class TurnStage {
       })
     }
     if (beat.kind === "settle") {
-      for (const ghost of this.root.querySelectorAll(".arena-slot__fallen"))
-        ghost.classList.add("arena-slot__fallen--gone")
-      for (const kind of ["out", "revive", "fatigue"]) this.reveal(this.root, kind)
+      this.fall([...this.root.querySelectorAll(".arena-slot:has(> .arena-slot__fallen)")])
+      this.reveal(this.root, "fatigue")
       this.paintBar(this.after)
     }
   }
