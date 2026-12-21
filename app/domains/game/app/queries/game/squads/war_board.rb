@@ -18,20 +18,18 @@ module Game
         def lost? = state.negative?
 
         def tied? = state.zero?
-
-        def share = ours + theirs == 0 ? 50 : (ours * 100.0 / (ours + theirs)).round
       end
 
       Board = Data.define(:war, :settling, :ours, :theirs, :fronts) do
         def settling? = settling
 
-        def fronts_won = fronts.count(&:won?)
-
-        def fronts_lost = fronts.count(&:lost?)
-
         def front(kind) = fronts.find { it.kind == kind }
 
-        def tiebreak = (%i[capsules sales].find { !front(it).tied? } if fronts_won == fronts_lost)
+        def score = WarScore.of(fronts.map { [ it.ours, it.theirs ] })
+
+        def share = WarScore.percent(score)
+
+        def tiebreak = (%i[capsules sales].find { !front(it).tied? } if score == Rational(1, 2))
 
         def figures_of(player_id) = ours.members.find { it.player.id == player_id }&.figures
       end

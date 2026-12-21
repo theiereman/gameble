@@ -47,7 +47,7 @@ module Game
       member = SquadWarMember.find_by(player_id: player.id, starts_at: war.starts_at) or return
       own, rival = war.sides.partition { it.id == member.side_id }.map(&:first)
       won = own.won?
-      result = BellItems::WarResult.new(won:, ours: own.fronts_won, theirs: rival.fronts_won, decided_by: war.decided_by, capsule: won && member.left_at.nil?)
+      result = BellItems::WarResult.new(won:, ours: own.score, theirs: rival.score, by_share: own.scored_by_share?, decided_by: war.decided_by, capsule: won && member.left_at.nil?)
       BellItems::SquadLine.new(kind: :war_result, token: war.token, squad_token: own.squad.token, squad_name: Squads::DisplayName.for(rival.squad, player), inviter: nil, noticed_at: notice.created_at, result:)
     end
     private_class_method :result_line

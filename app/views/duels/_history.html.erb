@@ -1,7 +1,7 @@
-<%# locals: (rows:) %>
+<%# locals: (rows:, heading: nil, class_name: nil) %>
 <% if rows.any? %>
-  <%= render PanelComponent.new(tag: :section, class: "duel-history", aria: { labelledby: "duel-history-heading" }) do %>
-    <h2 id="duel-history-heading" class="duel-lobby__heading"><%= t("duels.history.heading") %></h2>
+  <%= render PanelComponent.new(tag: :section, class: class_names("duel-history", class_name), aria: { labelledby: "duel-history-heading" }) do %>
+    <h2 id="duel-history-heading" class="duel-lobby__heading"><%= heading || t("duels.history.heading") %></h2>
     <% supporters = Game::SupporterStatus.for_players(rows.map(&:opponent)) %>
     <ul class="duel-history__list">
       <% rows.each do |row| %>

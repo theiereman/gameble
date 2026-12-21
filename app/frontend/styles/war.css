@@ -6,6 +6,23 @@
   padding: var(--space-5) var(--space-6);
 }
 
+.war-panel--link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .war-panel--link:hover {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+}
+
+.war-panel--link .hub-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .war-panel__head {
   display: flex;
   flex-wrap: wrap;
@@ -44,49 +61,11 @@
   font: var(--font-body-small);
 }
 
-.war-panel__fronts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.war-panel__more,
-.war__more {
-  margin: 0;
-}
-
 .war-panel__links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   margin: 0;
-}
-
-/* One front: the label and both raw counters, then the two-sided bar. */
-.war-front {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.war-front__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.war-front__label {
-  color: var(--color-text-bright);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.war-front__score {
-  color: var(--color-muted);
-  font: 700 0.8125rem / normal var(--font-family-jetbrains-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .war-front__ours {
@@ -95,13 +74,6 @@
 
 .war-front__theirs {
   color: var(--color-danger-text);
-}
-
-.war-front--idle .war-front__label,
-.war-front--idle .war-front__score,
-.war-front--idle .war-front__ours,
-.war-front--idle .war-front__theirs {
-  color: var(--color-dim);
 }
 
 .war-bar {
@@ -118,14 +90,40 @@
   fill: var(--color-danger-text);
 }
 
+.war-bar__empty {
+  fill: var(--color-panel-raised);
+}
+
 .war-bar__gap {
   fill: var(--color-panel);
   transform: translateX(-1px);
 }
 
-.war-front--idle .war-bar__ours,
-.war-front--idle .war-bar__theirs {
-  fill: var(--color-panel-raised);
+.war-overall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.war-overall__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.war-overall__figure {
+  font: 700 0.8125rem / normal var(--font-family-jetbrains-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.war-bar--overall {
+  height: 12px;
+}
+
+.war__faceoff .war-overall {
+  grid-column: 1 / -1;
+  justify-self: stretch;
 }
 
 /* The war screen. */
@@ -169,7 +167,6 @@
 }
 
 .war__time,
-.war__won-label,
 .war__front-state {
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
@@ -177,24 +174,6 @@
 
 .war__time {
   color: var(--color-text-bright);
-}
-
-.war__won-label {
-  color: var(--color-muted);
-}
-
-.war__won {
-  color: var(--color-muted);
-  font: 700 2.5rem / 2.75rem var(--font-family-jetbrains-mono);
-  white-space: nowrap;
-}
-
-.war__won-ours {
-  color: var(--color-lime);
-}
-
-.war__won-theirs {
-  color: var(--color-danger-text);
 }
 
 .war__tiebreak {
@@ -395,13 +374,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2) var(--space-4);
-}
-
-.war-roster__record {
-  display: block;
-  color: var(--color-text-bright);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
 }
 
 .war-roster__status {

@@ -3,6 +3,7 @@ require "test_helper"
 class BellHelperTest < ActionView::TestCase
   include DuelsHelper
   include FriendsHelper
+  include SquadsHelper
 
   setup { controller.request.path_parameters[:locale] = "en" }
 
@@ -196,7 +197,7 @@ class BellHelperTest < ActionView::TestCase
   end
 
   test "a war result line leads to the record and says who won, by what score and what decided it, with the capsule for a winner" do
-    result = Game::BellItems::WarResult.new(won: true, ours: 2, theirs: 1, decided_by: "fronts", capsule: true)
+    result = Game::BellItems::WarResult.new(won: true, ours: 2, theirs: 1, by_share: false, decided_by: "fronts", capsule: true)
     won = Game::BellItems::SquadLine.new(kind: :war_result, token: "w" * 24, squad_token: "s" * 24, squad_name: "Cellule Bêta-Test", inviter: nil, noticed_at: Time.utc(2026, 12, 21), result:)
     tied = won.with(result: result.with(won: false, ours: 1, theirs: 1, decided_by: "capsules", capsule: false))
 
@@ -204,6 +205,8 @@ class BellHelperTest < ActionView::TestCase
     assert_equal "Victory against Cellule Bêta-Test, 2 fronts to 1. Management reminds you that merit always pays off in the end. A war capsule joins your reserve.", bell_squad_line(won).sentence
     assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided by capsules.", bell_squad_line(tied).sentence
     assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided on sales revenue.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
+    averaged = won.with(result: result.with(ours: 57, theirs: 43, by_share: true, decided_by: "average", capsule: false))
+    assert_match "Victory against Cellule Bêta-Test, 57% to 43%.", bell_squad_line(averaged).sentence
     I18n.with_locale(:fr) do
       assert_equal "Victoire contre Cellule Bêta-Test, 2 fronts à 1. La Direction rappelle que le mérite finit toujours par payer. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
       assert_equal "Victoire contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules. La Direction rappelle que le mérite finit toujours par payer.", bell_squad_line(tied.with(result: tied.result.with(won: true))).sentence

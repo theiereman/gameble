@@ -4,10 +4,11 @@ module Game
 
     Result = Data.define(:token, :outcome, :opponent_id, :ending, :score, :opponent_score)
 
-    def self.call(player, limit: LIMIT)
+    def self.call(player, war: nil, limit: LIMIT)
       return [] if player.nil?
 
       counted = Duel.where(state: "finished", rules_version: [ DuelRules::VERSION, DuelRules.shooting::VERSION, DuelRules.of_kind(:lanes)::VERSION ]).where.not(mode: "practice")
+      counted = counted.where(squad_war_id: war.id).where.not(ending: "removed") if war
       seats = DuelSeat.where(player_id: player.id).joins(:duel).merge(counted)
         .preload(duel: :seats).order("game_duels.ended_at DESC, game_duels.id DESC").limit(limit)
       seats.map { result_of(it) }

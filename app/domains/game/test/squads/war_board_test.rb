@@ -23,24 +23,30 @@ class Game::Squads::WarBoardTest < ActiveSupport::TestCase
     assert board.ours.members.first.leader?
     assert_equal [ 1, 0 ], [ board.front(:duels).ours, board.front(:duels).theirs ]
     assert_equal [ 0, 2 ], [ board.front(:capsules).ours, board.front(:capsules).theirs ]
-    assert_equal [ 1, 1 ], [ board.fronts_won, board.fronts_lost ]
+    assert_equal 50, board.share
     assert_equal :capsules, board.tiebreak
     assert_equal 1, board.figures_of(@ours.last.id).duels
   end
 
-  test "a level war has no tiebreak line until the capsules or the sales revenue differ" do
-    level = Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil,
-      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :sales, ours: 0, theirs: 5) ])
-    assert_equal :sales, level.tiebreak
+  test "a level mean has no tiebreak line until the capsules or the sales revenue differ" do
+    board = ->(*pairs) { Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil, fronts: Game::Squads::WarBoard::FRONTS.zip(pairs).map { |kind, (ours, theirs)| Front.new(kind:, ours:, theirs:) }) }
 
-    flat = Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil,
-      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :sales, ours: 5, theirs: 5) ])
-    assert_nil flat.tiebreak
+    assert_equal :capsules, board.call([ 1, 0 ], [ 0, 1 ], [ 0, 0 ]).tiebreak
+    assert_equal :sales, board.call([ 1, 0 ], [ 2, 2 ], [ 0, 5 ]).tiebreak
+    assert_nil board.call([ 0, 0 ], [ 2, 2 ], [ 5, 5 ]).tiebreak
   end
 
-  test "a front's bar share is the player's part of both counters, half when both are zero" do
-    assert_equal 50, Front.new(kind: :duels, ours: 0, theirs: 0).share
-    assert_equal 64, Front.new(kind: :duels, ours: 7, theirs: 4).share
+  test "the war's overall share is the mean of the three fronts' shares" do
+    board = Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil,
+      fronts: [ Front.new(kind: :duels, ours: 2, theirs: 1), Front.new(kind: :capsules, ours: 0, theirs: 0), Front.new(kind: :sales, ours: 30, theirs: 10) ])
+
+    assert_equal 64, board.share
+  end
+
+  test "a mean that rounds to half still shows which side is ahead" do
+    assert_equal 51, Game::Squads::WarScore.percent(Rational(501, 1000))
+    assert_equal 49, Game::Squads::WarScore.percent(Rational(499, 1000))
+    assert_equal 50, Game::Squads::WarScore.percent(Rational(1, 2))
   end
 
   test "a squad without a war reads as the no-squad, unpaired and war states of the panel" do

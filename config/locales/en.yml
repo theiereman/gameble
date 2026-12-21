@@ -6691,11 +6691,11 @@ en:
       squad_name_refused: "Your squad's name was refused: choose another."
       message: "%{name} wrote to you on a trade."
       squad_war_capsule: A war capsule joins your reserve.
-      squad_war_lost: "War lost against %{squad}, %{fronts}."
-      squad_war_lost_tiebreak: "War lost against %{squad}, %{fronts}, %{tiebreak}."
+      squad_war_lost: "War lost against %{squad}, %{score}."
+      squad_war_lost_tiebreak: "War lost against %{squad}, %{score}, %{tiebreak}."
       squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
-      squad_war_won: "Victory against %{squad}, %{fronts}. Management reminds you that merit always pays off in the end."
-      squad_war_won_tiebreak: "Victory against %{squad}, %{fronts}, %{tiebreak}. Management reminds you that merit always pays off in the end."
+      squad_war_won: "Victory against %{squad}, %{score}. Management reminds you that merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Management reminds you that merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -6990,8 +6990,8 @@ en:
     record:
       empty: No war played yet.
       lost: Loss
-      spoken: "%{result} against %{squad}, %{fronts}, week of %{week}"
-      spoken_tiebreak: "%{result} against %{squad}, %{fronts}, %{tiebreak}, week of %{week}"
+      spoken: "%{result} against %{squad}, %{score}, week of %{week}"
+      spoken_tiebreak: "%{result} against %{squad}, %{score}, %{tiebreak}, week of %{week}"
       week: "week of %{date}"
       won: Win
     removal:
@@ -7425,6 +7425,7 @@ en:
       sent: Challenge sent
     front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
+    overall_spoken: Average of the three fronts
     decided:
       age: decided by the older squad
       capsules: decided by capsules
@@ -7441,14 +7442,14 @@ en:
       against: against
       heading: WAR
       no_squad_to_join: No open squad for now.
-      see_squad: See the squad
       see_war: See the war
     roster:
       leader: Squad leader
       member: Member
     settling_short: COUNTING
-    settling_spoken: The war is over. The Brotherhood is counting the fronts.
+    settling_spoken: The war is over. The Brotherhood is doing the sums.
     show:
+      duels: War duels
       caption:
         ours:
           one: "Your squad, %{count} member"
@@ -7458,7 +7459,6 @@ en:
           one: "Opponents, %{count} member"
           other: "Opponents, %{count} members"
           zero: "Opponents, %{count} members"
-      fronts_won: FRONTS WON
       heading: "War: %{ours} against %{theirs}"
       members:
         one: "%{count} member"
@@ -7466,13 +7466,12 @@ en:
         zero: "%{count} members"
       ours: YOUR SQUAD
       roster_switch: Squad to show
-      see_squad: See the squad
       theirs: OPPONENTS
       tiebreak:
         age: Decided by the older squad
         capsules: Decided by capsules
         sales: Decided on sales revenue
-      won_spoken: "Fronts won: %{ours} %{ours_count}, %{theirs} %{theirs_count}"
+    share_to: "%{ours} to %{theirs}"
     states:
       lost: lost
       tied: tied

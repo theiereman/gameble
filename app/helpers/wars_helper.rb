@@ -1,4 +1,7 @@
 module WarsHelper
+  BAR_SEGMENTS = 20
+  BAR_UNIT_LIMIT = 40
+
   def war_time_left(war, now: Time.current)
     left = [ war.ends_at - now, 0 ].max
     days = (left / 1.day).floor
@@ -16,15 +19,20 @@ module WarsHelper
 
   def war_figure(count) = number_with_delimiter(count.to_i)
 
-  def war_spoken_front(front, board, state: nil)
-    key = state ? "wars.front_spoken_state" : "wars.front_spoken"
-    t(key, front: t("wars.counters.#{front.kind}.short_label"), state: (t("wars.states.#{state}") if state), ours: war_figure(front.ours), theirs: war_figure(front.theirs),
+  def war_spoken_front(front, board, state:)
+    t("wars.front_spoken_state", front: t("wars.counters.#{front.kind}.short_label"), state: t("wars.states.#{state}"), ours: war_figure(front.ours), theirs: war_figure(front.theirs),
       opponent: squad_name(board.theirs.squad))
   end
 
   def war_front_state(front) = front.won? ? :won : (front.lost? ? :lost : :tied)
 
-  def war_unpaired_line(reason) = reason == :ineligible ? t("wars.unpaired.ineligible") : t("wars.unpaired.no_opponent")
+  def war_bar_segments(ours, theirs)
+    total = ours.to_i + theirs.to_i
+    return [ total, ours.to_i ] if total <= BAR_UNIT_LIMIT
+    return [ BAR_SEGMENTS, ours.zero? ? 0 : BAR_SEGMENTS ] if ours.zero? || theirs.zero?
 
-  def war_idle_front(kind) = Game::Squads::WarBoard::Front.new(kind:, ours: 0, theirs: 0)
+    [ BAR_SEGMENTS, (ours * BAR_SEGMENTS.to_f / total).round.clamp(1, BAR_SEGMENTS - 1) ]
+  end
+
+  def war_unpaired_line(reason) = reason == :ineligible ? t("wars.unpaired.ineligible") : t("wars.unpaired.no_opponent")
 end

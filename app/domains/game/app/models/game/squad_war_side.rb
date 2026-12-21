@@ -7,5 +7,9 @@ module Game
     has_many :members, class_name: "Game::SquadWarMember", foreign_key: :side_id, inverse_of: :side, dependent: nil
 
     def won? = war.winner_side_id == id
+
+    def scored_by_share? = !share.nil?
+
+    def score = share || fronts_won
   end
 end

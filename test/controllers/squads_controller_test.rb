@@ -247,7 +247,7 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tabs__panel", /Aucune guerre pour l'instant\./
   end
 
-  test "the record tab lists a settled war with the result, the fronts, the tiebreak and the week, and the head counts the win" do
+  test "the record tab lists a settled war with the result, the score, the tiebreak and the week, and the head counts the win" do
     build_war(starts_at: Time.utc(2026, 12, 7))
     finish_war_duel(@ours.first, @theirs.first, at: @monday + 1.day)
     open_capsules!(@theirs.first, 2, on: @monday + 2.days)
@@ -259,10 +259,10 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".squad__war", 1
     assert_select ".squad__war-name", "Escouade 0"
     assert_select ".squad__war-result--won", "Victoire"
-    assert_select ".squad__war-fronts", "1 – 1"
+    assert_select ".squad__war-fronts", /50[[:space:]]?% – 50[[:space:]]?%/
     assert_select ".squad__war-week", text: "Départagé aux capsules"
     assert_select ".squad__war-week", text: "semaine du 7 décembre"
-    assert_select ".visually-hidden", "Victoire contre Escouade 0, 1 front à 1, départagée aux capsules, semaine du 7 décembre"
+    assert_select ".visually-hidden", /\AVictoire contre Escouade 0, 50[[:space:]]?% à 50[[:space:]]?%, départagée aux capsules, semaine du 7 décembre\z/
     assert_select ".squad__facts", /1 victoire/
     get squad_record_path(locale: :fr, token: @our_side.squad.token)
     assert_select ".squad__war-result", "Défaite"

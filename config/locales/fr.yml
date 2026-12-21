@@ -190,11 +190,11 @@ fr:
       squad_name_refused: "Le nom de votre escouade a été refusé : choisissez-en un autre."
       message: "%{name} vous a écrit sur un échange."
       squad_war_capsule: "Une capsule de guerre rejoint votre réserve."
-      squad_war_lost: "Guerre perdue contre %{squad}, %{fronts}."
-      squad_war_lost_tiebreak: "Guerre perdue contre %{squad}, %{fronts}, %{tiebreak}."
+      squad_war_lost: "Guerre perdue contre %{squad}, %{score}."
+      squad_war_lost_tiebreak: "Guerre perdue contre %{squad}, %{score}, %{tiebreak}."
       squad_war_started: "Après une analyse rigoureuse, la Direction oppose votre escouade à %{squad} cette semaine. Que le meilleur contributeur l'emporte."
-      squad_war_won: "Victoire contre %{squad}, %{fronts}. La Direction rappelle que le mérite finit toujours par payer."
-      squad_war_won_tiebreak: "Victoire contre %{squad}, %{fronts}, %{tiebreak}. La Direction rappelle que le mérite finit toujours par payer."
+      squad_war_won: "Victoire contre %{squad}, %{score}. La Direction rappelle que le mérite finit toujours par payer."
+      squad_war_won_tiebreak: "Victoire contre %{squad}, %{score}, %{tiebreak}. La Direction rappelle que le mérite finit toujours par payer."
       reaction_named:
         zero: "%{name} a réagi à votre publication."
         one: "%{name} et %{count} autre ont réagi à votre publication."
@@ -4939,8 +4939,8 @@ fr:
     record:
       empty: "Aucune guerre pour l'instant."
       lost: Défaite
-      spoken: "%{result} contre %{squad}, %{fronts}, semaine du %{week}"
-      spoken_tiebreak: "%{result} contre %{squad}, %{fronts}, %{tiebreak}, semaine du %{week}"
+      spoken: "%{result} contre %{squad}, %{score}, semaine du %{week}"
+      spoken_tiebreak: "%{result} contre %{squad}, %{score}, %{tiebreak}, semaine du %{week}"
       week: "semaine du %{date}"
       won: Victoire
     removal:
@@ -7232,6 +7232,7 @@ fr:
       sent: Défi envoyé
     front_spoken: "%{front} : votre escouade %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state} : votre escouade %{ours}, %{opponent} %{theirs}"
+    overall_spoken: Moyenne des trois fronts
     decided:
       age: "départagée à l'ancienneté"
       capsules: "départagée aux capsules"
@@ -7249,14 +7250,14 @@ fr:
       against: contre
       heading: GUERRE
       no_squad_to_join: "Aucune escouade ouverte pour l'instant."
-      see_squad: Voir l'escouade
       see_war: Voir la guerre
     roster:
       leader: Chef d'escouade
       member: Membre
     settling_short: DÉCOMPTE
-    settling_spoken: La guerre est terminée. La Confrérie décompte les fronts.
+    settling_spoken: La guerre est terminée. La Confrérie fait les comptes.
     show:
+      duels: Duels de la guerre
       caption:
         ours:
           one: "Votre escouade, %{count} membre"
@@ -7266,7 +7267,6 @@ fr:
           one: "Adversaires, %{count} membre"
           other: "Adversaires, %{count} membres"
           zero: "Adversaires, %{count} membre"
-      fronts_won: FRONTS GAGNÉS
       heading: "Guerre : %{ours} contre %{theirs}"
       members:
         one: "%{count} membre"
@@ -7274,13 +7274,12 @@ fr:
         zero: "%{count} membre"
       ours: VOTRE ESCOUADE
       roster_switch: Escouade à afficher
-      see_squad: Voir l'escouade
       theirs: ADVERSAIRES
       tiebreak:
         age: Départagé à l'ancienneté
         capsules: Départagé aux capsules
         sales: Départagé au chiffre d'affaires
-      won_spoken: "Fronts gagnés : %{ours} %{ours_count}, %{theirs} %{theirs_count}"
+    share_to: "%{ours} à %{theirs}"
     states:
       lost: perdu
       tied: égalité

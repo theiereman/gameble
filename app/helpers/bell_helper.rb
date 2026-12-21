@@ -126,11 +126,11 @@ module BellHelper
     result = line.result
     path = squad_record_path(token: line.squad_token)
     outcome = result.won ? "won" : "lost"
-    fronts = t("wars.fronts_to", count: result.ours, theirs: result.theirs)
-    sentence = if result.decided_by == "fronts"
-      t("shell.bell.squad_war_#{outcome}", squad: line.squad_name, fronts:)
+    score = squad_war_score(result.ours, result.theirs, by_share: result.by_share)
+    sentence = if %w[average fronts].include?(result.decided_by)
+      t("shell.bell.squad_war_#{outcome}", squad: line.squad_name, score:)
     else
-      t("shell.bell.squad_war_#{outcome}_tiebreak", squad: line.squad_name, fronts:, tiebreak: t("wars.decided.#{result.decided_by}"))
+      t("shell.bell.squad_war_#{outcome}_tiebreak", squad: line.squad_name, score:, tiebreak: t("wars.decided.#{result.decided_by}"))
     end
     sentence = "#{sentence} #{t("shell.bell.squad_war_capsule")}" if result.capsule
     BellLine.new(key: "squad-war-result:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))

@@ -4,7 +4,7 @@ require "support/challenge_scenario"
 require_relative "../support/squad_wars"
 require_relative "../../../accounts/test/support/presence_records"
 
-# What an opposing row of the war screen is built from: the week's head-to-head, a challenge still standing, and the clock against the war's end.
+# What an opposing row of the war screen is built from: a challenge still standing and the clock against the war's end.
 class Game::Squads::WarDuelRowsTest < ActiveSupport::TestCase
   include ChallengeScenario
   include SquadWars
@@ -19,21 +19,7 @@ class Game::Squads::WarDuelRowsTest < ActiveSupport::TestCase
     Presences.open(@mine, @rival)
   end
 
-  def head_to_head = Game::Squads::WarHeadToHead.against(@mine, @war, @theirs).fetch(@rival.id)
   def states = Game::Squads::WarChallengeStates.for(@mine, @war, @theirs)
-
-  test "the head-to-head counts the war's finished duels between the two, a draw apart, and nothing of other wars or practice" do
-    assert_equal Game::DuelRecord::NONE, head_to_head
-
-    finish_war_duel(@mine, @rival, at: @monday + 1.day)
-    finish_war_duel(@rival, @mine, at: @monday + 1.day)
-    finish_war_duel(@mine, @rival, at: @monday + 1.day, result: "draw")
-    finish_war_duel(@mine, @rival, at: @monday + 1.day, war: nil)
-    finish_war_duel(@mine, @rival, at: @monday + 1.day, ending: "removed")
-    finish_war_duel(@mine, @theirs.last, at: @monday + 1.day)
-
-    assert_equal [ 1, 1, 1 ], [ head_to_head.wins, head_to_head.losses, head_to_head.draws ]
-  end
 
   test "a sent challenge stands for its own lapse, 60 seconds live and 48 hours deferred, whatever the answer" do
     assert_empty states

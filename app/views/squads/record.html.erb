@@ -12,7 +12,7 @@
           </span>
           <span class="squad__war-outcome" aria-hidden="true">
             <span class="<%= class_names("squad__war-result", "squad__war-result--won": row.won?) %>"><%= t(row.won? ? "squads.record.won" : "squads.record.lost") %></span>
-            <span class="squad__war-fronts"><%= row.ours %> – <%= row.theirs %></span>
+            <span class="squad__war-fronts"><%= squad_war_figure(row.ours, by_share: row.by_share?) %> – <%= squad_war_figure(row.theirs, by_share: row.by_share?) %></span>
             <% if row.tiebreak %><span class="squad__war-week"><%= squad_war_tiebreak(row) %></span><% end %>
           </span>
           <span class="visually-hidden"><%= squad_war_spoken(row) %></span>

@@ -33,9 +33,10 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1.visually-hidden", "Guerre : Escouade 0 contre Escouade 1"
     assert_select ".war__time", "FIN DANS 2 J"
-    assert_select ".war__won", "2 – 1"
-    assert_select ".war__won-label", "FRONTS GAGNÉS"
+    assert_select ".war__faceoff .war-overall__figure", /57[[:space:]]?%/
     assert_select ".war__front", 3
+    assert_select "[aria-labelledby=war-front-capsules] .war-bar__ours", 2
+    assert_select "[aria-labelledby=war-front-capsules] .war-bar__theirs", 5
     assert_select ".war__front-state", text: "GAGNÉ", count: 2
     assert_select ".war__front-state", text: "PERDU", count: 1
     assert_select ".war__front-score", text: "2 – 1"
@@ -49,6 +50,11 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".war__roster--ours .war-roster__role", "Chef d'escouade"
     assert_select ".war__roster--ours table tbody tr:first-child td:nth-of-type(3)", "30"
     assert_select "input[name=war-roster][value=theirs][checked]"
+    assert_select ".war__squad-name a.player-name--linked", 2
+    assert_select ".war__squad-name a[href=?]", squad_path(locale: :fr, token: @their_side.squad.token), "Escouade 1"
+    assert_select ".war__history .duel-lobby__heading", "Duels de la guerre"
+    assert_select ".war__history .duel-history__row", 1
+    assert_select ".war-roster__record", 0
     assert_select "[style]", 0
   end
 
@@ -61,21 +67,18 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".war__time", "DÉCOMPTE"
   end
 
-  test "the Pont's panel shows the same figures as the war screen" do
+  test "the Pont's panel is one link to the war, with the average and no front" do
     sign_in(@ours.first)
 
     get home_path(locale: :fr)
 
-    assert_select ".war-panel" do
+    assert_select "a.war-panel[href=?]", war_path(locale: :fr) do
       assert_select ".hub-section-title", "GUERRE"
       assert_select ".war-panel__time", "FIN DANS 2 J"
       assert_select ".war-panel__name", "Escouade 1"
-      assert_select ".war-front", 3
-      assert_select ".war-front__score", text: "2 – 1"
-      assert_select ".war-front__score", text: "2 – 5"
-      assert_select ".war-front__score", text: "30 – 10"
-      assert_select "a[href=?]", war_path(locale: :fr), text: /Voir la guerre/
-      assert_select ".war-front .visually-hidden", "Duels : votre escouade 2, Escouade 1 1"
+      assert_select ".war-overall__figure", /57[[:space:]]?%/
+      assert_select ".war-front__score", 0
+      assert_select ".war-panel a, .war-panel button", 0
     end
   end
 
@@ -129,7 +132,7 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :fr)
     assert_select ".war-panel__quiet", "Il faut 2 membres actifs pour être appariée."
-    assert_select ".war-panel a[href=?]", squad_path(locale: :fr, token: squad.token), text: /Voir l'escouade/
+    assert_select "a.war-panel[href=?]", squad_path(locale: :fr, token: squad.token)
 
     get squad_path(locale: :fr, token: squad.token)
     assert_select ".squad__war-note", "Il faut 2 membres actifs pour être appariée."

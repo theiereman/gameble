@@ -23,15 +23,14 @@ class WarScreenTest < ApplicationSystemTestCase
 
   test "a running war shows both rosters side by side on a wide screen and the Pont's panel agrees" do
     visit home_path(locale: :en)
-    panel_figures = all(".war-panel .war-front__score", visible: :all).map(&:text)
-    click_on "See the war"
+    panel_figures = all(".war-panel .war-overall__figure").map(&:text)
+    find("a.war-panel").click
 
     assert_selector ".war__front", count: 3
     assert_selector ".war__switch", visible: :hidden
     assert_selector ".war__roster--ours table", visible: :visible
     assert_selector ".war__roster--theirs table", visible: :visible
-    assert_equal panel_figures, all(".war__front-score").map(&:text)
-    assert_text "FRONTS WON"
+    assert_equal panel_figures, all(".war__faceoff .war-overall__figure").map(&:text)
   end
 
   test "on a phone the rosters switch under a segmented, opponents first, and read at 320 px and at 200 % text" do

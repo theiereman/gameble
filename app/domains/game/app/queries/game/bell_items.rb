@@ -11,7 +11,7 @@ module Game
     DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at, :noticed_at)
     PromotionLine = Data.define(:service, :grade, :player_token)
     SeatLossLine = Data.define(:season_number, :player_token)
-    WarResult = Data.define(:won, :ours, :theirs, :decided_by, :capsule)
+    WarResult = Data.define(:won, :ours, :theirs, :by_share, :decided_by, :capsule)
     SquadLine = Data.define(:kind, :token, :squad_token, :squad_name, :inviter, :noticed_at, :result) do
       def initialize(result: nil, **rest) = super
     end

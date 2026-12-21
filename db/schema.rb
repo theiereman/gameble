@@ -1681,6 +1681,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.integer "fronts_won"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "share"
     t.index ["id", "starts_at"], name: "index_game_squad_war_sides_on_id_and_starts_at", unique: true
     t.index ["squad_id", "starts_at"], name: "index_game_squad_war_sides_on_squad_id_and_starts_at", unique: true
     t.index ["war_id", "squad_id"], name: "index_game_squad_war_sides_on_war_id_and_squad_id", unique: true
@@ -1701,7 +1702,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.index ["status"], name: "index_game_squad_wars_running", where: "((status)::text = 'running'::text)"
     t.index ["token"], name: "index_game_squad_wars_on_token", unique: true
     t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_wars_monday_check"
-    t.check_constraint "decided_by IS NULL OR decided_by::text = 'fronts'::text OR decided_by::text = 'capsules'::text OR decided_by::text = 'sales'::text OR decided_by::text = 'age'::text", name: "game_squad_wars_decided_by_check"
+    t.check_constraint "decided_by IS NULL OR (decided_by::text = ANY (ARRAY['average'::character varying, 'fronts'::character varying, 'capsules'::character varying, 'sales'::character varying, 'age'::character varying]::text[]))", name: "game_squad_wars_decided_by_check"
     t.check_constraint "ends_at = (starts_at + 'P7D'::interval)", name: "game_squad_wars_window_check"
     t.check_constraint "status::text = 'running'::text OR status::text = 'settled'::text", name: "game_squad_wars_status_check"
   end

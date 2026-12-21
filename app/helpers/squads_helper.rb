@@ -22,14 +22,22 @@ module SquadsHelper
 
   def squad_war_tiebreak(row) = (t("wars.show.tiebreak.#{row.tiebreak}") if row.tiebreak)
 
+  def squad_war_figure(score, by_share:) = by_share ? number_to_percentage(score, precision: 0) : score.to_s
+
+  def squad_war_score(ours, theirs, by_share:)
+    return t("wars.fronts_to", count: ours, theirs:) unless by_share
+
+    t("wars.share_to", ours: squad_war_figure(ours, by_share:), theirs: squad_war_figure(theirs, by_share:))
+  end
+
   def squad_war_spoken(row)
     opponent = squad_name(row.opponent)
-    fronts = t("wars.fronts_to", count: row.ours, theirs: row.theirs)
+    score = squad_war_score(row.ours, row.theirs, by_share: row.by_share?)
     result = t(row.won? ? "squads.record.won" : "squads.record.lost")
     week = squad_week_label(row.starts_at)
-    return t("squads.record.spoken", result:, squad: opponent, fronts:, week:) unless row.tiebreak
+    return t("squads.record.spoken", result:, squad: opponent, score:, week:) unless row.tiebreak
 
-    t("squads.record.spoken_tiebreak", result:, squad: opponent, fronts:, week:, tiebreak: t("wars.decided.#{row.tiebreak}"))
+    t("squads.record.spoken_tiebreak", result:, squad: opponent, score:, week:, tiebreak: t("wars.decided.#{row.tiebreak}"))
   end
 
   def squad_name_limit = Game::Squads::NameRules::LENGTH.max

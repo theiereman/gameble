@@ -1,0 +1,11 @@
+<%# locals: (board:) %>
+<% ours = number_to_percentage(board.share, precision: 0) %>
+<% theirs = number_to_percentage(100 - board.share, precision: 0) %>
+<div class="war-overall">
+  <div class="war-overall__line" aria-hidden="true">
+    <b class="war-overall__figure war-front__ours"><%= ours %></b>
+    <b class="war-overall__figure war-front__theirs"><%= theirs %></b>
+  </div>
+  <span class="visually-hidden"><%= t("wars.front_spoken", front: t("wars.overall_spoken"), ours:, theirs:, opponent: squad_name(board.theirs.squad)) %></span>
+  <%= render "wars/bar", ours: board.share, theirs: 100 - board.share, overall: true %>
+</div>

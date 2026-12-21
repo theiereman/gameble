@@ -12,20 +12,18 @@
     <% [ ours, theirs ].each_with_index do |side, index| %>
       <div class="<%= class_names("war__side", "war__side--theirs": index == 1) %>">
         <%= render CrestComponent.new(squad: side.squad, size: 48) %>
-        <span class="war__squad-name"><%= squad_name(side.squad) %></span>
+        <span class="war__squad-name"><%= link_to squad_name(side.squad), squad_path(token: side.squad.token), class: "player-name player-name--linked" %></span>
         <span class="war__squad-size"><%= t(".members", count: side.members.size) %></span>
       </div>
       <% if index.zero? %>
         <div class="war__middle">
           <span class="war__time" aria-hidden="true"><%= short %></span>
           <span class="visually-hidden"><%= spoken %></span>
-          <span class="war__won" aria-hidden="true"><b class="war__won-ours"><%= @board.fronts_won %></b> – <b class="war__won-theirs"><%= @board.fronts_lost %></b></span>
-          <span class="visually-hidden"><%= t(".won_spoken", ours: squad_name(ours.squad), ours_count: @board.fronts_won, theirs: squad_name(theirs.squad), theirs_count: @board.fronts_lost) %></span>
-          <span class="war__won-label"><%= t(".fronts_won") %></span>
           <% if @board.tiebreak %><span class="war__tiebreak"><%= squad_war_tiebreak(@board) %></span><% end %>
         </div>
       <% end %>
     <% end %>
+    <%= render "wars/overall", board: @board %>
   <% end %>
 
   <div class="war__fronts">
@@ -38,7 +36,7 @@
         </div>
         <span class="visually-hidden"><%= war_spoken_front(front, @board, state:) %></span>
         <p class="war__front-score" aria-hidden="true"><b class="war-front__ours"><%= war_figure(front.ours) %></b> – <b class="war-front__theirs"><%= war_figure(front.theirs) %></b></p>
-        <%= render "wars/bar", front: %>
+        <%= render "wars/bar", ours: front.ours, theirs: front.theirs %>
         <p class="war__front-caption"><%= t("wars.captions.#{front.kind}") %></p>
       <% end %>
     <% end %>
@@ -57,5 +55,5 @@
     <% end %>
   <% end %>
 
-  <p class="war__more"><%= render ButtonComponent.new(variant: :link, href: squad_path(token: ours.squad.token)) do %><%= t(".see_squad") %><% end %></p>
+  <%= render "duels/history", rows: @duels, heading: t(".duels"), class_name: "war__history" %>
 </section>

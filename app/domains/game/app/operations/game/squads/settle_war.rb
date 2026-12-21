@@ -27,7 +27,7 @@ module Game
 
       def record(war, verdict, now)
         verdict.fronts_won.each do |figures, fronts|
-          figures.side.update!(duels: figures.duels, capsules: figures.capsules, sales: figures.sales, fronts_won: fronts)
+          figures.side.update!(duels: figures.duels, capsules: figures.capsules, sales: figures.sales, fronts_won: fronts, share: verdict.shares.fetch(figures))
         end
         war.update!(status: "settled", winner_side_id: verdict.winner.side.id, decided_by: verdict.decided_by.to_s, settled_at: now)
       end

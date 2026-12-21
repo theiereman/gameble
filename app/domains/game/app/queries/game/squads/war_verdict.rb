@@ -1,15 +1,17 @@
 module Game
   module Squads
-    # Who won a war and what decided it: most fronts, then standard capsules, then sales revenue on the market, and as a last resort the older squad.
+    # Who won a war and what decided it: the better mean over the three fronts, then standard capsules, then sales revenue on the market, and as a last resort the older squad.
     module WarVerdict
-      Verdict = Data.define(:winner, :loser, :decided_by, :fronts_won)
+      Verdict = Data.define(:winner, :loser, :decided_by, :fronts_won, :shares)
 
       def self.of(figures)
         first, second = figures
-        fronts_won = { first => fronts_over(first, second), second => fronts_over(second, first) }
-        decided_by, order = [ [ :fronts, fronts_won[first] <=> fronts_won[second] ], [ :capsules, first.capsules <=> second.capsules ], [ :sales, first.sales <=> second.sales ] ].find { it.last != 0 }
+        score = WarScore.of(WarFigures::FRONTS.map { [ first.public_send(it), second.public_send(it) ] })
+        decided_by, order = [ [ :average, score <=> Rational(1, 2) ], [ :capsules, first.capsules <=> second.capsules ], [ :sales, first.sales <=> second.sales ] ].find { it.last != 0 }
         winner = decided_by ? (order.positive? ? first : second) : older(first, second)
-        Verdict.new(winner:, loser: winner.equal?(first) ? second : first, decided_by: decided_by || :age, fronts_won:)
+        fronts_won = { first => fronts_over(first, second), second => fronts_over(second, first) }
+        shares = { first => WarScore.percent(score), second => WarScore.percent(1 - score) }
+        Verdict.new(winner:, loser: winner.equal?(first) ? second : first, decided_by: decided_by || :age, fronts_won:, shares:)
       end
 
       def self.fronts_over(side, other) = WarFigures::FRONTS.count { side.public_send(it) > other.public_send(it) }

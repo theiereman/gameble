@@ -30,15 +30,15 @@ class WarChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".war__roster--ours .war-roster__challenge", 0
   end
 
-  test "a challenge sent shows Challenge sent in its place, and the week's head-to-head shows once a war duel has ended" do
+  test "a challenge sent shows Challenge sent in its place, and an ended war duel joins the war's history" do
     get war_path(locale: :en)
-    assert_select ".war__roster--theirs .war-roster__record", 0
+    assert_select ".war__history", 0
 
     finish_war_duel(@mine, @rival, at: Time.current - 1.hour)
     Game::ChallengeFriend.new.call(player: @mine, friend_token: @rival.token).value!
     get war_path(locale: :en)
 
-    assert_select ".war__roster--theirs .war-roster__record", text: "You 1 – 0 Max"
+    assert_select ".war__history .duel-history__name", "Max"
     assert_select ".war__roster--theirs .war-roster__status", text: "Challenge sent"
     assert_select ".war__roster--theirs .war-roster__challenge[aria-label=?]", "Challenge #{@theirs.last.persona_name}"
     assert_select ".war__roster--theirs .war-roster__challenge[aria-label=?]", "Challenge Max", 0
