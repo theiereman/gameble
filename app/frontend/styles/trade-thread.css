@@ -53,6 +53,17 @@
   outline-offset: var(--space-2);
 }
 
+.trade-thread__message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.trade-thread__message--own {
+  align-items: flex-end;
+}
+
 .trade-thread__meta {
   display: flex;
   flex-wrap: wrap;
@@ -62,7 +73,7 @@
 }
 
 .trade-thread__author {
-  color: var(--color-text-max);
+  color: var(--color-muted);
 }
 
 .trade-thread__time {
@@ -70,11 +81,20 @@
 }
 
 .trade-thread__body {
+  max-width: 90%;
   margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--space-unit) solid var(--color-line);
+  background: var(--color-panel-raised);
   color: var(--color-text-bright);
   font: var(--font-body-small);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.trade-thread__message--own .trade-thread__body {
+  border-color: var(--color-line-deep);
+  background: var(--color-line-soft);
 }
 
 .trade-thread__form {
@@ -142,7 +162,12 @@
 
 .trade-thread__row {
   display: flex;
+  align-self: stretch;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.trade-thread__message--own .trade-thread__row {
+  justify-content: flex-end;
 }
