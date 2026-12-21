@@ -295,7 +295,7 @@
   place-items: center;
   width: 2.05em;
   height: 2.1em;
-  padding-bottom: 3px;
+  padding: 0 0.14em 3px 0;
   background: center / contain no-repeat;
   color: var(--color-text-max);
   font-size: 0.95em;
