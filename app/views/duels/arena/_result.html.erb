@@ -1,13 +1,30 @@
 <%# locals: (board:) %>
-<%= tag.div class: "arena-result arena-result--#{board.outcome}", role: "dialog", aria: { modal: false, labelledby: "arena-result-title" } do %>
-  <h2 id="arena-result-title" class="arena-result__title"><%= t("duels.arena.result.#{board.outcome}") %></h2>
-  <p class="arena-result__text"><%= t("duels.arena.result.ending.#{board.ending}", lead: board.signed(board.lead)) %></p>
-  <div class="arena-result__actions">
-    <% if board.practice %>
-      <%= form_with url: duel_practice_path, method: :post, class: "arena-result__form" do %>
-        <%= render ButtonComponent.new(type: :submit, size: :small) do %><%= t("duels.arena.result.again") %><% end %>
-      <% end %>
+<% name = duel_plain_name(board.opponent_player) %>
+<%= tag.section class: "lanes-result arena-result", data: { outcome: board.result_look }, aria: { labelledby: "arena-result-title" } do %>
+  <%= render PanelComponent.new(tag: :div, brackets: true, class: "lanes-result__banner") do %>
+    <% if board.outcome == :won %><%= pixel_icon("duel-trophy", class: "lanes-result__trophy") %><% end %>
+    <h2 id="arena-result-title" class="lanes-result__heading">
+      <span class="lanes-result__title">
+        <span class="lanes-result__verdict"><%= t("duels.arena.result.#{board.outcome}") %></span>
+        <span class="lanes-result__versus"><%= t("duels.lanes.result.versus.#{board.result_look}", name:) %></span>
+      </span>
+    </h2>
+    <p class="lanes-result__how"><%= t("duels.arena.result.ending.#{board.ending}", lead: board.signed(board.lead)) %></p>
+    <% if (change = board.rating_change) %>
+      <p class="arena-result__rating">
+        <span class="arena-result__rating-label"><%= t("duel_rankings.show.rating") %></span>
+        <b class="arena-result__rating-now"><%= change.after %></b>
+        <span class="arena-result__rating-change arena-result__rating-change--<%= change.amount.negative? ? "down" : "up" %>"><%= board.signed(change.amount) %></span>
+      </p>
+    <% elsif board.practice %>
+      <p class="lanes-result__note"><%= t("duels.lanes.result.practice") %></p>
     <% end %>
-    <%= render ButtonComponent.new(variant: :link, href: duels_path).with_content(t("duels.arena.result.back")) %>
-  </div>
+    <div class="lanes-result__actions">
+      <% if board.practice %>
+        <%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.arena.result.again") %><% end %>
+      <% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: duels_path) do %><%= t("duels.arena.result.back") %><% end %>
+    </div>
+  <% end %>
+  <% if board.capsule %><%= render "duels/capsule", capsule: board.capsule %><% end %>
 <% end %>

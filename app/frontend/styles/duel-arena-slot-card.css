@@ -19,7 +19,7 @@
 
 .arena-slot .arena-card--worn .arena-card__stat--defence {
   padding-bottom: 0;
-  color: #ff9d9d;
+  color: var(--color-danger-text);
   font-size: 0.86em;
   letter-spacing: -0.1em;
 }
@@ -60,7 +60,7 @@
   width: auto;
   height: auto;
   border: 0;
-  background: linear-gradient(transparent, rgb(5 8 13 / 75%));
+  background: linear-gradient(transparent, var(--art-shade));
 }
 
 @media (height <= 480px) {

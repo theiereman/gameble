@@ -96,6 +96,11 @@
     height: min(100%, calc(var(--arena-pile-w) * 1.5));
   }
 
+  .arena-lane--mine .arena-pile {
+    height: min(100% - 18px, calc(var(--arena-pile-w) * 1.5));
+    margin-top: 18px;
+  }
+
   .arena-lane--theirs .arena-pile {
     align-self: start;
   }
@@ -124,62 +129,5 @@
 
   .arena-mark {
     font-size: 2.2rem;
-  }
-
-  .arena-dialog {
-    max-width: min(92vw, 760px);
-    padding: var(--space-4);
-  }
-
-  .arena-menu {
-    min-width: 420px;
-  }
-
-  .arena-synergy {
-    min-width: 460px;
-  }
-
-  .arena-menu__title,
-  .arena-synergy__title,
-  .arena-detail__title {
-    font-size: 1.5rem;
-  }
-
-  .arena-synergy__text,
-  .arena-synergy__tiers li,
-  .arena-detail__text p {
-    font-size: 1.1rem;
-  }
-
-  .arena-synergy__tiers b {
-    height: 30px;
-    font-size: 1.4rem;
-  }
-
-  .arena-synergy__tiers li {
-    grid-template-columns: 34px minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .arena-detail {
-    grid-template-columns: 190px minmax(0, 1fr);
-  }
-
-  .arena-detail > .arena-card {
-    height: 250px;
-    font-size: 15px;
-  }
-
-  .arena-result {
-    min-width: 520px;
-    padding: var(--space-5);
-  }
-
-  .arena-result__title {
-    font-size: 4rem;
-  }
-
-  .arena-result__text {
-    font-size: 1.2rem;
   }
 }

@@ -58,6 +58,7 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".arena-side--mine .arena-chip", 6
     assert_select ".arena-dock__end", text: "End turn"
     assert_html_fixture("arena_board", "#duel-board")
+    assert_html_fixture("arena_sheets", "#arena-sheets")
   end
 
   test "placing a card answers with the board waiting for the other side, the card shown as played" do
@@ -105,8 +106,19 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(duel)
 
-    assert_select ".arena-result h2", text: I18n.t("duels.arena.result.#{{ "challenger" => "won", "opponent" => "lost", "draw" => "draw" }.fetch(duel.result)}", locale: :en)
+    assert_select ".arena-result .lanes-result__verdict", text: I18n.t("duels.arena.result.#{{ "challenger" => "won", "opponent" => "lost", "draw" => "draw" }.fetch(duel.result)}", locale: :en)
     assert_select ".arena-result form[action=?]", duel_practice_path(locale: :en)
     assert_select ".arena-dock__end", 0
+  end
+
+  test "a rated season duel won shows the duel capsule and the rating it moved" do
+    duel = started
+    duel.update_columns(state: "finished", ending: "points", result: "challenger", mode: "live", ended_at: Time.current, capsule: "granted")
+    duel.seats.find_by(player_id: @lea.id).update!(rating_before: 1200, rating_after: 1220)
+
+    open_board(duel)
+
+    assert_select ".arena-result[data-outcome=win] .arena-result__rating", /1220\s*\+20/
+    assert_select ".arena-result .duel-capsule a[href=?]", booster_path(locale: :en)
   end
 end

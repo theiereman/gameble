@@ -46,3 +46,11 @@ export function place(plan: Plan, pick: Pick, open: ReadonlySet<number>): Plan {
 export function affordable(plan: Plan, cost: number, index: number): boolean {
   return cost <= energyLeft(unplace(plan, index))
 }
+
+export function canStillPlay(plan: Plan, hand: Omit<Pick, "slot">[], open: ReadonlySet<number>): boolean {
+  return hand.some(
+    (card) =>
+      slotOf(plan, card.index) === undefined &&
+      [...open].some((slot) => refusal(plan, { ...card, slot }, open) === null),
+  )
+}

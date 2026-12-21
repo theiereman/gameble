@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { affordable, cardOn, energyLeft, place, planFor, refusal, slotOf, unplace } from "./duel_arena"
+import { affordable, canStillPlay, cardOn, energyLeft, place, planFor, refusal, slotOf, unplace } from "./duel_arena"
 
 const open = new Set([1, 2, 3])
 
@@ -40,5 +40,16 @@ describe("duel arena plan", () => {
     expect(cardOn(moved, 1)).toBeUndefined()
     expect(affordable(moved, 3, 0)).toBe(true)
     expect(energyLeft(unplace(moved, 0))).toBe(3)
+  })
+
+  it.each([
+    ["a card fits the energy and a slot is free", [{ index: 1, cost: 1 }], open, true],
+    ["every card left costs too much", [{ index: 1, cost: 2 }], open, false],
+    ["no open slot is free", [{ index: 1, cost: 1 }], new Set([2]), false],
+    ["the hand is empty", [], open, false],
+  ])("knows whether the turn has a move left when %s", (_case, hand, slots, expected) => {
+    const plan = place(planFor(4, 5), { index: 0, slot: 2, cost: 3 }, open)
+
+    expect(canStillPlay(plan, [{ index: 0, cost: 3 }, ...hand], slots)).toBe(expected)
   })
 })

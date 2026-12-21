@@ -32,129 +32,36 @@
   color: var(--color-accent);
 }
 
-.season-ladder__mine {
-  display: grid;
-  gap: var(--space-4);
+.season-ladder.pioneer-ranking .register__board {
+  grid-template-columns: var(--space-8) var(--space-8) minmax(0, 1fr) auto auto;
 }
 
-.season-ladder__heading {
-  margin: 0;
+.season-ladder__head-record,
+.season-ladder__head-rating,
+.season-ladder__record {
+  text-align: right;
 }
 
-.season-ladder__facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-4) var(--space-8);
-  margin: 0;
-}
-
-.season-ladder__fact {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-2);
-}
-
-.season-ladder__fact dt {
+.season-ladder__record {
   color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.season-ladder__fact dd {
-  margin: 0;
-  color: var(--color-text-max);
-  font: 400 2.25rem / 1 var(--font-family-vt323);
-}
-
-.season-ladder__fact--rating dd {
-  color: var(--color-gold);
-  font-size: 3.75rem;
-}
-
-.season-ladder__fact--won dd {
-  color: var(--color-lime);
-}
-
-.season-ladder__fact--lost dd {
-  color: var(--color-danger-text);
-}
-
-.season-ladder__empty {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body);
-}
-
-.season-ladder__list {
-  display: grid;
-  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
-  column-gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.season-ladder__list .player-row {
-  min-height: 60px;
-}
-
-.season-ladder__list .player-row__rank {
-  font: 400 1.75rem / 1 var(--font-family-vt323);
-}
-
-.season-ladder__row--1 .player-row__rank {
-  color: var(--color-gold);
-}
-
-.season-ladder__row--2 .player-row__rank {
-  color: var(--color-tier-silver);
-}
-
-.season-ladder__row--3 .player-row__rank {
-  color: var(--color-tier-bronze);
-}
-
-.season-ladder__list .player-row__avatar {
-  width: 40px;
-  height: 40px;
-}
-
-.season-ladder__list .player-row__line > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  font: var(--font-card-title-l);
-  letter-spacing: var(--tracking-card-title-l);
-  text-overflow: ellipsis;
+  font: var(--font-body-small);
   white-space: nowrap;
 }
 
-.season-ladder__figures {
-  display: grid;
-  justify-items: end;
-  gap: var(--space-1);
-}
-
-.season-ladder__value {
-  color: var(--color-text-max);
-  font: 400 1.75rem / 1 var(--font-family-vt323);
-}
-
-.season-ladder__tally {
-  color: var(--color-muted);
-  font: var(--font-body-small);
-}
-
-@media (max-width: 719px) {
-  .season-ladder__facts {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
-    gap: var(--space-5) var(--space-4);
+@container (max-width: 719px) {
+  .season-ladder.pioneer-ranking .register__board {
+    grid-template-columns: var(--space-7) var(--space-8) minmax(0, 1fr) auto auto;
   }
 
-  .season-ladder__fact--rating {
-    grid-column: span 2;
+  .season-ladder.pioneer-ranking .player-row {
+    grid-template-areas: "rank avatar who record count";
   }
+}
+
+.season-ladder .org-place__figures {
+  grid-template-columns: repeat(4, auto);
+}
+
+.season-ladder .org-place:hover {
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-soft);
 }

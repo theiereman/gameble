@@ -1,9 +1,11 @@
-<%# locals: (board:) %>
-<template data-duel-arena-target="detail" data-key="menu">
+<%= render BottomSheetComponent.new(id: "arena-menu", title: t("duels.arena.menu.title")) do %>
   <div class="arena-menu">
-    <h2 class="arena-menu__title"><%= t("duels.arena.menu.title") %></h2>
-    <%= render ButtonComponent.new(variant: :secondary, href: duels_path, class: "arena-menu__action").with_content(t("duels.arena.menu.leave")) %>
-    <%= render ButtonComponent.new(variant: :secondary, href: duel_ranking_path, class: "arena-menu__action").with_content(t("duels.arena.menu.ranking")) %>
-    <%= render ButtonComponent.new(variant: :secondary, href: "#season-tutorial", class: "arena-menu__action", data: { bottom_sheet_opens: "season-tutorial" }).with_content(t("duels.arena.menu.how")) %>
+    <%= render ButtonComponent.new(variant: :secondary, href: duels_path).with_content(t("duels.arena.menu.leave")) %>
+    <%= render ButtonComponent.new(variant: :secondary, href: duel_ranking_path).with_content(t("duels.arena.menu.ranking")) %>
+    <%= render ButtonComponent.new(variant: :secondary, href: "#season-tutorial", data: { bottom_sheet_opens: "season-tutorial" }).with_content(t("duels.arena.menu.how")) %>
+    <label class="check-line">
+      <input type="checkbox" class="check-line__box" checked data-end-turn-prompt-target="setting" data-action="end-turn-prompt#choose">
+      <span><%= t("duels.arena.menu.ask_end_turn") %></span>
+    </label>
   </div>
-</template>
+<% end %>

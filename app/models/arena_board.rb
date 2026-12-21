@@ -5,7 +5,7 @@ class ArenaBoard
   Player = Data.define(:player, :avatar, :back)
 
   delegate :token, :stream_key, :move_number, :turn, :energy, :goal, :mine, :theirs, :committed, :other_ready, :last_turn, :practice,
-    :deadline, :ending, :outcome, :lead, :finished?, :accepting_cards?, :ready, to: :view
+    :deadline, :ending, :outcome, :lead, :finished?, :accepting_cards?, :ready, :capsule, :rating_change, to: :view
 
   attr_reader :view
 
@@ -32,6 +32,10 @@ class ArenaBoard
   end
 
   def lead_percent = (lead.clamp(-goal, goal) * 50.0 / goal).round(1)
+
+  RESULT_LOOKS = { won: "win", lost: "loss", draw: "draw" }.freeze
+
+  def result_look = RESULT_LOOKS.fetch(outcome)
 
   def signed(amount)
     return "0" if amount.zero?

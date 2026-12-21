@@ -14,5 +14,5 @@
     <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
   </span>
   <% if place != :slot %><span class="arena-card__cost"><%= face.cost %></span><% end %>
-  <span class="arena-card__family" title="<%= arena_family_name(face.family) %>"><%= arena_family_icon(face.family) %></span>
+  <span class="arena-card__family"><%= arena_family_icon(face.family) %></span>
 <% end %>

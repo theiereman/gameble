@@ -6,19 +6,11 @@
   gap: var(--space-4);
 }
 
-.arena-deck__head {
-  position: sticky;
-  top: 0;
-  z-index: 6;
+.arena-deck .arena-deck__dock {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-panel);
-  box-shadow:
-    inset 0 0 0 2px var(--color-line),
-    0 8px 16px rgb(0 0 0 / 45%);
+  gap: var(--space-4) var(--space-6);
 }
 
 .arena-deck__name {
@@ -38,7 +30,7 @@
   align-items: center;
   gap: var(--space-1);
   color: var(--color-muted);
-  font: 400 1.5rem / 1 var(--font-family-vt323);
+  font: var(--font-number);
   text-decoration: none;
 }
 
@@ -54,18 +46,29 @@
 
 .arena-deck__name-field {
   width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line);
+  min-height: var(--space-button-height);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
   background: var(--color-panel-sunken);
+  box-shadow: var(--control-border);
   color: var(--color-text-max);
   font: var(--font-body);
   box-sizing: border-box;
 }
 
+.arena-deck__name-field:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring-gap), var(--control-border);
+}
+
+.arena-deck__save {
+  margin: 0;
+}
+
 .arena-deck__count {
   margin: 0;
   color: var(--color-text-max);
-  font: 400 2.25rem / 1 var(--font-family-vt323);
+  font: var(--font-count-large);
   white-space: nowrap;
 }
 
@@ -78,33 +81,17 @@
   color: var(--color-danger-text);
 }
 
-.arena-deck__synergy {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
-}
-
 .arena-deck__family {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  scroll-margin-top: calc(var(--space-touch-min) + var(--space-8));
-}
-
-.arena-deck__family-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--arena-family);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
+  scroll-margin-top: var(--space-6);
 }
 
 .arena-deck__family-head .arena-icon {
-  width: 22px;
-  height: auto;
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--arena-family);
 }
 
 .arena-deck__owned {
@@ -137,13 +124,9 @@
 
 .arena-pick__box {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
+  right: -6px;
+  bottom: -6px;
   z-index: 2;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--color-lime);
 }
 
 .arena-pick__label:has(.arena-pick__box:checked) .arena-card {
@@ -180,8 +163,11 @@
 }
 
 @media (max-width: 719px) {
-  .arena-deck__head {
+  .arena-deck .arena-deck__dock {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--dock-lift));
     gap: var(--space-3);
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-4);
   }
 
   .arena-deck__name {
@@ -195,7 +181,7 @@
 
   .arena-deck__count {
     order: 3;
-    font-size: 1.75rem;
+    font: var(--font-count-large-phone);
   }
 
   .arena-deck__tally {

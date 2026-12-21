@@ -1,0 +1,5 @@
+<div id="arena-sheets" data-controller="end-turn-prompt">
+  <%= render BottomSheetComponent.new(id: "arena-detail-sheet", title: t("duels.lanes.details.title")) do %><% end %>
+  <%= render "duels/arena/menu" %>
+  <%= render "duels/arena/end_turn_dialog" %>
+</div>

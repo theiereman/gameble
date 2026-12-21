@@ -1,7 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
-import { affordable, cardOn, energyLeft, place, planFor, refusal, slotOf, unplace, type Plan } from "../lib/duel_arena"
+import {
+  affordable,
+  canStillPlay,
+  cardOn,
+  energyLeft,
+  place,
+  planFor,
+  refusal,
+  slotOf,
+  unplace,
+  type Plan,
+} from "../lib/duel_arena"
 import { CardDrag, glide } from "../lib/duel_arena_drag"
 import { barState, TurnStage, type BarState } from "../lib/duel_arena_stage"
+import { cloneContent } from "../lib/templates"
+
+type EndTurnPrompt = { allows(): Promise<boolean>; withdraw(): void }
+
+type DetailSheet = { element: HTMLElement; bodyTarget: HTMLElement; open(opener: HTMLElement): void }
 
 type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; startedAt?: number; length?: number }
 
@@ -48,11 +64,11 @@ export default class extends Controller<HTMLElement> {
     "cardInput",
     "slotInput",
     "detail",
-    "dialog",
-    "dialogBody",
     "announce",
     "fan",
   ]
+
+  static outlets = ["bottom-sheet", "end-turn-prompt"]
 
   static values = {
     token: String,
@@ -75,8 +91,10 @@ export default class extends Controller<HTMLElement> {
   declare readonly cardInputTargets: HTMLInputElement[]
   declare readonly slotInputTargets: HTMLInputElement[]
   declare readonly detailTargets: HTMLTemplateElement[]
-  declare readonly dialogTarget: HTMLDialogElement
-  declare readonly dialogBodyTarget: HTMLElement
+  declare readonly bottomSheetOutlet: DetailSheet
+  declare readonly hasBottomSheetOutlet: boolean
+  declare readonly endTurnPromptOutlet: EndTurnPrompt
+  declare readonly hasEndTurnPromptOutlet: boolean
   declare readonly announceTarget: HTMLElement
   declare readonly fanTarget: HTMLElement
   declare readonly hasFanTarget: boolean
@@ -150,6 +168,7 @@ export default class extends Controller<HTMLElement> {
     this.drag?.cancel()
     window.Turbo.morphElements(this.element, next)
     if (this.turnValue !== turn) {
+      if (this.hasEndTurnPromptOutlet) this.endTurnPromptOutlet.withdraw()
       for (const card of this.handCardTargets) if (!held.has(card.dataset.index)) playOnce(card, DRAWN)
       return this.start()
     }
@@ -206,6 +225,14 @@ export default class extends Controller<HTMLElement> {
 
   endTurn(): void {
     if (!this.openValue) return
+    if (!this.canStillPlay || !this.hasEndTurnPromptOutlet) return this.sendTurn()
+    const turn = this.turnValue
+    void this.endTurnPromptOutlet.allows().then((allowed) => {
+      if (allowed && this.openValue && this.turnValue === turn) this.sendTurn()
+    })
+  }
+
+  private sendTurn(): void {
     this.plan.picks.forEach((pick, order) => {
       this.fill(this.cardInputTargets[order], pick.index)
       this.fill(this.slotInputTargets[order], pick.slot)
@@ -217,23 +244,15 @@ export default class extends Controller<HTMLElement> {
   showDetail(event: Event): void {
     const key = (event.currentTarget as HTMLElement).dataset.detailKey
     const detail = this.detailTargets.find((template) => template.dataset.key === key)
-    if (!detail) return
-    this.dialogBodyTarget.replaceChildren(detail.content.cloneNode(true))
-    this.dialogTarget.showModal()
-  }
-
-  closeDetail(event: Event): void {
-    if (
-      event.target === this.dialogTarget ||
-      event.type !== "click" ||
-      !this.dialogBodyTarget.contains(event.target as Node)
-    ) {
-      this.dialogTarget.close()
-    }
+    if (!detail || !this.hasBottomSheetOutlet) return
+    const sheet = this.bottomSheetOutlet
+    sheet.element.querySelector(".modal__title")!.textContent = detail.dataset.title ?? ""
+    sheet.bodyTarget.replaceChildren(cloneContent(detail))
+    sheet.open(event.currentTarget as HTMLElement)
   }
 
   escape(event: KeyboardEvent): void {
-    if (event.key === "Escape" && !this.dialogTarget.open) this.choose(null)
+    if (event.key === "Escape" && !document.querySelector("dialog[open]")) this.choose(null)
   }
 
   private replayNewTurn(): void {
@@ -325,8 +344,20 @@ export default class extends Controller<HTMLElement> {
       slot.classList.toggle("arena-slot--planned", taken)
       slot.classList.toggle("arena-slot--aimed", !!this.selected && slot.dataset.open === "true" && !taken)
     }
+    this.paintEndButton()
     if (this.hasFanTarget)
       this.fanTarget.dataset.count = String(this.fanTarget.querySelectorAll(".arena-hand__card").length)
+  }
+
+  private paintEndButton(): void {
+    if (!this.hasEndButtonTarget) return
+    this.endButtonTarget.classList.toggle("button--beta", this.canStillPlay)
+    this.endButtonTarget.classList.toggle("button--primary", !this.canStillPlay)
+  }
+
+  private get canStillPlay(): boolean {
+    const hand = this.handCardTargets.map((card) => ({ index: this.indexOf(card), cost: Number(card.dataset.cost) }))
+    return canStillPlay(this.plan, hand, this.openSlots())
   }
 
   private openSlots(): Set<number> {

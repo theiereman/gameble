@@ -331,6 +331,43 @@ a.button--link::after {
   font: var(--font-body);
 }
 
+/* A lone yes-or-no option: its box, then its label. */
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-touch-min);
+  color: var(--color-text);
+  font: var(--font-body);
+  cursor: var(--cursor-point);
+}
+
+.check-box,
+.check-line__box {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--control-border);
+  appearance: none;
+  cursor: inherit;
+}
+
+.check-box:checked,
+.check-line__box:checked {
+  background: var(--color-lime);
+  box-shadow:
+    inset 0 0 0 2px var(--color-lime),
+    inset 0 0 0 5px var(--color-panel-sunken);
+}
+
+.check-box:focus-visible,
+.check-line__box:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring-gap), var(--control-border);
+}
+
 .confirm-dialog__actions {
   display: flex;
   flex-wrap: wrap;

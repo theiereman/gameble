@@ -2440,19 +2440,20 @@ en:
     saved: Season deck saved.
   duel_rankings:
     show:
+      wins: Wins
+      losses: Losses
+      draws: Draws
+      head:
+        player: "Player"
+        record: "W · L · D"
       empty: No season duel has been rated yet. Duels between players move the ladder; practice does not.
       how: Everyone starts at %{rating}. A won duel against a player takes points from them, more against a stronger one. Practice duels are not rated.
-      rank: "#%{rank}"
-      record: "%{wins} W · %{losses} L · %{draws} D"
+      record: "%{wins} · %{losses} · %{draws}"
       title: Season %{season} ranking
       unranked: Unranked
       screen: Ranking
       mine: Season %{season}
       rating: Elo
-      place: Rank
-      wins: Wins
-      losses: Losses
-      draws: Draws
   decks:
     deleted: Deck deleted.
     saved: Deck saved.
@@ -2742,6 +2743,7 @@ en:
         leave: Back to duels
         ranking: Season ranking
         how: How to play
+        ask_end_turn: "Confirm the end of a turn with moves left"
       announce:
         placed: "%{title} goes to slot %{slot}."
         removed: "%{title} goes back to your hand."
@@ -2750,11 +2752,15 @@ en:
         label: Points lead, first to %{goal} wins
         value: "%{lead} out of %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, defence %{defence}"
-      close: Close
       cost:
         one: costs %{count} energy
         other: costs %{count} energy
       end_turn: End turn
+      end_turn_dialog:
+        text: "You can still play a card."
+        silence: "Do not show again"
+        confirm: "End turn"
+        cancel: "Keep playing"
       energy_label: "%{left} energy left out of %{total}"
       families:
         chip: "%{family}: %{count} of %{goal}, see the synergy"

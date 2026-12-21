@@ -1,0 +1,178 @@
+/* ---- What opens over the season duel: a card's or a family's details, the menu, and the result. ---- */
+
+.arena-menu {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.arena-menu .button {
+  margin: 0;
+}
+
+.arena-detail {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-3) 0 0 var(--space-3);
+}
+
+.arena-detail > .arena-card {
+  height: 200px;
+}
+
+.arena-detail .arena-card__head {
+  padding-left: var(--space-6);
+}
+
+.arena-detail__text {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.arena-detail__text p {
+  margin: 0;
+  font: var(--font-body);
+}
+
+.arena-detail__text .arena-detail__meta {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-detail__stats,
+.arena-detail__power b {
+  color: var(--color-text-max);
+}
+
+.arena-synergy__text {
+  margin: 0 0 var(--space-5);
+  font: var(--font-body);
+}
+
+.arena-synergy__tiers {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-synergy__tiers li {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.arena-synergy__tiers b {
+  display: grid;
+  place-items: center;
+  height: var(--space-8);
+  background: var(--color-panel-sunken);
+  box-shadow: var(--panel-soft-border);
+  font: var(--font-number);
+}
+
+.arena-synergy__tiers .arena-synergy__tier--on {
+  color: var(--color-text-bright);
+}
+
+.arena-synergy__tier--on b {
+  background: var(--arena-family);
+  box-shadow: none;
+  color: var(--color-outline);
+}
+
+/* ---- The result, over the finished board. ---- */
+
+.arena-result.lanes-result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 30;
+  gap: var(--space-4);
+  width: min(92%, 640px);
+  translate: -50% -50%;
+}
+
+.arena--finished .arena__board,
+.arena--finished .arena__dock {
+  transition: opacity calc(300ms * var(--motion)) linear;
+}
+
+.arena--finished:not(.arena--replay) :is(.arena__board, .arena-hand) {
+  opacity: 0.35;
+}
+
+.arena-result__rating {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.arena-result__rating-label {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-result__rating-now {
+  color: var(--color-text-max);
+  font: var(--font-count-large);
+}
+
+.arena-result__rating-change {
+  font: var(--font-number);
+}
+
+.arena-result__rating-change--up {
+  color: var(--color-lime);
+}
+
+.arena-result__rating-change--down {
+  color: var(--color-danger-text);
+}
+
+@media (max-height: 540px) {
+  .arena-result.lanes-result {
+    gap: var(--space-3);
+  }
+
+  .arena-result > .lanes-result__banner {
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .arena-result .lanes-result__trophy {
+    display: none;
+  }
+
+  .arena-result .lanes-result__verdict {
+    font-size: 4rem;
+  }
+
+  .arena-result .lanes-result__actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .arena-result__rating-now {
+    font: var(--font-count-large-phone);
+  }
+
+  .arena-result > .panel:not(.lanes-result__banner) {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .arena-detail > .arena-card {
+    height: 176px;
+  }
+
+  .arena-detail {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}

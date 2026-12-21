@@ -11,6 +11,7 @@
     <% if native_arena? %><div hidden data-controller="bridge--arena"></div><% end %>
     <%= turbo_stream_from(*DuelStream.streamables(@arena_board.stream_key), channel: DuelSeatChannel) %>
     <%= render "duels/arena/board", board: @arena_board %>
+    <%= render "duels/arena/sheets" %>
     <%= render "duels/season_tutorial", offered: false %>
   </section>
 <% elsif @lanes_board %>

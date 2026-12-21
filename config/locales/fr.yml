@@ -6044,19 +6044,20 @@ fr:
     saved: Deck de saison enregistré.
   duel_rankings:
     show:
+      wins: Victoires
+      losses: Défaites
+      draws: Égalités
+      head:
+        player: "Joueur"
+        record: "V · D · N"
       empty: Aucun duel de saison n'a encore été classé. Les duels entre joueurs font bouger le classement, pas l'entraînement.
       how: Tout le monde commence à %{rating}. Un duel gagné contre un joueur lui prend des points, davantage contre un plus fort. Les duels d'entraînement ne comptent pas.
-      rank: "%{rank}e"
-      record: "%{wins} V · %{losses} D · %{draws} N"
+      record: "%{wins} · %{losses} · %{draws}"
       title: Classement de la saison %{season}
       unranked: Non classé
       screen: Classement
       mine: Saison %{season}
       rating: Elo
-      place: Rang
-      wins: Victoires
-      losses: Défaites
-      draws: Égalités
   decks:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
@@ -6229,6 +6230,7 @@ fr:
         leave: Retour aux duels
         ranking: Classement de la saison
         how: Comment jouer
+        ask_end_turn: "Confirmer la fin du tour s'il reste des actions"
       announce:
         placed: "%{title} va sur l'emplacement %{slot}."
         removed: "%{title} revient dans votre main."
@@ -6237,12 +6239,16 @@ fr:
         label: Avance aux points, le premier à %{goal} gagne
         value: "%{lead} sur %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, défense %{defence}"
-      close: Fermer
       cost:
         one: coûte %{count} énergie
         other: coûte %{count} énergie
         zero: ne coûte rien
       end_turn: Fin du tour
+      end_turn_dialog:
+        text: "Vous pouvez encore jouer une carte."
+        silence: "Ne plus afficher"
+        confirm: "Finir le tour"
+        cancel: "Continuer à jouer"
       energy_label: "%{left} énergie restante sur %{total}"
       families:
         chip: "%{family} : %{count} sur %{goal}, voir la synergie"

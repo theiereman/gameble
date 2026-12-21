@@ -3,7 +3,7 @@
   controller: "duel-arena", duel_arena_token_value: board.token, duel_arena_turn_value: board.last_turn_number.to_i, duel_arena_energy_value: board.energy.to_i, duel_arena_most_value: board.most_placements,
   duel_arena_open_value: board.accepting_cards?, duel_arena_placed_text_value: t("duels.arena.announce.placed", title: "%{title}", slot: "%{slot}"),
   duel_arena_removed_text_value: t("duels.arena.announce.removed", title: "%{title}"), duel_arena_expensive_text_value: t("duels.arena.announce.too_expensive"),
-  action: "keydown@window->duel-arena#escape"
+  duel_arena_bottom_sheet_outlet: "#arena-detail-sheet", duel_arena_end_turn_prompt_outlet: "#arena-sheets", action: "keydown@window->duel-arena#escape"
 } do %>
   <% if board.practice && !board.finished? %>
     <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
@@ -29,26 +29,21 @@
   </div>
   <div class="arena__dock">
     <div class="arena-dock__menu">
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "arena-dock__menu-button",
-        data: { action: "duel-arena#showDetail", detail_key: "menu" }).with_content(t("duels.arena.menu.open")) %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: "#arena-menu", class: "arena-dock__menu-button",
+        data: { bottom_sheet_opens: "arena-menu" }).with_content(t("duels.arena.menu.open")) %>
     </div>
     <%= render "duels/arena/hand", board: %>
     <div class="arena-dock__turn">
       <% if board.turn %><span class="arena-dock__turn-number"><%= t("duels.arena.turn", number: board.turn) %></span><% end %>
       <% if board.accepting_cards? %>
-        <%= render ButtonComponent.new(variant: :primary, class: "arena-dock__end", data: { action: "duel-arena#endTurn", duel_arena_target: "endButton" }).with_content(t("duels.arena.end_turn")) %>
+        <%= render ButtonComponent.new(variant: :primary, class: "arena-dock__end", data: { action: "duel-arena#endTurn", duel_arena_target: "endButton", menu_theme: "default" }).with_content(t("duels.arena.end_turn")) %>
       <% elsif !board.finished? %>
         <p class="arena-dock__waiting"><%= t("duels.arena.waiting") %></p>
       <% end %>
     </div>
   </div>
-  <%= render "duels/arena/menu", board: %>
   <% if board.finished? %>
     <%= render "duels/arena/result", board: %>
   <% end %>
-  <dialog class="arena-dialog" data-duel-arena-target="dialog" data-action="click->duel-arena#closeDetail">
-    <div class="arena-dialog__body" data-duel-arena-target="dialogBody"></div>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "duel-arena#closeDetail" }).with_content(t("duels.arena.close")) %>
-  </dialog>
   <p class="visually-hidden" role="status" data-duel-arena-target="announce"></p>
 <% end %>

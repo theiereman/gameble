@@ -21,22 +21,20 @@ class DuelRankingsControllerTest < ActionDispatch::IntegrationTest
     get duel_ranking_path(locale: :en)
 
     assert_response :success
-    assert_select ".season-ladder__fact dd" do |facts|
-      assert_equal %w[1180 #2 0 1 0], facts.map(&:text)
-    end
-    assert_select ".season-ladder__list li", 2
-    assert_select ".season-ladder__list li:first-child", /Hugo.*1240/m
-    assert_select ".season-ladder__list li.player-row--own", /Lea.*1180/m
+    assert_select ".org-place__title", "2nd place"
+    assert_equal %w[1,180 0 1 0], css_select(".org-place__value").map(&:text)
+    assert_select ".register__rows li", 2
+    assert_select ".register__rows li:first-child", /Hugo.*1,240/m
+    assert_select ".register__rows li.player-row--own", /Lea.*1,180/m
   end
 
   test "a player without a rated duel starts at 1200, unranked, and the Duels screen links to the ranking" do
     sign_in(@lea)
 
     get duel_ranking_path(locale: :en)
-    assert_select ".season-ladder__fact dd" do |facts|
-      assert_equal %w[1200 Unranked 0 0 0], facts.map(&:text)
-    end
-    assert_select ".season-ladder__empty"
+    assert_select ".org-place__title", "Unranked"
+    assert_equal %w[1,200 0 0 0], css_select(".org-place__value").map(&:text)
+    assert_select ".register__rows", 0
 
     get duels_path(locale: :en)
     assert_select "a.season-ranking-link[href=?]", duel_ranking_path(locale: :en), text: /Season ranking · 1200/

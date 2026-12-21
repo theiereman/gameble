@@ -9,7 +9,9 @@ module Game
         duel = step rateable(Duel.lock.find_by(id: duel_id))
         season = DuelRules.arena::SEASON
         ratings = step rated_seats(duel, season)
+        before = ratings.transform_values(&:rating)
         changes = moved(ratings, SCORES.fetch(duel.result))
+        note_on_seats(duel, before, ratings)
         duel.update!(rated_at: Time.current)
         step publish(ArenaRatingsChanged.new(data: { duel_id: duel.id, season:, changes: changes.transform_keys(&:to_s) }),
           stream_name: Operation.stream_name(ratings.fetch(:challenger).player_id))
@@ -43,6 +45,13 @@ module Game
         change = SeasonElo.change(rating: rating.rating, other:, score:, games: rating.games)
         rating.update!(rating: rating.rating + change, **tally(rating, score))
         [ role, change ]
+      end
+    end
+
+    def note_on_seats(duel, before, ratings)
+      duel.seats.each do |seat|
+        role = seat.role.to_sym
+        seat.update!(rating_before: before.fetch(role), rating_after: ratings.fetch(role).rating)
       end
     end
 

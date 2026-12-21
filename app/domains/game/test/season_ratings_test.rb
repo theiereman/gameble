@@ -65,6 +65,7 @@ class Game::SeasonRatingsTest < ActiveSupport::TestCase
     expected = { @lea.id => [ 1200, 0, 0, 1 ], @hugo.id => [ 1200, 0, 0, 1 ] } if duel.result == "draw"
 
     assert_equal expected.sort.map { |id, row| [ id, *row ] }, ratings
+    assert_equal expected.transform_values { [ 1200, it.first ] }, duel.seats.reload.to_h { [ it.player_id, [ it.rating_before, it.rating_after ] ] }
     assert_equal Dry::Monads::Failure(:not_rated), Game::RateSeasonDuel.new.call(duel_id: duel.id)
   end
 

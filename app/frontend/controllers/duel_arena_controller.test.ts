@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import boardHtml from "../../../test/frontend_fixtures/arena_board.html?raw"
+import sheetsHtml from "../../../test/frontend_fixtures/arena_sheets.html?raw"
+import { END_TURN_SILENCED_KEY } from "../lib/end_turn_prompt"
 import { mount } from "../test/mount"
+import BottomSheetController from "./bottom_sheet_controller"
 import DuelArenaController from "./duel_arena_controller"
+import EndTurnPromptController from "./end_turn_prompt_controller"
 
 const hand = () => [...document.querySelectorAll<HTMLButtonElement>(".arena-hand__card")]
 const cost = (card: HTMLElement) => Number(card.dataset.cost)
@@ -14,11 +18,26 @@ const filled = (name: string) =>
     .filter((input) => !input.disabled)
     .map((input) => input.value)
 
-const start = () => mount(boardHtml, { "duel-arena": DuelArenaController })
+const start = () =>
+  mount(boardHtml + sheetsHtml, {
+    "duel-arena": DuelArenaController,
+    "bottom-sheet": BottomSheetController,
+    "end-turn-prompt": EndTurnPromptController,
+  })
+const endButton = () => document.querySelector<HTMLButtonElement>("[data-duel-arena-target=endButton]")!
+const prompt = () => document.querySelector<HTMLDialogElement>("[data-end-turn-prompt-target=dialog]")!
+const setting = () => document.querySelector<HTMLInputElement>("[data-end-turn-prompt-target=setting]")!
+const spySubmit = () => vi.spyOn(HTMLFormElement.prototype, "requestSubmit").mockImplementation(() => {})
+const answer = async (choice: string) => {
+  prompt().close(choice)
+  await vi.waitFor(() => expect(prompt().open).toBe(false))
+  await Promise.resolve()
+}
 
 describe("the season duel board on the server markup", () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    localStorage.clear()
   })
 
   it("plays a chosen card onto the open slot and spends its energy", async () => {
@@ -73,16 +92,58 @@ describe("the season duel board on the server markup", () => {
     expect([filled("card"), filled("slot")]).toEqual([[card.dataset.index], ["2"]])
   })
 
-  it("opens a card's details from its template", async () => {
+  it("shows the end button in gold while a card can still be played, in green once none can", async () => {
     await start()
-    const dialog = document.querySelector<HTMLDialogElement>("dialog")!
-    dialog.showModal = vi.fn(() => dialog.setAttribute("open", ""))
+    expect(endButton().classList).toContain("button--beta")
+
+    hand()[0].click()
+    slot(2).click()
+
+    expect(endButton().classList).toContain("button--primary")
+    expect(endButton().classList).not.toContain("button--beta")
+  })
+
+  it("asks before ending a turn with a card left to play, and ends it only once confirmed", async () => {
+    await start()
+    const submit = spySubmit()
+
+    endButton().click()
+    expect(prompt().open).toBe(true)
+    await answer("cancel")
+    expect(submit).not.toHaveBeenCalled()
+
+    endButton().click()
+    await answer("confirm")
+    expect(submit).toHaveBeenCalledOnce()
+  })
+
+  it("no longer asks once silenced, until the menu's option brings the question back", async () => {
+    await start()
+    const submit = spySubmit()
+    endButton().click()
+    document.querySelector<HTMLInputElement>("[data-end-turn-prompt-target=silence]")!.checked = true
+    await answer("cancel")
+
+    expect(localStorage.getItem(END_TURN_SILENCED_KEY)).toBe("1")
+    expect(setting().checked).toBe(false)
+    endButton().click()
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+    expect(prompt().open).toBe(false)
+
+    setting().click()
+    expect(localStorage.getItem(END_TURN_SILENCED_KEY)).toBeNull()
+  })
+
+  it("opens a card's details in the sheet, under the card's name", async () => {
+    await start()
     const card = hand()[1]
 
     card.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))
 
-    expect(dialog.showModal).toHaveBeenCalledOnce()
-    expect(dialog.querySelector(".arena-detail__title")!.textContent).toBe(card.dataset.title)
+    const sheet = document.querySelector<HTMLDialogElement>("#arena-detail-sheet")!
+    expect(sheet.open).toBe(true)
+    expect(sheet.querySelector(".modal__title")!.textContent).toBe(card.dataset.title)
+    expect(sheet.querySelector(".arena-detail .arena-card")).not.toBeNull()
   })
 
   it("drops a card dragged with the pointer onto the slot under it", async () => {

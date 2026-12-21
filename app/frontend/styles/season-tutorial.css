@@ -146,7 +146,7 @@
 .season-scene__mark {
   color: var(--color-text-max);
   font: 800 1.75rem / 1 var(--font-family-jetbrains-mono);
-  -webkit-text-stroke: 0.2em #000;
+  -webkit-text-stroke: 0.2em var(--color-outline);
   paint-order: stroke fill;
 }
 

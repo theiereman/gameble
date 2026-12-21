@@ -12,9 +12,8 @@
         <span class="arena-chip__name"><%= arena_family_name(family.family) %></span>
         <span class="arena-chip__count"><%= family.count %><small>/<%= goal %></small></span>
       <% end %>
-      <template data-duel-arena-target="detail" data-key="<%= key %>">
+      <template data-duel-arena-target="detail" data-key="<%= key %>" data-title="<%= arena_family_name(family.family) %>">
         <div class="arena-synergy arena-family--<%= family.family %>">
-          <h2 class="arena-synergy__title"><%= arena_family_icon(family.family) %><%= arena_family_name(family.family) %></h2>
           <p class="arena-synergy__text"><%= t("duels.arena.families.#{family.family}.synergy") %></p>
           <ol class="arena-synergy__tiers">
             <% family.tiers.zip(family.values).each_with_index do |(cards, value), index| %>

@@ -23,15 +23,8 @@
   z-index: 1;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  gap: 6px;
-  padding: 6px var(--arena-edge);
-  background:
-    radial-gradient(
-      1200px 600px at 70% -10%,
-      color-mix(in srgb, var(--color-rarity-rare) 12%, transparent),
-      transparent 60%
-    ),
-    var(--color-backdrop);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--arena-edge);
   color: var(--arena-ink);
   font: 400 14px / 1.4 var(--font-family-jetbrains-mono);
   box-sizing: border-box;
@@ -67,7 +60,7 @@ html[data-motion="reduced"] .arena {
 .arena__board {
   display: grid;
   grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
-  gap: 8px;
+  gap: var(--space-4);
   min-height: 0;
 }
 
@@ -76,7 +69,7 @@ html[data-motion="reduced"] .arena {
 .arena-side {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
+  gap: var(--space-3);
   min-height: 0;
   overflow: hidden;
 }
@@ -86,18 +79,18 @@ html[data-motion="reduced"] .arena {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 8px;
-  padding: 6px 8px;
-  border: 2px solid var(--color-line);
+  column-gap: var(--space-3);
+  padding: var(--space-3);
   background: var(--color-panel);
+  box-shadow: var(--panel-border);
 }
 
 .arena-player__avatar {
   grid-row: 1 / span 2;
   width: clamp(32px, 5.2vw, 44px);
   height: clamp(32px, 5.2vw, 44px);
-  padding: 2px;
-  border: 2px solid var(--color-line);
+  padding: var(--space-1);
+  border: 2px solid var(--color-line-soft);
   background: var(--color-panel-sunken);
   image-rendering: pixelated;
 }
@@ -120,34 +113,43 @@ html[data-motion="reduced"] .arena {
   font: 400 1.1rem / 1 var(--font-family-vt323);
 }
 
-/* ---- The mat: a framed playing field with a faint grid, the opponent's hand peeking over its top edge. ---- */
+/* ---- The mat: a panel with its two accent corners, the opponent's hand peeking over its top edge. ---- */
 
 .arena-mat {
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 4px;
+  gap: var(--space-2);
   min-height: 0;
-  padding: calc(var(--arena-foe-h) * 0.4 + 2px) 10px calc(var(--arena-hand-h) * 0.64);
+  padding: calc(var(--arena-foe-h) * 0.4 + 2px) var(--space-4) calc(var(--arena-hand-h) * 0.64);
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--color-line) 80%, var(--color-backdrop));
-  background: radial-gradient(ellipse at 50% 50%, #1d3350 0, #132339 45%, #0b1522 100%);
-  box-shadow:
-    inset 0 0 0 4px #0b131d,
-    inset 0 0 40px rgba(0, 0, 0, 0.65),
-    0 0 0 2px #0b131d;
+  background: var(--color-panel);
+  box-shadow: var(--panel-border);
+}
+
+.arena-mat::before,
+.arena-mat::after {
+  position: absolute;
+  z-index: 5;
+  width: var(--corner-brackets-size);
+  height: var(--corner-brackets-size);
+  border: 0 solid var(--color-accent);
+  content: "";
+  pointer-events: none;
 }
 
 .arena-mat::before {
-  position: absolute;
-  inset: 6px;
-  background:
-    linear-gradient(#2a4a6e 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, #2a4a6e 1px, transparent 1px) 0 0 / 22px 22px;
-  content: "";
-  opacity: 0.35;
-  pointer-events: none;
-  mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 75%);
+  top: 0;
+  left: 0;
+  border-top-width: var(--corner-brackets-stroke);
+  border-left-width: var(--corner-brackets-stroke);
+}
+
+.arena-mat::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: var(--corner-brackets-stroke);
+  border-bottom-width: var(--corner-brackets-stroke);
 }
 
 .arena-mat > * {
@@ -183,7 +185,7 @@ html[data-motion="reduced"] .arena {
 .arena-mid {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-3);
   color: var(--arena-mute);
 }
 
@@ -333,11 +335,8 @@ html[data-motion="reduced"] .arena {
   padding-bottom: 2px;
   color: var(--arena-mute);
   font: 800 1.35rem / 1 var(--font-family-jetbrains-mono);
-  -webkit-text-stroke: 0.2em #000;
+  -webkit-text-stroke: 0.2em var(--color-outline);
   paint-order: stroke fill;
-  text-shadow:
-    0 1px 0 #000,
-    0 0 6px #000;
 }
 
 .arena-bar--ahead .arena-bar__lead {
@@ -371,9 +370,8 @@ html[data-motion="reduced"] .arena {
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201%2022%207v12l-10%206L2%2019V7z%22%20fill%3D%22%238a6a10%22%20stroke%3D%22%23ffd95a%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
   color: var(--color-text-max);
   font: 800 calc(var(--arena-gem) * 0.5) / 1 var(--font-family-jetbrains-mono);
-  -webkit-text-stroke: 0.2em #000;
+  -webkit-text-stroke: 0.2em var(--color-outline);
   paint-order: stroke fill;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--arena-gold) 40%, transparent));
 }
 
 .arena-energy--theirs .arena-energy__gem {
@@ -401,7 +399,7 @@ html[data-motion="reduced"] .arena {
   grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
   align-items: end;
   align-self: end;
-  gap: 8px;
+  gap: var(--space-3);
   height: var(--arena-dock);
   pointer-events: none;
 }
@@ -418,14 +416,14 @@ html[data-motion="reduced"] .arena {
 .arena-dock__menu-button,
 .arena-dock__turn .arena-dock__end {
   width: auto;
-  margin: 3px;
+  margin: var(--space-2);
 }
 
 .arena-dock__turn {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .arena-dock__turn-number {
