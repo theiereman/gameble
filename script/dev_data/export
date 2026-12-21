@@ -21,6 +21,6 @@ ls -lh tmp/catalog.sql.gz
 
 if [[ ${1:-} == --publish ]]; then
   gh release view dev-data > /dev/null 2>&1 ||
-    gh release create dev-data --prerelease --latest=false --title "Development data" --notes "The card catalogue for development setups."
+    gh release create dev-data --latest=false --title "Development data" --notes "The card catalogue for development setups."
   gh release upload dev-data tmp/catalog.sql.gz --clobber
 fi
