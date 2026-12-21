@@ -25,7 +25,7 @@ class ArenaDeckEditor
 
   def groups
     @groups ||= begin
-      items = collection.map { item(it) }.sort_by { [ -Game::SeasonDuels.rarities.index(it.rarity), it.cost, it.title.to_s ] }
+      items = collection.map { item(it) }.sort_by { [ it.owned ? 0 : 1, -Game::SeasonDuels.rarities.index(it.rarity), it.cost, it.title.to_s ] }
       by_family = items.group_by(&:family)
       Game::SeasonDuels.families.map { Group.new(family: it, items: by_family.fetch(it, [])) }
     end

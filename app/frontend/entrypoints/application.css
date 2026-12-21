@@ -204,7 +204,10 @@
 @import "../styles/duel-arena-bar.css";
 @import "../styles/duel-arena-desktop.css";
 @import "../styles/duel-arena-slot-card.css";
+@import "../styles/season-tutorial.css";
 @import "../styles/arena-deck.css";
+@import "../styles/season-decks.css";
+@import "../styles/season-ladder.css";
 @import "../styles/card-loader.css";
 @import "../styles/card-tilt-effects.css";
 @import "../styles/card-rarity-effects.css";

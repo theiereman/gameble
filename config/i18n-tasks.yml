@@ -179,6 +179,8 @@ ignore_unused:
   - "duels.arena.result.*"
   - "duels.arena.rows.*"
   - "duels.arena.tokens.*"
+  - "duels.season_tutorial.*.caption"
+  - "duels.season_tutorial.*.title"
   - "duels.board.capsule.*"
   - "duels.board.outcome.*"
   - "duels.board.result_spoken.*"

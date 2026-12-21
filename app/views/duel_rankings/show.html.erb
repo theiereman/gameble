@@ -1,25 +1,31 @@
 <% content_for :title, t(".title", season: @ranking.season) %>
-<% content_for :screen_title, t(".title", season: @ranking.season) %>
+<% content_for :screen_title, t(".screen") %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.tabs.duels"), duels_path %><% end %>
 <% mine = @ranking.mine %>
 <section class="season-ladder page page--regular" aria-labelledby="season-ladder-heading">
   <h1 id="season-ladder-heading" class="visually-hidden"><%= t(".title", season: @ranking.season) %></h1>
-  <%= render PanelComponent.new(tag: :div, class: "season-ladder__mine") do %>
-    <p class="season-ladder__rating"><%= mine.rating %></p>
-    <p class="season-ladder__line">
-      <%= mine.rank ? t(".rank", rank: number_with_delimiter(mine.rank)) : t(".unranked", rating: @ranking.starting) %>
-      · <%= t(".record", wins: mine.wins, losses: mine.losses, draws: mine.draws) %>
-    </p>
-    <p class="season-ladder__how"><%= t(".how", rating: @ranking.starting) %></p>
+  <%= render PanelComponent.new(tag: :section, class: "season-ladder__mine", aria: { labelledby: "season-ladder-mine" }) do %>
+    <div class="with-help">
+      <h2 id="season-ladder-mine" class="season-ladder__heading kicker"><%= t(".mine", season: @ranking.season) %></h2>
+      <%= render "shell/help", id: "season-ladder-help", text: t(".how", rating: @ranking.starting), label: t(".screen") %>
+    </div>
+    <dl class="season-ladder__facts">
+      <div class="season-ladder__fact season-ladder__fact--rating"><dt><%= t(".rating") %></dt><dd><%= mine.rating %></dd></div>
+      <div class="season-ladder__fact"><dt><%= t(".place") %></dt><dd><%= mine.rank ? t(".rank", rank: number_with_delimiter(mine.rank)) : t(".unranked") %></dd></div>
+      <div class="season-ladder__fact season-ladder__fact--won"><dt><%= t(".wins") %></dt><dd><%= mine.wins %></dd></div>
+      <div class="season-ladder__fact season-ladder__fact--lost"><dt><%= t(".losses") %></dt><dd><%= mine.losses %></dd></div>
+      <div class="season-ladder__fact"><dt><%= t(".draws") %></dt><dd><%= mine.draws %></dd></div>
+    </dl>
   <% end %>
   <% if @ranking.entries.empty? %>
     <p class="season-ladder__empty"><%= t(".empty") %></p>
   <% else %>
     <% preload_avatars(@ranking.entries.map(&:player)) %>
+    <%= render PanelComponent.new(tag: :div, class: "season-ladder__board") do %>
     <ol class="season-ladder__list">
       <% @ranking.entries.each do |entry| %>
-        <%= tag.li class: class_names("player-row", "player-row--own": entry.player == current_player) do %>
+        <%= tag.li class: class_names("player-row", ("season-ladder__row--#{entry.row.rank}" if entry.row.rank <= 3), "player-row--own": entry.player == current_player) do %>
           <span class="player-row__rank"><%= entry.row.rank %></span>
           <%= player_avatar(entry.player, class_name: "player-row__avatar") %>
           <span class="player-row__who"><span class="player-row__line"><%= render PlayerNameComponent.new(player: entry.player, viewer: current_player) %></span></span>
@@ -30,5 +36,6 @@
         <% end %>
       <% end %>
     </ol>
+    <% end %>
   <% end %>
 </section>

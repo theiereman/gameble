@@ -1,7 +1,7 @@
 <section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-controller="arena-deck" data-arena-deck-size-value="15">
   <form class="arena-deck__form" action="/en/duels/season-decks/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch">
+    <h1 id="arena-deck-heading" class="visually-hidden">Season deck</h1>
     <header class="arena-deck__head">
-      <h1 id="arena-deck-heading" class="arena-deck__title">Season deck</h1>
       <label class="arena-deck__name">
         <span class="visually-hidden">Deck name</span>
         <input type="text" name="name" id="name" value="Season deck" maxlength="24" placeholder="Deck name" class="arena-deck__name-field" autocomplete="off">
@@ -9,12 +9,49 @@
       <p class="arena-deck__count" aria-live="polite">
         <span data-arena-deck-target="count">15</span> / 15
       </p>
-      <button type="submit" class="button button--primary">Save</button>
+      <ul class="arena-deck__tally" aria-label="Games picked by family">
+          <li class="arena-deck__tally-item arena-family--fps">
+            <a href="#arena-deck-family-fps" title="FPS">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg><span class="visually-hidden">FPS</span>
+              <span data-arena-deck-target="tally" data-family="fps">15</span>
+            </a>
+          </li>
+          <li class="arena-deck__tally-item arena-family--rpg">
+            <a href="#arena-deck-family-rpg" title="RPG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--rpg"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path></svg><span class="visually-hidden">RPG</span>
+              <span data-arena-deck-target="tally" data-family="rpg">0</span>
+            </a>
+          </li>
+          <li class="arena-deck__tally-item arena-family--strategy">
+            <a href="#arena-deck-family-strategy" title="Strategy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--strategy"><path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"></path></svg><span class="visually-hidden">Strategy</span>
+              <span data-arena-deck-target="tally" data-family="strategy">0</span>
+            </a>
+          </li>
+          <li class="arena-deck__tally-item arena-family--survival">
+            <a href="#arena-deck-family-survival" title="Survival">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--survival"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"></path><path d="M4 21h16"></path></svg><span class="visually-hidden">Survival</span>
+              <span data-arena-deck-target="tally" data-family="survival">0</span>
+            </a>
+          </li>
+          <li class="arena-deck__tally-item arena-family--management">
+            <a href="#arena-deck-family-management" title="Management">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--management"><rect x="3" y="14" width="8" height="7"></rect><rect x="13" y="14" width="8" height="7"></rect><rect x="8" y="7" width="8" height="7"></rect><path d="M12 2v5"></path></svg><span class="visually-hidden">Management</span>
+              <span data-arena-deck-target="tally" data-family="management">0</span>
+            </a>
+          </li>
+          <li class="arena-deck__tally-item arena-family--arcade">
+            <a href="#arena-deck-family-arcade" title="Arcade">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--arcade"><rect x="3" y="9" width="18" height="10" rx="3"></rect><path d="M8 12v4M6 14h4"></path><circle cx="16" cy="13" r="1"></circle><circle cx="18" cy="15" r="1"></circle><path d="M12 9V4"></path></svg><span class="visually-hidden">Arcade</span>
+              <span data-arena-deck-target="tally" data-family="arcade">0</span>
+            </a>
+          </li>
+      </ul>
+      <button type="submit" class="button button--primary arena-deck__save">Save</button>
 
     </header>
     
-    <p class="arena-deck__intro">Pick 15 games you own, each once. Families played together on the board unlock their synergy.</p>
-      <section class="arena-deck__family arena-family--fps" aria-labelledby="arena-deck-family-fps">
+      <section class="panel arena-deck__family arena-family--fps" aria-labelledby="arena-deck-family-fps">
   <h2 id="arena-deck-family-fps" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg>
     <span>FPS</span>
@@ -24,7 +61,7 @@
   <ul class="arena-deck__grid">
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-0" value="board-2-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-0" value="board-2-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--legendary arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -47,7 +84,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-1" value="board-2-1" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-1" value="board-2-1" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--epic arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -70,7 +107,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-2" value="board-2-2" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-2" value="board-2-2" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--epic arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -93,7 +130,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-3" value="board-2-3" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-3" value="board-2-3" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--epic arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -116,7 +153,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-4" value="board-2-4" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-4" value="board-2-4" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--rare arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -139,7 +176,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-5" value="board-2-5" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-5" value="board-2-5" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--rare arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -162,7 +199,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-6" value="board-2-6" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-6" value="board-2-6" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--rare arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -185,7 +222,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-7" value="board-2-7" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-7" value="board-2-7" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--rare arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -208,7 +245,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-13" value="board-2-13" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-13" value="board-2-13" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -230,7 +267,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-8" value="board-2-8" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-8" value="board-2-8" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -252,7 +289,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-10" value="board-2-10" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-10" value="board-2-10" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -274,7 +311,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-14" value="board-2-14" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-14" value="board-2-14" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -296,7 +333,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-9" value="board-2-9" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-9" value="board-2-9" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -318,7 +355,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-11" value="board-2-11" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-11" value="board-2-11" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -340,7 +377,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-2-12" value="board-2-12" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-12" value="board-2-12" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps" checked="checked">
           <span class="arena-card arena-family--fps arena-card--uncommon arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -362,7 +399,7 @@
       </li>
       <li class="arena-pick">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-3-0" value="board-3-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-3-0" value="board-3-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps">
           <span class="arena-card arena-family--fps arena-card--common arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -384,7 +421,7 @@
       </li>
       <li class="arena-pick arena-pick--locked">
         <label class="arena-pick__label">
-          <input type="checkbox" name="cards[]" id="arena-pick-board-3-1" value="board-3-1" disabled="disabled" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-3-1" value="board-3-1" disabled="disabled" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" data-family="fps">
           <span class="arena-card arena-family--fps arena-card--common arena-card--deck">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -407,7 +444,7 @@
   </ul>
 </section>
 
-      <section class="arena-deck__family arena-family--rpg" aria-labelledby="arena-deck-family-rpg">
+      <section class="panel arena-deck__family arena-family--rpg" aria-labelledby="arena-deck-family-rpg">
   <h2 id="arena-deck-family-rpg" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--rpg"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path></svg>
     <span>RPG</span>
@@ -418,7 +455,7 @@
   </ul>
 </section>
 
-      <section class="arena-deck__family arena-family--strategy" aria-labelledby="arena-deck-family-strategy">
+      <section class="panel arena-deck__family arena-family--strategy" aria-labelledby="arena-deck-family-strategy">
   <h2 id="arena-deck-family-strategy" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--strategy"><path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"></path></svg>
     <span>Strategy</span>
@@ -429,7 +466,7 @@
   </ul>
 </section>
 
-      <section class="arena-deck__family arena-family--survival" aria-labelledby="arena-deck-family-survival">
+      <section class="panel arena-deck__family arena-family--survival" aria-labelledby="arena-deck-family-survival">
   <h2 id="arena-deck-family-survival" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--survival"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"></path><path d="M4 21h16"></path></svg>
     <span>Survival</span>
@@ -440,7 +477,7 @@
   </ul>
 </section>
 
-      <section class="arena-deck__family arena-family--management" aria-labelledby="arena-deck-family-management">
+      <section class="panel arena-deck__family arena-family--management" aria-labelledby="arena-deck-family-management">
   <h2 id="arena-deck-family-management" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--management"><rect x="3" y="14" width="8" height="7"></rect><rect x="13" y="14" width="8" height="7"></rect><rect x="8" y="7" width="8" height="7"></rect><path d="M12 2v5"></path></svg>
     <span>Management</span>
@@ -451,7 +488,7 @@
   </ul>
 </section>
 
-      <section class="arena-deck__family arena-family--arcade" aria-labelledby="arena-deck-family-arcade">
+      <section class="panel arena-deck__family arena-family--arcade" aria-labelledby="arena-deck-family-arcade">
   <h2 id="arena-deck-family-arcade" class="arena-deck__family-head">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--arcade"><rect x="3" y="9" width="18" height="10" rx="3"></rect><path d="M8 12v4M6 14h4"></path><circle cx="16" cy="13" r="1"></circle><circle cx="18" cy="15" r="1"></circle><path d="M12 9V4"></path></svg>
     <span>Arcade</span>

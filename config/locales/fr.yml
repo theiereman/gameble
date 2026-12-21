@@ -6032,7 +6032,6 @@ fr:
     edit:
       delete: Supprimer ce deck
       delete_confirm: Supprimer le deck %{name} ?
-      intro: Choisissez %{size} jeux que vous possédez, chacun une fois. Les familles jouées ensemble sur le plateau débloquent leur synergie.
       name: Nom du deck
       not_owned: Pas encore possédée
       owned:
@@ -6041,15 +6040,23 @@ fr:
         zero: "Aucune sur %{total} possédée"
       save: Enregistrer
       title: Deck de saison
+      tally: Jeux choisis par famille
     saved: Deck de saison enregistré.
   duel_rankings:
     show:
       empty: Aucun duel de saison n'a encore été classé. Les duels entre joueurs font bouger le classement, pas l'entraînement.
       how: Tout le monde commence à %{rating}. Un duel gagné contre un joueur lui prend des points, davantage contre un plus fort. Les duels d'entraînement ne comptent pas.
-      rank: "%{rank}e de la saison"
+      rank: "%{rank}e"
       record: "%{wins} V · %{losses} D · %{draws} N"
       title: Classement de la saison %{season}
-      unranked: Pas encore classé, départ à %{rating}
+      unranked: Non classé
+      screen: Classement
+      mine: Saison %{season}
+      rating: Elo
+      place: Rang
+      wins: Victoires
+      losses: Défaites
+      draws: Égalités
   decks:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
@@ -6221,6 +6228,7 @@ fr:
         title: Duel de saison
         leave: Retour aux duels
         ranking: Classement de la saison
+        how: Comment jouer
       announce:
         placed: "%{title} va sur l'emplacement %{slot}."
         removed: "%{title} revient dans votre main."
@@ -6405,15 +6413,34 @@ fr:
     season_decks:
       heading: Decks de saison
       incomplete: "%{count} / %{total} jeux"
-      intro: Les duels de saison se jouent avec %{size} jeux du pool de la saison que vous possédez.
-      ready:
-        one: Prêt, %{count} jeu
-        other: Prêt, %{count} jeux
-        zero: Prêt
       unusable: Un jeu n'est plus possédé
     season_ranking:
       link: Classement de saison · %{rating}
       rank: "%{rank}e"
+    season_tutorial:
+      foe: Adversaire
+      lead:
+        title: Gagner
+        caption: "Tirez la barre de votre côté : le premier à %{goal} points d'avance gagne."
+      cards:
+        title: Jouer une carte
+        caption: "Vous avez %{first} énergies au premier tour, puis une de plus par tour, jusqu'à %{most}."
+        energy: Son prix en énergie
+        attack: Les dégâts qu'elle inflige
+        defence: Les dégâts qu'elle encaisse
+      strike:
+        title: Frapper
+        caption: "À la fin du tour, chaque carte frappe en face : devant un emplacement vide, son attaque devient des points."
+      edges:
+        title: Les emplacements
+        caption: Une carte au bord frappe en diagonale et ne peut pas être touchée.
+        turn: Tour %{number}
+      families:
+        title: Les familles
+        caption: "Plusieurs cartes d'une même famille en jeu débloquent son bonus."
+      fatigue:
+        title: La fatigue
+        caption: "Une fois votre pioche vide, vous perdez des points et vos cartes s'usent, un peu plus à chaque tour."
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

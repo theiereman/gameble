@@ -19,14 +19,18 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
   def spare_card = card_of(@spare.first)
 
-  def slugs(card_ids) = card_ids.map { |id| Catalog::Card.find(id).slug }
+  def slugs(card_ids) = Catalog::CardFaces.call(card_ids, locale: :en).values_at(*card_ids).map(&:slug)
 
   def unowned_card = card_of(@spare.last)
 
   test "the Duels screen lists the season decks and practises with them" do
     get duels_path(locale: :en)
 
-    assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck.*Ready, 15 games/m
+    assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck/
+    assert_select ".season-deck__cover", 15
+    assert_select ".season-deck .deck-row__note", 0
+    assert_select "#season-tutorial .duel-tutorial__step", 6
+    assert_select ".duel-tutorial__opener[data-bottom-sheet-opens=season-tutorial]"
     assert_select "a.deck-new[href=?]", new_arena_deck_path(locale: :en)
     assert_select "form[action=?] input[type=radio][name=deck_token][value=?][checked]", duel_practice_path(locale: :en), @deck.token
     assert_select "a.duel-decks-link[href=?]", arena_decks_path(locale: :en)

@@ -1,0 +1,311 @@
+/* ---- The season duel tutorial: each step's scene, drawn with the board's own cards, slots and bar. ---- */
+
+.season-tutorial {
+  --arena-ink: var(--color-text-bright);
+  --arena-mute: var(--color-muted);
+  --arena-gold: var(--color-gold);
+  --arena-good: var(--color-lime);
+  --arena-bad: var(--color-danger-text);
+}
+
+.arena-page .season-tutorial {
+  display: contents;
+}
+
+.season-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: clamp(250px, 40dvh, 340px);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-panel-sunken);
+  box-sizing: border-box;
+}
+
+.season-scene *,
+.season-scene *::before,
+.season-scene *::after {
+  box-sizing: border-box;
+}
+
+.season-scene .arena-bar {
+  flex: 1;
+  height: 48px;
+}
+
+.season-scene .arena-mid__name {
+  overflow: visible;
+  width: auto;
+  max-width: none;
+  color: var(--color-text-bright);
+  font: var(--font-label);
+}
+
+.season-scene__card {
+  flex: none;
+  width: 150px;
+  height: 200px;
+}
+
+.season-scene__card .arena-card__cost {
+  top: -12px;
+  left: -14px;
+}
+
+.season-scene__card .arena-card__head {
+  padding-left: var(--space-6);
+  font-size: 13px;
+}
+
+.season-scene__card .arena-card__stats {
+  top: auto;
+  bottom: 4px;
+  font-size: 22px;
+  transform: none;
+}
+
+.season-scene__legend {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.season-scene__legend li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.season-scene__legend .arena-card__cost {
+  position: static;
+  justify-self: center;
+  width: 32px;
+  height: 34px;
+  font-size: 1rem;
+}
+
+.season-scene__legend .arena-card__stat {
+  width: 40px;
+  height: 40px;
+  font: 800 18px / 1 var(--font-family-jetbrains-mono);
+}
+
+.season-scene--strike,
+.season-scene--edges {
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.season-scene__row {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.season-scene__row .arena-slot {
+  width: auto;
+  height: 100%;
+}
+
+.season-scene--edges .season-scene__row {
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.season-scene--edges .arena-slot {
+  flex: 0 1 84px;
+  aspect-ratio: auto;
+}
+
+.season-scene__turn {
+  color: var(--color-text-bright);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.season-scene .arena-slot__arrow {
+  width: 24px;
+  height: 24px;
+  color: var(--color-gold);
+}
+
+.season-scene__row--theirs .arena-slot__arrow {
+  top: auto;
+  bottom: 3px;
+}
+
+.season-scene__mark {
+  color: var(--color-text-max);
+  font: 800 1.75rem / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 0.2em #000;
+  paint-order: stroke fill;
+}
+
+.arena-slot .season-scene__mark {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+}
+
+.season-scene__mark--hit {
+  color: var(--color-danger-text);
+}
+
+.season-scene__mark--points {
+  color: var(--color-lime);
+}
+
+.season-scene--families {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  height: auto;
+  min-height: clamp(250px, 40dvh, 340px);
+}
+
+.season-scene__family {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.season-scene__family dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--arena-family);
+  font: var(--font-label);
+}
+
+.season-scene__family .arena-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.season-scene__family dd {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+}
+
+.season-scene__pile {
+  width: 96px;
+  height: 128px;
+  border: 2px dashed var(--color-danger-text);
+  background: color-mix(in srgb, var(--color-danger-text) 14%, transparent);
+}
+
+.season-scene--fatigue .season-scene__mark:nth-of-type(3) {
+  font-size: 2.5rem;
+}
+
+.season-scene--fatigue .season-scene__mark:nth-of-type(4) {
+  font-size: 3.5rem;
+}
+
+@media (max-width: 719px) {
+  .season-scene__card {
+    width: 120px;
+    height: 160px;
+  }
+
+  .season-scene__family {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.season-tutorial .duel-tutorial__foot {
+  z-index: 4;
+}
+
+.duels__actions .season-tutorial .duel-tutorial__opener {
+  align-self: stretch;
+  width: 100%;
+}
+
+/* A phone held sideways: the scene beside its title and caption, so that no step scrolls. */
+@media (max-height: 480px) {
+  .season-tutorial .bottom-sheet {
+    width: min(94vw, 760px);
+    max-width: none;
+  }
+
+  .season-tutorial .duel-tutorial__step:not([hidden]) {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--space-5);
+  }
+
+  .season-tutorial .season-scene {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    height: 176px;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-3);
+  }
+
+  .season-tutorial .duel-tutorial__title,
+  .season-tutorial .duel-tutorial__caption {
+    grid-column: 2;
+    text-align: start;
+  }
+
+  .season-tutorial .duel-tutorial__title {
+    grid-row: 1;
+  }
+
+  .season-tutorial .duel-tutorial__foot {
+    margin-top: var(--space-2);
+  }
+
+  .season-tutorial .duel-tutorial__dots {
+    margin-bottom: var(--space-3);
+    padding-top: 0;
+  }
+
+  .season-scene__card {
+    width: 111px;
+    height: 148px;
+  }
+
+  .season-scene--strike .arena-card__head {
+    display: none;
+  }
+
+  .arena-slot .season-scene__mark {
+    top: 12%;
+    font-size: 1.25rem;
+  }
+
+  .season-scene__legend {
+    gap: var(--space-2);
+  }
+
+  .season-scene--families {
+    gap: var(--space-1);
+  }
+
+  .season-scene__family {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .season-scene__family dd {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+}

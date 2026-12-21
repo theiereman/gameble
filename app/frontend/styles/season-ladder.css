@@ -1,0 +1,160 @@
+/* ---- The season ranking: its link on the Duels screen at every width, and its page. ---- */
+
+.season-ranking-link {
+  min-height: calc(var(--space-touch-min) + var(--space-2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-panel);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+  color: var(--color-text-max);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.season-ranking-link:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--focus-ring-gap),
+    inset 0 0 0 var(--space-unit) var(--color-accent);
+}
+
+.season-ranking-link .duel-decks-link__title {
+  flex: 1;
+}
+
+.season-ranking-link .duel-decks-link__chevron {
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--color-accent);
+}
+
+.season-ladder__mine {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.season-ladder__heading {
+  margin: 0;
+}
+
+.season-ladder__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+.season-ladder__fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+
+.season-ladder__fact dt {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.season-ladder__fact dd {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 400 2.25rem / 1 var(--font-family-vt323);
+}
+
+.season-ladder__fact--rating dd {
+  color: var(--color-gold);
+  font-size: 3.75rem;
+}
+
+.season-ladder__fact--won dd {
+  color: var(--color-lime);
+}
+
+.season-ladder__fact--lost dd {
+  color: var(--color-danger-text);
+}
+
+.season-ladder__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.season-ladder__list {
+  display: grid;
+  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.season-ladder__list .player-row {
+  min-height: 60px;
+}
+
+.season-ladder__list .player-row__rank {
+  font: 400 1.75rem / 1 var(--font-family-vt323);
+}
+
+.season-ladder__row--1 .player-row__rank {
+  color: var(--color-gold);
+}
+
+.season-ladder__row--2 .player-row__rank {
+  color: var(--color-tier-silver);
+}
+
+.season-ladder__row--3 .player-row__rank {
+  color: var(--color-tier-bronze);
+}
+
+.season-ladder__list .player-row__avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.season-ladder__list .player-row__line > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--font-card-title-l);
+  letter-spacing: var(--tracking-card-title-l);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.season-ladder__figures {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.season-ladder__value {
+  color: var(--color-text-max);
+  font: 400 1.75rem / 1 var(--font-family-vt323);
+}
+
+.season-ladder__tally {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+@media (max-width: 719px) {
+  .season-ladder__facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: var(--space-5) var(--space-4);
+  }
+
+  .season-ladder__fact--rating {
+    grid-column: span 2;
+  }
+}

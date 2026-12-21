@@ -6,8 +6,8 @@
 <% deck = @editor.deck %>
 <section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-controller="arena-deck" data-arena-deck-size-value="<%= @editor.size %>">
   <%= form_with url: (deck ? arena_deck_path(token: deck.token) : arena_decks_path), method: (deck ? :patch : :post), class: "arena-deck__form" do %>
+    <h1 id="arena-deck-heading" class="visually-hidden"><%= t(".title") %></h1>
     <header class="arena-deck__head">
-      <h1 id="arena-deck-heading" class="arena-deck__title"><%= t(".title") %></h1>
       <label class="arena-deck__name">
         <span class="visually-hidden"><%= t(".name") %></span>
         <%= text_field_tag :name, @editor.name, maxlength: @editor.name_limit, placeholder: t(".name"), class: "arena-deck__name-field", autocomplete: "off" %>
@@ -15,10 +15,19 @@
       <p class="arena-deck__count" aria-live="polite">
         <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
       </p>
-      <%= render ButtonComponent.new(type: :submit) do %><%= t(".save") %><% end %>
+      <ul class="arena-deck__tally" aria-label="<%= t(".tally") %>">
+        <% @editor.groups.each do |group| %>
+          <li class="arena-deck__tally-item arena-family--<%= group.family %>">
+            <a href="#arena-deck-family-<%= group.family %>" title="<%= arena_family_name(group.family) %>">
+              <%= arena_family_icon(group.family) %><span class="visually-hidden"><%= arena_family_name(group.family) %></span>
+              <span data-arena-deck-target="tally" data-family="<%= group.family %>"><%= group.items.count(&:picked) %></span>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+      <%= render ButtonComponent.new(type: :submit, class: "arena-deck__save") do %><%= t(".save") %><% end %>
     </header>
     <% if @refusal %><p class="arena-deck__refusal" role="alert"><%= @refusal %></p><% end %>
-    <p class="arena-deck__intro"><%= t(".intro", size: @editor.size) %></p>
     <% @editor.groups.each do |group| %>
       <%= render "arena_decks/family", group: %>
     <% end %>

@@ -25,4 +25,8 @@ module ArenaDecks
     hold_all(player, ids)
     Game::SaveArenaDeck.new.call(player:, name:, card_ids: ids.map { card_of(it) }).value!
   end
+
+  def rated_in_season(player, rating, wins: 0, losses: 0)
+    Game::ArenaRating.create!(player_id: player.id, season: Game::SeasonDuels.season, rating:, wins:, losses:)
+  end
 end

@@ -17,19 +17,6 @@
         <% end %>
       <% end %>
     </div>
-    <div class="duel-tutorial__foot">
-      <p class="duel-tutorial__dots" aria-hidden="true">
-        <% steps.size.times do |index| %>
-          <%= tag.span class: "duel-tutorial__dot", data: { tutorial_target: "dot", current: (true if index.zero?) } %>
-        <% end %>
-      </p>
-      <div class="duel-tutorial__actions">
-        <%= render ButtonComponent.new(variant: :secondary, hidden: true, data: { tutorial_target: "back", action: "tutorial#back" }) do %><%= t("duels.tutorial.back") %><% end %>
-        <%= render ButtonComponent.new(class: "duel-tutorial__next", data: { tutorial_target: "next", action: "tutorial#next" }) do %>
-          <span data-tutorial-target="nextLabel"><%= t("duels.tutorial.next") %></span>
-          <span data-tutorial-target="doneLabel" hidden><%= t("duels.tutorial.done") %></span>
-        <% end %>
-      </div>
-    </div>
+    <%= render "duels/tutorial_foot", steps: steps.size %>
   <% end %>
 </div>

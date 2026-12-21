@@ -1,6 +1,6 @@
 <%# locals: (group:) %>
 <% heading = "arena-deck-family-#{group.family}" %>
-<section class="arena-deck__family arena-family--<%= group.family %>" aria-labelledby="<%= heading %>">
+<%= render PanelComponent.new(tag: :section, class: "arena-deck__family arena-family--#{group.family}", aria: { labelledby: heading }) do %>
   <h2 id="<%= heading %>" class="arena-deck__family-head">
     <%= arena_family_icon(group.family) %>
     <span><%= arena_family_name(group.family) %></span>
@@ -12,7 +12,7 @@
       <li class="<%= class_names("arena-pick", "arena-pick--locked": !item.owned) %>">
         <label class="arena-pick__label">
           <%= check_box_tag "cards[]", item.slug, item.picked, id: "arena-pick-#{item.slug}", disabled: !item.owned, class: "arena-pick__box",
-                data: { action: "arena-deck#toggle", arena_deck_target: "box" } %>
+                data: { action: "arena-deck#toggle", arena_deck_target: "box", family: group.family } %>
           <%= render "duels/arena/card", face: item, place: :deck %>
           <span class="visually-hidden"><%= arena_card_label(item, attack: item.attack, defence: item.defence) %></span>
         </label>
@@ -23,4 +23,4 @@
       </li>
     <% end %>
   </ul>
-</section>
+<% end %>

@@ -2429,7 +2429,6 @@ en:
     edit:
       delete: Delete this deck
       delete_confirm: Delete the deck %{name}?
-      intro: Pick %{size} games you own, each once. Families played together on the board unlock their synergy.
       name: Deck name
       not_owned: Not owned yet
       owned:
@@ -2437,15 +2436,23 @@ en:
         other: "%{count} of %{total} owned"
       save: Save
       title: Season deck
+      tally: Games picked by family
     saved: Season deck saved.
   duel_rankings:
     show:
       empty: No season duel has been rated yet. Duels between players move the ladder; practice does not.
       how: Everyone starts at %{rating}. A won duel against a player takes points from them, more against a stronger one. Practice duels are not rated.
-      rank: "#%{rank} of the season"
+      rank: "#%{rank}"
       record: "%{wins} W · %{losses} L · %{draws} D"
       title: Season %{season} ranking
-      unranked: Not ranked yet, starting at %{rating}
+      unranked: Unranked
+      screen: Ranking
+      mine: Season %{season}
+      rating: Elo
+      place: Rank
+      wins: Wins
+      losses: Losses
+      draws: Draws
   decks:
     deleted: Deck deleted.
     saved: Deck saved.
@@ -2734,6 +2741,7 @@ en:
         title: Season duel
         leave: Back to duels
         ranking: Season ranking
+        how: How to play
       announce:
         placed: "%{title} goes to slot %{slot}."
         removed: "%{title} goes back to your hand."
@@ -2915,14 +2923,34 @@ en:
     season_decks:
       heading: Season decks
       incomplete: "%{count} / %{total} games"
-      intro: Season duels are played with %{size} games of the season pool that you own.
-      ready:
-        one: Ready, %{count} game
-        other: Ready, %{count} games
       unusable: A game is no longer owned
     season_ranking:
       link: Season ranking · %{rating}
       rank: "#%{rank}"
+    season_tutorial:
+      foe: Opponent
+      lead:
+        title: Winning
+        caption: "Pull the bar to your side: the first player %{goal} points ahead wins."
+      cards:
+        title: Playing a card
+        caption: "You have %{first} energy on the first turn, then one more each turn, up to %{most}."
+        energy: Its price in energy
+        attack: The damage it deals
+        defence: The damage it can take
+      strike:
+        title: Striking
+        caption: "At the end of the turn, every card strikes the slot facing it: against an empty slot, its attack becomes points."
+      edges:
+        title: The slots
+        caption: A card on an edge strikes diagonally and cannot be hit.
+        turn: Turn %{number}
+      families:
+        title: Families
+        caption: Several cards of one family in play unlock its bonus.
+      fatigue:
+        title: Fatigue
+        caption: "Once your draw pile is empty, you lose points and your cards wear down, a little more each turn."
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"

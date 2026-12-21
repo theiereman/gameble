@@ -3,7 +3,7 @@ class ArenaDecksController < ApplicationController
 
   def index
     authorize :arena_deck, :index?, policy_class: ArenaDeckPolicy
-    @decks = ArenaDeckList.new(current_player)
+    @decks = ArenaDeckList.new(current_player, locale: I18n.locale)
   end
 
   def new

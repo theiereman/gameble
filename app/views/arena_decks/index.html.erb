@@ -5,5 +5,5 @@
 <% content_for :phone_back do %><%= phone_back_link t("shell.tabs.duels"), duels_path %><% end %>
 <section class="decks-screen page page--regular" aria-labelledby="season-decks-screen-heading">
   <h1 id="season-decks-screen-heading" class="visually-hidden"><%= t("duels.season_decks.heading") %></h1>
-  <%= render "duels/season_decks", decks: @decks %>
+  <%= render "duels/season_decks", decks: @decks, titled: false %>
 </section>

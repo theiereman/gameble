@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../support/decks"
 
 class DuelRankingsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include Decks
 
   setup do
     @lea = accounts_players(:player)
@@ -11,20 +13,17 @@ class DuelRankingsControllerTest < ActionDispatch::IntegrationTest
     @hugo.update!(persona_name: "Hugo")
   end
 
-  def rated(player, rating, wins: 0, losses: 0)
-    Game::ArenaRating.create!(player_id: player.id, season: Game::SeasonDuels.season, rating:, wins:, losses:)
-  end
-
   test "the ranking lists the ladder best first and the viewer's own standing" do
-    rated(@hugo, 1240, wins: 2)
-    rated(@lea, 1180, losses: 1)
+    rated_in_season(@hugo, 1240, wins: 2)
+    rated_in_season(@lea, 1180, losses: 1)
     sign_in(@lea)
 
     get duel_ranking_path(locale: :en)
 
     assert_response :success
-    assert_select ".season-ladder__rating", "1180"
-    assert_select ".season-ladder__line", /#2 of the season/
+    assert_select ".season-ladder__fact dd" do |facts|
+      assert_equal %w[1180 #2 0 1 0], facts.map(&:text)
+    end
     assert_select ".season-ladder__list li", 2
     assert_select ".season-ladder__list li:first-child", /Hugo.*1240/m
     assert_select ".season-ladder__list li.player-row--own", /Lea.*1180/m
@@ -34,7 +33,9 @@ class DuelRankingsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@lea)
 
     get duel_ranking_path(locale: :en)
-    assert_select ".season-ladder__line", /Not ranked yet, starting at 1200/
+    assert_select ".season-ladder__fact dd" do |facts|
+      assert_equal %w[1200 Unranked 0 0 0], facts.map(&:text)
+    end
     assert_select ".season-ladder__empty"
 
     get duels_path(locale: :en)

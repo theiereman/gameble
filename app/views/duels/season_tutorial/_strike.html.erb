@@ -1,0 +1,15 @@
+<%# locals: (tutorial:) %>
+<div class="season-scene season-scene--strike" aria-hidden="true">
+  <% tutorial.strike.each do |side, cells| %>
+    <div class="season-scene__row season-scene__row--<%= side %>">
+      <% cells.each do |cell| %>
+        <span class="<%= class_names("arena-slot", "arena-slot--filled": cell.face) %>">
+          <% if cell.face %>
+            <span class="arena-slot__card"><%= render "duels/arena/card", face: cell.face, defence: cell.defence, full: cell.face.defence, place: :slot %></span>
+            <span class="season-scene__mark season-scene__mark--<%= cell.kind %>"><%= cell.mark %></span>
+          <% end %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
