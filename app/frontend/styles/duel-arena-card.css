@@ -279,6 +279,17 @@
   opacity: 0.9;
 }
 
+.arena-card--deck .arena-card__stats {
+  top: auto;
+  bottom: 12px;
+  font-size: 18px;
+  transform: none;
+}
+
+.arena-card--deck .arena-card__power {
+  display: none;
+}
+
 .arena-card--deck .arena-card__head {
   padding-left: 16px;
   font-size: 0.86em;
@@ -296,11 +307,9 @@
   background: center / contain no-repeat
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201%2022%207v12l-10%206L2%2019V7z%22%20fill%3D%22%238a6a10%22%20stroke%3D%22%23ffd95a%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
   color: var(--color-text-max);
-  font: 400 1.05rem / 1 var(--font-family-vt323);
-  text-shadow:
-    0 1px 0 #000,
-    1px 0 0 #000,
-    -1px 0 0 #000;
+  font: 800 0.85rem / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 0.2em #000;
+  paint-order: stroke fill;
 }
 
 .arena-card__stats {
@@ -310,7 +319,8 @@
   left: 2px;
   display: flex;
   justify-content: space-between;
-  font: 400 19px / 1 var(--font-family-vt323);
+  font: 800 15px / 1 var(--font-family-jetbrains-mono);
+  letter-spacing: -0.06em;
   pointer-events: none;
   transform: translateY(-35%);
 }
@@ -320,23 +330,19 @@
   place-items: center;
   width: 2.05em;
   height: 2.1em;
-  padding: 0 2px 3px 0;
+  padding: 0;
   background: center / contain no-repeat;
   color: var(--color-text-max);
-  font-size: 0.95em;
-  text-shadow:
-    0 1px 0 #000,
-    1px 0 0 #000,
-    -1px 0 0 #000,
-    0 -1px 0 #000;
+  -webkit-text-stroke: 0.2em #000;
+  paint-order: stroke fill;
 }
 
 .arena-card__stat--attack {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20d%3D%22M13%201l2.6%205.2%205.7-1.6-1.6%205.7L25%2013l-5.3%202.7%201.6%205.6-5.7-1.6L13%2025l-2.6-5.3-5.7%201.6%201.6-5.6L1%2013l5.3-2.7-1.6-5.7%205.7%201.6z%22%20fill%3D%22%23b8481c%22%20stroke%3D%22%23ffb27a%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M14.0%202.0L17.0%204.7L21.1%204.3L21.9%208.2L25.4%2010.3L23.8%2014.0L25.4%2017.7L21.9%2019.8L21.1%2023.7L17.0%2023.3L14.0%2026.0L11.0%2023.3L6.9%2023.7L6.1%2019.8L2.6%2017.7L4.2%2014.0L2.6%2010.3L6.1%208.2L6.9%204.3L11.0%204.7z'%20fill='%23000'%20stroke='%23000'%20stroke-width='3'%20stroke-linejoin='round'/%3E%3Cpath%20d='M14.0%202.0L17.0%204.7L21.1%204.3L21.9%208.2L25.4%2010.3L23.8%2014.0L25.4%2017.7L21.9%2019.8L21.1%2023.7L17.0%2023.3L14.0%2026.0L11.0%2023.3L6.9%2023.7L6.1%2019.8L2.6%2017.7L4.2%2014.0L2.6%2010.3L6.1%208.2L6.9%204.3L11.0%204.7z'%20fill='%23c8430f'%20stroke='%23ffc37a'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .arena-card__stat--defence {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201.5%2021.5%205v7c0%206.2-4.3%2010.6-9.5%2012.5C6.8%2022.6%202.5%2018.2%202.5%2012V5z%22%20fill%3D%22%231f5fa8%22%20stroke%3D%22%239fd0ff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M12%204%2019%206.6V12c0%204.6-3%208-7%209.6%22%20fill%3D%22none%22%20stroke%3D%22%235fa6ec%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M14%202.2%2024.6%205.4V14c0%206.4-4.6%2010.2-10.6%2012C8%2024.2%203.4%2020.4%203.4%2014V5.4z'%20fill='%23000'%20stroke='%23000'%20stroke-width='3'%20stroke-linejoin='round'/%3E%3Cpath%20d='M14%202.2%2024.6%205.4V14c0%206.4-4.6%2010.2-10.6%2012C8%2024.2%203.4%2020.4%203.4%2014V5.4z'%20fill='%231c5fb4'%20stroke='%23a9d6ff'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .arena-card--worn .arena-card__stat--defence {
@@ -355,7 +361,7 @@
 }
 
 .arena-card--boosted .arena-card__stat--attack {
-  color: var(--color-lime);
+  color: color-mix(in srgb, var(--color-lime) 55%, var(--color-text-max));
 }
 
 .arena-card__power {
@@ -375,38 +381,4 @@
 
 .arena-slot .arena-card .arena-card__cost {
   display: none;
-}
-
-.arena-slot .arena-card__head {
-  padding-right: 14px;
-}
-
-.arena-slot .arena-card__family {
-  top: -4px;
-  right: -4px;
-  width: 18px;
-  height: 18px;
-}
-
-.arena-slot .arena-card__stats {
-  right: 0;
-  left: 0;
-  justify-content: center;
-  align-items: center;
-  gap: 6%;
-  transform: none;
-}
-
-.arena-row--mine .arena-card__stats {
-  top: 30%;
-}
-
-.arena-row--theirs .arena-card__stats {
-  top: auto;
-  bottom: 5%;
-}
-
-.arena-row--theirs .arena-card__power {
-  top: 34%;
-  bottom: auto;
 }

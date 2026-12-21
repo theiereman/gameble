@@ -409,6 +409,18 @@ body:has(.arena) .announcement {
     font-size: 9.5px;
   }
 
+  .arena-hand__fan .arena-card__head {
+    padding: 0 10px 0 17px;
+  }
+
+  .arena-hand__fan .arena-card__name--long {
+    font-size: 8px;
+  }
+
+  .arena-hand__fan .arena-card__name--longer {
+    font-size: 7px;
+  }
+
   .arena-card__stats {
     font-size: 14px;
   }

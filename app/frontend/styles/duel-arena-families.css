@@ -46,6 +46,15 @@
   font-weight: 400;
 }
 
+.arena-chip--started {
+  border-color: color-mix(in srgb, var(--arena-family) 55%, transparent);
+  color: var(--arena-ink);
+}
+
+.arena-chip--started .arena-chip__count {
+  font-size: 1.15em;
+}
+
 .arena-chip--on {
   border-color: var(--arena-family);
   background: color-mix(in srgb, var(--arena-family) 18%, transparent);

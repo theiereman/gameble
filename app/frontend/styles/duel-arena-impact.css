@@ -78,3 +78,18 @@
     scale: 0.98 0.9;
   }
 }
+
+/* ---- What a strike takes is read at a glance: white digits on a red splash. ---- */
+
+.arena--replay .arena-mark--hit.arena-mark--shown {
+  display: grid;
+  place-items: center;
+  top: 22%;
+  width: 2.3em;
+  height: 2.3em;
+  padding: 0;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16.0%202.2L18.9%206.0L23.5%204.0L22.9%209.6L29.0%209.1L26.8%2013.3L31.0%2016.0L25.5%2018.3L29.0%2022.9L23.9%2023.3L23.5%2028.0L18.5%2024.7L16.0%2029.8L13.1%2026.0L8.5%2028.0L9.1%2022.4L3.0%2022.9L5.2%2018.7L1.0%2016.0L6.5%2013.7L3.0%209.1L8.1%208.7L8.5%204.0L13.5%207.3z'%20fill='%23b3152b'%20stroke='%23000'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: var(--color-text-max);
+  font-size: clamp(1.4rem, 7dvh, 3.4rem);
+}
