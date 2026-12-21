@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1302,6 +1302,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.check_constraint "preselected_duration_hours = duration_short_hours OR preselected_duration_hours = duration_medium_hours OR preselected_duration_hours = duration_long_hours", name: "game_market_settings_preselected_check"
   end
 
+  create_table "game_market_tie_reviews", force: :cascade do |t|
+    t.bigint "low_account_id", null: false
+    t.bigint "high_account_id", null: false
+    t.bigint "reviewer_id", null: false
+    t.string "decision", null: false
+    t.datetime "reviewed_at", null: false
+    t.index ["high_account_id"], name: "index_game_market_tie_reviews_on_high_account_id"
+    t.index ["low_account_id", "high_account_id"], name: "index_game_market_tie_reviews_uniqueness", unique: true
+    t.index ["reviewer_id"], name: "index_game_market_tie_reviews_on_reviewer_id"
+    t.check_constraint "decision::text = 'linked'::text OR decision::text = 'unlinked'::text", name: "game_market_tie_reviews_decision_check"
+    t.check_constraint "low_account_id < high_account_id", name: "game_market_tie_reviews_order_check"
+  end
+
   create_table "game_market_tied_accounts", force: :cascade do |t|
     t.bigint "low_account_id", null: false
     t.bigint "high_account_id", null: false
@@ -1975,6 +1988,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   add_foreign_key "game_market_pending_wanted_refreshes", "accounts_players", column: "player_id"
   add_foreign_key "game_market_settings", "accounts_players", column: "author_id"
   add_foreign_key "game_market_settings", "game_market_settings", column: "replaces_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "high_account_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "low_account_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "reviewer_id"
   add_foreign_key "game_market_tied_accounts", "accounts_players", column: "high_account_id"
   add_foreign_key "game_market_tied_accounts", "accounts_players", column: "low_account_id"
   add_foreign_key "game_market_wallets", "accounts_players", column: "player_id"

@@ -2,11 +2,13 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/squad_fixtures"
 require_relative "../support/singleton_stub"
+require_relative "../../app/domains/market/test/support/market_signals"
 
 class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include SquadFixtures
   include SingletonStub
+  include MarketSignals
 
   FRAME = { "Turbo-Frame" => "staff-queue-items" }.freeze
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
@@ -213,6 +215,50 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
       assert_select "turbo-stream[target=staff-queue-items]"
       assert_select ".staff-queue__row--stale", false
     end
+  end
+
+  def tie_players
+    @low, @high = [ @player, accounts_players(:administrator) ].sort_by(&:id)
+    forget_tied_accounts!
+    tie_accounts!(@low, @high, "minimum_price_sales", refreshed_at: 1.hour.ago)
+    @pair = { locale: :en, account_token: @low.token, other_token: @high.token }
+  end
+
+  test "a tied pair's row offers both decisions and a way to the signals" do
+    tie_players
+    sign_in(@moderator)
+
+    get staff_queue_path(locale: :en), headers: FRAME
+
+    assert_select "li#staff-queue-row-#{@low.token}-#{@high.token}" do
+      assert_select "form[action=?]", staff_queue_tie_linked_path(**@pair)
+      assert_select "form[action=?]", staff_queue_tie_unlinked_path(**@pair)
+      assert_select "a.staff-queue__open[href=?]", back_office_market_signals_path(locale: :en)
+      assert_select ".staff-queue__kind", "Repeated minimum-price sales"
+    end
+  end
+
+  %w[linked unlinked].each do |decision|
+    test "deciding a pair #{decision} stores it and takes its row off the list" do
+      tie_players
+      sign_in(@moderator)
+
+      post public_send(:"staff_queue_tie_#{decision}_path", **@pair), headers: STREAM
+
+      assert_response :success
+      assert_equal [ decision ], Game::Market::AltSignalRows.ties.map(&:decision)
+      assert_select "turbo-stream[action=replace][target=staff-queue-items] li#staff-queue-row-#{@low.token}-#{@high.token}", false
+    end
+  end
+
+  test "a non-staff player's decision on a pair is refused" do
+    tie_players
+    sign_in(@player)
+
+    post staff_queue_tie_unlinked_path(**@pair), headers: STREAM
+
+    assert_response :forbidden
+    assert_equal 1, Game::Market::UndecidedTies.call.size
   end
 
   test "a decision refused for another reason shows the refusal on its row and decides nothing" do

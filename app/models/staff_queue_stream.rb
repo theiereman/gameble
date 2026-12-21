@@ -3,7 +3,8 @@ module StaffQueueStream
   EVENTS = [
     Accounts::PlayerReported, Accounts::ReportsDismissed, Accounts::PlayerBanned, Accounts::VisibilityChanged, Accounts::PlayerDeleted, Accounts::PlayerUnbanned, Accounts::RoleChanged,
     Game::SquadRenamed, Game::SquadNameReviewed, Game::SquadNameConfirmed, Game::SquadNameDismissed,
-    Game::SquadLeft, Game::SquadMemberRemoved
+    Game::SquadLeft, Game::SquadMemberRemoved,
+    Game::Market::UndecidedTiesChanged, Game::Market::TieReviewed, Game::Market::TieReopened
   ].freeze
 
   BATCHES = :staff_queue_batches

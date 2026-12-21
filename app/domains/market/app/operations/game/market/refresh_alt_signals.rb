@@ -6,15 +6,25 @@ module Game
         ties = ties(detected, now)
 
         transaction do
+          before = TiedAccount.undecided.distinct.pluck(:low_account_id, :high_account_id)
           AltSignal.delete_all
           AltSignal.insert_all!(detected.map { row(it, now) }) unless detected.empty?
           TiedAccount.delete_all
           TiedAccount.insert_all!(ties) unless ties.empty?
+          step announce_undecided_change(before, ties)
         end
         detected.size
       end
 
       private
+
+      def announce_undecided_change(before, ties)
+        after = ties.map { [ it[:low_account_id], it[:high_account_id] ] }.uniq - TieReview.pairs
+        appeared, disappeared = after - before, before - after
+        return Success() if appeared.empty? && disappeared.empty?
+
+        publish(UndecidedTiesChanged.new(data: { appeared:, disappeared: }), stream_name: TieReviewing::STREAM)
+      end
 
       def row(signal, now)
         { account_id: signal.account_id, signal: signal.signal, other_account_id: signal.other_account_id, facts: signal.facts, refreshed_at: now }

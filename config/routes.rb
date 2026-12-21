@@ -101,6 +101,10 @@ Rails.application.routes.draw do
     resource :staff_queue, path: "staff-queue", only: :show
     post "staff-queue/names/:token/keep" => "staff_queue_names#keep", as: :staff_queue_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "staff-queue/names/:token/refuse" => "staff_queue_names#decline", as: :staff_queue_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    %w[linked unlinked].each do |decision|
+      post "staff-queue/ties/:account_token/:other_token/#{decision}" => "staff_queue_ties##{decision}", as: :"staff_queue_tie_#{decision}",
+        constraints: { account_token: /[1-9A-HJ-NP-Za-km-z]{24}/, other_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    end
     post "service-note/fold" => "service_note_folds#create", as: :service_note_fold
     # The hub says a personal message of the Direction is on screen, which marks its mechanism seen by the player.
     post "personal-message/:situation/:register/:mechanism/seen" => "personal_message_seens#create", as: :personal_message_seen,

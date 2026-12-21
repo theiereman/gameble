@@ -13,6 +13,12 @@ class StaffQueuePolicyTest < ActiveSupport::TestCase
 
       assert_equal [ allowed, allowed ], [ policy.keep?, policy.decline? ]
     end
+
+    test "a tie is #{allowed ? "decided by" : "refused to"} a #{role}" do
+      policy = StaffQueueTiePolicy.new(player_for(role), :staff_queue_tie)
+
+      assert_equal [ allowed, allowed ], [ policy.linked?, policy.unlinked? ]
+    end
   end
 
   test "a banned moderator is refused the list and the decisions" do

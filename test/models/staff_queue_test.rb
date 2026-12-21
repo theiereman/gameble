@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../../app/domains/game/test/support/squad_fixtures"
+require_relative "../../app/domains/market/test/support/market_signals"
 
 class StaffQueueTest < ActiveSupport::TestCase
   include SquadFixtures
+  include MarketSignals
 
   setup do
     @world = build_squad_world
@@ -72,6 +74,17 @@ class StaffQueueTest < ActiveSupport::TestCase
 
     assert_equal [ @squad.token, @world.full_squad.token, @other.token ], items.map(&:token)
     assert items.all?(&:at)
+  end
+
+  test "a tied pair is one item until staff decide it" do
+    forget_tied_accounts!
+    low, high = [ @other, accounts_players(:administrator) ].sort_by(&:id)
+    %w[one_way_trades minimum_price_sales].each { tie_accounts!(low, high, it, refreshed_at: 1.hour.ago) }
+    @squad.update_columns(name_review: "clear")
+
+    item = StaffQueue.call.items.sole
+
+    assert_equal [ :accounts_tied, "#{low.token}-#{high.token}" ], [ item.kind, item.token ]
   end
 
   test "a profile reported for its name reads as a username" do

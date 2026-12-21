@@ -65,6 +65,7 @@ ignore_unused:
   - "slot_purchases.confirmation.title.*"
   - "slot_purchases.confirmation.spoken_title.*"
   - "slot_purchases.confirmation.lead.*"
+  - "back_office.market_signals.decisions.*"
   - "back_office.market_signals.sentences.*"
   - "back_office.market_signals.signals.*"
   - "back_office.market_signals.tie_sentences.*"

@@ -22,7 +22,7 @@ module Game
         pairs = seller_buyer_pairs.select(&:last).map(&:minmax)
         return Set.new if pairs.empty?
 
-        TiedAccount.where(low_account_id: pairs.map(&:first), high_account_id: pairs.map(&:last)).pluck(:low_account_id, :high_account_id).to_set
+        TiedAccount.in_force.where(low_account_id: pairs.map(&:first), high_account_id: pairs.map(&:last)).pluck(:low_account_id, :high_account_id).to_set
       end
       private_class_method :tied_pairs
     end

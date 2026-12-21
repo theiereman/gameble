@@ -106,6 +106,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       en: [ "your market history (listings, bids, buy orders and sales to orders, entrusted cards, Archive purchases, notices and PiCoin movements, your wallet emptied)" ] },
     "game_market_alt_signals" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
     "game_market_tied_accounts" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
+    "game_market_tie_reviews" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
     "game_market_settings" => { fr: [ "les versions des réglages du marché" ], en: [ "settings versions" ] },
     "game_market_chart_publications" => { fr: [ "les publications des graphes" ], en: [ "chart publications" ] }
   }.freeze

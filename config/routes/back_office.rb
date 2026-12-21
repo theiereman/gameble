@@ -78,6 +78,8 @@ scope "back-office", module: :back_office, as: :back_office do
   resource :market, only: :show
   resource :market_health, path: "market/health", controller: "market_health", only: :show
   resource :market_signals, path: "market/signals", only: :show
+  delete "market/ties/:account_token/:other_token" => "market_tie_reviews#destroy", as: :market_tie_review,
+    constraints: { account_token: /[1-9A-HJ-NP-Za-km-z]{24}/, other_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
   resource :market_opening, path: "market/opening", only: :create
   resource :market_closing, path: "market/closing", only: :create
   resource :market_settings, path: "market/settings", only: :create

@@ -58,6 +58,7 @@
               <th scope="col"><%= t(".other_account") %></th>
               <th scope="col"><%= t(".signal") %></th>
               <th scope="col"><%= t(".facts") %></th>
+              <th scope="col"><%= t(".decision") %></th>
             </tr>
           </thead>
           <tbody>
@@ -67,6 +68,13 @@
                 <td><%= render "back_office/market_signals/account", player: tie.other_account %></td>
                 <td><%= t("back_office.market_signals.signals.#{tie.signal}") %></td>
                 <td><%= render AltSignalSentenceComponent.new(signal: tie.signal, facts: tie.facts, tie: true) %></td>
+                <td data-tie-decision="<%= tie.decision %>">
+                  <%= t("back_office.market_signals.decisions.#{tie.decision || "none"}") %>
+                  <% if tie.decision %>
+                    <%= render ButtonComponent.new(variant: :secondary, size: :small, method: :delete,
+                          href: back_office_market_tie_review_path(account_token: tie.account.token, other_token: tie.other_account.token)) do %><%= t(".undo") %><% end %>
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           </tbody>

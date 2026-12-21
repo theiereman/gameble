@@ -45,6 +45,15 @@ class Game::Market::SaleRevenueTest < ActiveSupport::TestCase
     assert_equal({ @alice.id => 30, @bob.id => 25 }, revenue(excluded_buyers: { @alice.id => [ @alice.id, @bob.id ] }))
   end
 
+  test "a sale to a tied account staff declared unlinked counts" do
+    ledger_sale!(@alice, @dave, 60, at: @window.begin + 1.day)
+    tie_accounts!(@alice, @dave, "minimum_price_sales")
+    low, high = [ @alice.id, @dave.id ].sort
+    Game::Market::TieReview.create!(low_account_id: low, high_account_id: high, decision: "unlinked", reviewer_id: @carol.id, reviewed_at: @window.begin)
+
+    assert_equal({ @alice.id => 60 }, revenue)
+  end
+
   test "an empty list of sellers answers no revenue" do
     assert_equal({}, revenue([]))
   end

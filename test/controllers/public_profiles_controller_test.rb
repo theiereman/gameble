@@ -296,9 +296,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     sign_in(accounts_players(:moderator))
-    # The same, the viewer's lookup, the top bar's five, the staff queue's two
+    # The same, the viewer's lookup, the top bar's five, the staff queue's three
     # counts and the trades and invitations waiting.
-    assert_request_queries(25) { get brother_set_path(locale: :en, token: @owner.token, kind: "theme", key: "rpg") }
+    assert_request_queries(26) { get brother_set_path(locale: :en, token: @owner.token, kind: "theme", key: "rpg") }
     assert_response :success
   end
 
@@ -787,15 +787,15 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:moderator))
     # The same, the viewer's lookup and the top bar's five (reserve count,
     # next pack, games per tier, rarity legend and its copies), the staff queue's
-    # flagged names and open reports, the tab bar's trades and invitations waiting,
+    # flagged names, open reports and undecided ties, the tab bar's trades and invitations waiting,
     # the viewer's friendship and invitations with the owner, and the viewer's
     # avatar beside the owner's.
-    assert_request_queries(47) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(48) { get brother_path(locale: :en, token: @owner.token) }
 
     # The chosen cards' views, however many.
     held = held_card_season_ids(@owner, limit: Game::ChosenShowcase::SIZE)
     held.each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
-    assert_request_queries(46) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(47) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-stage .card", held.size
     assert_response :success
 

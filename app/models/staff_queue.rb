@@ -1,7 +1,9 @@
-# What awaits a staff decision, composed from what each domain exposes: one item per report subject, and one per squad name
-# whether Claude flagged it, a player reported it or both. The count is the number of items of the same call.
+# What awaits a staff decision, composed from what each domain exposes: one item per report subject, one per squad name
+# whether Claude flagged it, a player reported it or both, and one per tied pair not yet decided. The count is the number of items of the same call.
 module StaffQueue
-  Item = Data.define(:kind, :token, :text, :at, :name_key, :player) do
+  Item = Data.define(:kind, :token, :text, :at, :name_key, :player, :tie) do
+    def initialize(tie: nil, **) = super(tie:, **)
+
     def squad_name? = name_key.present?
   end
   Queue = Data.define(:items) do
@@ -16,7 +18,7 @@ module StaffQueue
       reported_squads = reports.select { it.subject_kind == "squad_name" }
       names = Game::Squads::NamesAwaitingReview.call(reported_tokens: reported_squads.map(&:subject_token)).index_by(&:token)
 
-      items = names.values.map { name_item(it, reports: reported_squads) } + reports.filter_map { report_item(it, names:) }
+      items = names.values.map { name_item(it, reports: reported_squads) } + reports.filter_map { report_item(it, names:) } + Game::Market::UndecidedTies.call.map { tie_item(it) }
       Queue.new(items: items.sort_by { [ it.at, it.token ] })
     end
 
@@ -28,6 +30,10 @@ module StaffQueue
       report_at = reports.find { it.subject_token == name.token }&.latest_at
       Item.new(kind: SQUAD_KINDS.fetch(name.review, :squad_reported), token: name.token, text: name.name, at: [ name.at, report_at ].compact.min || name.created_at,
         name_key: name.name_key, player: nil)
+    end
+
+    def tie_item(tie)
+      Item.new(kind: :accounts_tied, token: "#{tie.account.token}-#{tie.other_account.token}", text: nil, at: tie.refreshed_at, name_key: nil, player: nil, tie:)
     end
 
     def report_item(row, names:)

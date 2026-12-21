@@ -26,7 +26,7 @@ module Game
 
       def self.call(now: Time.current)
         pairs = OneWayTrades.call(now:) + SalesOutsidePrice.call(now:) + MinimumPriceSales.call(now:)
-        ties = pairs.to_set(&:pair)
+        ties = pairs.to_set(&:pair) - TieReview.unlinked.pairs
         tied = TiedBids.call(now:, ties:) + OrderSalesToTiedBuyer.call(now:, ties:) + ArchivePurchasesOfTiedDeposit.call(now:, ties:)
         without_deleted_accounts(CapsuleOpening.call(now:) + pairs + tied)
       end
