@@ -19,7 +19,7 @@
           <%= player_avatar((row.player if Game::ProfileAccess.visible?(current_player, row.player, friends: @friends)), class_name: "grand-inventory__pioneer-avatar") %>
           <span class="grand-inventory__pioneer-who">
             <span class="grand-inventory__pioneer-name">
-              <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, friends: @friends, supporters: @supporters, linked: false) %>
+              <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, friends: @friends, supporters: @supporters, crests: @pioneer_crests, linked: false) %>
               <% if mine %><span class="grand-inventory__pioneer-you"><%= t("pioneer_rankings.you") %></span><% end %>
             </span>
             <% if title %><span class="grand-inventory__pioneer-post"><%= profile_title_text(title) %></span><% end %>

@@ -148,4 +148,24 @@ class Accounts::BanPlayerTest < ActiveSupport::TestCase
     assert_unchanged(accounts_players(:banned), :already_banned, reason: "a" * 501)
     assert_empty history
   end
+
+  test "banning a leader leaves the reports about their squad name to the name review" do
+    name = Accounts::Report.create!(reporter: accounts_players(:administrator), reported: @target, reason: "inappropriate_name", subject_kind: "squad_name",
+      subject_token: "s" * 24, subject_text: "Nom")
+    profile = report(@target)
+
+    ban
+
+    assert_nil name.reload.handled_at
+    assert_not_nil profile.reload.handled_at
+  end
+
+  test "banning closes the reports about the player's trade messages" do
+    message = Accounts::Report.create!(reporter: accounts_players(:administrator), reported: @target, reason: "harassment", subject_kind: "trade_message",
+      subject_token: "m" * 24, subject_text: "Insulte")
+
+    ban
+
+    assert_not_nil message.reload.handled_at
+  end
 end

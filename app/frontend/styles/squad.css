@@ -1,0 +1,475 @@
+/* The squad page, the founding sheet and the directory. */
+.squad__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.squad__crest-wrap {
+  position: relative;
+  flex: none;
+  line-height: 0;
+}
+
+.squad__crest-edit,
+.squad__name-edit {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--color-panel-raised);
+  box-shadow: var(--pixel-outline-3);
+  color: var(--color-accent);
+}
+
+.squad__crest-edit {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+}
+
+.squad__name-edit {
+  display: inline-grid;
+  margin-left: var(--space-4);
+  vertical-align: middle;
+}
+
+.squad__crest-edit:hover,
+.squad__name-edit:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.squad__crest-edit:focus-visible,
+.squad__name-edit:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.squad__crest-pencil {
+  width: 16px;
+  height: 16px;
+}
+
+.squad__identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.squad__name {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 700 1.375rem / normal var(--font-family-jetbrains-mono);
+  overflow-wrap: anywhere;
+}
+
+.squad__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.squad__visibility {
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-deep);
+  color: var(--color-text-max);
+}
+
+.squad__join {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.squad__answer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.squad__invite {
+  margin: 0;
+}
+
+.squad__report {
+  margin: 0;
+  text-align: end;
+}
+
+.squad__name-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-text);
+  background: var(--color-danger-bg);
+}
+
+.squad__name-notice .squad__note {
+  color: var(--color-danger-text);
+}
+
+.squad__note,
+.squads__line {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.squad__tabs {
+  flex-wrap: wrap;
+}
+
+.squad__heading {
+  margin: 0;
+}
+
+.squads__list,
+.squad-invite__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squads__row,
+.squad__setting,
+.squad-invite__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 56px;
+  border-bottom: var(--space-unit) solid var(--color-line-soft);
+}
+
+.squads__row:last-child,
+.squad__setting:last-child,
+.squad-invite__row:last-child {
+  border-bottom: 0;
+}
+
+.squad__settings {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.squad__setting {
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+}
+
+.squad__label {
+  margin: 0;
+}
+
+.squad__value {
+  margin: 0;
+  color: var(--color-text-bright);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.squad-invite__avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.squad-invite__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.squad-invite__name {
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}
+
+.squad-invite__action {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+}
+
+.squad-invite__done {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.friend-profile__view.squad-member__lead {
+  grid-row: 3;
+}
+
+@media (max-width: 719px) {
+  .friend-profile__view.squad-member__lead {
+    grid-row: auto;
+  }
+}
+
+.squad__dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.squad__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.squad__unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.squads__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.squads__heading {
+  margin: 0;
+}
+
+.squads__count {
+  color: var(--color-text-max);
+}
+
+.squads__row {
+  min-height: 60px;
+}
+
+.squads__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.squads__name {
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}
+
+.squads__facts,
+.squads__full {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.squads__action {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  min-width: 128px;
+}
+
+.squad-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.squad-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.squad-form__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.squad-form__label {
+  margin: 0;
+}
+
+.squad-form__counter {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.squad-form__counter--over {
+  color: var(--color-alert);
+}
+
+.squad-form__input {
+  min-height: var(--space-touch-min);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--space-unit) solid var(--color-line);
+  border-radius: 0;
+  background: var(--color-input);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.squad-form__input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
+
+.squad-form__input--refused {
+  border-color: var(--color-alert);
+}
+
+.squad-form__error {
+  margin: 0;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+}
+
+@media (max-width: 719px) {
+  .squad__head {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .squad__identity {
+    align-items: center;
+  }
+
+  .squad__name {
+    font: var(--font-number);
+  }
+
+  .squad__facts {
+    justify-content: center;
+  }
+
+  .squad__join {
+    align-items: center;
+  }
+
+  .squad__answer {
+    justify-content: center;
+  }
+
+  .squad__tabs .tabs__tab {
+    flex: 1 1 auto;
+  }
+
+  .squad__setting {
+    flex-wrap: wrap;
+  }
+
+  .squad__value {
+    text-align: left;
+  }
+}
+
+.squads__list {
+  container: squads-list / inline-size;
+}
+
+@container squads-list (width < 480px) {
+  .squads__row {
+    min-height: 56px;
+    gap: var(--space-4);
+  }
+
+  .squads__action {
+    min-width: 0;
+  }
+}
+
+.squad__frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-page);
+}
+
+.squad__record {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squad__war {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  min-height: 56px;
+  padding: var(--space-3) 0;
+  border-bottom: var(--space-unit) solid var(--color-line-soft);
+}
+
+.squad__war:last-child {
+  border-bottom: 0;
+}
+
+.squad__war-crest {
+  flex: none;
+}
+
+.squad__war-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.squad__war-name {
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}
+
+.squad__war-week {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.squad__war-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.squad__war-result {
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-muted);
+  color: var(--color-text-max);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.squad__war-result--won {
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-lime);
+}
+
+.squad__war-fronts {
+  color: var(--color-text-max);
+  font: var(--font-number);
+}

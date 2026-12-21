@@ -55,14 +55,6 @@
 </span>
 
 </a>      <dl class="market-listing__facts">
-          <div class="market-listing__fact market-listing__fact--price">
-            <dt>Average price</dt>
-            <dd>
-              <span class="average-price average-price--none">
-    No sale
-</span>
-            </dd>
-          </div>
         <div class="market-listing__fact">
           <dt>Seller</dt>
           <dd><a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a></dd>
@@ -80,7 +72,12 @@
       <p class="market-listing__leader">Leading: <a class="player-name player-name--linked" href="/en/brothers/TOKEN">Bob</a></p>
   </div>
   <div class="market-listing__figure market-listing__figure--time" data-controller="listing-clock" data-listing-clock-seconds-value="SECONDS" data-listing-clock-days-template-value="%{days} d %{hours} h" data-listing-clock-hours-template-value="%{hours} h %{minutes}" data-listing-clock-minutes-template-value="%{minutes} min" data-listing-clock-under-template-value="under a minute" data-listing-clock-ended-template-value="ended">
-    <p class="market-listing__label">ENDS IN</p>
+      <div class="with-help">
+        <p class="market-listing__label">ENDS IN</p>
+        <button type="button" class="help-button" data-tip="A bid in the last 3 minutes moves the end to 3 minutes after that bid." data-tip-align="end" aria-label="About ENDS IN" aria-describedby="annonce-time-help">i</button>
+<span id="annonce-time-help" class="visually-hidden">A bid in the last 3 minutes moves the end to 3 minutes after that bid.</span>
+
+      </div>
     <p class="market-listing__time" data-listing-clock-target="label">2 h 00</p>
 </div>  <div class="market-listing__timeline">
       <progress class="market-listing__progress" max="10800" value="3600" aria-hidden="true"></progress>
@@ -96,7 +93,7 @@
     <p class="market-event__body"><a class="player-name player-name--linked" href="/en/brothers/TOKEN">Bob</a> moved ahead on Blue Depths. Your <span class="picoin-amount" role="img" aria-label="78 PiCoins">
   <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
   <span class="picoin-amount__figure">78</span>
-</span> are available again. The Brotherhood never bids for you.</p>
+</span> are available again.</p>
     <a class="button button--link" href="/en/market/listings/TOKEN?focus=maximum">SEE THE LISTING</a>
 
   </div>
@@ -105,7 +102,12 @@
   <input type="hidden" name="drawn_minimum" value="84">
   <div class="market-bid__field" data-controller="annonce-field" data-annonce-field-minimum-value="84" data-annonce-field-available-value="0" data-annonce-field-own-maximum-value="0" data-annonce-field-price-value="80" data-annonce-field-unusual-multiple-value="3" data-annonce-field-answered-value="false">
     <div class="market-bid__field-head">
-      <label for="annonce-maximum" class="market-bid__label">MY MAXIMUM</label>
+      <span class="with-help">
+        <label for="annonce-maximum" class="market-bid__label">MY MAXIMUM</label>
+        <button type="button" class="help-button" data-tip="It is the most you accept to pay. If you win, you will pay as little as possible." data-tip-align="start" aria-label="About MY MAXIMUM" aria-describedby="annonce-maximum-help">i</button>
+<span id="annonce-maximum-help" class="visually-hidden">It is the most you accept to pay. If you win, you will pay as little as possible.</span>
+
+      </span>
       <p class="market-bid__available market-bid__available--short">
         <span class="market-bid__available-label">AVAILABLE</span>
         <span class="picoin-amount market-bid__available-amount" role="img" aria-label="0 PiCoins">
@@ -127,14 +129,12 @@
     <p id="annonce-error" class="market-bid__error" role="alert" data-annonce-field-target="error" hidden=""></p>
 </div>  <div class="market-bid__foot" data-controller="annonce-foot">
   <div class="market-bid__sentences" data-annonce-foot-target="sentences">
-    <p class="market-bid__fixed">It is the most you accept to pay. If you win, you will pay as little as possible.</p>
     <p class="market-bid__live" data-annonce-foot-target="live"></p>
     <div class="market-bid__submit">
       <button type="submit" class="button button--primary" data-annonce-foot-target="button">BID</button>
 
       <p class="market-bid__small">A bid cannot be cancelled.</p>
     </div>
-    <p class="market-bid__small">A bid in the last 3 minutes moves the end to 3 minutes after that bid.</p>
 </div></div>
 
 </form><dialog id="annonce-unusual" class="modal" aria-labelledby="annonce-unusual-title" aria-describedby="annonce-unusual-text" data-controller="dialog annonce-dialog" data-annonce-dialog-kind-value="unusual" data-action="click-&gt;dialog#closeOnScrim">

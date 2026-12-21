@@ -5,7 +5,7 @@ How a change on `develop` reaches https://gameble.net. One rule runs through all
 ```
 develop ──●──●──●────────●──●──▶
               │           │
-        v1.0.0-rc.1   v1.0.0-rc.2      pre-releases: full CI, then staging
+        v1.0.0-rc.1   v1.0.0-rc.2      pre-releases: full CI and browser tests, then staging
               ✗ bug       ✓ accepted
                           │
                        production      deployed: same commit, same image
@@ -17,7 +17,7 @@ main ─────────────────────●         
 
 | Step | Who | Where | What happens |
 |---|---|---|---|
-| 1. Cut a candidate | you | GitHub release, pre-release, on `develop` | full CI, build, staging deploy, Discord |
+| 1. Cut a candidate | you | GitHub release, pre-release, on `develop` | full CI, browser tests, build, staging deploy, Discord |
 | 2. Accept it | you | https://test.gameble.net | the checklist below |
 | 3. Promote it | you | GitHub Actions, **Run workflow** from the candidate's tag, or `bin/promote` | the production run starts on the candidate |
 | 4. Approve production | you | GitHub Actions, one click | production deploy, Discord, then `main` moves to the candidate and release `vX.Y.Z` is published |
@@ -56,10 +56,10 @@ gh release create v1.0.0-rc.1 --target develop --prerelease --generate-notes
 
 The **Deploy to staging** workflow then runs:
 
-1. the full CI on the candidate's commit: lint, tests, and the security scans that a push to `develop` skips. A failure stops the run here;
+1. the full CI on the candidate's commit: lint, tests, and the security scans that a push to `develop` skips, and next to it the browser tests (`.github/workflows/system-tests.yml`). A failure of either stops the run here;
 2. the image build, pushed to `ghcr.io/theiereman/gameble`, tagged with the commit's sha;
 3. `bin/kamal deploy -d staging`, which refuses an untagged commit and waits for `/up` before switching, then the Discord message on the staging channel;
-4. a commit status named `staging`, set to success on the commit. It proves the candidate passed CI and runs on staging, and promotion requires it.
+4. a commit status named `staging`, set to success on the commit. It proves the candidate passed CI and the browser tests and runs on staging, and promotion requires it.
 
 A release that is not a pre-release, or whose tag is not on `develop`, deploys nothing to staging.
 
@@ -117,12 +117,11 @@ The **Deploy to production** run started from the candidate's tag:
    - the release `vX.Y.Z` does not exist yet;
    - `main` is an ancestor of the candidate;
    - the commit has the successful `staging` status.
-2. It runs the browser tests on the candidate's commit. A failure stops the run here.
-3. It copies the image staging ran, `ghcr.io/theiereman/gameble:<sha>`, to the release package `ghcr.io/theiereman/gameble-releases:<sha>`, registry-side: nothing is built. The staging package keeps only its last five images; the release package is never cleaned, so every release's image stays.
-4. It waits for you. On GitHub: **Actions → Deploy to production →** the waiting run → **Review deployments → production → Approve and deploy**. Approving says the checklist of step 2 is done.
-5. It tags `vX.Y.Z` on the commit in its own checkout only, so the bottom-left corner, the pre-deploy hook and the announcement read the release. `bin/kamal deploy -d production --skip-push` pulls the release image and switches once `/up` answers. Its pre-deploy hook checks again that the commit carries `vX.Y.Z` and that `origin/main` fast-forwards to it.
-6. The Discord message on the production channel lists the changes since the version production ran before.
-7. Once the deploy succeeded, the `publish` job fast-forwards `main` to the candidate's commit and publishes the release `vX.Y.Z` on it, marked Latest, with notes generated since the previous release, so they cover every candidate in between.
+2. It copies the image staging ran, `ghcr.io/theiereman/gameble:<sha>`, to the release package `ghcr.io/theiereman/gameble-releases:<sha>`, registry-side: nothing is built. The staging package keeps only its last five images; the release package is never cleaned, so every release's image stays.
+3. It waits for you. On GitHub: **Actions → Deploy to production →** the waiting run → **Review deployments → production → Approve and deploy**. Approving says the checklist of step 2 is done.
+4. It tags `vX.Y.Z` on the commit in its own checkout only, so the bottom-left corner, the pre-deploy hook and the announcement read the release. `bin/kamal deploy -d production --skip-push` pulls the release image and switches once `/up` answers. Its pre-deploy hook checks again that the commit carries `vX.Y.Z` and that `origin/main` fast-forwards to it.
+5. The Discord message on the production channel lists the changes since the version production ran before.
+6. Once the deploy succeeded, the `publish` job fast-forwards `main` to the candidate's commit and publishes the release `vX.Y.Z` on it, marked Latest, with notes generated since the previous release, so they cover every candidate in between.
 
 Then check:
 
@@ -157,13 +156,11 @@ Until the switch has run, the new code refuses to act on a shooting duel. Do not
 
 ## When something goes wrong
 
-**CI fails on a candidate.** Staging is not deployed and the candidate gets no `staging` status, so it cannot be promoted. Fix it on `develop` and cut the next candidate.
+**CI or the browser tests fail on a candidate.** Staging is not deployed and the candidate gets no `staging` status, so it cannot be promoted. Fix it on `develop` and cut the next candidate.
 
 **The production run cannot copy the staging image.** The staging package keeps its last five images, so a candidate followed by five newer ones has lost its image. Cut a new candidate of the same version and promote that one.
 
 **The staging deploy fails.** Read the run's log. `bin/kamal app logs -d staging` shows the containers. Fix it on `develop` and cut the next candidate.
-
-**The browser tests fail in the production run.** Nothing is deployed, `main` and the releases are untouched. Fix it on `develop`, cut the next candidate of the same version and promote it.
 
 **The production deploy fails before switching.** Kamal keeps the old version serving: players see nothing, and `main` and the releases are untouched. Read the run's log, fix the cause and re-run the failed job from the same run. If the cause is in the code, it is a new candidate of the same version.
 

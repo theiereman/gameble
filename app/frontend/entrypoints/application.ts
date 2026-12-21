@@ -6,6 +6,7 @@ import { Application } from "@hotwired/stimulus"
 import { registerControllers } from "stimulus-vite-helpers"
 
 import { askConfirmation } from "../lib/confirm_dialog"
+import { refreshScreenWhenItComesBack } from "../lib/foreground_refresh"
 import { holdFrameHeightWhileRendering } from "../lib/frame_height_hold"
 import { registerControllersWhenUsed } from "../lib/lazy_controllers"
 import { keepLocaleOnReturn } from "../lib/locale_return"
@@ -18,6 +19,7 @@ import { rememberTimeZone } from "../lib/time_zone_cookie"
 registerStreamActions(window.Turbo)
 window.Turbo.config.forms.confirm = askConfirmation
 rememberTimeZone()
+refreshScreenWhenItComesBack(window.Turbo)
 keepLocaleOnReturn()
 keepMenuThemeOnEveryPage()
 holdFrameHeightWhileRendering()

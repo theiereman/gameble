@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
 
   create_table "accounts_announcement_dismissals", force: :cascade do |t|
     t.bigint "announcement_id", null: false
@@ -50,6 +51,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id"], name: "index_accounts_data_exports_on_player_id", unique: true
+  end
+
+  create_table "accounts_exceptional_communications", force: :cascade do |t|
+    t.string "token", null: false
+    t.text "text_fr", null: false
+    t.text "text_en", null: false
+    t.date "starts_on"
+    t.date "ends_on"
+    t.integer "repeat_every_days"
+    t.integer "repeat_for_days"
+    t.date "repeat_until"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "generated", default: false, null: false
+    t.string "event"
+    t.datetime "dismissed_at"
+    t.index ["event"], name: "index_accounts_exceptional_communications_on_event", unique: true, where: "(event IS NOT NULL)"
+    t.index ["token"], name: "index_accounts_exceptional_communications_on_token", unique: true
+    t.check_constraint "(repeat_every_days IS NULL) = (repeat_for_days IS NULL)", name: "accounts_exceptional_communications_repeat_pair_check"
+    t.check_constraint "char_length(text_fr) >= 1 AND char_length(text_fr) <= 280 AND char_length(text_en) >= 1 AND char_length(text_en) <= 280", name: "accounts_exceptional_communications_text_length_check"
+    t.check_constraint "ends_on IS NULL OR starts_on IS NULL OR ends_on >= starts_on", name: "accounts_exceptional_communications_ends_after_start_check"
+    t.check_constraint "repeat_every_days IS NULL OR starts_on IS NOT NULL AND ends_on IS NULL AND repeat_every_days <= 3650", name: "accounts_exceptional_communications_repeat_schedule_check"
+    t.check_constraint "repeat_for_days IS NULL OR repeat_for_days >= 1 AND repeat_for_days <= repeat_every_days", name: "accounts_exceptional_communications_repeat_span_check"
   end
 
   create_table "accounts_feedbacks", force: :cascade do |t|
@@ -114,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.bigint "bot_of_id"
     t.boolean "rarity_aura", default: true, null: false
     t.string "menu_theme"
+    t.string "folded_notes", default: [], null: false, array: true
     t.index ["bot_of_id"], name: "index_accounts_players_one_bot_per_player", unique: true, where: "(bot_of_id IS NOT NULL)"
     t.index ["steam_id"], name: "index_accounts_players_on_steam_id", unique: true
     t.index ["stream_key"], name: "index_accounts_players_on_stream_key", unique: true
@@ -180,10 +206,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "handled_at"
+    t.string "subject_kind", limit: 20, default: "profile", null: false
+    t.string "subject_token", limit: 24
+    t.string "subject_text", limit: 1000
     t.index ["reported_id"], name: "index_accounts_reports_on_reported_id"
     t.index ["reporter_id", "created_at"], name: "index_accounts_reports_on_reporter_id_and_created_at"
-    t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_id_and_reported_id", unique: true
+    t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_and_reported_profile", unique: true, where: "((subject_kind)::text = 'profile'::text)"
+    t.index ["reporter_id", "subject_kind", "subject_token"], name: "index_accounts_reports_on_reporter_and_subject", unique: true, where: "(subject_token IS NOT NULL)"
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
+    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text", name: "accounts_reports_subject_kind_check"
   end
 
   create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
@@ -255,6 +286,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.text "short_description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.virtual "title_key", type: :string, as: "btrim(regexp_replace(translate(lower((title)::text), 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ''’‘ʼ´`™®©.'::text, 'aaaaaaceeeeiiiinooooouuuuyy'::text), '[^[:alnum:]]+'::text, ' '::text, 'g'::text))", stored: true
     t.index ["card_id", "locale"], name: "index_catalog_card_texts_on_card_id_and_locale", unique: true
     t.check_constraint "locale::text = 'en'::text OR locale::text = 'fr'::text", name: "catalog_card_texts_locale_check"
   end
@@ -518,6 +550,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id", "back"], name: "index_game_card_back_unlocks_on_player_id_and_back", unique: true
+  end
+
+  create_table "game_conversation_reads", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "player_id", null: false
+    t.bigint "last_read_message_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "player_id"], name: "index_game_conversation_reads_on_conversation_and_player", unique: true
+    t.index ["player_id"], name: "index_game_conversation_reads_on_player_id"
+  end
+
+  create_table "game_conversations", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.string "kind", limit: 10, null: false
+    t.bigint "trade_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_game_conversations_on_token", unique: true
+    t.index ["trade_id"], name: "index_game_conversations_on_trade_id", unique: true
+    t.check_constraint "kind::text <> 'trade'::text OR trade_id IS NOT NULL", name: "game_conversations_trade_check"
+    t.check_constraint "kind::text = 'trade'::text", name: "game_conversations_kind_check"
   end
 
   create_table "game_custom_set_games", force: :cascade do |t|
@@ -795,8 +849,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.integer "turn_days", limit: 2
     t.integer "challenger_cards_out", limit: 2, default: 0, null: false
     t.integer "opponent_cards_out", limit: 2, default: 0, null: false
+    t.bigint "squad_war_id"
     t.datetime "rated_at"
     t.index ["move_deadline_at"], name: "index_game_duels_on_open_move_deadline_at", where: "(((state)::text = 'challenged'::text) OR ((state)::text = 'accepted'::text) OR ((state)::text = 'active'::text))"
+    t.index ["squad_war_id"], name: "index_game_duels_on_squad_war_id", where: "(squad_war_id IS NOT NULL)"
     t.index ["token"], name: "index_game_duels_on_token", unique: true
     t.index ["trade_id"], name: "index_game_duels_on_trade_id", where: "(trade_id IS NOT NULL)"
     t.check_constraint "(rules_version = 4 OR challenger_score >= 0 AND opponent_score >= 0) AND (rules_version <> 1 OR challenger_score <= 10 AND opponent_score <= 10 AND (challenger_score + opponent_score) <= 10)", name: "game_duels_scores_by_rules_check"
@@ -912,9 +968,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.datetime "updated_at", null: false
     t.integer "duel_packs", default: 0, null: false
     t.integer "pixel_packs", default: 0, null: false
+    t.integer "war_packs", default: 0, null: false
     t.index ["player_id", "week_start"], name: "index_game_fortunes_on_player_id_and_week_start", unique: true, nulls_not_distinct: true
     t.index ["week_start", "z_score", "player_id"], name: "index_game_fortunes_on_week_start_and_z_score_and_player_id", order: { z_score: :desc }
-    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0 AND pixel_packs >= 0", name: "game_fortunes_packs_check"
+    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0 AND pixel_packs >= 0 AND war_packs >= 0", name: "game_fortunes_packs_check"
     t.check_constraint "variance >= 0::double precision", name: "game_fortunes_variance_check"
     t.check_constraint "week_start IS NULL OR EXTRACT(isodow FROM week_start) = 1::numeric", name: "game_fortunes_week_start_monday_check"
   end
@@ -1111,6 +1168,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.bigint "order_id"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
+    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_sales", where: "((kind)::text = 'sale'::text)"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
@@ -1274,6 +1332,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.check_constraint "preselected_duration_hours = duration_short_hours OR preselected_duration_hours = duration_medium_hours OR preselected_duration_hours = duration_long_hours", name: "game_market_settings_preselected_check"
   end
 
+  create_table "game_market_tie_reviews", force: :cascade do |t|
+    t.bigint "low_account_id", null: false
+    t.bigint "high_account_id", null: false
+    t.bigint "reviewer_id", null: false
+    t.string "decision", null: false
+    t.datetime "reviewed_at", null: false
+    t.index ["high_account_id"], name: "index_game_market_tie_reviews_on_high_account_id"
+    t.index ["low_account_id", "high_account_id"], name: "index_game_market_tie_reviews_uniqueness", unique: true
+    t.index ["reviewer_id"], name: "index_game_market_tie_reviews_on_reviewer_id"
+    t.check_constraint "decision::text = 'linked'::text OR decision::text = 'unlinked'::text", name: "game_market_tie_reviews_decision_check"
+    t.check_constraint "low_account_id < high_account_id", name: "game_market_tie_reviews_order_check"
+  end
+
   create_table "game_market_tied_accounts", force: :cascade do |t|
     t.bigint "low_account_id", null: false
     t.bigint "high_account_id", null: false
@@ -1306,6 +1377,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.check_constraint "reason::text ~ '^(goal|order)$'::text", name: "game_market_wanted_reason_check"
   end
 
+  create_table "game_messages", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.datetime "hidden_at"
+    t.string "hidden_by", limit: 5
+    t.datetime "created_at", null: false
+    t.index ["author_id"], name: "index_game_messages_on_author_id"
+    t.index ["conversation_id", "id"], name: "index_game_messages_on_conversation_id_and_id"
+    t.index ["token"], name: "index_game_messages_on_token", unique: true
+    t.check_constraint "(hidden_at IS NULL) = (hidden_by IS NULL)", name: "game_messages_hidden_check"
+    t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 1000", name: "game_messages_body_check"
+    t.check_constraint "hidden_by IS NULL OR hidden_by::text = 'ban'::text OR hidden_by::text = 'staff'::text", name: "game_messages_hidden_by_check"
+  end
+
   create_table "game_packs", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "token", null: false
@@ -1326,14 +1413,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.index ["player_id", "available_at", "id"], name: "index_game_packs_unopened", where: "(opened_at IS NULL)"
     t.index ["player_id", "duel_day"], name: "index_game_packs_one_duel_pack_per_day", unique: true, where: "(duel_day IS NOT NULL)"
     t.index ["player_id", "idempotency_key"], name: "index_game_packs_on_player_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["player_id", "opened_at"], name: "index_game_packs_regular_opened", where: "(((kind)::text = 'regular'::text) AND (opened_at IS NOT NULL))"
     t.index ["player_id", "season_id", "opened_at"], name: "index_game_packs_opened", order: { opened_at: :desc }, where: "(opened_at IS NOT NULL)"
     t.index ["player_id"], name: "index_game_packs_on_player_id"
     t.index ["season_id"], name: "index_game_packs_on_season_id"
     t.index ["token"], name: "index_game_packs_on_token", unique: true
     t.check_constraint "(kind::text = 'duel'::text) = (duel_day IS NOT NULL)", name: "game_packs_duel_day_check"
-    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'pixel'::text OR cardinality(card_season_ids) = 3)", name: "game_packs_card_season_ids_check"
-    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text OR kind::text = 'pixel'::text", name: "game_packs_kind_check"
+    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'pixel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'war'::text OR cardinality(card_season_ids) = 3)", name: "game_packs_card_season_ids_check"
+    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text OR kind::text = 'pixel'::text OR kind::text = 'war'::text", name: "game_packs_kind_check"
     t.check_constraint "reveal_mode IS NULL OR reveal_mode::text = 'all'::text OR reveal_mode::text = 'one_by_one'::text", name: "game_packs_reveal_mode_values_check"
+  end
+
+  create_table "game_personal_message_views", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "situation", null: false
+    t.string "register", null: false
+    t.string "mechanism", null: false
+    t.datetime "seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "seen_at"], name: "index_game_personal_message_views_on_player_id_and_seen_at"
+    t.index ["seen_at"], name: "index_game_personal_message_views_on_seen_at"
   end
 
   create_table "game_player_states", force: :cascade do |t|
@@ -1525,6 +1625,146 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
     t.check_constraint "\"position\" >= 0", name: "game_showcase_entries_position_check"
   end
 
+  create_table "game_squad_exclusions", force: :cascade do |t|
+    t.bigint "squad_id", null: false
+    t.bigint "player_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id"], name: "index_game_squad_exclusions_on_player_id"
+    t.index ["squad_id", "player_id"], name: "index_game_squad_exclusions_on_squad_id_and_player_id", unique: true
+    t.index ["squad_id"], name: "index_game_squad_exclusions_on_squad_id"
+  end
+
+  create_table "game_squad_invitations", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.bigint "squad_id", null: false
+    t.bigint "inviter_id", null: false
+    t.bigint "invitee_id", null: false
+    t.string "status", limit: 10, default: "pending", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitee_id"], name: "index_game_squad_invitations_on_invitee_id"
+    t.index ["inviter_id"], name: "index_game_squad_invitations_on_inviter_id"
+    t.index ["squad_id", "invitee_id"], name: "index_game_squad_invitations_on_pending_pair", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["squad_id"], name: "index_game_squad_invitations_on_squad_id"
+    t.index ["token"], name: "index_game_squad_invitations_on_token", unique: true
+    t.check_constraint "status::text = 'pending'::text OR status::text = 'accepted'::text OR status::text = 'ignored'::text OR status::text = 'expired'::text OR status::text = 'void'::text", name: "game_squad_invitations_status_check"
+  end
+
+  create_table "game_squad_members", force: :cascade do |t|
+    t.bigint "squad_id", null: false
+    t.bigint "player_id", null: false
+    t.datetime "joined_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_game_squad_members_on_player_id", unique: true
+    t.index ["squad_id"], name: "index_game_squad_members_on_squad_id"
+  end
+
+  create_table "game_squad_notices", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "kind", limit: 20, null: false
+    t.string "subject_token", limit: 24, null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "kind", "subject_token"], name: "index_game_squad_notices_on_player_kind_subject", unique: true
+    t.index ["player_id"], name: "index_game_squad_notices_on_player_id"
+    t.check_constraint "kind::text = 'war_started'::text OR kind::text = 'war_result'::text OR kind::text = 'removed'::text OR kind::text = 'invitation'::text OR kind::text = 'name_hidden'::text", name: "game_squad_notices_kind_check"
+  end
+
+  create_table "game_squad_sit_outs", force: :cascade do |t|
+    t.bigint "squad_id", null: false
+    t.datetime "starts_at", null: false
+    t.string "reason", limit: 10, null: false
+    t.datetime "created_at", null: false
+    t.index ["squad_id", "starts_at"], name: "index_game_squad_sit_outs_on_squad_id_and_starts_at", unique: true
+    t.index ["starts_at"], name: "index_game_squad_sit_outs_on_starts_at"
+    t.check_constraint "reason::text = 'ineligible'::text OR reason::text = 'odd'::text", name: "game_squad_sit_outs_reason_check"
+  end
+
+  create_table "game_squad_war_members", force: :cascade do |t|
+    t.bigint "side_id", null: false
+    t.datetime "starts_at", null: false
+    t.bigint "player_id", null: false
+    t.datetime "left_at"
+    t.bigint "capsule_pack_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["capsule_pack_id"], name: "index_game_squad_war_members_on_capsule_pack_id", unique: true
+    t.index ["player_id", "starts_at"], name: "index_game_squad_war_members_on_player_id_and_starts_at", unique: true
+    t.index ["side_id", "starts_at"], name: "index_game_squad_war_members_on_side_id_and_starts_at"
+  end
+
+  create_table "game_squad_war_rounds", force: :cascade do |t|
+    t.datetime "starts_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["starts_at"], name: "index_game_squad_war_rounds_on_starts_at", unique: true
+    t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_war_rounds_monday_check"
+  end
+
+  create_table "game_squad_war_sides", force: :cascade do |t|
+    t.bigint "war_id", null: false
+    t.datetime "starts_at", null: false
+    t.bigint "squad_id", null: false
+    t.integer "duels"
+    t.integer "capsules"
+    t.bigint "sales"
+    t.integer "fronts_won"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "share"
+    t.index ["id", "starts_at"], name: "index_game_squad_war_sides_on_id_and_starts_at", unique: true
+    t.index ["squad_id", "starts_at"], name: "index_game_squad_war_sides_on_squad_id_and_starts_at", unique: true
+    t.index ["war_id", "squad_id"], name: "index_game_squad_war_sides_on_war_id_and_squad_id", unique: true
+  end
+
+  create_table "game_squad_wars", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "status", limit: 10, default: "running", null: false
+    t.bigint "winner_side_id"
+    t.string "decided_by", limit: 10
+    t.datetime "settled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "starts_at"], name: "index_game_squad_wars_on_id_and_starts_at", unique: true
+    t.index ["starts_at"], name: "index_game_squad_wars_on_starts_at"
+    t.index ["status"], name: "index_game_squad_wars_running", where: "((status)::text = 'running'::text)"
+    t.index ["token"], name: "index_game_squad_wars_on_token", unique: true
+    t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_wars_monday_check"
+    t.check_constraint "decided_by IS NULL OR decided_by::text = 'average'::text OR decided_by::text = 'fronts'::text OR decided_by::text = 'capsules'::text OR decided_by::text = 'sales'::text OR decided_by::text = 'age'::text", name: "game_squad_wars_decided_by_check"
+    t.check_constraint "ends_at = (starts_at + 'P7D'::interval)", name: "game_squad_wars_window_check"
+    t.check_constraint "status::text = 'running'::text OR status::text = 'settled'::text", name: "game_squad_wars_status_check"
+  end
+
+  create_table "game_squads", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.bigserial "serial", null: false
+    t.string "name", limit: 24, null: false
+    t.string "name_key", limit: 100, null: false
+    t.string "visibility", limit: 10, default: "public", null: false
+    t.bigint "leader_id", null: false
+    t.string "crest_shape", limit: 20, null: false
+    t.string "crest_pattern", limit: 20, null: false
+    t.string "crest_color_1", limit: 20, null: false
+    t.string "crest_color_2", limit: 20, null: false
+    t.string "crest_icon", limit: 20, null: false
+    t.string "name_review", limit: 10, default: "pending", null: false
+    t.datetime "name_review_at"
+    t.date "renamed_on"
+    t.integer "renames_today", default: 0, null: false
+    t.datetime "dissolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "crest_icon_color", limit: 20, default: "white", null: false
+    t.index ["leader_id"], name: "index_game_squads_on_leader_id"
+    t.index ["name_key"], name: "index_game_squads_on_live_name_key", unique: true, where: "(dissolved_at IS NULL)"
+    t.index ["token"], name: "index_game_squads_on_token", unique: true
+    t.check_constraint "char_length(name::text) >= 3 AND char_length(name::text) <= 24", name: "game_squads_name_length_check"
+    t.check_constraint "name_review::text = 'pending'::text OR name_review::text = 'clear'::text OR name_review::text = 'flagged'::text OR name_review::text = 'unchecked'::text OR name_review::text = 'confirmed'::text", name: "game_squads_name_review_check"
+    t.check_constraint "visibility::text = 'public'::text OR visibility::text = 'private'::text", name: "game_squads_visibility_check"
+  end
+
   create_table "game_trade_items", force: :cascade do |t|
     t.bigint "trade_id", null: false
     t.string "side", null: false
@@ -1694,6 +1934,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
   add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"
   add_foreign_key "game_bell_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_capacity_slots", "accounts_players", column: "player_id"
+  add_foreign_key "game_conversation_reads", "accounts_players", column: "player_id"
+  add_foreign_key "game_conversation_reads", "game_conversations", column: "conversation_id"
+  add_foreign_key "game_conversations", "game_trades", column: "trade_id"
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"
   add_foreign_key "game_custom_set_games", "game_custom_sets", column: "custom_set_id", on_delete: :cascade
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"
@@ -1778,13 +2021,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
   add_foreign_key "game_market_pending_wanted_refreshes", "accounts_players", column: "player_id"
   add_foreign_key "game_market_settings", "accounts_players", column: "author_id"
   add_foreign_key "game_market_settings", "game_market_settings", column: "replaces_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "high_account_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "low_account_id"
+  add_foreign_key "game_market_tie_reviews", "accounts_players", column: "reviewer_id"
   add_foreign_key "game_market_tied_accounts", "accounts_players", column: "high_account_id"
   add_foreign_key "game_market_tied_accounts", "accounts_players", column: "low_account_id"
   add_foreign_key "game_market_wallets", "accounts_players", column: "player_id"
   add_foreign_key "game_market_wanted", "accounts_players", column: "player_id"
   add_foreign_key "game_market_wanted", "catalog_cards", column: "card_id"
+  add_foreign_key "game_messages", "accounts_players", column: "author_id"
+  add_foreign_key "game_messages", "game_conversations", column: "conversation_id"
   add_foreign_key "game_packs", "accounts_players", column: "player_id"
   add_foreign_key "game_packs", "catalog_seasons", column: "season_id"
+  add_foreign_key "game_personal_message_views", "accounts_players", column: "player_id"
   add_foreign_key "game_player_states", "accounts_players", column: "player_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "viewer_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "visited_id"
@@ -1803,6 +2052,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100007) do
   add_foreign_key "game_set_tiers", "game_packs", column: "pack_id", on_delete: :cascade
   add_foreign_key "game_showcase_entries", "accounts_players", column: "player_id"
   add_foreign_key "game_showcase_entries", "catalog_card_seasons", column: "card_season_id"
+  add_foreign_key "game_squad_exclusions", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_exclusions", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_invitations", "accounts_players", column: "invitee_id"
+  add_foreign_key "game_squad_invitations", "accounts_players", column: "inviter_id"
+  add_foreign_key "game_squad_invitations", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_members", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_members", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_notices", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_sit_outs", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_war_members", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_war_members", "game_packs", column: "capsule_pack_id"
+  add_foreign_key "game_squad_war_members", "game_squad_war_sides", column: ["side_id", "starts_at"], primary_key: ["id", "starts_at"]
+  add_foreign_key "game_squad_war_sides", "game_squad_wars", column: ["war_id", "starts_at"], primary_key: ["id", "starts_at"]
+  add_foreign_key "game_squad_war_sides", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_wars", "game_squad_war_rounds", column: "starts_at", primary_key: "starts_at"
+  add_foreign_key "game_squad_wars", "game_squad_war_sides", column: "winner_side_id"
+  add_foreign_key "game_squads", "accounts_players", column: "leader_id"
   add_foreign_key "game_trade_items", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_trade_items", "game_trades", column: "trade_id"
   add_foreign_key "game_trade_views", "accounts_players", column: "player_id"

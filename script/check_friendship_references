@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# Usage: script/check_friendship_references [root]
+# Refuses the Friendship model and the game_friendships table outside the few files that own the rows:
+# who counts as a friend is asked of Game::Connections.
+
+GAME = "app/domains/game/app"
+ALLOWED = %W[
+  #{GAME}/queries/game/connections.rb #{GAME}/models/game/friendship.rb #{GAME}/queries/game/friendship_between.rb
+  #{GAME}/operations/game/accept_invitation.rb #{GAME}/operations/game/remove_friend.rb
+  #{GAME}/operations/game/drop_friends_and_trades.rb #{GAME}/jobs/game/drop_friends_and_trades_job.rb
+  #{GAME}/queries/game/invite_candidates.rb #{GAME}/queries/game/achievement_progress.rb
+].freeze
+PATTERN = /\bFriendship\b|game_friendships/
+
+root = ARGV.fetch(0, ".")
+
+found = Dir.glob("{app,lib,config,db/seeds*}/**/*.{rb,erb,rake}", base: root).sort
+  .reject { it.match?(%r{\Aapp/domains/[a-z]+/test/}) || ALLOWED.include?(it) }
+  .flat_map do |file|
+    File.readlines(File.join(root, file)).each_with_index.filter_map do |line, index|
+      "#{file}:#{index + 1}: #{line.strip}" if line.match?(PATTERN)
+    end
+  end
+
+if found.any?
+  puts "Friendship rows read outside the files that own them; ask Game::Connections who counts as a friend:", found
+  exit 1
+end

@@ -1,0 +1,50 @@
+<%# locals: (breakdown:, index:, capsules:) %>
+<div class="luck-detail">
+  <div class="luck-detail__columns">
+    <section class="luck-detail__column">
+      <h3 class="luck-detail__total"><span class="luck-detail__figure"><%= number_with_delimiter(breakdown.actual) %></span> <span class="kicker"><%= t("fortunes.breakdown.actual") %></span></h3>
+      <ul class="luck-detail__lines">
+        <% breakdown.card_lines.each do |line| %>
+          <li class="luck-line luck-line--cards">
+            <span class="luck-line__name luck-square profile-figure--rarity-<%= line.tier %>"><%= t("catalog.rarity.#{Catalog::Rarity::TIERS.fetch(line.tier)}") %></span>
+            <span class="luck-line__calc"><%= number_with_delimiter(line.count) %> × <%= line.each %></span>
+            <span class="luck-line__total"><%= number_with_delimiter(line.total) %></span>
+            <%= luck_bar(line.total, scale: breakdown.scale, tone: "rarity-#{line.tier}") %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+    <section class="luck-detail__column">
+      <h3 class="luck-detail__total"><span class="luck-detail__figure luck-detail__figure--mean"><%= luck_points(breakdown.expected) %></span> <span class="kicker"><%= t("fortunes.breakdown.expected") %></span></h3>
+      <ul class="luck-detail__lines">
+        <% breakdown.pack_lines.each do |line| %>
+          <% note = luck_pack_note(line) %>
+          <li class="luck-line luck-line--packs">
+            <span class="luck-line__name">
+              <%= t("fortunes.breakdown.packs.#{line.kind}", count: line.count) %>
+              <button type="button" class="help-button" data-tip="<%= note %>" data-tip-align="start" aria-label="<%= note %>">i</button>
+            </span>
+            <span class="luck-line__calc"><% if line.each %>× <%= luck_points(line.each, precision: 2) %><% end %></span>
+            <span class="luck-line__total"><%= luck_points(line.total) %></span>
+            <%= luck_bar(line.total, scale: breakdown.scale, tone: "mean") %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+  <% if breakdown.spread.positive? %>
+    <%= render "public_profiles/luck_bell", breakdown:, capsules: %>
+    <% difference = luck_points(breakdown.difference) %>
+    <% spread_note = t("fortunes.breakdown.spread_note", count: capsules) %>
+    <dl class="luck-detail__formula">
+      <dt><%= t("fortunes.breakdown.difference") %></dt>
+      <dd><%= number_with_delimiter(breakdown.actual) %> − <%= luck_points(breakdown.expected) %> = <%= difference %></dd>
+      <dt><%= t("fortunes.breakdown.score") %></dt>
+      <dd>
+        <span><%= difference %> ÷ <%= luck_points(breakdown.spread) %></span>
+        <button type="button" class="help-button" data-tip="<%= spread_note %>" data-tip-align="start" aria-label="<%= spread_note %>">i</button>
+        <span>= <%= number_with_precision(breakdown.z_score, precision: 2) %> → <%= fortune_index_text(index) %></span>
+      </dd>
+    </dl>
+  <% end %>
+</div>

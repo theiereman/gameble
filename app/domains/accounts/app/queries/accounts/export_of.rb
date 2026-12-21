@@ -1,7 +1,7 @@
 module Accounts
   module ExportOf
     Profile = Data.define(:steam_id, :persona_name, :visibility, :reduced_motion, :steam_library_sync, :created_at, :last_seen_at, :last_exported_at)
-    ReportFiled = Data.define(:reason, :created_at)
+    ReportFiled = Data.define(:reason, :subject_kind, :subject_text, :created_at)
     ReportReceived = Data.define(:reason, :created_at, :handled_at)
     Decision = Data.define(:kind, :created_at, :reason)
     IdentityEntry = Data.define(:provider, :created_at)
@@ -13,7 +13,8 @@ module Accounts
         identities: Identity.where(player_id: player.id).order(:created_at, :id)
           .pluck(:provider, :created_at).map { |provider, created_at| IdentityEntry.new(provider:, created_at:) },
         reports_filed: Report.where(reporter_id: player.id).order(:created_at, :id)
-          .pluck(:reason, :created_at).map { |reason, created_at| ReportFiled.new(reason:, created_at:) },
+          .pluck(:reason, :subject_kind, :subject_text, :created_at)
+          .map { |reason, subject_kind, subject_text, created_at| ReportFiled.new(reason:, subject_kind:, subject_text:, created_at:) },
         reports_received: Report.where(reported_id: player.id).order(:created_at, :id)
           .pluck(:reason, :created_at, :handled_at)
           .map { |reason, created_at, handled_at| ReportReceived.new(reason:, created_at:, handled_at:) },

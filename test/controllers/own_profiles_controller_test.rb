@@ -62,7 +62,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty written
     assert_select "title", /\AMy profile/
-    assert_select "main .me[data-controller=me][data-me-back-value=standard][data-action='back-picker:equipped->me#wear menu-theme-picker:chosen->me#wearTheme'] section.profile"
+    assert_select "main .me[data-controller~=me][data-me-back-value=standard][data-action='back-picker:equipped->me#wear menu-theme-picker:chosen->me#wearTheme'] section.profile"
     assert_select "main h1#profile-heading", "Gabe the Brave"
     assert_select "header.profile-band + section.profile-stage + section.me-customize h2#me-customize-heading", "Customize"
     assert_select ".me-customize a.me-opener[href='#me-title-sheet'][aria-haspopup=dialog][aria-controls=me-title-sheet][data-bottom-sheet-opens=me-title-sheet]" do

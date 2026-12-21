@@ -1,3 +1,3 @@
 <%# locals: (key:, label:, align: nil) %>
-<%= render "back_office/help", id: "market-settings-help-#{key.to_s.dasherize}", text: t("back_office.markets.settings.help.#{key}"), label:, align:,
+<%= render "shell/help", id: "market-settings-help-#{key.to_s.dasherize}", text: t("back_office.markets.settings.help.#{key}"), label:, align:,
       data: { market_settings_help: key } %>

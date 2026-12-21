@@ -97,6 +97,18 @@ Rails.application.routes.draw do
     resource :bell, only: :show
     # Bell lines read on one device leave the bell on every other device.
     post "bell/read" => "bell_reads#create", as: :bell_read
+    # What awaits staff, the list in the back-office dashboard's panel, in a frame; a squad name is kept or refused from it.
+    resource :staff_queue, path: "staff-queue", only: :show
+    post "staff-queue/names/:token/keep" => "staff_queue_names#keep", as: :staff_queue_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "staff-queue/names/:token/refuse" => "staff_queue_names#decline", as: :staff_queue_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    %w[linked unlinked].each do |decision|
+      post "staff-queue/ties/:account_token/:other_token/#{decision}" => "staff_queue_ties##{decision}", as: :"staff_queue_tie_#{decision}",
+        constraints: { account_token: /[1-9A-HJ-NP-Za-km-z]{24}/, other_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    end
+    post "service-note/fold" => "service_note_folds#create", as: :service_note_fold
+    # The hub says a personal message of the Direction is on screen, which marks its mechanism seen by the player.
+    post "personal-message/:situation/:register/:mechanism/seen" => "personal_message_seens#create", as: :personal_message_seen,
+      constraints: { situation: /[a-z_]+/, register: /[a-z]+/, mechanism: /[a-z0-9_]+/ }
 
     # The collection, reached from the hub's menu: its entry, the player's
     # sets; the grid of every card of the season; every set behind a search.
@@ -105,8 +117,12 @@ Rails.application.routes.draw do
     get "library/cards" => "library#cards", as: :library_cards
     get "library/sets" => "library#sets", as: :library_sets
     # The Brotherhood's collection, open without an account; seasons=current narrows it to the published season.
-    get "inventory" => "grand_inventories#show", as: :grand_inventory
-    get "inventory/sets" => "grand_inventories#sets", as: :grand_inventory_sets
+    get "brotherhood" => "grand_inventories#show", as: :grand_inventory
+    get "brotherhood/sets" => "grand_inventories#sets", as: :grand_inventory_sets
+    # The Brotherhood once lived under "inventory"; its old addresses lead to the same page, query kept.
+    get "inventory(/*rest)" => redirect(status: 301) { |params, request|
+      [ "/#{params[:locale]}/brotherhood", params[:rest] ].compact.join("/") + (request.query_string.present? ? "?#{request.query_string}" : "")
+    }
     # The sets a player gathers themselves, by token; the editor's games
     # arrive page by page in a frame, searched and filtered.
     get "library/custom-sets/games" => "custom_sets#games", as: :custom_set_games
@@ -147,11 +163,11 @@ Rails.application.routes.draw do
     post "slots/:capacity/:slot" => "slot_purchases#create", as: :slot_purchase, constraints: { capacity: /goals|custom-sets|decks|sales/, slot: /\d+/ }
     # One set's album, by kind and key, never by id.
     get "library/:kind/:key" => "library#set", as: :library_set, constraints: { kind: Catalog::SetKind::PATTERN }
-    get "inventory/:kind/:key" => "brotherhood_sets#show", as: :brotherhood_set, constraints: { kind: Catalog::SetKind::PATTERN }
+    get "brotherhood/:kind/:key" => "brotherhood_sets#show", as: :brotherhood_set, constraints: { kind: Catalog::SetKind::PATTERN }
     # The collection's watermark: the page posts the latest gain it showed
     # as new.
     post "library/seen" => "collection_seen#create", as: :library_seen
-    get "inventory/pioneers" => "pioneer_rankings#show", as: :pioneer_ranking
+    get "brotherhood/pioneers" => "pioneer_rankings#show", as: :pioneer_ranking
 
     # A player's public profile, by their token (24 base58 characters, as
     # has_secure_token makes them, never an id): their sets, and one of
@@ -245,6 +261,31 @@ Rails.application.routes.draw do
     post "friends/:token/remove" => "friends#remove", as: :remove_friend,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 
+    # Squads: the player's own squad (or the directory without one), the directory, a squad's page at its three addresses, and what a player does there.
+    get "squad" => "own_squads#show", as: :own_squad
+    get "squads" => "squads#index", as: :squads
+    get "war" => "wars#show", as: :war
+    get "war/duels/:token" => "war_duels#show", as: :war_duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads" => "squads#create"
+    post "squad/leave" => "squad_leaves#create", as: :leave_squad
+    get "squads/:token" => "squads#show", as: :squad, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/record" => "squads#record", as: :squad_record, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/settings" => "squads#settings", as: :squad_settings, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/report" => "reports#squad", as: :squad_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "messages/:token/report" => "reports#message", as: :message_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/join" => "squad_joins#create", as: :squad_join, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/leadership" => "squad_leaderships#create", as: :squad_leadership, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/removal" => "squad_removals#create", as: :squad_removal, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/name" => "squad_names#update", as: :squad_rename, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/visibility" => "squad_visibilities#update", as: :squad_visibility, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/invitations" => "squad_invitations#create", as: :squad_invitations, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/invitation" => "squad_invitation_answers#create", as: :squad_invitation_answer, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # A member as the squad's own members see them, with what the leader does to them; the app opens it in a dialog.
+    get "squads/:token/members/:member_token" => "squad_members#show", as: :squad_member,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, member_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/crest" => "squad_crests#edit", as: :squad_crest, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/crest" => "squad_crests#update", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+
     # The activity feed: public, read only.
     get "feed" => "feeds#show", as: :feed
     # The feed's type choice on its own, which the app opens as a native sheet.
@@ -287,6 +328,10 @@ Rails.application.routes.draw do
       end
     end
     post "trades/:token/seen" => "trade_seens#create", as: :trade_seen,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "trades/:token/messages" => "trade_messages#create", as: :trade_messages,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "trades/:token/messages/read" => "trade_message_reads#create", as: :trade_message_reads,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "links/:link/opened" => "external_link_opens#create", as: :link_open
     # The phone's Me tab opens the player's own profile.

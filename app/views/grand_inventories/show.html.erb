@@ -20,6 +20,8 @@
     <div class="tabs__panel">
       <% if @tab == "chart" %>
         <%= render "grand_inventories/org_chart", chart: @org_chart, place: @place %>
+      <% elsif @tab == "squads" %>
+        <%= render "grand_inventories/squad_board", rows: @squad_board %>
       <% elsif @season.nil? %>
         <%= render EmptyStateComponent.new(line: t("library.show.no_season")) %>
       <% else %>

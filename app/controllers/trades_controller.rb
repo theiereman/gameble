@@ -80,6 +80,7 @@ class TradesController < ApplicationController
 
     load_list
     @cards = card_views(@trade)
+    @thread = Game::Conversations::TradeThread.for(current_player, @trade)
     load_holdings(@trade.friend)
     load_prices
   end
@@ -178,11 +179,12 @@ class TradesController < ApplicationController
 
     def load_list
       @trades = Game::TradesOf.call(current_player)
+      @threads = Game::Conversations::TradeThreadDigests.call(current_player, @trades.all.map(&:id))
       @suggestions = Game::TradeSuggestions.call(current_player)
     end
 
     def card_views(trade)
-      rows = [ @trades.yours, @trades.theirs, @trades.recent, [ trade ] ].flatten.compact
+      rows = [ *@trades.all, trade ].compact
       Catalog::CardViews.call(rows.flat_map(&:card_season_ids) + @suggestions.card_season_ids, locale: I18n.locale)
     end
 
@@ -208,6 +210,7 @@ class TradesController < ApplicationController
 
     def load_board(trade)
       @cards = card_views(trade)
+      @thread = Game::Conversations::TradeThread.for(current_player, trade) if trade
       @duel_sheet = duel_sheet(trade) if trade&.duel_proposable? || %i[duel_received duel_sent].include?(trade&.state)
       case trade&.state
       when :yours then load_holdings(trade.friend)

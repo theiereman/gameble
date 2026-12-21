@@ -1,0 +1,173 @@
+.trades__stage {
+  --trades-thread-width: 340px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-page);
+  min-width: 0;
+}
+
+@media (max-width: 1179px) {
+  .trades__stage {
+    --trades-thread-width: 280px;
+  }
+}
+
+.trade-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.trade-thread__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.trade-thread__header .kicker {
+  margin: 0;
+}
+
+.trade-thread__count {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.trade-thread__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.trade-thread__messages:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: var(--space-2);
+}
+
+.trade-thread__message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.trade-thread__message--own {
+  align-items: flex-end;
+}
+
+.trade-thread__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  font: var(--font-label);
+}
+
+.trade-thread__author {
+  color: var(--color-muted);
+}
+
+.trade-thread__time {
+  color: var(--color-muted);
+}
+
+.trade-thread__body {
+  max-width: 90%;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--space-unit) solid var(--color-line);
+  background: var(--color-panel-raised);
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.trade-thread__message--own .trade-thread__body {
+  border-color: var(--color-line-deep);
+  background: var(--color-line-soft);
+}
+
+.trade-thread__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.trade-thread__input {
+  min-height: var(--space-touch-min);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--space-unit) solid var(--color-line);
+  border-radius: 0;
+  background: var(--color-input);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+  resize: vertical;
+}
+
+.trade-thread__input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
+
+.trade-thread__input--refused {
+  border-color: var(--color-alert);
+}
+
+.trade-thread__error {
+  margin: 0;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+}
+
+.trade-thread__send {
+  align-self: flex-end;
+}
+
+.trade-thread__input--unsent {
+  color: var(--color-muted);
+  resize: none;
+}
+
+/* Beside the rail, the thread is a column to the right of the board, as tall as the board; on a phone it is a panel under the board. */
+@media (min-width: 720px) {
+  .trades__stage--threaded {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--trades-thread-width);
+    gap: var(--space-7);
+    align-items: stretch;
+  }
+
+  .trades__stage--threaded > .trade-thread {
+    min-height: 360px;
+    contain: size;
+  }
+
+  .trades__stage--threaded > .trade-thread .trade-thread__messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+.trade-thread__row {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.trade-thread__message--own .trade-thread__row {
+  justify-content: flex-end;
+}

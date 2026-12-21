@@ -59,4 +59,19 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     visit market_path(locale: :en)
     assert_selector ".listing-tile", count: 1
   end
+
+  test "hiding one's own sales sits in the filter row on a wide screen and at the top of More on a phone" do
+    sign_in_through_the_site
+    visit market_path(locale: :en)
+
+    find(".filter-row .market-filters__mine", text: /hide my sales/i).click
+    assert_checked_field "hide_mine", visible: :all
+
+    resize_to 360, 780
+    assert_no_selector ".filter-row .market-filters__mine"
+    find(".filter-row__pastille", text: /more/i).click
+    wait_for_dialog_to_finish_opening("dialog[open]")
+    within(".market-filters__sheet-toggles") { find(".market-filters__mine", text: /hide my sales/i).click }
+    assert_unchecked_field "hide_mine", visible: :all
+  end
 end

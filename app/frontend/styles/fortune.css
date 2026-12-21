@@ -78,7 +78,6 @@
 
 .fortune__text,
 .fortune__empty,
-.fortune__explainer,
 .fortune__rank {
   margin: 0;
   font: var(--font-label);
@@ -111,14 +110,4 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   cursor: var(--cursor-point);
-}
-
-.fortune__figures {
-  margin: var(--space-4) 0;
-}
-
-.fortune__explainer {
-  color: var(--color-muted);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
 }

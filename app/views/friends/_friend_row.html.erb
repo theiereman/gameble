@@ -1,10 +1,16 @@
-<%# locals: (friend:, supporters:) %>
+<%# locals: (friend:, supporters:, removable: true, crest: nil) %>
 <% player = friend.player %>
 <% name = friend_name(player) %>
 <li class="friends__row friends__friend">
   <span class="friends__who-row">
     <%= tag.button name, type: :button, class: "friends__name", **dialog_opener_attributes(friend_dialog_id(player.token), label: t(".see_profile_of", name:)) %>
     <% if supporters.include?(player.id) && Accounts::PersonaName.clean(player.persona_name) %><%= supporter_badge_tag(compact: true) %><% end %>
+    <% if crest %>
+      <span class="friends__squad-line">
+        <%= render CrestComponent.new(squad: crest, size: 16) %>
+        <%= link_to crest.name, squad_path(token: crest.token), class: "friends__squad-name" %>
+      </span>
+    <% end %>
   </span>
   <%= render "friends/presence", presence: friend %>
   <div class="friends__trade">
@@ -22,6 +28,6 @@
             aria_label: t(".collection_of", name:)) do %><%= t(".collection") %><% end %>
     <% end %>
   </div>
-  <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: remove_friend_dialog_id(player.token),
+  <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: (remove_friend_dialog_id(player.token) if removable),
         report_dialog_id: (friend_report_dialog_id(player.token) unless Game::ProfileAccess.open_to_friends?(player)) %>
 </li>

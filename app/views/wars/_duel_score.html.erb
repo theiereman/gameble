@@ -1,0 +1,7 @@
+<%# locals: (ours:, theirs:, score:, opponent_score:, outcome:, supporters:) %>
+<span class="war-duel-score" data-outcome="<%= outcome %>" aria-hidden="true">
+  <span class="war-duel-score__player"><%= duel_player_name(ours, supporters:) %></span>
+  <span class="war-duel-score__figures"><b class="war-duel-score__ours"><%= score %></b> – <b class="war-duel-score__theirs"><%= opponent_score %></b></span>
+  <span class="war-duel-score__player war-duel-score__player--theirs"><%= duel_player_name(theirs, supporters:) %></span>
+</span>
+<span class="visually-hidden"><%= t("wars.duels.spoken.#{outcome}", ours: duel_plain_name(ours), theirs: duel_plain_name(theirs), score:, opponent_score:) %></span>

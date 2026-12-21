@@ -1,0 +1,30 @@
+<%# locals: (panel:, squads_to_join: []) %>
+<%# With a squad the whole panel is one link: to the war, or to the squad in a week without one. %>
+<% board = panel.board %>
+<% href = (panel.state == :war ? war_path : squad_path(token: panel.squad.token)) if panel.state != :no_squad %>
+<%= render PanelComponent.new(tag: href ? :a : :section, href:, class: class_names("war-panel", "war-panel--link": href), aria: ({ labelledby: "war-panel-title" } unless href)) do %>
+  <div class="war-panel__head">
+    <h2 id="war-panel-title" class="hub-section-title"><%= t(".heading") %><%= chevron_icon(class: "hub-linked__arrow") if href %></h2>
+    <% if board %>
+      <% short, spoken = war_time_text(board) %>
+      <span class="war-panel__time" aria-hidden="true"><%= short %></span>
+      <span class="visually-hidden"><%= spoken %></span>
+    <% end %>
+  </div>
+  <% if panel.state == :no_squad %>
+    <%= render "wars/recruit", squads: squads_to_join %>
+  <% elsif panel.state == :war %>
+    <p class="war-panel__opponent">
+      <%= render CrestComponent.new(squad: board.theirs.squad, size: 16) %>
+      <span class="war-panel__against"><%= t(".against") %></span>
+      <span class="war-panel__name"><%= squad_name(board.theirs.squad) %></span>
+    </p>
+    <%= render "wars/overall", board: %>
+  <% else %>
+    <p class="war-panel__opponent">
+      <%= render CrestComponent.new(squad: panel.squad, size: 16) %>
+      <span class="war-panel__name"><%= squad_name(panel.squad) %></span>
+    </p>
+    <p class="war-panel__quiet"><%= war_unpaired_line(panel.reason) %></p>
+  <% end %>
+<% end %>

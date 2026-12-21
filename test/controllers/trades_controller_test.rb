@@ -69,26 +69,61 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert trade.reload.open?
   end
 
-  test "the list groups the trades, and the first board shows beside it" do
-    from_lea
+  test "the list holds the trades in progress, each with its last message and its state, and the first board shows beside the rail" do
+    trade = from_lea
     propose(@alice, @carol, offer: { @soldier => 1 }, request: { @depths => 1 })
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: trade.token, body: "Ok pour moi").value!
     sign_in @alice
 
     get trades_path(locale: :fr)
 
     assert_response :success
     assert_select "title", /Échanges/
-    assert_select ".trades--list"
-    assert_equal [ "En attente de vous", "En attente de leur réponse" ], css_select(".trades__group").map { it.text.strip }
+    assert_select "section.trades.trades--list.page--wide:not(.trades--lone-list)"
+    assert_select ".trades-list[aria-labelledby=trades-ongoing-heading]" do
+      assert_select "h2#trades-ongoing-heading.kicker", "En cours · 2"
+      assert_select "a.button--primary[href=?][aria-label=?]", new_trade_path(locale: :fr), "Nouvel échange", text: "Nouvel échange"
+    end
+    assert_select ".trades-list--ended", 0
     rows = css_select(".trade-row")
     assert_equal 2, rows.size
-    assert_match(/Lea/, rows[0].text)
-    assert_match(/Profondeurs bleues contre Portal ×2/, rows[0].text)
-    assert_match(/expire dans 7 j/, rows[0].text)
-    assert_equal "À vous", rows[0].at_css(".trade-chip--alert").text
-    assert_match(/Profondeurs bleues contre Soldat de plomb/, rows[1].text)
-    assert_equal "En attente", rows[1].at_css(".trade-chip--accent").text
-    assert_select ".trade-board .trade-board__title", "Échange avec Lea"
+    assert_equal [ "Lea", "Lea\u202F: Ok pour moi", "À vous de répondre · expire dans 7 j", "1 message non lu" ],
+      [ ".trade-row__name", ".trade-row__last", ".trade-row__status", ".visually-hidden" ].map { rows[0].at_css(it).text.strip }
+    assert_equal [ "1", 1 ], [ rows[0].at_css(".trades-unread[aria-hidden=true]").text, rows[0].css(".trades-turn").size ]
+    assert_equal [ "Max", "Aucun message", "En attente de Max · expire dans 7 j" ],
+      [ ".trade-row__name", ".trade-row__last", ".trade-row__status" ].map { rows[1].at_css(it).text.strip }
+    assert_equal [ 0, 0 ], [ rows[1].css(".trades-unread").size, rows[1].css(".trades-turn").size ]
+    assert_select ".trade-board .trade-board__title.kicker", "Échange avec Lea"
+    assert_select ".trades-rail__trade[aria-current=true][href=?]", trade_path(token: trade.token, locale: :fr)
+  end
+
+  test "the rail starts with the new trade, then the trades in progress and the trades finished, each one link naming its state" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    trade = from_lea
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: trade.token, body: "Hello").value!
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: trade.token, body: "Still there?").value!
+    waiting = propose(@alice, @carol, offer: { @soldier => 1 }, request: { @depths => 1 })
+    ended = open_from_lea
+    Game::CancelTrade.new.call(player: @bob, trade_id: ended.id).value!
+    sign_in @alice
+
+    get trade_path(token: waiting.token, locale: :en)
+
+    assert_select "nav.trades-rail[aria-label='Your trades'] ul.trades-rail__items" do
+      assert_select "li.trades-rail__item:first-child a.button--primary.trades-rail__new[href=?][aria-label='New trade'][data-tip='New trade']:not([aria-current])",
+        new_trade_path(locale: :en)
+      assert_select ".trades-rail__new .trades-pill", 0
+      assert_select "li.trades-rail__rule[aria-hidden=true]", 2
+    end
+    links = css_select(".trades-rail__trade")
+    assert_equal [ trade_path(token: trade.token, locale: :en), trade_path(token: waiting.token, locale: :en), trade_path(token: ended.token, locale: :en) ],
+      links.map { it["href"] }
+    assert_equal [ "Lea, Your turn to answer · expires in 7 d, 2 unread messages", "Max, Waiting for Max · expires in 7 d", "Lea, Cancelled just now" ],
+      links.map { it["aria-label"] }
+    assert_equal [ "Lea · Your turn to answer · expires in 7 d", "start" ], [ links[0]["data-tip"], links[0]["data-tip-align"] ]
+    assert_equal [ "2", 1 ], [ links[0].at_css(".trades-unread").text, links[0].css(".trades-turn").size ]
+    assert_equal [ nil, "page", nil ], links.map { it["aria-current"] }
+    assert_equal [ false, false, true ], links.map { it["class"].include?("trades-rail__trade--ended") }
   end
 
   test "the board of a trade the friend answered carries a seen beacon until the player has opened it; the GET writes nothing" do
@@ -121,7 +156,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=beacon]", 0
   end
 
-  test "a row loads its board into the board's frame beside the list, advancing the address; the board's own actions leave the frame" do
+  test "a row of the list and an item of the rail open their trade on a page of its own; the board's own actions leave the frame" do
     travel_to Time.utc(2026, 6, 1, 12)
     trade = from_lea
     propose(@carol, @alice, offer: { @depths => 1 }, request: { @portal => 1 })
@@ -129,21 +164,57 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get trades_path(locale: :en)
 
-    assert_select "section.trades--list[data-controller~=trade-rows][data-action~='turbo:frame-load->trade-rows#boardShown']"
-    assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=trade-board-frame][data-turbo-action=advance][data-action='trade-rows#follow']",
-      trade_path(token: trade.token, locale: :en)
-    assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > #trade-board"
-    assert_html_fixture "trades_screen", "section.trades"
+    assert_select ".trades__list a.trade-row[href=?]", trade_path(token: trade.token, locale: :en)
+    assert_select ".trades__layout > nav.trades-rail + .trades__list + turbo-frame#trade-board-frame.trades__content[target=_top] > .trades__stage > #trade-board"
 
     get trade_path(token: trade.token, locale: :en)
 
-    assert_select "turbo-frame#trade-board-frame[target=_top]" do
-      assert_select "span[hidden][data-trade-rows-target=title][data-title=?]", "Trade with Lea"
-      assert_select "#trade-board"
-    end
+    assert_select ".trades__layout > nav.trades-rail + turbo-frame#trade-board-frame[target=_top] #trade-board"
+    assert_select ".trades__list", 0
   end
 
-  test "the board of a trade waiting for the player: its line, expiry, reserved copies and three actions" do
+  test "an open trade carries its thread beside the board, its field addressed to the friend, and the phone's back to the list" do
+    trade = from_lea
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: trade.token, body: "Still there?").value!
+    sign_in @alice
+
+    get trade_path(token: trade.token, locale: :en)
+
+    assert_select ".trades__stage.trades__stage--threaded > #trade-board + #trade-thread[data-controller=trade-thread]" do
+      assert_select "header h2#trade-thread-heading.kicker", "Messages"
+      assert_select "#thread-count-#{trade.token}", "1"
+      assert_select "label.visually-hidden[for=?]", "thread-field-#{trade.token}", "Your message"
+      assert_select "textarea#thread-field-#{trade.token}[placeholder=?]", "Write to Lea…"
+      assert_select "button[type=submit]", "Send"
+    end
+    assert_select "#thread-announcements-#{trade.token}[role=status][aria-live=polite]"
+    assert_select "button.trade-fold, dialog#trade-thread-sheet", 0
+    assert_select "a.top-bar__phone-back[href=?]", trades_path(locale: :en), text: "List"
+    assert_select "a.top-bar__phone-back[data-thread-list-back]", 0
+  end
+
+  test "the counter form of a trade keeps its thread beside the board" do
+    trade = from_lea
+    sign_in @alice
+
+    get counter_trade_path(token: trade.token, locale: :en)
+
+    assert_select ".trades__stage--threaded > #trade-board + #trade-thread"
+    assert_select ".trades-rail__trade[aria-current=page][href=?]", trade_path(token: trade.token, locale: :en)
+  end
+
+  test "a closed trade's thread holds a read-only place for the unsent text" do
+    trade = from_lea
+    Game::CancelTrade.new.call(player: @bob, trade_id: trade.id).value!
+    sign_in @alice
+
+    get trade_path(token: trade.token, locale: :en)
+
+    assert_select "#trade-thread form", 0
+    assert_select "#trade-thread textarea[readonly][hidden][data-trade-thread-target=unsent]"
+  end
+
+  test "the board of a trade waiting for the player: its line, expiry, reserved copies and its answers grouped with its other actions" do
     trade = from_lea
     sign_in @alice
 
@@ -151,9 +222,14 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".trades--board"
-    assert_select ".trade-row[aria-current=page][href=?]", trade_path(token: trade.token, locale: :fr)
+    assert_select ".trades-rail__trade[aria-current=page][href=?]", trade_path(token: trade.token, locale: :fr)
     assert_select ".top-bar__phone-back[href='/fr/trades']", /Liste/
     assert_select ".trade-board" do
+      assert_select ".trade-board__actions > .trade-board__decision:first-child .trade-board__pair" do
+        assert_select "form:first-child[action=?] button", accept_trade_path(token: trade.token, locale: :fr), "Accepter"
+        assert_select "form:last-child[action=?] button.button--danger", decline_trade_path(token: trade.token, locale: :fr), "Refuser"
+      end
+      assert_select ".trade-board__decision + .trade-board__action-set a[href=?]", counter_trade_path(token: trade.token, locale: :fr), "Contre-proposer"
       assert_select ".trade-chip--alert", "À vous"
       assert_select ".trade-board__expiry", /Expire dans\s+7 j/
       assert_select ".trade-board__message", "Lea vous propose cet échange."
@@ -256,7 +332,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-side--own .trade-side__label", "Vous avez reçu"
     assert_select ".trade-side--own .card", /Profondeurs bleues/
     assert_select ".trade-side--own .trade-card__new", "Nouveau"
-    assert_select ".trades__group", "Terminés récemment"
+    assert_select ".trades-rail__trade.trades-rail__trade--ended[aria-current=page][href=?]", trade_path(token: trade.token, locale: :fr)
     assert_equal 1, holding(@alice, @portal).quantity
     assert_equal 1, holding(@alice, @depths).quantity
 
@@ -731,7 +807,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", /Échange avec Lea/
-    assert_select ".trade-row", 1
+    assert_select ".trades-rail__trade", 1
+    assert_select ".trades-rail__new[aria-current=page]"
     assert_select "#trade-board.trade-board--editing[data-editing][data-controller='trade-board'][data-trade-board-draft-key-value=?]", "#{@alice.token}:#{@bob.token}" do
       assert_select ".trade-board__title", "Échange avec Lea"
       assert_select ".trade-chip--accent", "Brouillon"
@@ -852,31 +929,31 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a new trade without a friend opens the chooser beside the list, one row per friend leading to the draft" do
+  test "a new trade without a friend opens the friends beside the rail, one link per friend leading to the draft" do
     sign_in @alice
 
     get new_trade_path(locale: :fr)
 
     assert_response :success
     assert_select "title", /Nouvel échange/
-    assert_select ".trades--board .trades__list"
+    assert_select ".trades--board .trades__list", 0
+    assert_select ".trades-rail__new[aria-current=page]"
     assert_select ".top-bar__phone-back[href=?]", trades_path(locale: :fr)
     assert_select ".trade-board", 0
-    assert_select "section.trade-chooser.panel--brackets[aria-labelledby=trade-chooser-heading]" do
-      assert_select "h2#trade-chooser-heading", "Nouvel échange"
-      assert_select ".trade-chooser__line", "Choisissez l'ami avec qui échanger."
-      assert_select "ul.trade-chooser__friends[aria-label=?] li.trade-chooser__friend", "Vos amis", 2
+    assert_select ".trades__content > .trades__chooser > section.trade-chooser.panel[aria-labelledby=trade-chooser-heading]" do
+      assert_select "h2#trade-chooser-heading.kicker", "Vos amis"
+      assert_select ".trades-panel-head__count", "2"
+      assert_select "ul.trade-chooser__friends li.trade-chooser__friend", 2
     end
     { @bob => "Lea", @carol => "Max" }.each do |friend, name|
       row = css_select(".trade-chooser__friend").find { it.at_css(".trade-chooser__name").text == name }
-      assert row.at_css(".friends__presence"), "#{name}'s row shows their presence"
-      link = row.at_css("a.button")
+      link = row.at_css("a.trade-chooser__row")
       assert_equal new_trade_path(friend: friend.token, locale: :fr), link["href"]
-      assert_equal "Échange avec #{name}", link["aria-label"]
-      assert_equal "Échanger", link.text.strip
+      assert link.at_css(".friends__presence"), "#{name}'s row shows their presence"
+      assert link.at_css(".chevron-icon"), "#{name}'s row ends with the chevron"
     end
 
-    get css_select(".trade-chooser__friend a.button").first["href"]
+    get css_select(".trade-chooser__friend a.trade-chooser__row").first["href"]
     assert_response :success
     assert_select ".trade-board--editing .trade-board__title", /Échange avec (Lea|Max)/
   end
@@ -888,10 +965,10 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr)
 
     lea, max = %w[Lea Max].map { |name| css_select(".trade-chooser__friend").find { it.at_css(".trade-chooser__name").text == name } }
-    assert_equal "Profil privé", lea.at_css(".friends__presence--private").text.strip
-    assert_equal "Le profil de Lea est privé\u202F: échanges fermés.", lea.at_css(".trades-closed").text.strip
-    assert_nil lea.at_css("a.button")
-    assert_equal new_trade_path(friend: @carol.token, locale: :fr), max.at_css("a.button")["href"]
+    assert_equal "Le profil de Lea est privé\u202F: échanges fermés.", lea.at_css(".trade-chooser__row--closed .trades-closed").text.strip
+    assert_nil lea.at_css("a")
+    assert_nil lea.at_css(".friends__presence")
+    assert_equal new_trade_path(friend: @carol.token, locale: :fr), max.at_css("a.trade-chooser__row")["href"]
   end
 
   test "the chooser of a private player shows the own-private closed line with its settings link on every row" do
@@ -901,7 +978,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr)
 
     assert_select ".trade-chooser__friend", 2
-    assert_select ".trade-chooser__friend a.button", 0
+    assert_select ".trade-chooser__friend a.trade-chooser__row", 0
     assert_select ".trade-chooser__friend .trades-closed", text: /Votre profil est privé\u202F: les échanges sont fermés\./, count: 2
     assert_select ".trade-chooser__friend .trades-closed a[href=?]", settings_path(locale: :fr), text: "RÉGLAGES", count: 2
   end
@@ -914,7 +991,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".trade-chooser__friend", 0
-    assert_select ".trade-chooser__empty", /Aucun ami pour l'instant\./ do
+    assert_select ".trade-chooser .empty-state", /Aucun ami pour l'instant\./ do
       assert_select "a[href=?]", friends_path(locale: :fr, anchor: "friends-invite"), "Invitez-en un avec votre lien ou votre code."
     end
   end
@@ -965,7 +1042,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#trade-board.trade-board--editing[data-trade-board-draft-key-value=?]", "#{@alice.token}:#{@bob.token}"
-    assert_select ".trade-row", 2
+    assert_select ".trades-rail__trade", 2
     assert_select ".toast--alert", 0
   end
 
@@ -1004,7 +1081,6 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".trade-side__count", 0
       assert_select ".trade-card", 0
     end
-    assert_select ".trade-row__what", "Profondeurs bleues contre À choisir"
   end
 
   test "an open request waiting for the player offers no acceptance but invites to choose, then counter or decline" do
@@ -1013,17 +1089,16 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get trade_path(token: trade.token, locale: :fr)
 
-    assert_select ".trade-row__what", "À choisir contre Portal"
     assert_select ".trade-board" do
       assert_select ".trade-side--friend.trade-board__read-only .trade-side__open", "À vous de choisir"
       assert_select ".trade-side--friend.trade-board__read-only .trade-side__count", 0
       assert_select ".trade-side--own .trade-side__count", "1 carte"
       assert_select "form[action=?]", accept_trade_path(token: trade.token, locale: :fr), 0
-      assert_select ".trade-board__action-set.trade-board__read-only" do
+      assert_select ".trade-board__decision.trade-board__read-only" do
         assert_select ".trade-board__open", "Lea vous laisse choisir. Prenez ce que vous voulez dans sa collection, puis renvoyez."
-        assert_select "a[href=?]", counter_trade_path(token: trade.token, locale: :fr), "Contre-proposer"
         assert_select "form[action=?] button", decline_trade_path(token: trade.token, locale: :fr), "Refuser"
       end
+      assert_select ".trade-board__action-set.trade-board__read-only a[href=?]", counter_trade_path(token: trade.token, locale: :fr), "Contre-proposer"
     end
   end
 
@@ -1038,8 +1113,6 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-side__open", 0
     assert_select ".trade-side--friend .trade-side__count", "0 carte"
     assert_no_match(/À vous de choisir|À choisir par/, response.body)
-    assert_select ".trade-row__what", text: /À choisir/, count: 0
-    assert_select ".trade-row__what", /—/
   end
 
   test "cancelling an open request says the friend has nothing left to choose" do
@@ -1093,11 +1166,13 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get trades_path(locale: :fr)
     assert_response :success
-    assert_select ".trades__group", "Terminés récemment"
-    assert_select ".trade-row", 2
-    assert_select ".trade-row__name", /Joueur sans nom/
-    assert_select ".trade-row .trade-chip--muted", text: "Clos", count: 2
-    assert_select ".trade-row__when", /annulé/
+    assert_select ".trades-list:not(.trades-list--ended) .trade-row", 0
+    assert_select ".trades-list--ended" do
+      assert_select "h2.kicker", "Terminés"
+      assert_select ".trade-row", 2
+      assert_select ".trade-row__name", /Joueur sans nom/
+      assert_select ".trade-row__status", text: /\AAnnulé/, count: 2
+    end
     assert_select ".tab-bar__badge--alert", 0
     assert_equal 0, holding(@alice, @soldier).reserved
 
@@ -1117,9 +1192,11 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get trades_path(locale: :fr)
 
-    assert_select ".trades__empty", /Aucun échange pour l'instant\./ do
+    assert_select "section.trades.trades--lone-list .trades__list .trades-list .empty-state", /Aucun échange pour l'instant\./ do
       assert_select "a[href=?]", friends_path(locale: :fr, anchor: "friends-invite"), "Invitez un ami pour échanger des cartes."
     end
+    assert_select "h2#trades-ongoing-heading", "En cours · 0"
+    assert_select ".trades__content, .trades-list--ended", 0
     assert_select ".trade-board", 0
   end
 
@@ -1220,7 +1297,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     queries
   end
 
-  test "SUGGESTIONS names the one friend sparing the goal's missing games, under NOUVEL ÉCHANGE and above the groups" do
+  test "SUGGESTIONS names the one friend sparing the goal's missing games above the friends, one link per suggestion to the prefilled board" do
     suggest_from_lea
     dave = new_friend("76561197960299001")
     erin = new_friend("76561197960299002")
@@ -1230,72 +1307,66 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     propose(@alice, @carol, offer: { @soldier => 1 }, request: { @depths => 1 })
     sign_in @alice
 
-    get trades_path(locale: :fr)
+    get new_trade_path(locale: :fr)
 
     assert_response :success
-    list = css_select(".trades__list").sole
-    assert_equal %w[trades__new trade-suggestions trades__group], list.element_children.first(3).map { it["class"].split.first }
-    assert_select ".trade-suggestions[aria-labelledby='trade-suggestions-heading'][data-controller='trade-suggestions']" do
-      assert_select "h2#trade-suggestions-heading.trades__group", "Suggestions"
-      assert_select ".trade-suggestions__line", "La Confrérie a identifié des opportunités de collaboration entre ses membres."
-      assert_select ".trade-suggestions__key" do
-        assert_select "span", /\APour vos objectifs\u202F:\z/
-        assert_select ".trade-suggestions__goal .goal-bookmark[aria-hidden=true]", "1"
-        assert_select ".trade-suggestions__goal .visually-hidden", "objectif 1\u202F: Objectif 1"
-        assert_select ".trade-suggestions__goal .trade-suggestions__set[aria-hidden=true]", "Objectif 1"
-      end
+    chooser = css_select(".trades__chooser").sole
+    assert_equal %w[trade-suggestions trade-chooser], chooser.element_children.map { it["class"].split[1] }
+    assert_select "section.panel.trade-suggestions[aria-labelledby='trade-suggestions-heading'][data-controller='trade-suggestions']" do
+      assert_select "h2#trade-suggestions-heading.kicker", "Suggestions"
+      assert_select ".trades-panel-head__count", "1"
     end
-    rows = css_select(".trade-suggestion")
-    assert_equal 1, rows.size
-    row = rows.sole
+    row = css_select(".trade-suggestion").sole
     opener = row.at_css("a.trade-suggestion__opener")
     presence = row.at_css(".friends__presence").text.strip
     assert_equal "Suggestion de Lea\u202F: Profondeurs bleues (objectif 1\u202F: Objectif 1), Collines vertes (objectif 1\u202F: Objectif 1), " \
       "Lea choisit en retour. #{presence}.", opener["aria-label"]
     assert_equal new_trade_path(locale: :fr, friend: @bob.token, take: %w[blue-depths--s1 green-hills--s1]), opener["href"]
-    assert_empty opener.text
-    assert_nil opener["aria-current"]
-    assert_equal opener, row.element_children.first
-    assert_equal "LEA", row.at_css(".trade-suggestion__name").text.strip.upcase
-    assert_equal "true", row.at_css(".trade-suggestion__who")["aria-hidden"]
-    assert_equal "true", row.at_css(".trade-suggestion__avatar")["aria-hidden"]
-    assert_equal "true", row.at_css(".trade-suggestion__marks")["aria-hidden"]
+    assert_equal opener, row.element_children.sole
+    assert_equal "Lea", row.at_css(".trade-suggestion__name").text.strip
+    %w[who deal marks].each { assert_equal "true", row.at_css(".trade-suggestion__#{it}")["aria-hidden"] }
+    deal = row.at_css(".trade-suggestion__deal")
+    assert_equal [ 2, 1 ], [ deal.css(".trade-suggestion__thumb .card.card--s").size, deal.css(".trade-suggestion__open").size ]
     assert_equal [ [ "1", "×2" ] ], row.css(".trade-suggestion__mark").map { [ it.at_css(".goal-bookmark").text.strip, it.at_css(".trade-suggestion__count")&.text ] }
-    summary = row.at_css(".trade-suggestion__summary")
-    assert_equal [ "Profondeurs bleues, Collines vertes · à Lea de choisir en retour", "true" ], [ summary.text, summary["aria-hidden"] ]
-    assert_no_match(/card_season_id|style=|#{@bob.id}\b/, list.to_html.gsub(/value="[^"]*"/, ""))
+    assert row.at_css(".chevron-icon"), "the row ends with the chevron"
+    assert_select ".trades-rail__new[aria-label=?] .trades-pill[aria-hidden=true]", "Nouvel échange, 1 suggestion", text: "1"
+    assert_no_match(/card_season_id|style=|#{@bob.id}\b/, chooser.to_html.gsub(/value="[^"]*"/, ""))
   end
 
-  test "every screen of the trade list shows the suggestions; none for a private player or without a spare" do
+  test "only the new trade lists the suggestions, every screen counts them on its new trade; none for a private player or without a spare" do
     suggest_from_lea
     trade = from_lea
     reserve_one_copy!([ @carol ])
     sign_in @alice
 
-    [ trades_path(locale: :fr), trade_path(locale: :fr, token: trade.token), new_trade_path(locale: :fr),
-      new_trade_path(locale: :fr, friend: @carol.token), counter_trade_path(locale: :fr, token: trade.token) ].each do |path|
+    get new_trade_path(locale: :fr)
+    assert_select ".trade-suggestions .trade-suggestion", 1
+    [ trades_path(locale: :fr), trade_path(locale: :fr, token: trade.token), new_trade_path(locale: :fr, friend: @carol.token),
+      counter_trade_path(locale: :fr, token: trade.token) ].each do |path|
       get path
-      assert_select ".trade-suggestions .trade-suggestion", { count: 1 }, path
+      assert_select ".trade-suggestions", { count: 0 }, path
+      assert_select ".trades-rail__new .trades-pill", { text: "1" }, path
     end
 
     hold_back_every_copy!([ @bob, @carol ])
-    get trades_path(locale: :fr)
-    assert_select ".trade-suggestions, .trade-suggestions__heading", 0
+    get new_trade_path(locale: :fr)
+    assert_select ".trade-suggestions", 0
+    assert_select ".trades-rail__new[aria-label='Nouvel échange'] .trades-pill", 0
 
     unreserve_copies!(@bob, @hills)
     reserve_one_copy!([ @bob ], @depths)
     @alice.update_columns(visibility: "private")
-    get trades_path(locale: :fr)
+    get new_trade_path(locale: :fr)
     assert_select ".trade-suggestions", 0
   end
 
-  test "the list costs the same queries with one friend's suggestion or three" do
+  test "the new trade costs the same queries with one friend's suggestion or three" do
     suggest_from_lea
     portal = catalog_card_seasons(:portal_one).id
     crown = catalog_card_seasons(:legendary_card_one).id
     goal_on(@soldier, crown)
     sign_in @alice
-    one = count_queries { get trades_path(locale: :fr) }
+    one = count_queries { get new_trade_path(locale: :fr) }
     assert_select ".trade-suggestion", 1
 
     delete_holdings!(@alice, portal)
@@ -1303,11 +1374,24 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     hold(@carol, crown, 2)
     hold(new_friend("76561197960299003"), portal, 2)
 
-    assert_equal one, count_queries { get trades_path(locale: :fr) }
+    assert_equal one, count_queries { get new_trade_path(locale: :fr) }
     assert_select ".trade-suggestion", 3
   end
 
-  test "a suggestion opened on the board: the friend's cards placed, the player's side empty, the row current, no draft touched" do
+  test "the list costs the same queries with one trade's thread or two" do
+    threads = [ from_lea, propose(@alice, @carol, offer: { @soldier => 1 }, request: { @depths => 1 }) ]
+    sign_in @alice
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: threads.first.token, body: "Hello").value!
+    one = count_queries { get trades_path(locale: :fr) }
+
+    Game::Conversations::PostMessage.new.call(player: @carol, trade_token: threads.last.token, body: "Hi").value!
+    Game::Conversations::PostMessage.new.call(player: @alice, trade_token: threads.last.token, body: "Hey").value!
+
+    assert_equal one, count_queries { get trades_path(locale: :fr) }
+    assert_select ".trade-row__last", "Vous\u202F: Hey"
+  end
+
+  test "a suggestion opened on the board: the friend's cards placed, the player's side empty, no draft touched" do
     suggest_from_lea
     sign_in @alice
 
@@ -1325,19 +1409,17 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-side--own.trade-side--editing li[data-key]", 0
     assert_select ".trade-side--own .trade-side__help:not([hidden])"
     assert_equal %w[blue-depths--s1 green-hills--s1], css_select("template[data-trade-board-target='face']").map { it["data-key"] }.sort
-    assert_select ".trade-suggestion.trade-suggestion--current .trade-suggestion__opener[aria-current='true']"
+    assert_select ".trade-suggestion", 0
     assert_select "[style]", 0
   end
 
-  test "a crafted prefill ignores the cards its holder lacks and unknown keys; the row is current only for its own cards" do
+  test "a crafted prefill ignores the cards its holder lacks and unknown keys" do
     suggest_from_lea
     sign_in @alice
 
     get new_trade_path(locale: :fr, friend: @bob.token, take: %w[blue-depths--s1 portal--s1 nope--s1 green-hills], give: %w[portal--s1 golden-crown--s1])
 
     assert_equal [ [ "friend", "blue-depths--s1", 1 ], [ "own", "portal--s1", 1 ] ], board_lines
-    assert_select ".trade-suggestion--current", 0
-    assert_select ".trade-suggestion__opener[aria-current]", 0
 
     get new_trade_path(locale: :fr, friend: @bob.token, take: { "blue-depths--s1" => "1" })
     assert_response :success
@@ -1365,7 +1447,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.utc(2026, 6, 1, 12)
     suggest_from_lea
     sign_in @alice
-    get trades_path(locale: :en)
+    get new_trade_path(locale: :en)
     assert_html_fixture "trade_suggestions", ".trade-suggestions"
 
     trade = from_lea

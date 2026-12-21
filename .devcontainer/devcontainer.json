@@ -1,0 +1,13 @@
+{
+  "name": "gameble",
+  "dockerComposeFile": ["../compose.yaml", "../compose.dev.yaml", "compose.yaml"],
+  "service": "app",
+  "workspaceFolder": "/rails",
+  "overrideCommand": true,
+  "postCreateCommand": "git config --global --add safe.directory /rails && script/dev_data/import && bin/setup --skip-server",
+  "postAttachCommand": { "server": "bin/dev", "follow": "script/codespace/follow_pr --auto" },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "gameble", "onAutoForward": "openBrowser" }
+  }
+}

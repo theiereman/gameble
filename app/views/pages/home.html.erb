@@ -3,21 +3,26 @@
 <% content_for :ticker do %>
   <%= render "shell/ticker", items: @ticker %>
 <% end %>
-<div class="hub" data-controller="hub-menu" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>">
+<div class="hub" data-controller="hub-menu live-refresh" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>">
   <header class="hub__kicker">
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading"><%= t(".kicker.title") %></h1>
   </header>
 
   <%= render "pages/welcome" if @welcome %>
+
   <%= render "pages/release_note", note: @release_note if @release_note %>
 
-  <%= render "pages/menu", bank: @bank, collection: @collection, achievements: @achievements %>
+  <%= render "pages/menu", bank: @bank, collection: @collection, achievements: @achievements, squad: @war_panel.squad %>
 
   <span hidden data-controller="bonus-arc" data-action="turbo:before-stream-render@document->bonus-arc#render"></span>
 
-  <%= render "pages/showcase", card: @showcase, bank: @bank %>
+  <div class="hub__center">
+    <%= render "pages/showcase", card: @showcase, bank: @bank %>
+    <%= render "pages/service_note", message: @direction_communication, folded: @note_folded, personal: @personal_message if @direction_communication %>
+  </div>
   <div class="hub__aside">
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
+    <%= render "wars/panel", panel: @war_panel, squads_to_join: @squads_to_join || [] %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>
     <% if @market_pulse %><%= render "pages/market_panel", pulse: @market_pulse, outbid: shell_outbid_count %><% end %>

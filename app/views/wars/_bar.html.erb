@@ -1,0 +1,11 @@
+<%# locals: (ours:, theirs:, overall: false) %>
+<% count, lit = war_bar_segments(ours, theirs) %>
+<svg class="<%= class_names("war-bar", "war-bar--overall": overall) %>" width="100%" height="8" aria-hidden="true" focusable="false">
+  <% if count.zero? %>
+    <rect class="war-bar__empty" x="0" y="0" width="100%" height="100%"/>
+  <% end %>
+  <% count.times do |index| %>
+    <rect class="<%= index < lit ? "war-bar__ours" : "war-bar__theirs" %>" x="<%= (index * 100.0 / count).round(3) %>%" y="0" width="<%= (100.0 / count).round(3) %>%" height="100%"/>
+    <% if index.positive? %><rect class="war-bar__gap" x="<%= (index * 100.0 / count).round(3) %>%" y="0" width="2" height="100%"/><% end %>
+  <% end %>
+</svg>

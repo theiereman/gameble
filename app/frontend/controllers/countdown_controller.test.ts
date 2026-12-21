@@ -30,4 +30,21 @@ describe("the top bar chip's countdown away from the hub, on the server markup",
     expect(turbo.renderStreamMessage).toHaveBeenCalledExactlyOnceWith(STREAM)
     expect(turbo.visit).not.toHaveBeenCalled()
   })
+
+  it("shows the true time when its screen comes back, without fetching twice", async () => {
+    useFakeTimers()
+    const { calls } = fakeFetch({
+      "GET /en/packs-chip": { headers: { "Content-Type": "text/vnd.turbo-stream.html" }, body: STREAM },
+    })
+    fakeTurbo()
+    await mount(chipHtml, { countdown: CountdownController })
+
+    await vi.advanceTimersByTimeAsync(4000)
+    window.dispatchEvent(new CustomEvent("gameble:screen-shown"))
+    expect(clock()).toBe("00:01")
+
+    await vi.advanceTimersByTimeAsync(3000)
+    window.dispatchEvent(new CustomEvent("gameble:screen-shown"))
+    expect(calls).toHaveLength(1)
+  })
 })

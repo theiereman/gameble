@@ -43,7 +43,7 @@ class DuelPushNoticeTest < ActiveSupport::TestCase
     assert_empty pushed
 
     place(@hugo, duel)
-    assert_equal both("duel_your_turn"), pushed
+    assert_equal both("duel_your_turn").sort_by { it[:player_id] }, pushed.sort_by { it[:player_id] }
   end
 
   test "a refusal tells the challenger nothing" do

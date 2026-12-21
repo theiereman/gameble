@@ -796,7 +796,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       get trades_path(locale: :en)
       assert_response :success
       friend = player == @lea ? @hugo : @lea
-      assert_includes css_select("body").text, I18n.t("trades.row.duel_your_turn", locale: :en)
+      assert_match(/#{Regexp.escape(I18n.t("trades.row.duel_your_turn", locale: :en))}/i, css_select("body").text)
       assert_not_includes css_select("body").text, I18n.t("trades.row.duel_their_turn", name: friend.persona_name, locale: :en)
     end
 

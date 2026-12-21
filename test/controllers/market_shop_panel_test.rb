@@ -38,7 +38,6 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".market-screen > .shop-panel"
     assert_select "section.shop-panel__frame h2", /BOUTIQUE DE LA CONFRÉRIE\s+2 cartes aux Archives/
-    assert_select ".shop-panel__line", "Chaque lundi, une nouvelle liste de cartes confiées."
     assert_equal [ new_market_archive_purchase_path(locale: :fr, slug: "blue-depths", number: 1),
       new_market_archive_purchase_path(locale: :fr, slug: "tin-soldier", number: 1) ], panel_tiles.map { it["href"] }
     assert_select ".shop-panel__list a[data-turbo-frame=archive-purchase][data-action='purchase-dialog#open']", 2

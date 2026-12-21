@@ -1,0 +1,28 @@
+<%# locals: (communication:) %>
+<% state = communication.published? ? "published" : "draft" %>
+<li class="<%= class_names("announcement-editor", "announcement-editor--shown": communication.published?) %>"
+    data-communication-token="<%= communication.token %>" data-communication-state="<%= state %>">
+  <p class="announcement-editor__status">
+    <span class="announcement-editor__state"><%= t("back_office.exceptional_communications.index.states.#{state}") %></span>
+    <% if communication.generated? %>
+      <span class="announcement-editor__state" data-communication-generated><%= t("back_office.exceptional_communications.index.generated") %></span>
+    <% end %>
+    <%= render "back_office/import_runs/time", time: communication.created_at %>
+  </p>
+  <%= form_with url: back_office_exceptional_communication_path(token: communication.token), method: :patch, class: "stack" do %>
+    <%= render "back_office/exceptional_communications/fields", dom: "communication-#{communication.token}", communication: %>
+    <p class="announcement-editor__actions">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit) do %><%= t("back_office.exceptional_communications.index.save") %><% end %>
+    </p>
+  <% end %>
+  <p class="announcement-editor__actions">
+    <% if communication.published? %>
+      <%= render ButtonComponent.new(variant: :danger, size: :small, method: :post, href: withdraw_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.withdraw") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, method: :post, href: publish_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.publish") %><% end %>
+      <% if communication.generated? && communication.dismissed_at.nil? %>
+        <%= render ButtonComponent.new(variant: :danger, size: :small, method: :post, href: dismiss_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.dismiss") %><% end %>
+      <% end %>
+    <% end %>
+  </p>
+</li>

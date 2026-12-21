@@ -38,15 +38,11 @@
           <%= tag.span hidden: true, data: { listing_form_target: "edition", **sale_edition_data(@chosen_copy, @settings, orders: @order_prices.fetch(@chosen_ref, [])) } %>
         <% end %>
         <p class="market-sale__step" data-listing-form-target="step"><%= t("market.sales.new.step", step: @chosen_ref ? 2 : 1) %></p>
-        <p class="market-sale__sold"><%= t("market.sales.new.sold_rarities") %></p>
         <% if @card_slug %>
           <p class="market-sale__card-only">
             <%= t("market.sales.new.card_only", title: @card_title) %>
             <%= render ButtonComponent.new(variant: :link, href: new_market_sale_path) do %><%= t("market.sales.new.all_cards") %><% end %>
           </p>
-        <% end %>
-        <% if @relisting && @chosen_ref %>
-          <p class="market-sale__relisting"><%= t("market.sales.new.relisting") %></p>
         <% end %>
         <div class="market-sale__layout">
           <div class="market-sale__main">

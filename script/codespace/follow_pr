@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Runs a pull request's latest commit in this development setup, and follows its new pushes.
+#   script/codespace/follow_pr 423
+#   script/codespace/follow_pr --auto   follows the pull request the Codespace was opened on, if any
+set -euo pipefail
+
+# Wrapped in a function: checking out the pull request rewrites this very file.
+main() {
+  local number=${1:?usage: script/codespace/follow_pr PULL_REQUEST_NUMBER|--auto}
+  [[ -n ${CODESPACE_NAME:-} ]] || { echo "only in a Codespace: it discards local changes" >&2; exit 1; }
+  cd "$(dirname "$0")/../.."
+  local repository=${FOLLOW_REPOSITORY:-https://github.com/theiereman/gameble.git}
+
+  if [[ $number == --auto ]]; then
+    number=$(opened_pull_request "$repository")
+    [[ -n $number ]] || { echo "Not opened on a pull request, nothing to follow."; return 0; }
+  fi
+  [[ $number =~ ^[0-9]+$ ]] || { echo "not a pull request number: $number" >&2; exit 1; }
+
+  mkdir -p tmp
+  exec 9> tmp/follow_pr.lock
+  flock -n 9 || { echo "Another terminal already follows a pull request: stop it with Ctrl+C first."; return 0; }
+  git config codespace.pullRequest "$number"
+  echo "Following pull request #$number, Ctrl+C to stop."
+
+  # The Codespaces files are laid over the pull request, which may not have them.
+  local overlay=(.devcontainer script/codespace script/dev_data config/initializers/codespaces.rb)
+  if git cat-file -e HEAD:script/codespace/follow_pr 2> /dev/null; then
+    git update-ref refs/codespace/overlay HEAD
+  fi
+
+  local applied="" refused="" head
+  while true; do
+    if git fetch --quiet "$repository" "pull/$number/head"; then
+      head=$(git rev-parse FETCH_HEAD)
+      if [[ $head == "$(git rev-parse HEAD)" ]]; then
+        applied=$head
+      elif [[ $head != "$applied" && $head != "$refused" ]]; then
+        if dependencies_accepted "${applied:-refs/codespace/overlay}" "$head" "$number"; then
+          apply "$head" "${overlay[@]}" || echo "!! This commit does not start, waiting for the next push."
+          applied=$head
+        else
+          refused=$head
+        fi
+      fi
+    fi
+    sleep "${FOLLOW_INTERVAL:-60}"
+  done
+}
+
+# The pull request whose head is checked out, remembered once the Codespace has moved past it.
+opened_pull_request() {
+  git config codespace.pullRequest && return 0
+  git merge-base --is-ancestor HEAD origin/develop 2> /dev/null && return 0
+  git ls-remote "$1" 'refs/pull/*/head' |
+    awk -v head="$(git rev-parse HEAD)" '$1 == head { split($2, ref, "/"); print ref[3]; exit }'
+}
+
+# Installing a dependency runs its code, so a change to them is confirmed by hand.
+dependencies_accepted() {
+  local files=(Gemfile Gemfile.lock package.json package-lock.json)
+  git diff --quiet "$1" "$2" -- "${files[@]}" && return 0
+  git --no-pager diff "$1" "$2" -- Gemfile package.json
+  if [[ ! -t 0 ]]; then
+    echo "!! The dependencies changed: run script/codespace/follow_pr $3 in a terminal to accept them."
+    exit 0
+  fi
+  local answer
+  read -r -p "The pull request changes the dependencies. Install them? [y/N] " answer
+  [[ $answer == y ]]
+}
+
+apply() {
+  local head=$1
+  shift
+  git checkout --quiet --force --detach "$head" &&
+    git checkout --quiet refs/codespace/overlay -- "$@" &&
+    { bundle check > /dev/null || bundle install; } &&
+    npm install --silent &&
+    bin/rails db:prepare &&
+    mkdir -p tmp && touch tmp/restart.txt &&
+    echo "== $(date +%H:%M) running $(git log -1 --format='%h %s' "$head")"
+}
+
+main "$@"

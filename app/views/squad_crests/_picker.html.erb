@@ -1,0 +1,14 @@
+<%# locals: (field:, keys:, choice:, heading:) %>
+<% heading_id = "crest-editor-#{field}" %>
+<%= render PanelComponent.new(class: "crest-editor__picker") do %>
+  <%= render "squad_crests/heading", id: heading_id, heading:, field:, choice:, level: :h2 %>
+  <div class="crest-editor__options" role="radiogroup" aria-labelledby="<%= heading_id %>">
+    <% keys.each do |key| %>
+      <label class="crest-editor__option">
+        <%= radio_button_tag "crest[#{field}]", key, choice.public_send(field) == key, id: "#{heading_id}-#{key}", class: "crest-editor__input" %>
+        <%= yield key %>
+        <span class="visually-hidden"><%= crest_choice_name(field, key) %></span>
+      </label>
+    <% end %>
+  </div>
+<% end %>

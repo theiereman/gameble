@@ -16,6 +16,11 @@ module Game
         step @lose_by_removal.call(player:)
         DuelStake.where(id: stake_ids).delete_all
         step ReleaseDuelSeats.new.call(player:)
+        SquadInvitation.where(inviter_id: player.id).or(SquadInvitation.where(invitee_id: player.id)).delete_all
+        SquadExclusion.where(player_id: player.id).delete_all
+        SquadNotice.where(player_id: player.id).delete_all
+        ConversationRead.where(player_id: player.id).delete_all
+        Message.where(author_id: player.id).delete_all
         DuelNotice.where(player_id: player.id).delete_all
         DuelSeum.where(player_id: player.id).or(DuelSeum.where(opponent_id: player.id)).delete_all
         FeedReaction.where(player_id: player.id).delete_all
@@ -23,6 +28,7 @@ module Game
         TradeView.where(player_id: player.id).delete_all
         ProfileVisit.where(viewer_id: player.id).or(ProfileVisit.where(visited_id: player.id)).delete_all
         BellRead.where(player_id: player.id).delete_all
+        PersonalMessageView.where(player_id: player.id).delete_all
         FeedEntry.where(player_id: player.id).or(FeedEntry.where(partner_id: player.id)).delete_all
         DailyBonusClaim.where(player_id: player.id).delete_all
         ServiceGrade.where(player_id: player.id).delete_all
@@ -37,6 +43,7 @@ module Game
         FirstDiscovery.where(player_id: player.id).update_all(pack_id: nil, updated_at: Time.current)
         SetTier.where(player_id: player.id).delete_all
         PixelPlay.where(player_id: player.id).delete_all
+        SquadWarMember.where(player_id: player.id).update_all(capsule_pack_id: nil)
         Pack.where(player_id: player.id).delete_all
         Fortune.where(player_id: player.id).delete_all
         ShowcaseEntry.where(player_id: player.id).delete_all

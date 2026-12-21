@@ -1,0 +1,90 @@
+/*
+ * What awaits a staff decision, the panel that opens the back-office
+ * dashboard: one row per item, oldest first, under the panel's heading.
+ */
+
+.staff-queue__title {
+  margin: 0 0 var(--space-4);
+}
+
+.staff-queue__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-queue__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-panel);
+  box-shadow: var(--control-border);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.staff-queue__row p {
+  margin: 0;
+}
+
+.staff-queue__kind,
+.staff-queue__age {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.staff-queue__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.staff-queue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.staff-queue__open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-touch-min);
+  color: var(--color-accent);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.staff-queue__open:focus-visible {
+  outline: var(--focus-ring-gap);
+}
+
+.staff-queue__arrow {
+  flex: none;
+}
+
+.staff-queue__row--stale {
+  background: var(--color-panel-sunken);
+  color: var(--color-muted);
+}
+
+.staff-queue__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+@media (max-width: 719px) {
+  .staff-queue__actions .button {
+    min-height: var(--space-touch-min);
+  }
+}

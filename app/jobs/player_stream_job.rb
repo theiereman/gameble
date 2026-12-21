@@ -21,23 +21,23 @@ class PlayerStreamJob < ApplicationJob
         outbid: (Game::Market::OutbidCount.call(player) if exchanges_changed),
         duels_active: (Game::DuelInProgress.badge(player) if topics.include?("duels")),
         bank: (Game::BankSummary.reserve(player) if own.any? { it[:capsules] }),
-        pending: (pending_for(player) if invitations_changed || rewards_changed),
+        pending: (PlayerMenuPending.call(player) if invitations_changed || rewards_changed),
         achievements: own.filter_map { it[:achievement] }.uniq,
         card_backs: own.filter_map { it[:card_back] }.uniq,
         signals: topics.map { "#{it}-updated" },
         received_changed: own.any? { it[:kind] && it[:role] == "opponent" },
-        visit: accepted_duel_token(own)
+        visit: accepted_duel_token(own),
+        messages: own.filter_map { Game::Conversations::TradeThread.message(it[:message], player) if it[:message] }
       }
       outbid_listings = own.filter_map { it[:outbid_listing_id] }.uniq
-      I18n.available_locales.each { broadcast(player, it, locals.merge(outbid_lines: outbid_lines(player, it, outbid_listings), player:, received: received(player, locals, it))) }
+      I18n.available_locales.each do |locale|
+        PlayerStream.broadcast(player, locale, partial: "player_streams/update",
+          locals: locals.merge(outbid_lines: outbid_lines(player, locale, outbid_listings), player:, received: received(player, locals, locale)))
+      end
     end
   end
 
   private
-
-  def pending_for(player)
-    Game::InvitationsWaiting.call(player) + Game::UnclaimedAchievements.count(player)
-  end
 
   def outbid_lines(player, locale, listing_ids)
     return [] if listing_ids.empty?
@@ -60,12 +60,5 @@ class PlayerStreamJob < ApplicationJob
     return [] if ids.empty?
 
     Accounts::PlayersInGoodStanding.call(ids)
-  end
-
-  def broadcast(player, locale, locals)
-    content = I18n.with_locale(locale) do
-      ApplicationController.render(partial: "player_streams/update", formats: [ :turbo_stream ], locals:)
-    end
-    Turbo::StreamsChannel.broadcast_stream_to(*PlayerStream.streamables(player, locale), content:)
   end
 end

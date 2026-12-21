@@ -2,6 +2,8 @@ require "test_helper"
 
 class BellHelperTest < ActionView::TestCase
   include DuelsHelper
+  include FriendsHelper
+  include SquadsHelper
 
   setup { controller.request.path_parameters[:locale] = "en" }
 
@@ -150,10 +152,68 @@ class BellHelperTest < ActionView::TestCase
 
   test "the market slot shows the listing lines, then the order lines, then the grouped wanted line, before the daily capsule" do
     items = Game::BellItems::Result.new(trades: [], updates: [], invitations: [], reactions: [], market: [ market_notice ],
-      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [],
+      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [], squads: [], messages: [],
       goal: Game::BellItems::GoalLine.new(week_start: Date.new(2026, 11, 9), reward_ready: false, target: 10, reached: false))
 
     assert_equal [ "market", "order", "wanted", "mission" ], bell_lines(items).map { it.key.split(":").first }
+  end
+
+  test "a message line leads to the trade, speaks both languages and keys on the newest unread message" do
+    lea = accounts_players(:moderator)
+    lea.update!(persona_name: "Léa")
+    message = Game::BellItems::MessageLine.new(trade_token: "t" * 24, player: lea, newest_token: "m" * 24, count: 2)
+
+    line = bell_message_line(message)
+
+    assert_equal "Léa wrote to you on a trade.", line.sentence
+    assert_equal trade_path(token: "t" * 24), line.href
+    assert_equal "message:#{"t" * 24}:#{"m" * 24}", line.key
+    assert_match Game::MarkBellRead::KEY_FORMAT, line.key
+    I18n.with_locale(:fr) { assert_equal "Léa vous a écrit sur un échange.", bell_message_line(message).sentence }
+  end
+
+  test "a squad line leads to the squad, a name line to its settings, speaks both languages and carries a key the bell can mark read" do
+    inviter = accounts_players(:moderator)
+    inviter.update!(persona_name: "Thomas")
+    invitation = Game::BellItems::SquadLine.new(kind: :invitation, token: "i" * 24, squad_token: "s" * 24, squad_name: "Les Pixels Errants", inviter:,
+      noticed_at: Time.utc(2026, 12, 16, 9))
+    removal = invitation.with(kind: :removed, inviter: nil)
+    hidden = invitation.with(kind: :name_hidden, inviter: nil)
+    pairing = invitation.with(kind: :war_started, inviter: nil)
+
+    line = bell_squad_line(invitation)
+    assert_equal "Thomas invites you to join Les Pixels Errants.", line.sentence
+    assert_equal squad_path(token: "s" * 24), line.href
+    assert_match Game::MarkBellRead::KEY_FORMAT, line.key
+    assert_equal "You are no longer in Les Pixels Errants.", bell_squad_line(removal).sentence
+    assert_equal "After careful analysis, Management sets your squad against Les Pixels Errants this week. May the best contributor win.", bell_squad_line(pairing).sentence
+    I18n.with_locale(:fr) do
+      assert_equal "Après une analyse rigoureuse, la Direction oppose votre escouade à Les Pixels Errants cette semaine. Que le meilleur contributeur l'emporte.", bell_squad_line(pairing).sentence
+      assert_equal "Thomas vous invite dans l'escouade Les Pixels Errants.", bell_squad_line(invitation).sentence
+      assert_equal "Le nom de votre escouade est masqué en attendant une vérification.", bell_squad_line(hidden).sentence
+    end
+    assert_equal squad_settings_path(token: "s" * 24), bell_squad_line(hidden).href
+    assert_equal squad_settings_path(token: "s" * 24), bell_squad_line(hidden.with(kind: :name_refused)).href
+  end
+
+  test "a war result line leads to the record and says who won, by what score and what decided it, with the capsule for a winner" do
+    result = Game::BellItems::WarResult.new(won: true, ours: 2, theirs: 1, by_share: false, decided_by: "fronts", capsule: true)
+    won = Game::BellItems::SquadLine.new(kind: :war_result, token: "w" * 24, squad_token: "s" * 24, squad_name: "Cellule Bêta-Test", inviter: nil, noticed_at: Time.utc(2026, 12, 21), result:)
+    tied = won.with(result: result.with(won: false, ours: 1, theirs: 1, decided_by: "capsules", capsule: false))
+
+    assert_equal squad_record_path(token: "s" * 24), bell_squad_line(won).href
+    assert_equal "Victory against Cellule Bêta-Test, 2 fronts to 1. Management reminds you that merit always pays off in the end. A war capsule joins your reserve.", bell_squad_line(won).sentence
+    assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided by capsules.", bell_squad_line(tied).sentence
+    assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided on sales revenue.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
+    averaged = won.with(result: result.with(ours: 57, theirs: 43, by_share: true, decided_by: "average", capsule: false))
+    assert_match "Victory against Cellule Bêta-Test, 57% to 43%.", bell_squad_line(averaged).sentence
+    I18n.with_locale(:fr) do
+      assert_equal "Victoire contre Cellule Bêta-Test, 2 fronts à 1. La Direction rappelle que le mérite finit toujours par payer. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
+      assert_equal "Victoire contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules. La Direction rappelle que le mérite finit toujours par payer.", bell_squad_line(tied.with(result: tied.result.with(won: true))).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules.", bell_squad_line(tied).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée au chiffre d'affaires.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 0 front à 3.", bell_squad_line(tied.with(result: tied.result.with(ours: 0, theirs: 3, decided_by: "fronts"))).sentence
+    end
   end
 
   TOKEN = "a" * 24

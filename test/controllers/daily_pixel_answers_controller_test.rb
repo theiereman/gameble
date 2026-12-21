@@ -106,7 +106,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     at_now { follow_redirect! }
 
     assert_select "li.daily-pixel__attempt", 0
-    assert_select "img.daily-pixel__cover[src=?]", @card.image_url
+    assert_select ".daily-pixel__cover[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
     assert_select ".daily-pixel__title", @card.title
     assert_select ".daily-pixel__result", "Found! · 1/5 · 10:00"
     assert_select ".daily-pixel__count", "Found · 1/5"
@@ -245,7 +245,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.daily-pixel__attempt", 0
     assert_select ".daily-pixel__result", "Raté · ✕/5"
     assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /la Confrérie ne laisse aucun membre repartir les mains vides/
-    assert_select "img.daily-pixel__cover[src=?]", @card.image_url
+    assert_select ".daily-pixel__cover[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end
 

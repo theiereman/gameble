@@ -89,7 +89,7 @@ class Catalog::CollectionGridTest < ActiveSupport::TestCase
     assert_equal 4, by_publisher.card_seasons.count
 
     assert_equal 0, Catalog::CollectionGrid.call(season: @season, query: "%").card_seasons.count
-    assert_equal 0, Catalog::CollectionGrid.call(season: @season, query: "_eed").card_seasons.count
+    assert_equal 0, Catalog::CollectionGrid.call(season: @season, query: "s_ed").card_seasons.count
     assert_equal 150, Catalog::CollectionGrid.call(season: @season, query: "  ").card_seasons.count
 
     both = Catalog::CollectionGrid.call(season: @season, query: "seed 12", genres: %w[rpg])

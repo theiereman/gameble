@@ -1042,8 +1042,10 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "a.all-cards-tile[href='/en/library/sets']" do
       assert_select ".all-cards-tile__title", "All sets"
-      assert_select ".all-cards-tile__count", "5"
-      assert_select ".all-cards-tile__unit", "sets"
+      assert_select ".all-cards-tile__figures[aria-hidden=true] .all-cards-tile__count", "0/5"
+      assert_select ".all-cards-tile__unit", "completed sets"
+      assert_select ".visually-hidden", "0 completed sets out of 5"
+      assert_select "progress.all-cards-tile__bar[value='0'][max='5']"
     end
     assert_select ".set-entry__shortcuts > a.all-cards-tile[href='/en/library/sets']:last-child"
     assert_select ".set-entry a[href=?]", grand_inventory_path(locale: :en), false
@@ -1337,6 +1339,27 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     get library_path(locale: :en, goals: "all")
 
     assert_select "#goals details.goals__more[open]"
+  end
+
+  test "the way to all the sets counts the completed ones among the season's sets and the player's own" do
+    entry_season
+    player = accounts_players(:player)
+    halo = named("franchise", "Halo", 3)
+    halo.each { |card| travel(1.minute) { hold_all(player, [ card ]) } }
+    create_custom_set(player, name: "Mes favoris", card_ids: Catalog::CardSeasonFacts.call.where(id: halo).pluck(:card_id))
+    sign_in(player)
+
+    get library_path(locale: :fr)
+
+    assert_select "a.all-cards-tile[href='/fr/library/sets']" do
+      assert_select ".all-cards-tile__count", "2/2"
+      assert_select ".all-cards-tile__unit", "sets terminés"
+      assert_select ".visually-hidden", "Dernier set terminé : Halo"
+      assert_select ".all-cards-tile__side--set[aria-hidden=true]" do
+        assert_select ".card__title", title(halo.last)
+        assert_select ".all-cards-tile__set", "Halo"
+      end
+    end
   end
 
   test "a player who holds no card sees the ways to all the cards and all the sets and a line pointing to them; a visitor is sent to the landing" do

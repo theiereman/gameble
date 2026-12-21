@@ -1,0 +1,4 @@
+<%# locals: (token:, message:) %>
+<%= tag.li id: "staff-queue-row-#{token}", class: "staff-queue__row staff-queue__row--stale", data: { staff_queue_target: "row" } do %>
+  <p class="staff-queue__text"><%= message %></p>
+<% end %>

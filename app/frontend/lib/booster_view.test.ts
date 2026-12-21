@@ -218,6 +218,12 @@ describe("controls", () => {
     expect(originKind({ ...startWith(), ...pixel })).toBe("pixel")
   })
 
+  it("names a war capsule ahead in the special reserve by its own kind", () => {
+    const war = { reserve: "special" as const, bank: bank(1, { special: 1, nextSpecialKind: "war" }) }
+
+    expect(originKind({ ...startWith(), ...war })).toBe("war")
+  })
+
   it("enables the zoom's steps toward filled neighbours", () => {
     const layout: Layout = "phone"
     const state = { ...revealedAll(dealt(FIVE, { layout })), stored: [true, false, true, false, false], zoom: 2 }

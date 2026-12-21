@@ -1,0 +1,61 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The hub area shows the communication of the current UTC window"
+description = "Tracer through every layer: a library of messages under stable keys in both locales (a few seed messages), a deterministic shuffled rotation seeded per cycle with one step per window (four windows a UTC day) that never repeats before the cycle ends or opens with the previous cycle's last message, a query that reads it from the UTC time, and a discreet 'Communiqué de la Direction' area on the hub."
+verify = "Tests over a simulated 100 days with a library of 7 show no repeat inside a cycle and no repeat across a cycle boundary; the same window gives one message in both languages and two windows of one day give different ones; a system test reads the area on the hub."
+covers = ["R1", "R2", "R3", "R5"]
+after = []
+hitl = false
+risk = "medium"
+unknown = "Which domain owns the selection query; the accounts domain already holds staff announcements and is the likely home."
+
+[[entry]]
+id = 2
+type = "story"
+title = "The 80 communications fill the library"
+description = "Copies the 40 French and English pairs of the issue and the 40 more reviewed additions into the locale files under stable keys and keeps the selection logic untouched; adding a message is adding a key pair."
+verify = "A test counts 80 keys with both languages, and a simulated cycle of 80 windows shows each message once."
+covers = ["R3", "R4"]
+after = [1]
+hitl = false
+risk = "low"
+notes = ["The first 40 pairs are the issue's own text and the next 40 are written by Fable in the same vein for the author to review; the loader must respect the file size limits, so split the keys across files if needed."]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Staff add exceptional communications that take the hub area for a time and can return"
+description = "A new record with French and English text, optional activation and expiry dates and an optional repeat, written from a plain back-office form; the active one takes some of the day's windows and alternates with the daily messages, which fill every window when none is active. Separate from the red technical banner."
+verify = "Tests at the activation and expiry instants and at a repeat show the exceptional message inside its windows and the daily one outside; two overlapping ones show only one; a back-office system test adds one and sees it on the hub."
+covers = ["R6"]
+after = [1]
+hitl = false
+risk = "medium"
+notes = ["Defaults chosen by Claude on 2026-12-16 so the build can run unattended; the author may override: an active communication takes the second and fourth window of each UTC day (06:00 and 18:00) and the daily messages keep the others; a repeat is an interval in days from the activation date, each occurrence lasting a stated number of days, optionally until a last date."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "The area fits the hub on a desktop and a phone"
+description = "Places the area near the hub heading in the retro-terminal style without pushing the menu down, readable on both sizes, with no animation or interaction, and leaves the LIVE ticker as it is."
+verify = "System tests measure the area and the menu's position on a desktop and a phone width, and the ticker's markup is unchanged."
+covers = ["R5"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The Direction's message is an old CRT screen above the hub menu that types itself on arrival"
+description = "Moves the message from the hub's right column to the first block of the left column, above the menu, as a non-interactive hologram styled as an old CRT screen (scan lines, faint RGB mask, vignette, phosphor glow, a broad interference bar rolling every 7 seconds), headed by a pixel envelope, the word Direction and the time the message's window began in the player's local time, with no title and no kind label. The message types itself only when it is new to the player in its window; when already read it shows at once. When the UTC window changes while the hub is open, a timer with a random delay of up to 30 seconds refreshes the area so the text breaks up and the next message types in. Returning to the tab after a long absence briefly thickens the interference, with no retyping. Everything stops under reduced motion, and the panel keeps its size so the menu never jumps. The exceptional communication keeps the same screen in a gold frame."
+verify = "System tests measure the area above the menu on a desktop and a phone width and that the menu does not move when the text types or the window changes; a controller test shows a new message is rendered for typing and an already read one is rendered whole; the fixture is regenerated; reduced motion shows the final state."
+covers = []
+after = [4]
+hitl = false
+risk = "medium"
+plan_checkpoint = true
+notes = ["The mockup is _bmad-output/initiative-gameble/ux-gameble/mockups/direction-silhouette.html (final design: section 1, the moments in section 0). Decided by the author on 2026-12-16: B (typewriter) kept, the permanent scramble and the rare glitch dropped, effect 2 (rolling bar) pushed to an old CRT look, one signal quality for all messages, the time shown in the player's local time. Script must follow AGENTS.md: the server renders the HTML, the controller only sets classes and clones nothing built in script; the typing may reveal server-rendered text by clipping or by class, not by building markup."]

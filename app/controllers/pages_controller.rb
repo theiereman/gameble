@@ -3,6 +3,8 @@ class PagesController < ApplicationController
   include MarkdownNegotiation
   include ListPages
 
+  SQUADS_TO_JOIN = 3
+
   negotiates_markdown only: %i[home legal how_it_works credits]
   before_action :lead_to_season_allocation, only: :home
 
@@ -15,6 +17,10 @@ class PagesController < ApplicationController
     @season = Catalog::PublishedSeason.call
     @goal = Game::CurrentGoal.call
     @ticker = LiveStream.ticker_items
+    now = Time.current
+    @direction_communication = Accounts::DirectionCommunication.at(now)
+    @personal_message = Game::HubPersonalMessage.call(current_player, locale: I18n.locale, now:) if Accounts::DirectionCommunication.personal_window?(now)
+    @note_folded = current_player.folded_notes.include?(@direction_communication.note_id) if @direction_communication
     @bank = Game::BankSummary.call(current_player)
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)
@@ -27,6 +33,8 @@ class PagesController < ApplicationController
     @grand_inventory = Game::GrandInventory.new(seasons: :all)
     @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
     @post = Game::OrgChart.post(current_player)
+    @war_panel = Game::Squads::WarBoard.panel_for(current_player)
+    @squads_to_join = Game::Squads::SquadsToJoin.open_to(current_player, limit: SQUADS_TO_JOIN) if @war_panel.squad.nil?
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance
     load_daily_pixel
   end

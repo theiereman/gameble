@@ -260,6 +260,35 @@ describe("the market filters", () => {
     })
   })
 
+  it("ticks the row chip from its copy at the top of More, and counts it only on the narrow More", () => {
+    const sent = submissions()
+    const copy = document.querySelector<HTMLInputElement>(
+      '.market-filters__sheet-toggles input[data-mirrors="hide_mine"]',
+    )!
+
+    toggle(copy)
+
+    expect(chip("hide_mine", "1").checked).toBe(true)
+    expect(document.querySelector(".market-filters__count-narrow")?.hasAttribute("hidden")).toBe(false)
+    expect(document.querySelector(".market-filters__count-wide")?.hasAttribute("hidden")).toBe(true)
+    expect(sent.count).toBe(1)
+  })
+
+  it("ticks the copy in More when the row chip is ticked, and unticks both on clear", () => {
+    fakeTurbo()
+    submissions()
+    const copy = document.querySelector<HTMLInputElement>(
+      '.market-filters__sheet-toggles input[data-mirrors="wanted"]',
+    )!
+
+    toggle(chip("wanted", "1"))
+    expect(copy.checked).toBe(true)
+
+    clear().click()
+    expect(copy.checked).toBe(false)
+    expect(chip("wanted", "1").checked).toBe(false)
+  })
+
   it("counts the wanted chip on More", () => {
     const sent = submissions()
 

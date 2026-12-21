@@ -234,6 +234,14 @@ class ButtonComponentTest < ViewComponent::TestCase
     assert_selector "button[aria-pressed=true]"
   end
 
+  test "a link marks the current page, and only a link does" do
+    render_inline(ButtonComponent.new(href: "/trades/new", aria_current: "page")) { "+" }
+    assert_selector "a.button[href='/trades/new'][aria-current=page]"
+
+    assert_raises(ArgumentError) { ButtonComponent.new(aria_current: "page") }
+    assert_raises(ArgumentError) { ButtonComponent.new(href: "/trades", method: :post, aria_current: "page") }
+  end
+
   test "a disabled submit button keeps its type" do
     render_inline(ButtonComponent.new(type: :submit, disabled: true, data: { target: "send" })) { "Send" }
 

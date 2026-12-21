@@ -1,0 +1,454 @@
+/* The war screen, the Pont's war panel and the member counters. */
+.war-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.war-panel--link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .war-panel--link:hover {
+    background: var(--color-panel-raised);
+  }
+
+  .war-panel--link:hover .war-bar__gap {
+    fill: var(--color-panel-raised);
+  }
+
+  .war-panel--link:hover .war-bar__empty {
+    fill: var(--color-panel-sunken);
+  }
+}
+
+.war-panel--link .hub-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.war-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.war-panel__time {
+  color: var(--color-text-bright);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.war-panel__opponent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font: var(--font-body-small);
+  overflow-wrap: anywhere;
+}
+
+.war-panel__against {
+  color: var(--color-muted);
+}
+
+.war-panel__name {
+  min-width: 0;
+  color: var(--color-text-max);
+}
+
+.war-panel__quiet {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.war-panel__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.war-front__ours {
+  color: var(--color-lime);
+}
+
+.war-front__theirs {
+  color: var(--color-danger-text);
+}
+
+.war-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.war-bar__ours {
+  fill: var(--color-lime);
+}
+
+.war-bar__theirs {
+  fill: var(--color-danger-text);
+}
+
+.war-bar__empty {
+  fill: var(--color-panel-raised);
+}
+
+.war-bar__gap {
+  fill: var(--color-panel);
+  transform: translateX(-1px);
+}
+
+.war-overall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.war-overall__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.war-overall__figure {
+  font: 700 0.8125rem / normal var(--font-family-jetbrains-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.war-bar--overall {
+  height: 12px;
+}
+
+.war__faceoff .war-overall {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+/* The war screen. */
+.war__faceoff {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.war__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.war__side--theirs {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.war__squad-name {
+  color: var(--color-text-max);
+  font: var(--font-number);
+  overflow-wrap: anywhere;
+}
+
+.war__squad-size {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.war__middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.war__time,
+.war__front-state {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.war__time {
+  color: var(--color-text-bright);
+}
+
+.war__tiebreak {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.war__fronts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-stack-page);
+}
+
+.war__front {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.war__front-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.war__front-label {
+  margin: 0;
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+}
+
+.war__front-state {
+  color: var(--color-muted);
+}
+
+.war__front-state--won {
+  color: var(--color-lime);
+}
+
+.war__front-state--lost {
+  color: var(--color-danger-text);
+}
+
+.war__front-score {
+  margin: 0;
+  color: var(--color-muted);
+  font: 700 1.75rem / 2rem var(--font-family-jetbrains-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.war__front-caption {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.war__rosters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-7);
+}
+
+.war__switch {
+  display: none;
+}
+
+.war__roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.war__roster-heading {
+  margin: 0;
+}
+
+/* Member counters, shared by the war screen and the squad page. */
+.war-roster__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.war-roster__table th {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-align: right;
+}
+
+.war-roster__table th[scope="row"] {
+  padding: 0;
+  text-align: left;
+}
+
+.war-roster__table td {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.war-roster__table tbody tr {
+  border-top: var(--space-unit) solid var(--color-line-soft);
+}
+
+.war-roster__list {
+  display: none;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.war-roster__list--only {
+  display: flex;
+}
+
+.war-roster__list .war-roster__member {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: var(--space-unit) solid var(--color-line-soft);
+}
+
+.war-roster__list .war-roster__member:first-child {
+  border-top: 0;
+}
+
+.war-roster__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 56px;
+}
+
+.war-roster__list .war-roster__cell {
+  min-height: var(--space-touch-min);
+}
+
+.war-roster__avatar {
+  flex: none;
+}
+
+.war-roster__opener {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.war-roster__opener .player-name {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.war-roster__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.war-roster__role {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.war-roster__line {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.war-roster__counter {
+  white-space: nowrap;
+}
+
+.war-roster__table td.war-roster__duel {
+  display: table-cell;
+  min-width: 9rem;
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.war-roster__duel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.war-roster__status {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.war-roster__list .war-roster__duel {
+  justify-content: flex-start;
+}
+
+.squad__war-link {
+  margin: 0;
+}
+
+@media (max-width: 719px) {
+  .war__faceoff {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .war__side {
+    align-items: center;
+    text-align: center;
+  }
+
+  .war__side .crest {
+    --crest-size: 32px;
+  }
+
+  .war__fronts {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .war__rosters {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .war__switch {
+    display: flex;
+    width: 100%;
+  }
+
+  .war__switch .segmented__option {
+    min-height: var(--space-touch-min);
+    white-space: normal;
+  }
+
+  .war__rosters:has([value="theirs"]:checked) .war__roster--ours,
+  .war__rosters:has([value="ours"]:checked) .war__roster--theirs {
+    display: none;
+  }
+
+  .war-roster__table {
+    display: none;
+  }
+
+  .war-roster__list {
+    display: flex;
+  }
+
+  .war__won {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
+}

@@ -197,7 +197,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#annonce-maximum[type=text][inputmode=numeric][autocomplete=off][value='']"
     assert_select "#annonce-minimum", /At least\s*78/
     assert_select "input[name=drawn_minimum][value='78']"
-    assert_select ".market-bid__fixed", /the most you accept to pay/
+    assert_select ".with-help .help-button[aria-label='About MY MAXIMUM'][data-tip^='It is the most you accept to pay']"
     assert_select ".market-bid__small", /A bid cannot be cancelled/
     assert_select "[data-annonce-field-minimum-value='78'][data-annonce-field-own-maximum-value='0']"
     assert_select "[style]", false
@@ -493,7 +493,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-listing__facts > .market-listing__fact:first-child.market-listing__fact--price"
   end
 
-  test "an edition with few sales says so, one with none says No sale in French" do
+  test "an edition with few sales says so, and one with none shows no average price" do
     average_price!(catalog_card_seasons(:rare_card_one), average: 90, sales_used: 2)
 
     annonce
@@ -502,9 +502,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
     forget_average_prices!
     annonce(locale: :fr)
-    assert_select ".market-listing__fact--price dt", "Prix moyen"
-    assert_select ".market-listing__fact--price .average-price--none", "Sans vente"
-    assert_select ".market-listing__fact--price .average-price__basis", false
+    assert_select ".market-listing__fact--price", false
   end
 
   test "no average price shows before the market's first opening" do

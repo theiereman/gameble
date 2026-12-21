@@ -1,0 +1,2 @@
+<%= turbo_stream.replace "staff-queue-items", partial: "staff_queues/frame", locals: { queue: } %>
+<%= render "staff_queues/update", count: queue.count, pending: shell_player_pending %>

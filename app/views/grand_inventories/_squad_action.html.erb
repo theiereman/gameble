@@ -1,0 +1,13 @@
+<%# locals: (row:, private_line:) %>
+<% name = squad_name(row.squad) %>
+<% if row.own? %>
+  <span class="squad-board__tag squad-board__tag--own"><%= t("grand_inventories.squads.own") %></span>
+<% elsif row.joinable? && private_line %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, aria_label: t("squads.join.named", name:), describedby: "squad-board-private-line") do %><%= t("squads.join.button") %><% end %>
+<% elsif row.joinable? %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: row.squad.token), method: :post, aria_label: t("squads.join.named", name:)) do %><%= t("squads.join.button") %><% end %>
+<% elsif row.full? %>
+  <span class="squad-board__tag"><%= t("squads.directory.full") %></span>
+<% elsif row.private? %>
+  <span class="squad-board__tag"><%= t("grand_inventories.squads.invitation_only") %></span>
+<% end %>

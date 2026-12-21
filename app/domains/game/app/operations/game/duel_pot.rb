@@ -27,7 +27,7 @@ module Game
       trade = duel.trade_id && Trade.find_by(id: duel.trade_id, status: "duelled", closed_at: nil)
       return false unless trade
 
-      if winner == :draw && Friendship.exists?(low_player_id: trade.low_player_id, high_player_id: trade.high_player_id)
+      if winner == :draw && Connections.connected?(trade.low_player_id, trade.high_player_id)
         trade.update!(status: "open", expires_at: now + Trade::LIFETIME)
       else
         trade.update!(status: winner == :draw ? "cancelled" : "duelled", closed_at: now)

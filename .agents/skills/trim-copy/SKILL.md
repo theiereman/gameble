@@ -60,7 +60,7 @@ Then ask a single question: apply everything, or which numbers to keep or change
 
 - Remove the markup that rendered the text, and any wrapper or class it alone used (delete the CSS rule if nothing else uses it).
 - Remove or rewrite the key in **both** `config/locales/en.yml` and `config/locales/fr.yml`, by hand; never `i18n-tasks normalize`. A key built at runtime (`t("x.#{kind}")`) is listed under `ignore_unused` in `config/i18n-tasks.yml`: drop its entry when the keys go, add one for a new dynamic key. Then `bundle exec i18n-tasks unused` and `missing` must both come back clean.
-- `tip`: the "i" help button (`.help-button` with `data-tip` and a visually hidden copy, as the design system's tooltip row says), set beside its label or heading in a `.with-help` wrapper, never inside the heading itself, which would rename it for screen readers. The back office has the partial `back_office/_help`; elsewhere reuse the screen's existing help button before writing one.
+- `tip`: the "i" help button (`.help-button` with `data-tip` and a visually hidden copy, as the design system's tooltip row says), set beside its label or heading in a `.with-help` wrapper, never inside the heading itself, which would rename it for screen readers. Render it with the partial `shell/_help`, on every screen.
 - Update the tests that asserted the removed text (`grep -rn` the key and the English value in `test/`, `app/domains/*/test`, `app/frontend/test/`). Regenerate an HTML fixture the change affects with `HTML_FIXTURES=write bin/rails test <file>`; never hand-edit one.
 
 ## 6. Rebalance the layout

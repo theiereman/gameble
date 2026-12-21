@@ -3,7 +3,7 @@ class GrandInventoriesController < ApplicationController
   include GrandInventoryGrid
   include ListPages
 
-  TABS = %w[inventory chart].freeze
+  TABS = %w[inventory chart squads].freeze
 
   SetRow = Data.define(:set, :progress)
 
@@ -13,6 +13,7 @@ class GrandInventoriesController < ApplicationController
     @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
     @season = Catalog::PublishedSeason.call
     return load_org_chart if @tab == "chart"
+    return load_squad_board if @tab == "squads"
     return if @season.nil?
 
     @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: @season)
@@ -45,6 +46,10 @@ class GrandInventoriesController < ApplicationController
       @place = Game::OrgChart.place(current_player)
     end
 
+    def load_squad_board
+      @squad_board = Game::Squads::Leaderboard.call(current_player)
+    end
+
     def load_inventory_grid
       @query = grid_query(params)
       @states = inventory_states(params)
@@ -64,6 +69,7 @@ class GrandInventoriesController < ApplicationController
     def load_pioneers
       @pioneers = Game::PioneerBoard.board(helpers.grand_inventory_pioneer_period(@inventory), viewer: nil)
       players = @pioneers.rows.map(&:player)
+      @pioneer_crests = Game::Squads::CrestsOf.for(players, viewer: current_player)
       @pioneer_titles = Game::WornTitle.held_titles(players)
       load_supporters(*players)
     end

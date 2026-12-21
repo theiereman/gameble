@@ -70,8 +70,11 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
     Game::Market::AltSignal.create!(account_id: @bob.id, signal: "near_maximum_opening", facts: {}, refreshed_at: @now)
     Game::Market::TiedAccount.create!(low_account_id: @low.id, high_account_id: @high.id, signal: "one_way_trades", facts: {}, refreshed_at: @now)
 
+    Game::Market::TieReview.create!(low_account_id: @low.id, high_account_id: @high.id, decision: "linked", reviewer_id: @bob.id, reviewed_at: @now)
+
     Accounts::DeletePlayer.new.call(player: @bob).value!
 
+    assert_equal 0, Game::Market::TieReview.count
     assert_equal 0, Game::Market::AltSignal.count
     assert_equal 0, Game::Market::TiedAccount.count
   end

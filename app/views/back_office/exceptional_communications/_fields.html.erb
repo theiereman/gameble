@@ -1,0 +1,23 @@
+<%# locals: (dom:, communication: nil) %>
+<p class="announcement-editor__field">
+  <label for="<%= dom %>-fr"><%= t("back_office.exceptional_communications.fields.text_fr") %></label>
+  <%= text_area_tag :text_fr, communication&.text_fr, id: "#{dom}-fr", class: "ban-form__field announcement-editor__message", lang: "fr", rows: 3,
+        required: true, maxlength: Accounts::TextLimits::EXCEPTIONAL_COMMUNICATION_TEXT %>
+</p>
+<p class="announcement-editor__field">
+  <label for="<%= dom %>-en"><%= t("back_office.exceptional_communications.fields.text_en") %></label>
+  <%= text_area_tag :text_en, communication&.text_en, id: "#{dom}-en", class: "ban-form__field announcement-editor__message", lang: "en", rows: 3,
+        required: true, maxlength: Accounts::TextLimits::EXCEPTIONAL_COMMUNICATION_TEXT %>
+</p>
+<% %i[starts_on ends_on repeat_until].each do |field| %>
+  <p class="announcement-editor__field">
+    <label for="<%= dom %>-<%= field %>"><%= t("back_office.exceptional_communications.fields.#{field}") %></label>
+    <%= date_field_tag field, communication&.public_send(field), id: "#{dom}-#{field}", class: "ban-form__field" %>
+  </p>
+<% end %>
+<% %i[repeat_every_days repeat_for_days].each do |field| %>
+  <p class="announcement-editor__field">
+    <label for="<%= dom %>-<%= field %>"><%= t("back_office.exceptional_communications.fields.#{field}") %></label>
+    <%= number_field_tag field, communication&.public_send(field), id: "#{dom}-#{field}", class: "ban-form__field", min: 1, max: 3650 %>
+  </p>
+<% end %>

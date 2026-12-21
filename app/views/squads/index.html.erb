@@ -1,0 +1,49 @@
+<% content_for :back_button, true %>
+<% content_for :title, t("squads.directory.title") %>
+<% content_for :screen_title, t("squads.directory.screen") %>
+<% open_to_friends = Game::ProfileAccess.open_to_friends?(current_player) %>
+<section class="squads page page--regular" aria-labelledby="squads-heading">
+  <h1 id="squads-heading" class="visually-hidden"><%= t("squads.directory.title") %></h1>
+  <% if @own_squad %>
+    <p class="squads__line"><%= t("squads.directory.in_squad_html", name: link_to(squad_name(@own_squad), squad_path(token: @own_squad.token))) %></p>
+  <% elsif !open_to_friends %>
+    <p id="squads-private-line" class="squads__line"><%= t("squads.join.private_profile") %> <%= link_to t("squads.directory.settings"), settings_path %></p>
+  <% end %>
+  <%= render PanelComponent.new(tag: :section, aria: { labelledby: "squads-public-heading" }) do %>
+    <div class="squads__head">
+      <h2 id="squads-public-heading" class="squads__heading kicker"><%= t("squads.directory.heading") %> <span class="squads__count"><%= @directory.size %></span></h2>
+      <% unless @own_squad %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "squad-founding-sheet") do %><%= t("squads.directory.found") %><% end %>
+      <% end %>
+    </div>
+    <% if @directory.empty? %>
+      <%= render EmptyStateComponent.new(line: t("squads.directory.empty")) %>
+    <% else %>
+      <ul class="squads__list">
+        <% @directory.each do |row| %>
+          <% squad = row.squad %>
+          <% name = squad_name(squad) %>
+          <li class="squads__row">
+            <%= render CrestComponent.new(squad:, size: 32) %>
+            <span class="squads__who">
+              <%= link_to name, squad_path(token: squad.token), class: "squads__name" %>
+              <span class="squads__facts"><%= squad_members_count(row.members) %> · <%= squad_wins_count(row.wins) %></span>
+            </span>
+            <span class="squads__action">
+              <% if row.full? %>
+                <span class="squads__full"><%= t("squads.directory.full") %></span>
+              <% elsif @own_squad.nil? && open_to_friends %>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name:)) do %><%= t("squads.join.button") %><% end %>
+              <% elsif @own_squad.nil? %>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, aria_label: t("squads.join.named", name:), describedby: "squads-private-line") do %><%= t("squads.join.button") %><% end %>
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+  <% unless @own_squad %>
+    <%= render "squads/founding_sheet", name: @founding_name, visibility: @founding_visibility, error: @founding_error, open: params[:found].present? %>
+  <% end %>
+</section>

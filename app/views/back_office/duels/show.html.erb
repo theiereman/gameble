@@ -27,7 +27,7 @@
     <section class="stack" aria-labelledby="duels-styles">
       <div class="with-help">
         <h2 id="duels-styles"><%= t(".styles.heading") %></h2>
-        <%= render "back_office/help", id: "duels-styles-help", text: t(".styles.tip"), label: t(".styles.heading") %>
+        <%= render "shell/help", id: "duels-styles-help", text: t(".styles.tip"), label: t(".styles.heading") %>
       </div>
       <% if @styles %>
         <%= render partial: "back_office/duels/styles", collection: @styles, as: :table %>

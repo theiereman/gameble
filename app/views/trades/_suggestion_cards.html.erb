@@ -1,0 +1,7 @@
+<%# locals: (lines:, cards:) %>
+<span class="trade-suggestion__cards">
+  <% lines.each do |line| %>
+    <% view = cards[line.card_season_id] or next %>
+    <span class="trade-suggestion__thumb"><%= render CardComponent.new(card: view, size: :s, tilt: false) %></span>
+  <% end %>
+</span>

@@ -26,7 +26,7 @@ class Accounts::DismissReportsTest < ActiveSupport::TestCase
     assert_nil other.reload.handled_at
     assert_not @target.reload.banned?
     published = Rails.configuration.event_store.read.stream("Accounts::Player$#{@target.id}").of_type(Accounts::ReportsDismissed).to_a
-    assert_equal [ { player_id: @target.id, staff_id: @moderator.id } ], published.map(&:data)
+    assert_equal [ { player_id: @target.id, staff_id: @moderator.id, subject_kind: "profile", subject_token: nil } ], published.map(&:data)
   end
 
   test "a player without open reports is refused, without an event" do
@@ -127,5 +127,31 @@ class Accounts::DismissReportsTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:outranked), dismiss(administrator)
     assert_equal Dry::Monads::Failure(:staff_required), dismiss(staff: @target)
     assert_equal 0, Accounts::ModerationAction.count
+  end
+
+
+  test "dismissing one subject leaves the player's reports about the others open" do
+    profile = report(@target, 6)
+    name = Accounts::Report.create!(reporter: stranger(7), reported: @target, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "c" * 24, subject_text: "Nom")
+
+    assert_equal 1, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "squad_name", subject_token: "c" * 24).value!
+    assert_not_nil name.reload.handled_at
+    assert_nil profile.reload.handled_at
+
+    assert_equal 1, dismiss.value!
+    assert_not_nil profile.reload.handled_at
+  end
+
+  test "a squad name report is dismissed whatever the leader's rank, a deleted leader included, and the subject must be well formed" do
+    administrator = accounts_players(:administrator)
+    name = Accounts::Report.create!(reporter: stranger(8), reported: administrator, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "d" * 24, subject_text: "Nom")
+
+    assert_equal :outranked, Accounts::DismissReports.refusal(staff: @moderator, player: administrator)
+    assert_nil Accounts::DismissReports.refusal(staff: @moderator, player: administrator, subject_kind: "squad_name")
+    assert_equal 1, Accounts::DismissReports.new.call(staff: @moderator, player: administrator, subject_kind: "squad_name", subject_token: "d" * 24).value!
+    assert_not_nil name.reload.handled_at
+
+    assert_equal :invalid_subject, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "bogus").failure
+    assert_equal :invalid_subject, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "squad_name", subject_token: [ "x" ]).failure
   end
 end

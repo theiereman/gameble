@@ -119,7 +119,7 @@ namespace :game do
     Game::DropFriendsAndTradesJob.perform_now
     left = Game::DropFriendsAndTradesJob.players_with_ties.count
     if left.positive?
-      abort "game:drop_friends_and_trades: #{left} deleted or banned player(s) still have friends, invitations or open trades " \
+      abort "game:drop_friends_and_trades: #{left} deleted or banned player(s) still have friends, invitations, open trades or a squad " \
         "(failures reported to the error tracker); fix them and rerun"
     end
 

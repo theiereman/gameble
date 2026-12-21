@@ -3,8 +3,8 @@ name: Deploy to production
 # Production runs releases only (RELEASING.md). Run by hand from an accepted
 # candidate's tag vX.Y.Z-rc.N (Actions → Run workflow → Use workflow from the
 # tag, or bin/promote), it promotes that candidate: it checks the candidate
-# ran on staging and main fast-forwards to it, runs the browser tests, copies
-# the image staging ran to the release package, then waits for the author's approval in the environment `production` before
+# ran on staging, where its browser tests passed, and main fast-forwards to
+# it, copies the image staging ran to the release package, then waits for the author's approval in the environment `production` before
 # deploying that image to https://gameble.net. Only once the deploy succeeded
 # does it fast-forward main to the candidate, publish the release vX.Y.Z on
 # it and start the mobile release build of the apps: a failed or rejected run
@@ -31,7 +31,7 @@ env:
   RELEASE_IMAGE: ghcr.io/theiereman/gameble-releases
 
 jobs:
-  # Before anything is copied, tested or approved: a candidate that may not
+  # Before anything is copied or approved: a candidate that may not
   # become a release stops here.
   release-check:
     if: inputs.rollback_to == ''
@@ -95,14 +95,9 @@ jobs:
             echo "previous=$previous"
           } >> "$GITHUB_OUTPUT"
 
-  # The browser tests of the candidate's commit: a failure stops the release here.
-  system-tests:
-    needs: release-check
-    uses: ./.github/workflows/system-tests.yml
-
   # Before the approval, so a rejected run still leaves the release image.
   release-image:
-    needs: [ release-check, system-tests ]
+    needs: release-check
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -143,7 +138,7 @@ jobs:
           fetch-tags: true
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           bundler-cache: true
 
@@ -313,7 +308,7 @@ jobs:
           fetch-tags: true
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           bundler-cache: true
 

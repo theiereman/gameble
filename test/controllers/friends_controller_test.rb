@@ -158,6 +158,50 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def seat_in_squad(*players)
+    squad = Game::Squads::CreateSquad.new.call(player: players.first, name: "Duo").value!
+    players.drop(1).each { Game::Squads::JoinSquad.new.call(player: it, squad_token: squad.token).value! }
+    squad
+  end
+
+  test "without a squad the screen links to the directory" do
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad a[href=?]", squads_path(locale: :en)
+  end
+
+  test "squadmates are listed apart with no remove, and a squadmate who is also a friend appears once, with a remove that cancels nothing" do
+    sam = befriend_sam
+    lou = accounts_players(:administrator)
+    lou.update!(persona_name: "Lou", visibility: "public")
+    squad = seat_in_squad(@player, sam, lou)
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad a[href=?]", squad_path(locale: :en, token: squad.token)
+    assert_select ".friends__squad .friends__friend", 2
+    assert_select ".friends__roster .friends__friend", 2
+    assert_select ".friends__friend .friends__name", text: "Sam", count: 1
+    assert_select "dialog#remove-friend-#{lou.token}", 0
+    assert_select ".friends__menu-item[data-dialog-opener-dialog-value=?]", "remove-friend-#{lou.token}", 0
+    assert_select "dialog#remove-friend-#{sam.token} .remove-friend-dialog__text", /stays in your squad/
+  end
+
+  test "a squadmate who is no friend has no remove in the profile dialog" do
+    lou = accounts_players(:administrator)
+    lou.update!(persona_name: "Lou", visibility: "public")
+    seat_in_squad(@player, lou)
+    sign_in(@player)
+
+    get friend_profile_path(locale: :en, token: lou.token)
+
+    assert_response :success
+    assert_select ".friends__menu-item[data-dialog-opener-dialog-value^=friend-profile-remove]", 0
+  end
+
   def befriend_sam
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "public")
@@ -361,5 +405,65 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
 
     names = css_select(".friends__friend .friends__who-row").map { [ it.at_css("button.friends__name").text, it.at_css(".supporter-badge--compact").present? ] }
     assert_equal [ [ "Lea", false ], [ "Sam", true ] ], names.sort
+  end
+
+  test "a friend's row carries their squad's crest and name, and the friends' squads panel offers to join it" do
+    sam = befriend_sam
+    squad = Game::Squads::CreateSquad.new.call(player: sam, name: "Night Watch").value!
+    squad.update_columns(name_review: "clear")
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__friend .friends__squad-line", 1 do
+      assert_select "svg.crest.crest--size-16[aria-hidden=true] + a.friends__squad-name[href=?]", squad_path(locale: :en, token: squad.token), "Night Watch"
+    end
+    assert_select "section.friends__friend-squads[aria-labelledby=friends-squads-heading]" do
+      assert_select "h2#friends-squads-heading.kicker", "Your friends' squads"
+      assert_select ".squads__row", 1
+      assert_select ".squads__row a.squads__name[href=?]", squad_path(locale: :en, token: squad.token), "Night Watch"
+      assert_select ".squads__row .squads__facts", "Sam is in it · 1 / 5 members"
+      assert_select "form[action=?] button.button--secondary.button--small[aria-label='Join Night Watch']", squad_join_path(locale: :en, token: squad.token), "Join"
+      assert_select "a.button--link[href=?]", squads_path(locale: :en), "All squads"
+    end
+  end
+
+  test "the friends' squads panel leaves out the player's own squad and offers no join to a player already in one" do
+    sam = befriend_sam
+    lou = accounts_players(:administrator).tap { it.update!(persona_name: "Lou", visibility: "public") }
+    make_friends(@player, lou)
+    seat_in_squad(@player)
+    other = Game::Squads::CreateSquad.new.call(player: lou, name: "Night Watch").value!
+    Game::Squads::JoinSquad.new.call(player: sam, squad_token: Game::SquadMembership.squad_of(@player).token).value!
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__friend-squads .squads__row", 1 do
+      assert_select "a.squads__name[href=?]", squad_path(locale: :en, token: other.token)
+      assert_select ".button", 0
+    end
+    assert_select ".friends__roster .friends__friend .friends__squad-line", 1
+  end
+
+  test "a friend whose profile is private shows no squad, on their row or in the friends' squads" do
+    sam = befriend_sam
+    Game::Squads::CreateSquad.new.call(player: sam, name: "Night Watch").value!
+    sam.update!(visibility: "private")
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad-line", 0
+    assert_select ".friends__friend-squads .squads__row", 0
+  end
+
+  test "without a friend in a squad, the friends' squads panel says so in one line" do
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__friend-squads .empty-state__line", "None of your friends is in a squad."
+    assert_select ".friends__friend-squads .squads__row", 0
   end
 end

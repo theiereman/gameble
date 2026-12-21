@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { onGameble } from "../lib/events"
-import { LIVE_REFRESH_HOLD, liveRefreshHeld } from "../lib/live_refresh_hold"
+import { LIVE_REFRESH_HOLD } from "../lib/live_refresh_hold"
+import { holdingUnsavedState } from "../lib/refresh_guard"
 import { streamSignal } from "../lib/stream_actions"
 import "../lib/turbo"
 
@@ -37,7 +38,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private readonly refreshWhenFree = (): void => {
-    if (!this.due || this.submitting || this.visiting() || this.holdingUnsavedState()) return
+    if (!this.due || this.submitting || this.visiting() || holdingUnsavedState(this.element)) return
 
     this.due = false
     window.Turbo.session.refresh(document.baseURI, { method: "morph", scroll: "preserve" })
@@ -75,24 +76,5 @@ export default class extends Controller<HTMLElement> {
 
   private visiting(): boolean {
     return window.Turbo.navigator.currentVisit !== undefined
-  }
-
-  private holdingUnsavedState(): boolean {
-    return this.dialogOpen() || this.unsentText() || this.heldBack()
-  }
-
-  private heldBack(): boolean {
-    return liveRefreshHeld(this.element)
-  }
-
-  private dialogOpen(): boolean {
-    return document.querySelector("dialog[open]") !== null
-  }
-
-  private unsentText(): boolean {
-    const fields = this.element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      "input:not([type=hidden]):not([readonly]):not([data-turbo-permanent]), textarea:not([readonly]):not([data-turbo-permanent])",
-    )
-    return Array.from(fields).some((field) => field.value !== field.defaultValue)
   }
 }

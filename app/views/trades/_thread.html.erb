@@ -1,0 +1,24 @@
+<%# locals: (thread:, friend:) %>
+<% token = thread.trade_token %>
+<%= render PanelComponent.new(tag: :section, id: "trade-thread", class: "trade-thread", aria: { labelledby: "trade-thread-heading" },
+      data: { controller: "trade-thread", trade_thread_read_url_value: trade_message_reads_path(token:),
+              action: "turbo:before-morph-element->trade-thread#keepDraft turbo:morph-element->trade-thread#restoreDraft" }) do %>
+  <header class="trade-thread__header">
+    <h2 id="trade-thread-heading" class="kicker"><%= t("trades.thread.heading") %></h2>
+    <span id="thread-count-<%= token %>" class="trade-thread__count"><%= thread.count %></span>
+  </header>
+  <% if thread.lines.empty? %>
+    <div id="thread-empty-<%= token %>"><%= render EmptyStateComponent.new(line: t("trades.thread.empty")) %></div>
+  <% end %>
+  <ul id="thread-messages-<%= token %>" class="trade-thread__messages" tabindex="0" aria-label="<%= t("trades.thread.messages") %>" data-trade-thread-target="messages">
+    <%= render partial: "trade_messages/message", collection: thread.lines, as: :line %>
+  </ul>
+  <div id="thread-announcements-<%= token %>" class="visually-hidden" role="status" aria-live="polite"></div>
+  <% if thread.writable %>
+    <%= render "trade_messages/form", trade_token: token, friend:, body: nil, error: nil %>
+  <% else %>
+    <%= render EmptyStateComponent.new(line: t("trades.thread.closed")) %>
+    <%= text_area_tag :unsent, nil, readonly: true, hidden: true, rows: 3, class: "trade-thread__input trade-thread__input--unsent",
+          aria: { label: t("trades.thread.unsent") }, data: { trade_thread_target: "unsent" } %>
+  <% end %>
+<% end %>

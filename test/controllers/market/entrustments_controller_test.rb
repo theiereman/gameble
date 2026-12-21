@@ -476,6 +476,15 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entrust-cell[data-ticked='0']", 1
   end
 
+  test "a visitor opens a card's page and is asked to sign in" do
+    open_market!
+
+    get new_market_card_entrustment_path(locale: :en, slug: @rare.card.slug)
+
+    assert_response :success
+    assert_select ".market-entrust__notice a[href=?]", sign_in_path(locale: :en)
+  end
+
   test "an unknown card token is not found" do
     open_market!
     sign_in(@player)

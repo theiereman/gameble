@@ -84,3 +84,76 @@
   font: var(--font-body);
   letter-spacing: var(--tracking-body);
 }
+
+.hub-goal__odds-button {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}
+
+.goal-odds {
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-panel-padding);
+  border: 0;
+  background: var(--color-panel);
+  box-shadow: var(--panel-border), var(--overlay-shadow);
+  color: var(--color-text);
+}
+
+.goal-odds__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.goal-odds__name,
+.goal-odds__percent {
+  padding: var(--space-1) 0;
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.goal-odds__name {
+  padding-inline-end: var(--space-6);
+  text-align: left;
+}
+
+.goal-odds__percent {
+  color: var(--color-text-max);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.goal-odds__row--1 .goal-odds__name {
+  color: var(--color-rarity-commune);
+}
+
+.goal-odds__row--2 .goal-odds__name {
+  color: var(--color-rarity-peu-commune);
+}
+
+.goal-odds__row--3 .goal-odds__name {
+  color: var(--color-rarity-rare);
+}
+
+.goal-odds__row--4 .goal-odds__name {
+  color: var(--color-rarity-epique);
+}
+
+.goal-odds__row--5 .goal-odds__name {
+  color: var(--color-rarity-legendaire);
+}
+
+/* Right under the "i" that opened it. */
+@supports (position-area: block-end) {
+  .hub-goal__odds-button {
+    anchor-name: --goal-odds;
+  }
+
+  .goal-odds {
+    inset: auto;
+    margin: var(--space-3) 0 0;
+    position-anchor: --goal-odds;
+    position-area: block-end span-inline-end;
+  }
+}

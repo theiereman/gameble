@@ -14,6 +14,8 @@ module Catalog
     has_many :texts, class_name: "Catalog::CardText", inverse_of: :card, dependent: nil
     has_many :card_seasons, class_name: "Catalog::CardSeason", inverse_of: :card, dependent: nil
 
+    scope :published_by, ->(key) { where(Arel.sql(SearchKey.sql("publisher")).matches("%#{key}%", nil, true)) }
+
     validates :source_key, :release_date, :image_url, :store_url, presence: true
 
     def text(locale)

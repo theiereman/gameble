@@ -103,9 +103,9 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     # The notable rows, their player, one friendship question (not one per
     # entry), then the fillers' rows, the shown players' active titles and
-    # which of them are supporters.
+    # which of them are supporters, then their squad crests.
     shown = nil
-    assert_queries_count(6) { shown = Game::FeedEntries.call(@player) }
+    assert_queries_count(7) { shown = Game::FeedEntries.call(@player) }
     assert_equal [ @other ] * 5, shown.map(&:player)
     assert_empty Game::FeedEntries.call(stranger)
     assert_empty Game::FeedEntries.call(nil)

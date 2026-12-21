@@ -37,4 +37,54 @@ class HubTest < ApplicationSystemTestCase
     assert_selector ".hub-menu"
     assert_nil focused_item
   end
+
+  test "the personal window shows a note whose view is recorded, the same after a reload" do
+    sign_in
+    travel_to(Time.current.utc.tomorrow.beginning_of_day + 12.hours + 30.minutes)
+    visit home_path(locale: :fr)
+    shown = find("#direction-communication .service-note__text").text
+    assert_view_recorded
+
+    visit home_path(locale: :fr)
+    assert_selector "#direction-communication .service-note__text", text: shown
+  ensure
+    travel_back
+  end
+
+  def assert_view_recorded
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "no view recorded" unless Game::PersonalMessageHistory.call(@player, from: Time.current.utc.beginning_of_day, before: Time.current.utc.end_of_day).size == 1 }
+  end
+
+  def box(selector)
+    evaluate_script(<<~JS)
+      (() => {
+        const rect = document.querySelector("#{selector}").getBoundingClientRect()
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height }
+      })()
+    JS
+  end
+
+  test "the note sits under the showcase on both desktop widths, and folds down to its title" do
+    sign_in
+
+    [ 1400, 900 ].each do |width|
+      resize_to(width, 900)
+      visit home_path(locale: :en)
+      assert_operator box("#direction-communication")["top"], :>=, box(".hub-showcase")["bottom"]
+      assert_selector "#direction-communication .service-note__text", text: /\S/
+    end
+
+    open_height = box("#direction-communication")["height"]
+    find("#direction-communication button").click
+    assert_no_selector "#direction-communication .service-note__text", visible: :visible
+    assert_operator box("#direction-communication")["height"], :<, open_height
+  end
+
+  test "a phone shows no note" do
+    resize_to(390, 844)
+    sign_in
+
+    assert_selector "#direction-communication", visible: :hidden
+    assert_no_selector "#direction-communication", visible: :visible
+  end
 end

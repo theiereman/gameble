@@ -1,0 +1,4 @@
+<%# locals: (line:, trade_token:, count:) %>
+<%= turbo_stream.remove "thread-empty-#{trade_token}" %>
+<%= turbo_stream.append "thread-messages-#{trade_token}", partial: "trade_messages/message", locals: { line: } %>
+<%= turbo_stream.update "thread-count-#{trade_token}", count %>

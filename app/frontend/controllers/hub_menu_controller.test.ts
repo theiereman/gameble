@@ -8,7 +8,7 @@ const menu = () => document.querySelector<HTMLElement>(".hub-menu")!
 const extras = () => document.querySelector<HTMLElement>("#hub-menu-extras")!
 const main = () => menu().querySelector<HTMLElement>(":scope > ol:not(#hub-menu-extras)")!
 const item = (list: HTMLElement, key: string) => list.querySelector<HTMLElement>(`[aria-keyshortcuts="${key}"]`)!
-const entry = () => item(main(), "8")
+const entry = () => item(main(), "9")
 const back = () => item(extras(), "Escape")
 
 // Which items a key or the pointer activated, no navigation following.
@@ -44,9 +44,9 @@ describe("the hub's menu on the server markup", () => {
     expect(activated).toHaveLength(3)
   })
 
-  it("swaps the menu for the extras with 8, Escape or the back row bringing it back, the focus following", async () => {
+  it("swaps the menu for the extras with 9, Escape or the back row bringing it back, the focus following", async () => {
     await mountHub()
-    press(item(main(), "1"), "8")
+    press(item(main(), "1"), "9")
     expect(extras().hidden).toBe(false)
     expect(main().hidden).toBe(true)
     expect(entry().getAttribute("aria-expanded")).toBe("true")

@@ -51,3 +51,9 @@
 <% if visit %>
   <%= turbo_stream_action_tag "gameble-visit", location: duel_path(token: visit, locale: I18n.locale) %>
 <% end %>
+<% messages.each do |line, trade_token, count| %>
+  <%= render "trade_messages/appended", line:, trade_token:, count: %>
+  <% unless line.own %>
+    <%= turbo_stream.append "thread-announcements-#{trade_token}", partial: "trade_messages/announcement", locals: { line: } %>
+  <% end %>
+<% end %>

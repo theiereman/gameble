@@ -10,7 +10,7 @@ module TradeProposals
     end
 
     def befriended?(friend)
-      friend.present? && !friend.removed? && Game::FriendshipBetween.call(current_player, friend)
+      friend.present? && !friend.removed? && Game::Connections.connected?(current_player, friend)
     end
 
     def sent_sides(friend, fields = params)

@@ -25,7 +25,7 @@ module Game
       ids = fortunes.map(&:player_id)
       players = Accounts::PlayerDirectory.call.where(id: ids).index_by(&:id)
       privileged = Privileged.ids(now:)
-      friends = viewer ? Friendship.other_ids(viewer.id).to_set : Set.new
+      friends = viewer ? Connections.ids_for(viewer).to_set : Set.new
       fortunes.map do |fortune|
         player = players.fetch(fortune.player_id)
         Row.new(rank: fortune.luck_rank, ranked_count:, player:, shown: ProfileAccess.visible?(viewer, player, friends:), index: FortuneScale.of(fortune.z_score),

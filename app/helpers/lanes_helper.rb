@@ -9,10 +9,11 @@ module LanesHelper
       theirs: lanes_journal_side(:theirs, row.theirs, name), theirs_points: lanes_spoken(row.theirs_points))
   end
 
-  def lanes_result_sentence(turn, name)
+  def lanes_result_sentence(turn, name, mine_name: nil)
     row = turn.row
-    t("duels.lanes.result.turn", number: row.number,
-      mine: lanes_journal_side(:mine, row.mine, name), mine_points: lanes_spoken(row.mine_points),
+    mine = mine_name ? lanes_journal_side(:theirs, row.mine, mine_name) : lanes_journal_side(:mine, row.mine, name)
+    t("duels.lanes.result.#{mine_name ? "turn_watched" : "turn"}", number: row.number, mine_name:, name:,
+      mine:, mine_points: lanes_spoken(row.mine_points),
       theirs: lanes_journal_side(:theirs, row.theirs, name), theirs_points: lanes_spoken(row.theirs_points),
       mine_score: turn.mine_score, theirs_score: turn.theirs_score)
   end

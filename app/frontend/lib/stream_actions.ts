@@ -10,11 +10,17 @@ export const STREAM_BANK_ACTION = "gameble-bank"
 export const STREAM_SIGNALS = [
   "trades-updated",
   "friends-updated",
+  "conversations-updated",
   "reactions-updated",
   "bank-updated",
   "market-updated",
   "listing-updated",
   "duels-updated",
+  "squads-updated",
+  "profile-updated",
+  "library-updated",
+  "rewards-updated",
+  "staff-queue-updated",
 ] as const
 
 export type StreamSignal = (typeof STREAM_SIGNALS)[number]
@@ -34,7 +40,9 @@ export function registerStreamActions(
 ): void {
   turbo.StreamActions[STREAM_EVENT_ACTION] = function (this: Element): void {
     const signal = streamSignal(this.getAttribute("event"))
-    if (signal) dispatchGameble(`gameble:${signal}`, {}, target)
+    if (!signal) return
+    turbo.cache?.clear()
+    dispatchGameble(`gameble:${signal}`, {}, target)
   }
   turbo.StreamActions[STREAM_BANK_ACTION] = function (this: Element): void {
     const bank = this.getAttribute("bank")

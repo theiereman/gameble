@@ -4,7 +4,6 @@ module Market
     include CopyGrid
     include DeckHoldingLoading
 
-    throttle_player to: 10, only: :create, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
     throttle_player to: 240, only: :preview, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
 
     def new
@@ -157,7 +156,6 @@ module Market
         return unless choose(params[:ref].to_s)
 
         fill_start(Game::Market::TypedAmount.price(params[:start]).to_s)
-        @relisting = params[:relisting].to_s == "1"
       end
 
       def posted_ref = params[:ref].to_s

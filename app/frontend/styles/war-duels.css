@@ -1,0 +1,36 @@
+/* ---- A war's duel: both players either side of the score, the viewer's squad on the left. ---- */
+
+.war-duel-score {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.war-duel-score__player {
+  overflow-wrap: anywhere;
+  color: var(--color-text-max);
+  font: var(--font-card-title-l);
+}
+
+.war-duel-score__player--theirs {
+  text-align: right;
+}
+
+.war-duel-score__figures {
+  color: var(--color-muted);
+  font: var(--font-number);
+  white-space: nowrap;
+}
+
+.war-duel-score__ours,
+.war-duel-score__theirs {
+  color: var(--color-text-max);
+}
+
+.war-duel-score[data-outcome="win"] .war-duel-score__ours,
+.war-duel-score[data-outcome="loss"] .war-duel-score__theirs {
+  color: var(--color-lime);
+}

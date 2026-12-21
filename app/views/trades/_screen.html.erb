@@ -6,23 +6,34 @@
     <%= phone_back_link t("trades.list.back"), trades_path %>
   <% end %>
 <% end %>
-<%= tag.section class: "trades trades--#{view} page page--regular", aria: { labelledby: "trades-heading" },
-      data: { controller: "live-refresh trade-rows", live_refresh_signal_value: "trades-updated", action: "turbo:frame-load->trade-rows#boardShown" } do %>
+<% thread = local_assigns[:thread] %>
+<% lone_list = view == :list && trade.nil? %>
+<%= tag.section class: class_names("trades trades--#{view} page page--wide", "trades--lone-list": lone_list), aria: { labelledby: "trades-heading" },
+      data: { controller: "live-refresh", live_refresh_signal_value: "trades-updated" } do %>
   <%= render "exchanges/tabs", current: :friends, keep: view == :list %>
   <h1 id="trades-heading" class="visually-hidden" tabindex="-1"><%= t("trades.title") %></h1>
   <div class="trades__layout">
-    <%= render "trades/list", trades:, current: (trade if view == :board), cards:, suggestions: local_assigns[:suggestions],
-          prefill: local_assigns[:prefill] %>
-    <%= turbo_frame_tag TradesHelper::BOARD_FRAME, class: "trades__board-frame", target: "_top" do %>
-      <% if local_assigns.key?(:chooser) %>
-        <%= render "trades/chooser", friends: chooser %>
-      <% elsif local_assigns[:draft] %>
-        <%= render "trades/draft_board", friend: draft, editor:, prefilled: local_assigns[:prefill].present? %>
-      <% elsif trade %>
-        <%= tag.span hidden: true, data: { trade_rows_target: "title", title: content_for(:title) } %>
-        <%= render "trades/board", trade:, cards:, **local_assigns.fetch(:board, {}) %>
+    <% preload_avatars(trades.all.map(&:friend)) %>
+    <%= render "trades/rail", trades:, threads:, suggestions:, current: trade, current_page: view == :board,
+          creating: local_assigns.key?(:chooser) || local_assigns[:draft].present? %>
+    <% if view == :list %>
+      <%= render "trades/list", trades:, threads:, suggestions: %>
+    <% end %>
+    <% unless lone_list %>
+      <%= turbo_frame_tag TradesHelper::BOARD_FRAME, class: "trades__content", target: "_top" do %>
+        <% if local_assigns.key?(:chooser) %>
+          <%= render "trades/chooser", friends: chooser, suggestions:, cards: %>
+        <% elsif local_assigns[:draft] %>
+          <%= render "trades/draft_board", friend: draft, editor:, prefilled: local_assigns[:prefill].present? %>
+        <% elsif trade %>
+          <%= tag.div class: class_names("trades__stage", "trades__stage--threaded": thread) do %>
+            <%= render "trades/board", trade:, cards:, **local_assigns.fetch(:board, {}) %>
+            <% if thread %>
+              <%= render "trades/thread", thread:, friend: trade.friend %>
+            <% end %>
+          <% end %>
+        <% end %>
       <% end %>
     <% end %>
   </div>
-  <%= render "service_stars/sheet" %>
 <% end %>

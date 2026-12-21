@@ -1,0 +1,19 @@
+<%# locals: (choice:) %>
+<%= render PanelComponent.new(class: "crest-editor__picker") do %>
+  <h2 class="crest-editor__heading kicker"><%= t("squads.crest.colors") %></h2>
+  <% { color_1: t("squads.crest.color_1"), color_2: t("squads.crest.color_2"), icon_color: t("squads.crest.icon_color") }.each do |field, heading| %>
+    <% heading_id = "crest-editor-#{field.to_s.dasherize}" %>
+    <div class="crest-editor__colors">
+      <%= render "squad_crests/heading", id: heading_id, heading:, field:, choice:, level: :h3 %>
+      <div class="crest-editor__swatches" role="radiogroup" aria-labelledby="<%= heading_id %>">
+        <% Game::Squads::CrestPieces::CHOICES.fetch(field).each do |key| %>
+          <label class="crest-editor__swatch">
+            <%= radio_button_tag "crest[#{field}]", key, choice.public_send(field) == key, id: "#{heading_id}-#{key}", class: "crest-editor__input" %>
+            <span class="crest-editor__swatch-color crest-swatch--<%= key %>" aria-hidden="true"></span>
+            <span class="visually-hidden"><%= crest_choice_name(field, key) %></span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

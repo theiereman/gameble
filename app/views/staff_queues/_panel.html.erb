@@ -1,0 +1,5 @@
+<%= render PanelComponent.new(tag: :section, class: "staff-queue", aria: { labelledby: "staff-queue-title" },
+      data: { controller: "staff-queue", staff_queue_url_value: staff_queue_path, action: "turbo:submit-start->staff-queue#remember turbo:submit-end->staff-queue#settle" }) do %>
+  <h2 id="staff-queue-title" class="staff-queue__title kicker" tabindex="-1" data-staff-queue-target="title"><%= t("staff_queues.title") %></h2>
+  <turbo-frame id="staff-queue-items" src="<%= staff_queue_path %>" target="_top" loading="lazy" data-staff-queue-target="frame"></turbo-frame>
+<% end %>

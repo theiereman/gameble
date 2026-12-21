@@ -43,12 +43,12 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
   def lea_draft = page.evaluate_script("localStorage.getItem('gameble:trade-draft:#{@hugo.token}:#{@lea.token}')")
 
   def open_suggestion
-    visit trades_path(locale: :en)
+    visit new_trade_path(locale: :en)
     find(".trade-suggestion__opener").click
     assert_current_path new_trade_path(locale: :en, friend: @lea.token, take: %w[blue-depths--s1 green-hills--s1])
   end
 
-  test "sending the prefilled board unchanged proposes the suggested cards, and Back leaves the trade for the trades screen" do
+  test "sending the prefilled board unchanged proposes the suggested cards, and Back leaves the trade for the new trade's screen" do
     sign_in @hugo
 
     open_suggestion
@@ -62,7 +62,7 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     eventually("the sent draft is forgotten") { lea_draft.nil? }
 
     page.go_back
-    assert_current_path trades_path(locale: :en)
+    assert_current_path new_trade_path(locale: :en)
     assert_nil lea_draft
   end
 end

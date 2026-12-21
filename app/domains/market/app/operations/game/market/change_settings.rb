@@ -5,7 +5,7 @@ module Game
       include AnnouncesChange
       include RequiresAdministrator
 
-      def call(player:, settings_token:, candidate: {}, message_fr:, message_en:, close: false)
+      def call(player:, settings_token:, candidate: {}, message_fr: nil, message_en: nil, close: false)
         step require_administrator(player)
         changes = candidate.to_h.symbolize_keys.slice(*SettingsRules::EDITABLE)
 
@@ -13,7 +13,7 @@ module Game
           current = step current_version(settings_token)
           settings = step successor(current, player, changes, close)
           settings.save!
-          announce(player, message_fr, message_en)
+          announce(player, message_fr, message_en) if close || message_fr.present? || message_en.present?
           step publish(SettingsChanged.about(settings), stream_name: SettingsChanged::STREAM)
           settings
         end

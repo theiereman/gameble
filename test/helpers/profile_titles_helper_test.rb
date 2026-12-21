@@ -1,6 +1,7 @@
 require "test_helper"
 
 class ProfileTitlesHelperTest < ActionView::TestCase
+  include BottomSheetHelper
   include PublicProfilesHelper
 
   setup { controller.request.path_parameters[:locale] = "en" }

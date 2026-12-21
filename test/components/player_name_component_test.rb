@@ -18,6 +18,21 @@ class PlayerNameComponentTest < ViewComponent::TestCase
     assert_selector "a.player-name.player-name--linked[href=\"/en/brothers/#{@owner.token}\"]", text: "Alice"
   end
 
+  test "a squad's crest sits before the linked name, decorative, and before a supporter's badge" do
+    squad = Game::Squads::CrestsOf::Crest.new(token: "T" * 24, name: "Night Watch", crest_shape: "shield", crest_pattern: "plain", crest_color_1: "grey", crest_color_2: "sky", crest_icon: "star", crest_icon_color: "white")
+    render_inline(PlayerNameComponent.new(player: @owner, viewer: @viewer, crests: { @owner.id => squad }, supporters: Set[@owner.id]))
+
+    assert_selector ".player-name-group > .player-name-crested > svg.crest.crest--size-16[aria-hidden=true] + a.player-name--linked", text: "Alice"
+    assert_selector ".player-name-group > .player-name-crested + .supporter-badge"
+  end
+
+  test "a player outside every squad gets no crest" do
+    render_inline(PlayerNameComponent.new(player: @owner, viewer: @viewer, crests: {}))
+
+    assert_no_selector ".crest"
+    assert_no_selector ".player-name-crested"
+  end
+
   test "a visible player is a bare name when the caller asks for no link" do
     render_inline(PlayerNameComponent.new(player: @owner, viewer: @viewer, linked: false))
 

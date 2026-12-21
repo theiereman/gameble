@@ -1,0 +1,11 @@
+<% content_for :back_button, true %>
+<% content_for :title, t("squads.unavailable.title") %>
+<% content_for :screen_title, t("squads.title") %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<section class="page page--reading" aria-labelledby="squad-unavailable-heading">
+  <%= render PanelComponent.new(quiet: true, class: "squad__unavailable") do %>
+    <h1 id="squad-unavailable-heading" class="squad__heading kicker"><%= t("squads.unavailable.title") %></h1>
+    <p><%= t("squads.unavailable.body") %></p>
+    <%= render ButtonComponent.new(variant: :link, href: squads_path) do %><%= t("squads.unavailable.directory") %><% end %>
+  <% end %>
+</section>

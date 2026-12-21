@@ -1,0 +1,90 @@
+<dialog id="challenge-friend-sheet" open="" class="modal bottom-sheet" aria-labelledby="challenge-friend-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="challenge-friend-sheet-title" class="modal__title kicker">Challenge Max</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+      <div class="duel-challenge-sheet" data-controller="challenge-sheet">
+        <form class="duel-challenge" data-challenge-sheet-target="form" data-action="change-&gt;challenge-sheet#mode" action="/en/duels/challenges" accept-charset="UTF-8" method="post">
+          <fieldset class="duel-challenge__group">
+            <legend class="duel-challenge__legend kicker">Friend</legend>
+            <ul class="duel-challenge__friends">
+                <li class="duel-challenge__friend" data-reachable="true">
+  <label class="duel-choice">
+    <input type="radio" name="friend_token" id="challenge-friend-TOKEN" value="TOKEN" required="required" class="duel-pick" data-challenge-sheet-target="friend" data-reachable="true" checked="checked">
+    <svg class="pixel-icon duel-choice__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+    <span class="duel-choice__text">Max</span>
+      <span class="duel-challenge__online">Online</span>
+  </label>
+  <div class="duel-challenge__about">
+    
+  </div>
+</li>
+
+                <li class="duel-challenge__friend" data-reachable="false">
+  <label class="duel-choice">
+    <input type="radio" name="friend_token" id="challenge-friend-TOKEN" value="TOKEN" required="required" class="duel-pick" disabled="disabled" data-challenge-sheet-target="friend" data-reachable="false">
+    <svg class="pixel-icon duel-choice__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+    <span class="duel-choice__text">Squad 0 member 2</span>
+      <span class="duel-challenge__offline">Offline</span>
+      <span class="duel-challenge__deferred-only">Deferred only</span>
+  </label>
+  <div class="duel-challenge__about">
+    
+  </div>
+</li>
+
+            </ul>
+          </fieldset>
+          <fieldset class="duel-challenge__group">
+  <legend class="duel-challenge__legend kicker">Your deck</legend>
+    <label class="duel-challenge__deck">
+      <input type="radio" name="deck_token" id="challenge-deck-TOKEN" value="TOKEN" class="duel-pick" checked="checked">
+      <span class="duel-challenge__deck-name">Deck</span>
+      <span class="duel-challenge__deck-cost">72 / 85 credits</span>
+    </label>
+</fieldset>
+
+          <p class="duel-challenge__legend kicker duel-challenge__legend--mode" aria-hidden="true">Duel type</p>
+<div class="segmented" role="radiogroup" aria-label="Duel type">
+    <label class="segmented__option">
+      <input type="radio" name="mode" value="live" checked="checked" class="segmented__input">
+      <span class="segmented__label">LIVE</span>
+    </label>
+    <label class="segmented__option">
+      <input type="radio" name="mode" value="deferred" class="segmented__input">
+      <span class="segmented__label">DEFERRED</span>
+    </label>
+</div>
+<div class="duel-challenge__days">
+  <p class="duel-challenge__legend kicker" aria-hidden="true">Time per turn</p>
+  <div class="segmented" role="radiogroup" aria-label="Time per turn">
+    <label class="segmented__option">
+      <input type="radio" name="days" value="1" checked="checked" class="segmented__input">
+      <span class="segmented__label">1 day</span>
+    </label>
+    <label class="segmented__option">
+      <input type="radio" name="days" value="2" class="segmented__input">
+      <span class="segmented__label">2 days</span>
+    </label>
+    <label class="segmented__option">
+      <input type="radio" name="days" value="3" class="segmented__input">
+      <span class="segmented__label">3 days</span>
+    </label>
+</div>
+</div>
+
+          <p class="duel-lobby__line duel-lobby__line--muted duel-challenge__clockless">To play without the clock: a deferred duel or practice against the bot.</p>
+            <p class="duel-sheet__reason duel-challenge__too-late" role="status" data-challenge-sheet-target="late" data-late-friend="TOKEN" data-late-for="2 3" hidden="hidden">This duel could end after the war does. It would not count for the war.</p>
+          <button type="submit" class="button button--primary">CHALLENGE</button>
+
+</form>      </div>
+</div>
+</div>
+</dialog>

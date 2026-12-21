@@ -10,6 +10,8 @@ module Game
 
     PIXEL_SIZE = 3
 
+    WAR_SIZE = 3
+
     BANK_SIZE = 10
 
     INTERVAL = 10.minutes
@@ -18,7 +20,7 @@ module Game
 
     has_secure_token :token
 
-    enum :kind, { regular: "regular", bonus: "bonus", reward: "reward", duel: "duel", pixel: "pixel" }, validate: true
+    enum :kind, { regular: "regular", bonus: "bonus", reward: "reward", duel: "duel", pixel: "pixel", war: "war" }, validate: true
 
     validates :reveal_mode, inclusion: { in: REVEAL_MODES }, allow_nil: true
 

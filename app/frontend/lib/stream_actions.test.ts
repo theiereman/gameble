@@ -28,6 +28,7 @@ describe("streamSignal", () => {
   it("names the listed signals only", () => {
     expect(streamSignal("trades-updated")).toBe("trades-updated")
     expect(streamSignal("friends-updated")).toBe("friends-updated")
+    expect(streamSignal("conversations-updated")).toBe("conversations-updated")
     expect(streamSignal("reactions-updated")).toBe("reactions-updated")
     expect(streamSignal("duels-updated")).toBe("duels-updated")
     expect(streamSignal("toast")).toBeNull()
@@ -61,6 +62,18 @@ describe("the gameble-event stream action", () => {
       "gameble:bank-updated",
       "gameble:duels-updated",
     ])
+  })
+
+  it("forgets cached pages when a signal is raised, and only then", () => {
+    let cleared = 0
+    const turbo = { StreamActions: {} as Record<string, StreamAction>, cache: { clear: () => void cleared++ } }
+    registerStreamActions(turbo, new EventTarget())
+    const action = turbo.StreamActions[STREAM_EVENT_ACTION]!
+
+    action.call(streamElement({ event: "toast" }))
+    expect(cleared).toBe(0)
+    action.call(streamElement({ event: "market-updated" }))
+    expect(cleared).toBe(1)
   })
 
   it("raises nothing for an unknown or missing signal", () => {

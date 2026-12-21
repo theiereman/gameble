@@ -1,0 +1,9 @@
+<% content_for :back_button, true %>
+<% content_for :phone_back do %><%= phone_back_link t("squads.title"), squad_path(token: @squad.token) %><% end %>
+<% content_for :title, friend_name(@row.player) %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<%= turbo_frame_tag squad_member_frame_id(@row.player.token), target: "_top" do %>
+  <%= render "squad_members/member", squad: @squad, row: @row, shown: @shown, presence: @presence, worn_title: @worn_title, war_figures: @war_figures,
+        own: @own, trades_closed: @trades_closed, leads_other: @leads_other, war_seat: @war_seat %>
+<% end %>
+<%= render "service_stars/sheet" %>

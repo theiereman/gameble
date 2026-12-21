@@ -1,20 +1,24 @@
 module MarketHelper
   SOON_SECONDS = 3600
   DAY_SECONDS = 86_400
-  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets genre season mine] }.freeze
+  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets season mine] }.freeze
+  MORE_BESIDE_TOGGLES = %i[sets season].freeze
 
-  def market_filter_pastilles(toggles:, sets_offered:, genres:, seasons:)
-    offered = { rarity: true, price: true, more: toggles || sets_offered || genres.any? || seasons.any? }
+  def market_filter_pastilles(toggles:, sets_offered:, seasons:)
+    offered = { rarity: true, price: true, more: toggles || sets_offered || seasons.any? }
     FILTER_ROW.keys.select { offered.fetch(it) }
   end
 
   def market_filter_counts(filters)
     { rarity: filters.rarities.size, price: [ filters.min_price, filters.max_price ].compact.size, sets: filters.sets.size,
-      genre: filters.genres.size, season: filters.seasons.size,
-      mine: [ filters.wanted_only?, filters.hides_mine? ].count(true) }
+      season: filters.seasons.size, mine: [ filters.wanted_only?, filters.hides_mine? ].count(true) }
   end
 
   def market_filter_row_count(counts, pastille) = FILTER_ROW.fetch(pastille).sum { counts.fetch(it) }
+
+  def market_more_beside_toggles_count(counts) = MORE_BESIDE_TOGGLES.sum { counts.fetch(it) }
+
+  def market_toggle_field(name, mirror:) = mirror ? { data: { mirrors: name } } : { name: }
 
   def listing_seconds_left(ends_at) = [ (ends_at - Time.current).floor, 0 ].max
 

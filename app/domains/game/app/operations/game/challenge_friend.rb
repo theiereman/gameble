@@ -9,10 +9,12 @@ module Game
 
       transaction do
         TradeLocks.players(player.id, friend.id)
-        step befriended(player, friend)
+        step eligible_opponent(player, friend)
+        war = Squads::WarBetween.for(player, friend)
+        step war_challenge_free(player, friend, war)
         step free(player, friend, days)
         deck = step frozen_deck(player, deck_token)
-        duel = open_challenge(player, friend, deck, days)
+        duel = open_challenge(player, friend, deck, days, squad_war_id: war&.id)
         step duel_published(DuelChallengeSent, player, duel, duel.seats.index_by { it.role.to_sym })
         enqueue_deadline(duel)
         duel
@@ -24,6 +26,14 @@ module Game
     def known(friend) = friend ? Success(friend) : Failure(:not_a_friend)
 
     def turn_days(days) = days.nil? || DuelClock::DEFERRED_TURN_DAYS.cover?(days) ? Success() : Failure(:invalid_days)
+
+    def war_challenge_free(player, friend, war)
+      return Success() unless war
+
+      pending = Duel.where(squad_war_id: war.id, state: "challenged")
+      mine = DuelSeat.where(duel_id: pending.select(:id), role: "challenger", player_id: player.id).select(:duel_id)
+      DuelSeat.where(duel_id: mine, role: "opponent", player_id: friend.id).exists? ? Failure(:war_challenge_pending) : Success()
+    end
 
     def free(player, friend, days)
       return Success() if days

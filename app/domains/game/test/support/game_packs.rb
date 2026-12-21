@@ -2,7 +2,7 @@
 # built in the fixture season unless another is given (a pack of an older
 # season is re-drawn when it opens). Cards default to the fixture season's
 # portal_one, as many times as the database allows the kind: five, three for a
-# daily bonus, a duel or a Pixel pack, which also carries the day it was won. Also
+# daily bonus, a duel, a Pixel or a war pack, which also carries the day it was won. Also
 # leaves a bank short and checks that no pack was spent twice, for the races
 # between bank operations.
 module GamePacks
@@ -15,7 +15,7 @@ module GamePacks
 
   # A pack's worth of one card-season: five, three for a daily bonus or a duel pack.
   def pack_of(card_season_id, kind: :regular)
-    Array.new(%w[bonus duel pixel].include?(kind.to_s) ? Game::Pack::BONUS_SIZE : Game::Pack::SIZE, card_season_id)
+    Array.new(%w[bonus duel pixel war].include?(kind.to_s) ? Game::Pack::BONUS_SIZE : Game::Pack::SIZE, card_season_id)
   end
 
   # The fixture season's card-season ids, common to legendary.

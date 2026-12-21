@@ -20,6 +20,7 @@ CI.run do
   step "Boundaries: operations call operations through step", "script/check_operation_steps"
   step "Boundaries: the package todos only shrink", "script/check_package_todo"
   step "Boundaries: no write on another domain's constants", "script/check_cross_domain_writes"
+  step "Boundaries: friendship is read through Game::Connections", "script/check_friendship_references"
   step "Boundaries: the Game core does not name the market", "script/check_core_market_references"
 
   step "Security: Gem audit", "bin/bundler-audit"

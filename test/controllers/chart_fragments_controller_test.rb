@@ -85,7 +85,7 @@ class ChartFragmentsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the published rarity prices fragment holds the five tiles and the index chart" do
+  test "the published rarity prices fragment holds a tile per rarity sold and the index chart" do
     publish("rarity_prices")
     snapshot_prices!
 
@@ -93,7 +93,7 @@ class ChartFragmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "max-age=31536000, public, immutable", response.headers["Cache-Control"]
-    assert_select "turbo-frame#exchange-chart-rarity-prices .rarity-tiles > li", 5
+    assert_select "turbo-frame#exchange-chart-rarity-prices .rarity-tiles > li", 3
     assert_select "turbo-frame#exchange-chart-rarity-prices figure#rarity-index"
     assert_select "#rarity-index-table tbody tr", 90
   end

@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% content_for :back_button, true %>
 <% content_for :title, t(".title") %>
 <% content_for :screen_title, t(".title") %>
@@ -42,7 +43,7 @@
             <span class="pioneer-ranking__head-count"><%= t(".head.discoveries") %></span>
           </p>
           <ol id="pioneer-ranking-rows" class="register__rows">
-            <%= render "pioneer_rankings/rows", rows: @rows, viewer: current_player, supporters: @supporters, titles: @titles %>
+            <%= render "pioneer_rankings/rows", rows: @rows, viewer: current_player, supporters: @supporters, titles: @titles, crests: @crests %>
           </ol>
         <% end %>
       <% else %>

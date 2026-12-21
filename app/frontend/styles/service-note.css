@@ -1,0 +1,132 @@
+/* ---- Hub: the service note under the showcase ---- */
+
+.service-note {
+  --service-note-ink: color-mix(in srgb, var(--color-accent-hi) 78%, var(--color-accent));
+  --service-note-title: var(--color-accent-hi);
+
+  width: 100%;
+  max-width: 352px;
+}
+
+.service-note[data-exceptional="true"] {
+  --service-note-ink: var(--color-duel-text);
+  --service-note-title: var(--color-gold);
+}
+
+.service-note__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-button-height-phone);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--service-note-title);
+  cursor: pointer;
+}
+
+.service-note__toggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.service-note__title {
+  font: var(--font-card-title-xl);
+  letter-spacing: var(--tracking-card-title-xl);
+}
+
+/* No rule while folded; a short one under the pointer; the full width once open. */
+.service-note__rule {
+  flex: 1;
+  height: 2px;
+  background: var(--color-line-soft);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition:
+    transform 450ms var(--ease-out),
+    background-color 200ms;
+}
+
+.service-note__rule:last-child {
+  transform-origin: left;
+}
+
+.service-note__toggle:focus-visible .service-note__rule {
+  transform: scaleX(0.3);
+}
+
+@media (hover: hover) {
+  .service-note__toggle:hover .service-note__rule {
+    background: var(--color-accent);
+    transform: scaleX(0.3);
+  }
+}
+
+.service-note[data-open="true"] .service-note__rule {
+  transform: scaleX(1);
+}
+
+.service-note__chevron {
+  flex: none;
+  color: var(--color-accent);
+  transform: rotate(90deg);
+  transition: transform 250ms var(--ease-out);
+}
+
+.service-note[data-open="true"] .service-note__chevron {
+  transform: rotate(-90deg);
+}
+
+.service-note__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 350ms var(--ease-out),
+    visibility 350ms;
+}
+
+.service-note[data-open="true"] .service-note__body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.service-note__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.service-note__text {
+  margin: 0;
+  padding-bottom: var(--space-5);
+  color: var(--service-note-ink);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--service-note-ink) 30%, transparent);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  text-align: left;
+  opacity: 0;
+  transition: opacity 250ms;
+}
+
+.service-note[data-open="true"] .service-note__text {
+  opacity: 1;
+  transition-delay: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .service-note__rule,
+  html:not([data-motion="full"]) .service-note__chevron,
+  html:not([data-motion="full"]) .service-note__body,
+  html:not([data-motion="full"]) .service-note__text {
+    transition: none;
+  }
+}
+
+html[data-motion="reduced"] .service-note__rule,
+html[data-motion="reduced"] .service-note__chevron,
+html[data-motion="reduced"] .service-note__body,
+html[data-motion="reduced"] .service-note__text {
+  transition: none;
+}

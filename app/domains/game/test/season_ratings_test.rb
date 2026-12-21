@@ -14,7 +14,7 @@ class Game::SeasonRatingsTest < ActiveSupport::TestCase
     Game::Friendship.create!(low_player_id: [ @lea.id, @hugo.id ].min, high_player_id: [ @lea.id, @hugo.id ].max)
     arena_deck_of(@lea)
     arena_deck_of(@hugo)
-    capsules_drawable_from(Catalog::CardSeason.find(arena_editions(pool_appids).values.first).season)
+    capsules_drawable_from(Catalog::CardSeasonFacts.call.find(arena_editions(pool_appids).values.first).season)
   end
 
   # The decks' season holds one tier only: a card of each other tier lets the winner's duel capsule be drawn from it.
@@ -22,7 +22,7 @@ class Game::SeasonRatingsTest < ActiveSupport::TestCase
     Catalog::Rarity::TIERS.keys.drop(1).each do |tier|
       prefix = "tier-#{tier}"
       seed_card_seasons([ 0.1 ], season:, prefix:)
-      rate(Catalog::CardSeason.where(season_id: season.id, card_id: Catalog::Card.where("slug LIKE ?", "#{prefix}-%").select(:id)), tier)
+      rate(Catalog::CardSeasonFacts.call.where(season_id: season.id).select { it.card.slug.start_with?("#{prefix}-") }.map(&:id), tier)
     end
   end
 

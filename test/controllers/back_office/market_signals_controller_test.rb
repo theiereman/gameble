@@ -81,6 +81,29 @@ module BackOffice
       assert_select "tr[data-signal=archive_purchase_of_tied_deposit] td", "Achat aux Archives du dépôt d'un compte lié"
     end
 
+    test "a decided tie shows its decision and staff undo it" do
+      pair = { locale: :en, account_token: @alice.token, other_token: @bob.token }
+      Game::Market::ReviewTie.new.call(player: accounts_players(:moderator), account_token: @alice.token, other_token: @bob.token, decision: "unlinked").value!
+      sign_in(accounts_players(:moderator))
+
+      get back_office_market_signals_path(locale: :en)
+      assert_select "td[data-tie-decision=unlinked]", /Not linked/
+      assert_select "td[data-tie-decision=unlinked] form[action=?]", back_office_market_tie_review_path(**pair)
+
+      delete back_office_market_tie_review_path(**pair)
+
+      assert_redirected_to back_office_market_signals_path(locale: :en)
+      assert_equal [ nil ], Game::Market::AltSignalRows.ties.map(&:decision)
+    end
+
+    test "a player cannot undo a decision" do
+      sign_in(accounts_players(:player))
+
+      delete back_office_market_tie_review_path(locale: :en, account_token: @alice.token, other_token: @bob.token)
+
+      assert_unknown_address
+    end
+
     test "with signals but no tie the page says no signal ties two accounts, in French too" do
       forget_tied_accounts!
       sign_in(accounts_players(:moderator))

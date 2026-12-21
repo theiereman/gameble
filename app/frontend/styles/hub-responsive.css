@@ -3,7 +3,7 @@
 @media (max-width: 1179px) {
   .hub {
     grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto auto 1fr;
     grid-template-areas:
       "kicker showcase"
       "menu showcase"
@@ -53,7 +53,7 @@
     letter-spacing: var(--tracking-kicker-phone);
   }
 
-  .hub-showcase {
+  .hub__center {
     display: none;
   }
 

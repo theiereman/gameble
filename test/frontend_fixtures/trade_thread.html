@@ -1,0 +1,65 @@
+<section class="panel trade-thread" id="trade-thread" aria-labelledby="trade-thread-heading" data-controller="trade-thread" data-trade-thread-read-url-value="/en/trades/TOKEN/messages/read" data-action="turbo:before-morph-element-&gt;trade-thread#keepDraft turbo:morph-element-&gt;trade-thread#restoreDraft">
+  <header class="trade-thread__header">
+    <h2 id="trade-thread-heading" class="kicker">Messages</h2>
+    <span id="thread-count-TOKEN" class="trade-thread__count">1</span>
+  </header>
+  <ul id="thread-messages-TOKEN" class="trade-thread__messages" tabindex="0" aria-label="Messages" data-trade-thread-target="messages">
+    <li id="message-TOKEN" class="trade-thread__message">
+  <div class="trade-thread__row">
+    <p class="trade-thread__meta">
+      <b class="trade-thread__author">Lea</b>
+      <time datetime="TIME" data-controller="local-time" data-local-time-style-value="time" class="trade-thread__time">12:00 UTC</time>
+    </p>
+      <div class="friends__more trade-thread__more">
+  <button type="button" class="friends__more-button" popovertarget="message-actions-TOKEN" aria-label="More actions on Lea's message from 12:00 UTC">
+    <svg class="pixel-icon friends__more-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2" width="20" height="4" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM4 0h2v1h-2zM8 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM8 1h2v1h-2z"></path></svg>
+  </button>
+  <div id="message-actions-TOKEN" class="friends__menu" popover="" role="group" aria-label="More actions on Lea's message from 12:00 UTC">
+    <button type="button" class="friends__menu-item" aria-haspopup="dialog" aria-label="Report Lea's message from 12:00 UTC" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="message-report-TOKEN">Report</button>
+  </div>
+</div>
+<dialog id="message-report-TOKEN" class="modal" aria-labelledby="message-report-TOKEN-title" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="message-report-TOKEN-title" class="modal__title kicker modal__title--alert">Report this message</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form class="report-dialog__form" action="/en/messages/TOKEN/report" accept-charset="UTF-8" method="post">
+      <fieldset class="report-dialog__reasons">
+        <legend class="report-dialog__legend">Why are you reporting this message?</legend>
+          <label class="report-dialog__reason">
+            <input type="radio" name="reason" id="message-report-TOKEN-cheating" value="cheating" required="required" class="report-dialog__radio">
+            <span>Cheating or abuse</span>
+          </label>
+          <label class="report-dialog__reason">
+            <input type="radio" name="reason" id="message-report-TOKEN-harassment" value="harassment" required="required" class="report-dialog__radio">
+            <span>Harassment</span>
+          </label>
+          <label class="report-dialog__reason">
+            <input type="radio" name="reason" id="message-report-TOKEN-other" value="other" required="required" class="report-dialog__radio">
+            <span>Other</span>
+          </label>
+      </fieldset>
+      <p class="report-dialog__note">The moderation team will review this message. The author will not see who reported it.</p>
+      <button type="submit" class="button button--danger">SEND THE REPORT</button>
+
+</form></div>
+</dialog>
+
+
+  </div>
+  <p class="trade-thread__body">Hello Hugo</p>
+</li>
+  </ul>
+  <div id="thread-announcements-TOKEN" class="visually-hidden" role="status" aria-live="polite"></div>
+    <form id="thread-form-TOKEN" class="trade-thread__form" data-trade-thread-target="form" data-action="keydown-&gt;trade-thread#shortcut" action="/en/trades/TOKEN/messages" accept-charset="UTF-8" method="post">
+  <label for="thread-field-TOKEN" class="visually-hidden">Your message</label>
+  <textarea name="body" id="thread-field-TOKEN" rows="3" required="required" autocomplete="off" placeholder="Write to Lea…" data-trade-thread-target="field" data-keeps-draft="" class="trade-thread__input"></textarea>
+  
+  <button type="submit" class="button button--secondary trade-thread__send">Send</button>
+
+</form>
+</section>

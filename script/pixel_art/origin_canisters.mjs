@@ -73,6 +73,26 @@ const CHECKER = [
   "ooooooooooooooooo",
 ]
 
+const TOWER = [
+  "..ooo..ooo..ooo..",
+  "..opo..opo..opo..",
+  "..opo..opo..opo..",
+  "..opoooopoooopo..",
+  "..oppppppppssso..",
+  "..opppppoppssso..",
+  "..opppppoppssso..",
+  "..oppppppppssso..",
+  "..oppsppppsssso..",
+  "..oppppppppssso..",
+  "..opspppoppssso..",
+  "..oppppooopssso..",
+  "..oppspooopssso..",
+  "..oppppooopssso..",
+  "..oppppooopssso..",
+  ".oppppppppppssso.",
+  ".ooooooooooooooo.",
+]
+
 // The band ramp: [lit top line, second line, body, stripe, dark line, edge].
 export const ORIGIN_LOOKS = [
   {
@@ -106,6 +126,14 @@ export const ORIGIN_LOOKS = [
     band: { top: "#dcf4ee", second: "#8fdcc9", body: "#11a688", stripe: "#0f9a7f", dark: "#095b4b", edge: "#074a3c" },
     emblem: CHECKER,
     palette: { o: "#06090d", p: "#11a688", s: "#095b4b" },
+  },
+  {
+    key: "war",
+    title: "War capsule",
+    emblemName: "tower",
+    band: { top: "#e4daf5", second: "#b59ce6", body: "#7b4fd0", stripe: "#7048c2", dark: "#442b72", edge: "#35215a" },
+    emblem: TOWER,
+    palette: { o: "#06090d", p: "#7b4fd0", s: "#442b72" },
   },
 ]
 

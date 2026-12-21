@@ -19,6 +19,7 @@ module BackOfficeDashboardHelper
       communication: [
         back_office_tile(:release_notes, back_office_release_notes_path, status: release_note_status),
         back_office_tile(:announcements, back_office_announcements_path, status: announcement_status),
+        back_office_tile(:exceptional_communications, back_office_exceptional_communications_path, status: drafts_status),
         back_office_tile(:roadmap, back_office_roadmap_path, action: :show?),
         back_office_tile(:credit_donors, back_office_credit_donors_path),
         back_office_tile(:feedbacks, back_office_feedbacks_path)
@@ -66,6 +67,10 @@ module BackOfficeDashboardHelper
 
     def announcement_status
       Status.new(dashboard_status(:announcement_shown), :live, false) if @announcement_shown
+    end
+
+    def drafts_status
+      Status.new(dashboard_status(:drafts_awaiting, count: @drafts_awaiting), :count, false) if @drafts_awaiting.to_i.positive?
     end
 
     def dashboard_status(key, **)

@@ -2,12 +2,11 @@
 <% prefilled = local_assigns.fetch(:prefilled, false) %>
 <% data = trade_board_root_data(focus: "heading", editing: true, editor:, draft_key: trade_draft_key(current_player, friend),
           prefilled:, board_url: (new_trade_path(friend: friend.token) if prefilled)) %>
-<%= render PanelComponent.new(tag: :section, brackets: true, id: "trade-board", class: "trade-board trade-board--editing",
+<%= render PanelComponent.new(tag: :section, id: "trade-board", class: "trade-board trade-board--editing",
       aria: { labelledby: "trade-board-heading" }, data: data.merge(editing: true)) do %>
   <div class="trade-board__form">
     <header class="trade-board__header">
-      <%= player_avatar(friend, class_name: "trade-board__avatar") %>
-      <h2 id="trade-board-heading" class="trade-board__title" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.heading", name:) %></h2>
+      <h2 id="trade-board-heading" class="trade-board__title kicker" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.shown_heading_html", name:) %></h2>
       <span class="trade-chip trade-chip--accent"><%= t("trades.chip.draft") %></span>
       <p class="trade-board__expiry"><%= t("trades.board.valid") %></p>
     </header>

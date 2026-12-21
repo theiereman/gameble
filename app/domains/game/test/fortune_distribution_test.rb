@@ -13,7 +13,7 @@ class Game::FortuneDistributionTest < ActiveSupport::TestCase
       expected_points: 0, variance: 10_000, created_at: NOW, updated_at: NOW } ])
   end
 
-  test "players fall in the band of their index, private players aside, and a crowded band is hot" do
+  test "players fall in the band of their index, private players aside, and the crowded index is where most are" do
     2.times { |number| luck(player(number), 0.0) }
     luck(player(2), 40.0)
     luck(player(3, visibility: :private), -40.0)
@@ -24,19 +24,15 @@ class Game::FortuneDistributionTest < ActiveSupport::TestCase
     assert_equal 3, result.total
     assert_equal [ 2, 1, 0 ], result.counts.values_at(24, 48, 0)
     assert_equal 0, result.crowded_index
-    assert_equal [ 18, :hot ], result.columns[24].deconstruct
-    assert_equal [ 9, :warm ], result.columns[48].deconstruct
-    assert_equal [ 0, :cold ], result.columns[0].deconstruct
   end
 
-  test "only this week counts, and an empty week has no heat" do
+  test "only this week counts, and an empty week counts nobody" do
     luck(player(1), 0.0, week_start: Game::WeeklyGoal.week_start(NOW) - 7)
     luck(player(2), 0.0, week_start: nil)
 
     result = Game::FortuneDistribution.call(now: NOW)
 
     assert_equal 0, result.total
-    assert_equal [ 0, :cold ], result.columns.first.deconstruct
     assert_equal 1, Game::FortuneDistribution.call(:all_time, now: NOW).total
   end
 

@@ -1,0 +1,2 @@
+<%# locals: (trade:, body:, reason:) %>
+<%= turbo_stream.replace "thread-form-#{trade.token}", partial: "trade_messages/form", locals: { trade_token: trade.token, friend: trade.friend, body:, error: reason } %>

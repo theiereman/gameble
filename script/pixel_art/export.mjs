@@ -38,6 +38,7 @@ import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { TOKEN_PORTRAITS } from "./token_portraits.mjs"
 import { feedDecors } from "./feed_decors.mjs"
+import { crestPieces } from "./crest.mjs"
 import { AVATAR_ANIMATIONS, avatarOverlays } from "./avatar_animations.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
@@ -1880,6 +1881,8 @@ for (const [key, { frames }] of Object.entries(AVATAR_ANIMATIONS)) {
 files.set("starfield.svg", starfieldSvg())
 const FEED_DECORS = feedDecors(random)
 for (const [file, svg] of FEED_DECORS.files) files.set(file, svg)
+const CREST = crestPieces()
+for (const [file, svg] of CREST.files) files.set(file, svg)
 files.set("nebula.png", drawNebula())
 for (const { name, tones } of BASE_BACK_DESIGNS) {
   for (const [size, [w, h]] of Object.entries(CARD_SIZES)) files.set(`back-${name}-${size}.png`, baseBack(w / 2 | 0, h / 2 | 0, tones))
@@ -2003,6 +2006,7 @@ const DESCRIPTIONS = {
   "planet.png": "Ringed planet under the hub showcase: slate and blue bands, a lit ring, 200 × 200",
   "favicon.png": "Home-screen icon: the wordmark's gold G, 20 screen pixels per glyph pixel, 180 × 180",
   ...FEED_DECORS.descriptions,
+  ...CREST.descriptions,
   ...Object.fromEntries(Object.entries(AVATARS).map(([key, colour]) => [`avatar-${colour}.png`, `Avatar, ${colour} palette (“${key}” in the prototype), 16 × 16`])),
 }
 for (const file of files.keys()) if (!DESCRIPTIONS[file]) throw new Error(`${file}: no description in DESCRIPTIONS`)

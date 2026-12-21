@@ -42,6 +42,10 @@ module ShellHelper
     controller_path.start_with?("back_office/")
   end
 
+  def staff_queue_page?
+    controller_path == "back_office/dashboard"
+  end
+
   SCREENS = {
     "pages#home" => { top_level: true, tab: :hub, current: "page" },
     "feeds" => { label: :feed, tab: :hub, current: "page" },
@@ -208,7 +212,13 @@ module ShellHelper
   end
 
   def shell_player_pending
-    shell_invitations_waiting + shell_achievements_unclaimed
+    shell_invitations_waiting + shell_achievements_unclaimed + shell_staff_queue_waiting
+  end
+
+  def shell_staff_queue_waiting
+    return @shell_staff_queue_waiting if defined?(@shell_staff_queue_waiting)
+
+    @shell_staff_queue_waiting = PlayerMenuPending.staff_queue_waiting(current_player)
   end
 
   def shell_received_challenge
@@ -216,7 +226,7 @@ module ShellHelper
   end
 
   def player_stream_tag
-    return if current_player.nil? || back_office_page?
+    return if current_player.nil? || (back_office_page? && !staff_queue_page?)
 
     turbo_stream_from(*PlayerStream.streamables(current_player), channel: PlayerStreamChannel)
   end

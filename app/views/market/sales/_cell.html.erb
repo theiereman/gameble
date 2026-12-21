@@ -21,11 +21,11 @@
     <span class="sale-cell__decks" aria-hidden="true"><%= deck_holding_names(decks) %></span>
   <% end %>
   <span class="sale-cell__minimum" aria-hidden="true"><%= render PicoinAmountComponent.new(amount: @settings.minimum_price(rarity)) %></span>
-  <% if @prices[copy.ref] %>
-    <span class="sale-cell__price" aria-hidden="true"><%= render AveragePriceComponent.new(price: @prices[copy.ref], compact: true) %></span>
+  <% if (price = sold_price(@prices[copy.ref])) %>
+    <span class="sale-cell__price" aria-hidden="true"><%= render AveragePriceComponent.new(price:, compact: true) %></span>
   <% end %>
-  <% if @price_offered && @prices.key?(copy.ref) %>
-    <template data-listing-form-target="priceTemplate" data-ref="<%= copy.ref %>"><%= render "market/sales/price", price: @prices[copy.ref] %></template>
+  <% if @price_offered && (price = sold_price(@prices[copy.ref])) %>
+    <template data-listing-form-target="priceTemplate" data-ref="<%= copy.ref %>"><%= render "market/sales/price", price: %></template>
   <% end %>
   <% if @order_prices.key?(copy.ref) %>
     <template data-listing-form-target="ordersTemplate" data-ref="<%= copy.ref %>"><%= render "market/sales/orders", prices: @order_prices[copy.ref] %></template>

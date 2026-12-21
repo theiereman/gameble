@@ -1,0 +1,81 @@
+<%# locals: (squad:, tab:, member_count:, member: false, header_only: false) %>
+<% content_for :back_button, true %>
+<% content_for :title, t("squads.title") %>
+<% content_for :screen_title, t("squads.title") %>
+<section class="squad page page--regular" aria-labelledby="squad-heading" data-controller="live-refresh" data-live-refresh-signal-value="squads-updated">
+  <h1 id="squad-heading" class="visually-hidden"><%= t("squads.title") %></h1>
+  <%= render PanelComponent.new(tag: :header, class: "squad__head") do %>
+    <% if current_player && SquadPolicy.new(current_player, squad).crest? %>
+      <span class="squad__crest-wrap">
+        <%= render CrestComponent.new(squad:, size: 96) %>
+        <%= link_to squad_crest_path(token: squad.token), class: "squad__crest-edit", aria: { label: t("squads.settings.edit_crest") } do %>
+          <%= pixel_icon("pencil", class: "squad__crest-pencil") %>
+        <% end %>
+      </span>
+    <% else %>
+      <%= render CrestComponent.new(squad:, size: 96) %>
+    <% end %>
+    <div class="squad__identity">
+      <h2 class="squad__name"><%= squad_name(squad) %>
+        <% if current_player && SquadPolicy.new(current_player, squad).rename? %>
+          <%= tag.button type: :button, class: "squad__name-edit", **dialog_opener_attributes(squad_dialog_id("rename"), label: t("squads.settings.edit_name")) do %>
+            <%= pixel_icon("pencil", class: "squad__crest-pencil") %>
+          <% end %>
+        <% end %>
+      </h2>
+      <p class="squad__facts">
+        <span class="squad__visibility"><%= t("squads.visibility.#{squad.visibility}") %></span>
+        <span><%= squad_members_count(member_count) %></span>
+        <span><%= squad_wins(squad) %></span>
+      </p>
+      <% if @war %>
+        <p class="squad__war-link"><%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t("wars.panel.see_war") %><% end %></p>
+      <% end %>
+    </div>
+    <% if !member && @invitation && !squad.full? %>
+      <div class="squad__join squad__answer">
+        <%= render ButtonComponent.new(size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "accept" }, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "ignore" }) do %><%= t("squads.invitation.ignore") %><% end %>
+      </div>
+    <% elsif !member && SquadPolicy.new(current_player, squad).join? %>
+      <div class="squad__join">
+        <% if Game::ProfileAccess.open_to_friends?(current_player) %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>
+        <% else %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, describedby: "squad-private-line") do %><%= t("squads.join.button") %><% end %>
+          <p id="squad-private-line" class="squad__note"><%= t("squads.join.private_profile") %></p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <% if current_player && SquadPolicy.new(current_player, squad).rename? %>
+    <%= render "squads/rename_dialog", squad:, name: @name_value || squad.name, error: @name_error %>
+  <% end %>
+  <% if (notice = squad_name_notice(squad)) %>
+    <div class="squad__name-notice" role="status">
+      <p class="squad__note"><%= notice %> <%= t("squads.name_notice.seen_as", placeholder: Game::Squads::DisplayName.for(squad, nil)) %></p>
+      <% unless tab == :settings %>
+        <%= render ButtonComponent.new(variant: :link, size: :small, href: squad_settings_path(token: squad.token)) do %><%= t("squads.name_notice.rename") %><% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if current_player && Game::Squads::NameForReport.call(current_player, squad.token).success? && squad.leader_id != current_player.id %>
+    <p class="squad__report">
+      <%= render ButtonComponent.new(variant: :link, size: :small, opens: "squad-report-dialog") do %><%= t("reports.open") %><% end %>
+    </p>
+    <%= render "reports/squad_dialog", squad: %>
+  <% end %>
+  <% unless header_only %>
+    <%= turbo_frame_tag "squad-body", class: "squad__frame", target: "_top" do %>
+      <nav class="tabs squad__tabs" aria-label="<%= t("squads.tabs.label") %>">
+        <% tabs = { members: [ t("squads.tabs.members"), squad_path(token: squad.token) ], record: [ t("squads.tabs.record"), squad_record_path(token: squad.token) ] } %>
+        <% tabs[:settings] = [ t("squads.tabs.settings"), squad_settings_path(token: squad.token) ] if member %>
+        <% tabs.each do |key, (label, path)| %>
+          <%= link_to label, path, class: class_names("tabs__tab", "tabs__tab--current": key == tab), aria: { current: ("page" if key == tab) },
+                data: { turbo_frame: "squad-body", turbo_action: "advance" } %>
+        <% end %>
+      </nav>
+      <div class="tabs__panel"><%= yield %></div>
+    <% end %>
+  <% end %>
+</section>

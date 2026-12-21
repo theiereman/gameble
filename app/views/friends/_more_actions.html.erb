@@ -8,7 +8,9 @@
       <%= tag.button t(".report"), type: :button, class: "friends__menu-item",
             **dialog_opener_attributes(report_dialog_id, label: t(".report_player", name:)) %>
     <% end %>
-    <%= tag.button t(".remove"), type: :button, class: "friends__menu-item",
-          **dialog_opener_attributes(remove_dialog_id, label: t(".remove_friend", name:)) %>
+    <% if remove_dialog_id %>
+      <%= tag.button t(".remove"), type: :button, class: "friends__menu-item",
+            **dialog_opener_attributes(remove_dialog_id, label: t(".remove_friend", name:)) %>
+    <% end %>
   </div>
 </div>

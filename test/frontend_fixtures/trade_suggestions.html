@@ -1,34 +1,86 @@
-<section class="trade-suggestions" aria-labelledby="trade-suggestions-heading" data-controller="trade-suggestions">
-  <h2 class="trades__group kicker trade-suggestions__heading" id="trade-suggestions-heading">Suggestions</h2>
-  <p class="trade-suggestions__line">The Brotherhood has identified opportunities for collaboration among its members.</p>
-  <p class="trade-suggestions__key">
-    <span>For your goals:</span>
-      <span class="trade-suggestions__goal">
-        <span class="goal-bookmark goal-bookmark--small goal-tone--1" aria-hidden="true"><span class="goal-bookmark__shape">1</span></span>
-        <span class="visually-hidden">goal 1: Objectif 1</span>
-        <span class="trade-suggestions__set" aria-hidden="true">Objectif 1</span>
-      </span>
-  </p>
+<section class="panel trade-suggestions" aria-labelledby="trade-suggestions-heading" data-controller="trade-suggestions">
+  <header class="trades-panel-head">
+    <h2 id="trade-suggestions-heading" class="kicker">Suggestions</h2>
+    <span class="trades-panel-head__count">1</span>
+  </header>
   <ul class="trade-suggestions__rows">
       <li class="trade-suggestion" data-trade-suggestions-target="row" data-draft-key="TOKEN:TOKEN">
-  <a class="trade-suggestion__opener" aria-label="Suggestion from Lea: Blue Depths (goal 1: Objectif 1), Green Hills (goal 1: Objectif 1), Lea chooses in return. Offline." data-turbo-prefetch="false" href="/en/trades/new?friend=TOKEN&amp;take%5B%5D=blue-depths--s1&amp;take%5B%5D=green-hills--s1"></a>
-  <div class="trade-suggestion__head">
-    <svg class="pixel-icon trade-suggestion__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+  <a class="trade-suggestion__opener" aria-label="Suggestion from Lea: Blue Depths (goal 1: Objectif 1), Green Hills (goal 1: Objectif 1), Lea chooses in return. Offline." data-turbo-prefetch="false" href="/en/trades/new?friend=TOKEN&amp;take%5B%5D=blue-depths--s1&amp;take%5B%5D=green-hills--s1">
     <span class="trade-suggestion__who" aria-hidden="true">
-      <span class="trade-suggestion__name">Lea</span>
-      <span class="friends__presence friends__presence--offline">
+      <svg class="pixel-icon trade-suggestion__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+      <span class="trade-suggestion__identity">
+        <span class="trade-suggestion__name">Lea</span>
+        <span class="friends__presence friends__presence--offline">
   <span class="friends__dot" aria-hidden="true"></span>Offline
 </span>
 
-    </span>
-  </div>
-  <p class="trade-suggestion__marks" aria-hidden="true">
-      <span class="trade-suggestion__mark">
-        <span class="goal-bookmark goal-tone--1" aria-hidden="true"><span class="goal-bookmark__shape">1</span></span>
-        <span class="trade-suggestion__count">×2</span>
       </span>
-  </p>
-  <p class="trade-suggestion__summary" aria-hidden="true">Blue Depths, Green Hills · for Lea to choose in return</p>
-</li>
+    </span>
+    <span class="trade-suggestion__deal" aria-hidden="true">
+      <span class="trade-suggestion__cards">
+    <span class="trade-suggestion__thumb"><span class="card card--s card--rarity-rare">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+    <span class="trade-suggestion__thumb"><span class="card card--s card--rarity-uncommon">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Green Hills</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/402.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2019</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#b2f7d4" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#3fcf8e" d="M4 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#16684a" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Uncommon</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+
+      <svg class="pixel-icon trade-suggestion__swap" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM0 1h8v1h-8zM6 2h1v1h-1zM2 4h1v1h-1zM1 5h8v1h-8zM2 6h1v1h-1z"></path></svg>
+        <span class="trade-suggestion__cards"><span class="trade-suggestion__open">?</span></span>
+    </span>
+    <span class="trade-suggestion__marks" aria-hidden="true">
+        <span class="trade-suggestion__mark"><span class="goal-bookmark goal-tone--1" aria-hidden="true"><span class="goal-bookmark__shape">1</span></span><span class="trade-suggestion__count">×2</span></span>
+    </span>
+    <svg class="chevron-icon trade-suggestion__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+</a></li>
   </ul>
 </section>

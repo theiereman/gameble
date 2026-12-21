@@ -48,5 +48,8 @@ module GameTrades
 
   def trade_statuses = Game::Trade.order(:id).pluck(:status)
 
+  def message_count = Game::Message.count
+  def message_bodies = Game::Message.order(:id).pluck(:body)
+
   def trade_ids_and_statuses = Game::Trade.order(:id).pluck(:id, :status)
 end

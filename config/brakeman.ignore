@@ -156,6 +156,25 @@
         89
       ],
       "note": "The interpolated fragments are price_sql (tier numbers from a constant, prices cast with Integer()) and a Catalog relation rendered with to_sql, which quotes its values; every filter value is bound."
+    },
+    {
+      "fingerprint": "8a2dc5cc868d5d74194bbfe4d429ba0ff5b00f17df6d9bca87747816fdcc6021",
+      "note": "Connections.ids_for_sql builds its subqueries from player ids passed through Integer(), never from input.",
+      "warning_type": "SQL Injection",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/domains/game/app/queries/game/connections.rb",
+      "line": 52,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Friendship.unscoped.from(\"(#{ids_for_sql(player.id)}) AS connected(player_id)\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Game::Connections",
+        "method": "self.scope"
+      },
+      "user_input": "ids_for_sql(player.id)",
+      "confidence": "Weak"
     }
   ],
   "brakeman_version": "8.1.1",

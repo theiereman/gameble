@@ -1,0 +1,21 @@
+<turbo-frame id="staff-queue-items" target="_top" data-staff-queue-target="frame">
+    <ul class="staff-queue__list">
+      <li id="staff-queue-row-TOKEN" class="staff-queue__row" data-staff-queue-target="row">
+  <p class="staff-queue__kind">Squad name flagged by Claude</p>
+  <p class="staff-queue__text">Les Veilleurs</p>
+  <p class="staff-queue__age">about 2 hours ago</p>
+    <div class="staff-queue__actions">
+      <form class="button-form" method="post" action="/en/staff-queue/names/TOKEN/keep"><button class="button button--secondary button--small" type="submit">KEEP THE NAME</button><input type="hidden" name="name_key" value="lesveilleurs"></form>
+
+      <form class="button-form" method="post" action="/en/staff-queue/names/TOKEN/refuse"><button class="button button--secondary button--small" type="submit">REFUSE THE NAME</button><input type="hidden" name="name_key" value="lesveilleurs"></form>
+
+    </div>
+</li><li id="staff-queue-row-TOKEN" class="staff-queue__row" data-staff-queue-target="row">
+  <p class="staff-queue__kind">Profile reported</p>
+  <p class="staff-queue__text">Player RNXWW6</p>
+  <p class="staff-queue__age">about 1 hour ago</p>
+    <a class="staff-queue__open" data-turbo-prefetch="false" href="/en/back-office/reports">
+      Open<svg class="chevron-icon staff-queue__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+</a></li>
+    </ul>
+</turbo-frame>

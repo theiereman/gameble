@@ -7,7 +7,7 @@ require_relative "../../app/domains/game/test/support/cosmetics"
 
 # The Me page in a real browser: its showcase reordered by dragging the cards of
 # its stage, by mouse or by a held touch, and a card back equipped in its sheet
-# kept in the band's preview once the page is restored from the cache.
+# kept in the band's preview once the player comes back to the page by Back.
 class MePageTest < ApplicationSystemTestCase
   include CatalogSeeds
   include GameSets
@@ -25,7 +25,7 @@ class MePageTest < ApplicationSystemTestCase
   def sign_in_to_me
     sign_in_browser
     visit me_path(locale: :en)
-    assert_selector ".me[data-controller=me]"
+    assert_selector ".me[data-controller~=me]"
   end
 
   def modal?(id) = evaluate_script("document.getElementById('#{id}').matches(':modal')")
@@ -105,7 +105,7 @@ class MePageTest < ApplicationSystemTestCase
 
     resize_to(*PHONE)
     visit me_path(locale: :en)
-    assert_selector ".me[data-controller=me]"
+    assert_selector ".me[data-controller~=me]"
     first, second = slot_titles
     assert_hand_dealt
 
@@ -117,7 +117,7 @@ class MePageTest < ApplicationSystemTestCase
     assert_selector "#{SLOT}:first-child[data-title=\"#{second}\"]"
   end
 
-  test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the page is restored from the cache by Back, equipping going on from there" do
+  test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the player comes back by Back, equipping going on from there" do
     unlock_card_back!(@player, "set-theme-rpg", at: Time.current)
     sign_in_to_me
     assert_selector ".me-back-opener [data-me-target=preview] .me-opener__value", text: "Standard"
@@ -140,17 +140,16 @@ class MePageTest < ApplicationSystemTestCase
 
     Game::ChooseCardBack.new.call(player: @player, back: "standard").value!
     visit me_path(locale: :en)
-    assert_selector ".me[data-controller=me]"
+    assert_selector ".me[data-controller~=me]"
     open_sheet("a.me-back-opener", "me-back-sheet")
     find("[data-key='set-theme-rpg'] .back-picker__back").click
     assert_selector ".me-back-opener .me-opener__value", text: "RPG", visible: :all
-    execute_script("document.querySelector('.me').dataset.restored = 'from-cache'")
 
     execute_script("Turbo.visit('#{home_path(locale: :en)}')")
     assert_no_selector ".me"
     go_back
 
-    assert_selector ".me[data-restored=from-cache][data-worn-back='set-theme-rpg']"
+    assert_selector ".me[data-me-back-value='set-theme-rpg']"
     assert_selector ".me-back-opener .me-opener__value", text: "RPG"
     open_sheet("a.me-back-opener", "me-back-sheet")
     find("[data-key=standard] .back-picker__back").click

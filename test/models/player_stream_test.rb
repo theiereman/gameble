@@ -3,6 +3,7 @@ require_relative "../support/feed_reactions"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/squad_wars"
 require_relative "../../app/domains/game/test/support/holdings"
 require_relative "../../app/domains/game/test/support/game_packs"
 require_relative "../../app/domains/market/test/support/market_history"
@@ -17,6 +18,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSettings
   include Friendships
+  include SquadWars
   include Holdings
   include GamePacks
   include MarketHistory
@@ -70,6 +72,14 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal [ { player_id: @alice.id, topic: "trades" } ], PlayerStream.notices(Game::TradeSeen.new(data:))
   end
 
+  test "a message tells the other player's bell, and reading a thread tells the reader's other devices" do
+    data = { message_token: "m", author_id: @alice.id, player_ids: [ @alice.id, @bob.id ] }
+
+    assert_equal [ { player_id: @alice.id, message: "m" }, { player_id: @bob.id, message: "m", topic: "conversations" } ], PlayerStream.notices(Game::MessagePosted.new(data:))
+    assert_equal [ { player_id: @alice.id, topic: "conversations" } ], PlayerStream.notices(Game::ThreadRead.new(data: { player_id: @alice.id, conversation_token: "c" }))
+    assert_includes PlayerStream::EVENTS, Game::ThreadRead
+  end
+
   test "an invitation and its cancelling tell both players, and its acceptance names the accepting friend to the sender" do
     data = { invitation_id: 1, sender_id: @alice.id, recipient_id: @bob.id }
 
@@ -114,14 +124,14 @@ class PlayerStreamTest < ActiveSupport::TestCase
   test "an unlocked achievement tells its player alone, with no topic; a retroactive one tells no one" do
     data = { player_id: @alice.id, achievement: "first_booster" }
 
-    assert_equal [ { player_id: @alice.id, achievement: "first_booster" } ], PlayerStream.notices(Game::AchievementUnlocked.new(data:))
+    assert_equal [ { player_id: @alice.id, achievement: "first_booster", topic: "rewards" } ], PlayerStream.notices(Game::AchievementUnlocked.new(data:))
     assert_empty PlayerStream.notices(Game::AchievementUnlocked.new(data: data.merge(retroactive: true)))
   end
 
   test "an unlock enqueues its notice once it commits; a retroactive one enqueues nothing" do
     create_pack(@alice, cards: pack_of(@one), opened_at: Time.current)
 
-    assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @alice.id, achievement: "first_booster" } ] ]) do
+    assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @alice.id, achievement: "first_booster", topic: "rewards" } ] ]) do
       Game::GrantAchievement.new.call(player: @alice, achievement: :first_booster).value!
     end
     assert_no_enqueued_jobs(only: PlayerStreamJob) do
@@ -268,6 +278,35 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal friends + trades_for(@alice, @bob), PlayerStream.notices(Game::FriendRemoved.new(data: data.merge(trade_ids: [ 1 ])))
   end
 
+  test "each squad event tells the friends, squads and profile topics of every player it concerns" do
+    notices = [ @alice, @bob ].flat_map { |player| %w[friends squads profile].map { |topic| { player_id: player.id, topic: } } }
+    [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].each do |event|
+      assert_equal notices, PlayerStream.notices(event.new(data: { squad_token: "t", player_ids: [ @alice.id, @bob.id ] }))
+    end
+  end
+
+  test "a change to a squad tells the squads and profile topics of its players, and the other player events their own topic" do
+    squad_notices = [ @alice, @bob ].flat_map { |player| %w[squads profile].map { |topic| { player_id: player.id, topic: } } }
+    PlayerStream::SQUAD_CHANGE_EVENTS.each do |event|
+      assert_equal squad_notices, PlayerStream.notices(event.new(data: { squad_token: "t", player_ids: [ @alice.id, @bob.id ] })), event.name
+    end
+
+    { PlayerStream::PROFILE_EVENTS => "profile", PlayerStream::LIBRARY_EVENTS => "library", PlayerStream::GOAL_REWARD_EVENTS => "rewards" }.each do |events, topic|
+      events.each do |event|
+        assert_equal [ { player_id: @alice.id, topic: } ], PlayerStream.notices(event.new(data: { player_id: @alice.id })), event.name
+      end
+    end
+  end
+
+  test "a war starting or settling tells the squads topic of its whole roster" do
+    build_war
+    roster = Game::Squads::WarRoster.player_ids(@war.token)
+
+    PlayerStream::WAR_EVENTS.each do |event|
+      assert_equal roster.map { { player_id: it, topic: "squads" } }, PlayerStream.notices(event.new(data: { war_token: @war.token })), event.name
+    end
+  end
+
   test "removing a friend enqueues the notices once it commits, with the trades of the cancelled trade" do
     propose.value!
     clear_enqueued_jobs
@@ -376,6 +415,16 @@ class PlayerStreamTest < ActiveSupport::TestCase
       end
     end
     assert_equal 0, friendship_count_of(@alice)
+  end
+
+  test "a ban tells the trade partners to reload their conversations" do
+    propose.value!
+    clear_enqueued_jobs
+
+    Accounts::BanPlayer.new.call(staff: accounts_players(:administrator), player: @alice, reason: "abuse").value!
+
+    notices = stream_jobs.flat_map { it[:args].first }.map { it.slice("player_id", "topic") }
+    assert_includes notices, { "player_id" => @bob.id, "topic" => "conversations" }
   end
 
   test "a new player's first reaction to an entry tells its owner once it commits; reacting again, changing or withdrawing tells no one" do

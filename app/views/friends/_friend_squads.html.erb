@@ -1,0 +1,17 @@
+<%# locals: (rows:, own_squad:) %>
+<%= render PanelComponent.new(tag: :section, class: "friends__friend-squads", aria: { labelledby: "friends-squads-heading" }) do %>
+  <h2 id="friends-squads-heading" class="friends__heading kicker"><%= t("friends.show.friend_squads") %></h2>
+  <% if rows.empty? %>
+    <%= render EmptyStateComponent.new(line: own_squad ? t("friends.show.no_other_friend_squads") : t("friends.show.no_friend_squads")) %>
+  <% else %>
+    <ul class="squads__list">
+      <% rows.each do |row| %>
+        <%= render "squads/join_row", row:, private_line_id: "friends-squads-private-line" %>
+      <% end %>
+    </ul>
+    <%= render "squads/private_profile_line", id: "friends-squads-private-line", rows: %>
+  <% end %>
+  <p class="friends__all-squads">
+    <%= render ButtonComponent.new(variant: :link, href: squads_path) do %><%= t("squads.to_join.all") %><% end %>
+  </p>
+<% end %>

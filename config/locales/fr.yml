@@ -1,6 +1,7 @@
 # Interface copy in French, in the Brotherhood tone (brotherhood-tone.md).
 # Every key here has its twin in en.yml; CI fails on a key missing in either.
 fr:
+  help_button: "À propos : %{label}"
   native_sign_ins:
     show:
       back_to_app: "Revenir à l'appli"
@@ -183,6 +184,17 @@ fr:
       trade_accepted: "%{name} a accepté votre échange."
       trade_declined: "%{name} a refusé votre échange."
       invitation: "%{name} vous invite à devenir amis."
+      squad_invitation: "%{name} vous invite dans l'escouade %{squad}."
+      squad_removed: "Vous ne faites plus partie de l'escouade %{squad}."
+      squad_name_hidden: "Le nom de votre escouade est masqué en attendant une vérification."
+      squad_name_refused: "Le nom de votre escouade a été refusé : choisissez-en un autre."
+      message: "%{name} vous a écrit sur un échange."
+      squad_war_capsule: "Une capsule de guerre rejoint votre réserve."
+      squad_war_lost: "Guerre perdue contre %{squad}, %{score}."
+      squad_war_lost_tiebreak: "Guerre perdue contre %{squad}, %{score}, %{tiebreak}."
+      squad_war_started: "Après une analyse rigoureuse, la Direction oppose votre escouade à %{squad} cette semaine. Que le meilleur contributeur l'emporte."
+      squad_war_won: "Victoire contre %{squad}, %{score}. La Direction rappelle que le mérite finit toujours par payer."
+      squad_war_won_tiebreak: "Victoire contre %{squad}, %{score}, %{tiebreak}. La Direction rappelle que le mérite finit toujours par payer."
       reaction_named:
         zero: "%{name} a réagi à votre publication."
         one: "%{name} et %{count} autre ont réagi à votre publication."
@@ -310,9 +322,14 @@ fr:
         other: "%{number} éléments en attente de vous"
       profile: "Mon profil"
       friends: "Amis"
+      squad: "Escouade"
       settings: "Paramètres"
       support: "Soutenir"
       back_office: "Back-office"
+      staff_queue_waiting:
+        zero: "%{number} élément à traiter"
+        one: "%{number} élément à traiter"
+        other: "%{number} éléments à traiter"
       sign_out: "Se déconnecter"
     duels:
       in_progress:
@@ -357,6 +374,9 @@ fr:
       label: "Version déployée"
   pages:
     home:
+      direction:
+        label: Communiqué de la Direction
+        memo: "Note de service n° %{number}"
       live:
         open: "Ouvrir le fil"
         title: "Fil d'activité"
@@ -401,6 +421,7 @@ fr:
         market: "Marché"
         duels: "Duels"
         feed: "Fil d'activité"
+        squad: "Escouade"
         invitations_waiting:
           zero: "%{number} invitation en attente de votre réponse"
           one: "%{number} invitation en attente de votre réponse"
@@ -448,9 +469,12 @@ fr:
       goal:
         title: "Mission hebdo"
         line: "Ouvrez %{target} capsules cette semaine."
+        odds:
+          label: "Chances de la capsule de récompense"
+          title: "Chances de la capsule de récompense"
         progress: "%{total} contributions sur %{target} cette semaine"
         reward: "Récompense : %{reward}"
-        reward_text: "une capsule rare par contributeur"
+        reward_text: "capsule rare"
         reached: "Accomplie"
         previous_reached: "Semaine dernière : %{figures}"
         previous_missed: "Semaine dernière : %{figures}, manquée"
@@ -553,7 +577,7 @@ fr:
           identities: "vos modes de connexion : Steam, Apple, Discord, Google ou code par e-mail, chacun avec son identifiant chez ce fournisseur, la date de son ajout et, pour les trois derniers, une empreinte irréversible de votre adresse e-mail vérifiée, jamais l'adresse elle-même ;"
           activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses de la mission hebdo, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
           market: "votre activité sur le marché : votre portefeuille de PiCoins (solde disponible et solde engagé), chaque mouvement de PiCoins, vos annonces, vos enchères avec les maximums que vous avez fixés, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, et vos notifications du marché ;"
-          signals: "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement ;"
+          signals: "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement ; quand la modération examine une paire de comptes, sa décision, son auteur et sa date sont aussi conservés ;"
           moderation: "les signalements que vous faites, ceux qui visent votre profil (leur auteur ne vous est pas communiqué) et les décisions de modération qui vous concernent, avec leur motif ;"
           settings: "vos réglages (visibilité du profil, animations réduites, synchronisation des jeux Steam) ;"
           last_seen: "la date de création de votre compte, l'heure de votre dernière visite, et votre dernier export de données (son fichier et son heure), gardé jusqu'à l'export suivant ;"
@@ -587,7 +611,7 @@ fr:
           reactions: "vos réactions aux entrées du fil : tant que le compte existe et que l'entrée reste dans le fil ; les autres joueurs voient combien ont réagi et, si votre profil est public, votre nom parmi les derniers à avoir réagi ;"
           reports: "un signalement : jusqu'à ce qu'un modérateur le traite, puis un an ; s'il vise un compte supprimé avant d'être traité, un an après la suppression ;"
           moderation: "l'historique de modération, motifs compris : une suspension tant qu'elle dure, puis un an après sa levée ; un classement de signalements, un an ; l'historique d'un compte supprimé, jusqu'à un an après la suppression ; le journal des actions du jeu garde la date de chaque décision et les comptes concernés, sans le motif ;"
-          signals: "les signaux de comptes multiples : remplacés chaque jour, ils ne gardent que les faits du dernier calcul ;"
+          signals: "les signaux de comptes multiples : remplacés chaque jour, ils ne gardent que les faits du dernier calcul ; une décision de la modération sur une paire de comptes est gardée jusqu'à son annulation ou la suppression de l'un des deux comptes ;"
           banned_steam_id: "l'identifiant Steam d'un compte suspendu : tant que la suspension dure, pour refuser une nouvelle inscription ;"
           clerk: "l'utilisateur Clerk créé pour une connexion par Apple, Discord, Google ou code par e-mail, avec votre adresse e-mail et ses sessions : tant que le compte existe ; il est supprimé chez Clerk quand vous supprimez votre compte ;"
           anthropic: "le nom d'escouade envoyé à Anthropic pour sa vérification : supprimé chez Anthropic au plus tard 30 jours après la vérification ; Gameble garde le résultat de la vérification tant que le nom ne change pas ;"
@@ -595,7 +619,7 @@ fr:
           errors: "les erreurs techniques reçues par Sentry : 30 jours ;"
           backups: "les sauvegardes de la base de données, chiffrées et conservées en France : les 7 dernières sauvegardes quotidiennes, soit 7 jours en temps normal ; un compte supprimé en disparaît au bout de 7 jours, un peu plus si une sauvegarde a échoué ;"
           leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions à la mission hebdo, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
-        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
+        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
@@ -793,7 +817,6 @@ fr:
         title: "Les ordres d'achat"
   back_office:
     rank_tip: Un officier n'agit que sur un rang inférieur au sien.
-    help_button: "À propos : %{label}"
     chart_switches:
       cancel: "ANNULER"
       confirm: "Publier %{chart} pour tous les joueurs ?"
@@ -977,6 +1000,50 @@ fr:
           zero: "aucun feedback"
         empty: "Rien pour l'instant."
         heading: "Testing"
+    exceptional_communications:
+      create:
+        created: "La communication est enregistrée."
+      dismiss:
+        dismissed: "Le brouillon est écarté."
+      fallback:
+        drafted: "Le texte de secours est enregistré comme brouillon."
+      fields:
+        ends_on: "Dernier jour (UTC), vide pour aucune fin"
+        repeat_every_days: "Revient tous les (jours)"
+        repeat_for_days: "Reste pendant (jours)"
+        repeat_until: "Dernier retour au plus tard le (UTC), vide pour toujours"
+        starts_on: "Premier jour (UTC), vide dès la publication"
+        text_en: "Texte en anglais"
+        text_fr: "Texte en français"
+      index:
+        create: "Enregistrer la communication"
+        awaiting_heading: "Brouillons à relire"
+        awaiting_intro: "Rédigés par le scribe de la Direction à la suite d'un événement du jeu. Relisez-les, corrigez-les au besoin, puis publiez ; rien n'atteint les joueurs avant vous."
+        dismiss: "Écarter"
+        empty: "Aucune communication pour l'instant."
+        events:
+          season_published: "La saison %{subject} est publiée et n'a pas de brouillon."
+        fallback_heading: "Textes de secours"
+        fallback_intro: "Écrits à la main, pour le cas où aucun brouillon n'a pu être généré. En utiliser un l'enregistre comme brouillon à relire puis publier."
+        generated: "Brouillon généré"
+        heading: "Les communications exceptionnelles"
+        intro: "Un message qui prend la place du message du jour dans le message de la Direction du hub, dans la langue de chaque joueur, %{length} caractères au plus. Il s'affiche dans les fenêtres de 06h00 et 18h00 UTC tant qu'il est actif, de son premier à son dernier jour, ou à répétition avec un retour. La plus récemment démarrée s'affiche quand plusieurs sont actives."
+        list_heading: "Toutes les communications, la plus récente d'abord"
+        new_heading: "Une nouvelle communication"
+        publish: "Publier"
+        publish_now: "La publier maintenant"
+        save: "Enregistrer la communication"
+        use_fallback: "Utiliser le texte de secours"
+        states:
+          draft: "Non publiée"
+          published: "Publiée"
+        withdraw: "Retirer"
+      publish:
+        published: "La communication est publiée."
+      update:
+        updated: "La communication est modifiée."
+      withdraw:
+        withdrawn: "La communication est retirée."
     announcements:
       create:
         created: "L'annonce est enregistrée."
@@ -1096,6 +1163,10 @@ fr:
       stale: "Un autre administrateur vient de modifier les réglages."
     market_signals:
       banned: "banni"
+      decisions:
+        linked: "Liés"
+        none: "À examiner"
+        unlinked: "Non liés"
       sentences:
         archive_purchase_of_tied_deposit: "A acheté %{card} (saison %{season}) aux Archives pour %{price} PiCoins ces 30 derniers jours ; l'autre compte, qu'un autre signal lui lie, a confié cette édition. Exemplaires confiés : %{deposited}, la dernière fois le %{deposited_on}."
         bids_on_tied_seller: "Enchères sur les annonces de l'autre compte, qu'un autre signal lui lie, ces 30 derniers jours. Annonces : %{listings}, enchères : %{bids}."
@@ -1107,6 +1178,7 @@ fr:
       show:
         account: "Compte"
         caption: "Comptes correspondant à un signal de compte alternatif"
+        decision: "Décision"
         empty: "Aucun compte ne correspond à un signal."
         facts: "Faits"
         heading: "Signaux de comptes alternatifs"
@@ -1117,6 +1189,7 @@ fr:
         ties_caption: "Paires de comptes qu'un signal lie l'un à l'autre"
         ties_empty: "Aucun signal ne lie deux comptes."
         ties_heading: "Comptes liés"
+        undo: "ANNULER"
       signals:
         archive_purchase_of_tied_deposit: "Achat aux Archives du dépôt d'un compte lié"
         bids_on_tied_seller: "Enchères sur l'annonce d'un compte lié"
@@ -1153,7 +1226,7 @@ fr:
         terms: "Les conditions du marché sont en vigueur et les joueurs peuvent les lire."
       settings:
         administrators_only: "Seul un administrateur peut changer les réglages de l'économie. Les modérateurs les voient en lecture seule."
-        announcement_legend: "Annonce de ce changement"
+        announcement_legend: "Annonce de ce changement (facultative)"
         groups:
           alerts: "Alertes"
           archive_shop: "Boutique des Archives"
@@ -1297,6 +1370,9 @@ fr:
             title: "Le Pixel du jour"
           duels:
             title: "Les duels"
+          exceptional_communications:
+            title: "Les communications exceptionnelles"
+            text: "Les messages qui prennent la place du message du hub pour un temps."
           announcements:
             title: "Les annonces"
           credit_donors:
@@ -1320,12 +1396,19 @@ fr:
           import_running: "En cours"
           release_note_missing: "%{version} sans note"
           announcement_shown: "En ligne"
+          drafts_awaiting:
+            zero: "Aucun brouillon à relire"
+            one: "Un brouillon à relire"
+            other: "%{count} brouillons à relire"
     reports:
       index:
         heading: "Les signalements"
         empty: "Aucun signalement n'attend les officiers."
         caption: "Joueurs signalés, le signalement le plus récent en premier"
         player: "Joueur"
+        subject: "Signalé"
+        subject_profile: "Profil"
+        subject_squad_name: "Nom d'escouade : %{text}"
         total: "Total"
         latest_at: "Dernier signalement"
         ban: "BANNIR"
@@ -1799,11 +1882,16 @@ fr:
         title: "Toutes mes cartes"
         unique: "cartes uniques"
       all_sets_tile:
+        latest: "Dernier set terminé : %{set}"
+        progress:
+          one: "%{completed} set terminé sur %{total}"
+          other: "%{completed} sets terminés sur %{total}"
+          zero: "%{completed} set terminé sur %{total}"
         title: "Tous les sets"
         unit:
-          zero: "set"
-          one: "set"
-          other: "sets"
+          one: "set terminé"
+          other: "sets terminés"
+          zero: "set terminé"
       loading: "Chargement des sets en cours…"
       found:
         zero: "Aucun set trouvé"
@@ -2511,6 +2599,7 @@ fr:
       reward: "RÉCOMPENSE DE MISSION"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
+      war: "CAPSULE DE GUERRE"
     origin_label: "Origine"
     reserves:
       label: "Réserves de capsules"
@@ -2532,6 +2621,7 @@ fr:
       reward: "OBJECTIF"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
+      war: "CAPSULE DE GUERRE"
     result: "Résultat de la capsule"
     card_label: "%{title} — %{details}"
     legendary_banner: "%{rarity} !"
@@ -2556,6 +2646,7 @@ fr:
       origin_opening: "EN OUVERTURE · %{origin}"
       origin_pixel: "CAPSULE PIXEL"
       origin_reward: "RÉCOMPENSE DE MISSION"
+      origin_war: "CAPSULE DE GUERRE"
       special_arrived: "Une capsule spéciale est arrivée."
       standard_ready: "Une capsule standard est prête."
       tab_special: "SPÉCIALES · %{n}"
@@ -2893,7 +2984,6 @@ fr:
         card: "Carte"
         edition: "Édition"
         edition_value: "%{rarity} · saison %{season}"
-        note: "Prix fixe de la Confrérie. La carte garde sa rareté et sa saison."
         short_line: "%{card} %{rarity} coûte %{price}, vous avez %{available}."
         short_title: "IL VOUS MANQUE %{amount} PICOINS"
         title: "ACHETER AUX ARCHIVES ?"
@@ -2944,7 +3034,6 @@ fr:
           other: "%{count} éditions"
         empty: "Aucune carte aux Archives pour le moment."
         heading: "Boutique de la Confrérie"
-        line: "« Les Archives ne détruisent rien. Elles rendent, contre une juste contribution au 100-6-Tron. »"
         list_label: "Cartes des Archives"
         no_match: "Aucune carte des Archives ne correspond à ces filtres."
         pages_label: "Autres cartes des Archives"
@@ -3033,7 +3122,7 @@ fr:
           title: "ENCHÈRE PROLONGÉE"
         outbid:
           action: "VOIR L'ANNONCE"
-          body_html: "%{name} est passé devant sur %{card}. Vos %{amount} sont de nouveau disponibles. La Confrérie n'enchérit jamais à votre place."
+          body_html: "%{name} est passé devant sur %{card}. Vos %{amount} sont de nouveau disponibles."
           title: "VOUS AVEZ ÉTÉ DÉPASSÉ"
       history:
         covered_html: "%{leader} garde la tête face à %{name} : le prix passe à %{amount}"
@@ -3083,7 +3172,7 @@ fr:
         no_leader: "Prix %{amount}, aucune offre. Fin à %{time}."
     suspended_banner:
       back: "Retour au marché"
-      body: "La Confrérie procède à un audit de ses procédures. Les enchères en cours se terminent normalement et les ordres d'achat restent bloqués jusqu'à leur fin. Il n'est plus possible de confier, de vendre, d'enchérir ou de passer un ordre pour le moment."
+      body: "Les enchères en cours se terminent normalement et les ordres d'achat restent bloqués jusqu'à leur fin. Il n'est plus possible de confier, de vendre, d'enchérir ou de passer un ordre pour le moment."
       title: "LE MARCHÉ EST SUSPENDU"
     cancellations:
       create:
@@ -3119,9 +3208,9 @@ fr:
         empty_action: "VOIR LES ANNONCES"
         empty_title: "Aucune enchère en cours"
         empty_soon:
-          zero: "Une offre ne vous engage que si vous gagnez."
-          one: "Une annonce se termine dans l'heure. Une offre ne vous engage que si vous gagnez."
-          other: "%{number} annonces se terminent dans l'heure. Une offre ne vous engage que si vous gagnez."
+          zero: "Aucune annonce ne se termine dans l'heure."
+          one: "Une annonce se termine dans l'heure."
+          other: "%{number} annonces se terminent dans l'heure."
         summary:
           outbid:
             zero: "Vous êtes en tête de toutes vos enchères en cours."
@@ -3147,7 +3236,6 @@ fr:
       show:
         empty_action: "METTRE EN VENTE"
         empty_title: "Rien en vente pour l'instant"
-        empty_body: "Choisissez une carte en double, fixez un prix de départ et une durée. La carte reste à vous tant qu'elle n'est pas vendue."
         summary:
           selling:
             zero: "Aucune vente en cours."
@@ -3185,8 +3273,6 @@ fr:
       result:
         available: "%{amount} disponibles"
         balance_after: "Solde après"
-        body: "Vos %{amount} PiCoins sont bloqués. Quand un joueur met %{card} aux enchères à ce prix ou en dessous, votre ordre devient une offre sur cette enchère, avec ce prix pour maximum."
-        closing: "Annulation sans frais. Un ordre n'enchérit jamais sur une enchère déjà ouverte."
         heading: "ORDRE PASSÉ SUR %{card}"
         reached: "Raretés atteintes"
       joins_collection: "La carte rejoint votre collection."
@@ -3235,9 +3321,9 @@ fr:
         rare: "R"
         uncommon: "PC"
       new:
-        all_editions: "Toutes les éditions Rares et plus de %{card}. Un vendeur qui ouvre une enchère à votre prix ou en dessous fait de votre ordre sa première offre."
+        free_cancel: "PiCoins rendus si l'ordre expire ou si vous l'annulez. Annulation sans frais."
+        tip: "Un vendeur qui ouvre une enchère à votre prix ou en dessous fait de votre ordre sa première offre. Un ordre n'enchérit jamais sur une enchère déjà ouverte."
         at_least: "Au moins %{amount}, le minimum d'une %{rarity}"
-        auctions: "Ce sont des enchères : pour les emporter, enchérissez sur l'annonce."
         available_now: "DISPONIBLE MAINTENANT"
         best_order: "Meilleur ordre en cours"
         current_price: "Prix actuel"
@@ -3247,14 +3333,12 @@ fr:
         edition_missed: "prix trop bas"
         edition_reached: "incluse"
         editions_label: "Éditions que votre ordre peut acheter"
-        free_cancel_html: "%{amount} PiCoins seront bloqués, puis rendus si l'ordre expire ou si vous l'annulez. Annulation sans frais."
         goal: "Il vous manque cette carte pour %{set}"
         heading: "ORDRE D'ACHAT"
         heading_for: "Ordre d'achat · %{card}"
         held_now: "Bloqués maintenant"
         listing_name: "Voir l'annonce, %{rarity} saison %{season}, vendue par %{name}, %{amount} PiCoins"
         no_best_order: "aucun"
-        no_player_listing: "Aucune annonce de joueur pour %{card}."
         not_sold: "%{card} n'existe qu'en dessous de Rare, et le marché vend les cartes Rares et plus : aucun ordre d'achat ne peut l'atteindre."
         archives: "ARCHIVES"
         fixed: "prix fixe"
@@ -3299,6 +3383,7 @@ fr:
       create:
         throttled: "Doucement, les Archives comptent. Réessayez dans une minute."
       new:
+        keys_label: "Raccourcis clavier"
         all_cards: "Toutes les cartes"
         bar_action: "Confier"
         bar_label: "Votre sélection à confier"
@@ -3433,8 +3518,7 @@ fr:
         heading: "Mettre en vente"
         listed: "%{card} est en vente."
         received: "Vendue au prix de départ, vous recevez"
-        relisting: "Ces montants sont ceux de votre vente précédente."
-        rules: "La carte est réservée pendant la vente. Vous pouvez annuler tant qu'aucune offre n'est en tête."
+        rules: "Annulable tant qu'aucune offre n'est en tête."
         season: "Saison %{number}"
         see_listing: "Voir la vente"
         sign_in: "Connectez-vous pour mettre une carte en vente."
@@ -3478,8 +3562,8 @@ fr:
           other: "Les %{count} autres exemplaires sont déjà confiés : %{amount} PiCoins fabriqués."
         intro:
           zero: "%{count} carte que d'autres joueurs veulent."
-          one: "1 carte que d'autres joueurs veulent. Choisissez quoi en faire, puis validez."
-          other: "%{count} cartes que d'autres joueurs veulent. Choisissez quoi faire de chacune ; une seule validation applique tout."
+          one: "1 carte que d'autres joueurs veulent."
+          other: "%{count} cartes que d'autres joueurs veulent."
         heads:
           card: "CARTE"
           seekers: "JOUEURS"
@@ -3503,7 +3587,7 @@ fr:
           label: "Vos choix"
           listed: "MIS EN VENTE"
           all: "TOUT CONFIER QUAND MÊME"
-          finality: "Une carte confiée ne vous est pas rendue et le timbre d'une enchère n'est pas remboursé. Si vous partez sans valider, ces cartes restent dans votre collection."
+          finality: "Une carte confiée ne vous est pas rendue et le timbre d'une enchère n'est pas remboursé."
           validate:
             zero: "VALIDER MON CHOIX"
             one: "VALIDER MON CHOIX"
@@ -3544,7 +3628,6 @@ fr:
         zero: "%{count} carte aux Archives"
         one: "%{count} carte aux Archives"
         other: "%{count} cartes aux Archives"
-      line: "Chaque lundi, une nouvelle liste de cartes confiées."
       list_label: "Cartes à la une des Archives"
       see_all: "Voir toute la boutique"
       see_all_label: "Voir toute la boutique de la Confrérie"
@@ -3570,7 +3653,6 @@ fr:
       season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
       nobody: "Personne ne vend « %{query} »"
-      nobody_body: "Aucune annonce ne correspond pour l'instant. Les annonces arrivent toute la journée."
       clear_search: "EFFACER LA RECHERCHE"
     screen:
       heading: "Marché"
@@ -3669,8 +3751,22 @@ fr:
       maximum: "Prix maximum"
   fortune_panels:
     panel:
-      title: "Le Chattomètre"
+      lead:
+        one: "▼ %{count} point d’avance"
+        other: "▼ %{count} points d’avance"
+        zero: "▼ %{count} point d’avance"
       no_standing: "Aucune capsule ouverte cette semaine."
+      own_name: "Vous"
+      own_rank: "%{rank} · %{label}"
+      rank:
+        one: "%{count}ᵉʳ"
+        other: "%{count}ᵉ"
+        zero: "%{count}ᵉʳ"
+      title: "Le Chattomètre"
+      to_catch:
+        one: "▲ %{count} point à prendre"
+        other: "▲ %{count} points à prendre"
+        zero: "▲ %{count} point à prendre"
   fortune_registers:
     show:
       title: "Le Chattomètre"
@@ -3716,6 +3812,7 @@ fr:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
         chart: "Organigramme"
+        squads: "Escouades"
       count:
         of: "/ %{total} cartes découvertes par la Confrérie"
         spoken:
@@ -3797,6 +3894,20 @@ fr:
         behind: "%{gap} d'avance sur le 2e"
         tied_ahead: "à égalité avec le 1er"
         tied_behind: "à égalité avec le 2e"
+    squads:
+      title: "Classement des escouades"
+      directory: "Annuaire des escouades"
+      empty: "Aucune escouade pour l'instant."
+      rank: "Rang %{rank}"
+      own: "Votre escouade"
+      invitation_only: "Sur invitation"
+      columns:
+        rank: "#"
+        squad: "Escouade"
+        members: "Membres"
+        wars: "Guerres"
+        wins: "Victoires"
+        action: "Action"
     week:
       title: "La Confrérie cette semaine – semaine %{week}"
       figures:
@@ -3873,6 +3984,55 @@ fr:
       you: "Vous"
       you_badge: "VOUS"
   fortunes:
+    breakdown:
+      actual: "Points obtenus"
+      average_note: "%{size} cartes × (%{terms}) = %{points} points en moyenne."
+      bell: "Courbe des résultats : le plus souvent entre %{low} et %{high} points, %{actual} obtenus ici."
+      difference: "Points obtenus − moyenne"
+      expected: "En moyenne"
+      guaranteed_note: "%{size} cartes (%{terms}), au moins une %{rarity} garantie : %{points} points en moyenne."
+      mean: "moyenne %{points}"
+      packs:
+        bonus:
+          one: "%{count} quotidienne"
+          other: "%{count} quotidiennes"
+          zero: "%{count} quotidienne"
+        duel:
+          one: "%{count} de duel"
+          other: "%{count} de duel"
+          zero: "%{count} de duel"
+        pixel:
+          one: "%{count} Pixel"
+          other: "%{count} Pixel"
+          zero: "%{count} Pixel"
+        regular:
+          one: "%{count} capsule standard"
+          other: "%{count} capsules standard"
+          zero: "%{count} capsule standard"
+        reward:
+          one: "%{count} de mission"
+          other: "%{count} de mission"
+          zero: "%{count} de mission"
+        war:
+          one: "%{count} de guerre"
+          other: "%{count} de guerre"
+          zero: "%{count} de guerre"
+        welcome:
+          one: "%{count} de bienvenue"
+          other: "%{count} de bienvenue"
+          zero: "%{count} de bienvenue"
+      score: "Score de chance"
+      spread_note:
+        one: "Écart moyen pour %{count} capsule"
+        other: "Écart moyen pour %{count} capsules"
+        zero: "Écart moyen pour %{count} capsule"
+      summary: "Détail du score"
+      varying_note: "Probabilités gagnées dans la partie Pixel."
+      you: "vous %{points}"
+      zone_note:
+        one: "écart moyen sur %{count} capsule"
+        other: "écart moyen sur %{count} capsules"
+        zero: "écart moyen sur %{count} capsule"
     gauge:
       you: "VOUS"
       privileged: "PRIVILÉGIÉS"
@@ -3890,17 +4050,6 @@ fr:
     privileged: "PRIVILÉGIÉ"
     privileged_title: "Privilégié"
     scale: "/ ±%{limit}"
-    odds:
-      title: "Derrière la chance"
-      intro: "Chaque capsule promet un score moyen et un écart habituel autour de lui. Votre chance mesure de combien vos points s'éloignent de cette promesse, en nombre d'écarts."
-      capsule: "Capsule"
-      opened: "Ouvertes"
-      expected_each: "Points attendus par capsule"
-      variance_each: "Écart² par capsule"
-      varies: "Variable"
-      varying_note: "Les capsules Pixel sont créditées aux probabilités du moment où elles ont été ouvertes : leur ligne n'a donc pas de valeur fixe, et le total compte chacune à ses propres probabilités."
-      total: "Total"
-      formula: "Score de chance : (%{actual} obtenus − %{expected} attendus) ÷ √%{variance} = %{z}"
     share:
       top: "Top"
       bottom: "Derniers"
@@ -3908,19 +4057,9 @@ fr:
     profile:
       title: "Fortune"
       rank: "Rang %{rank} sur %{count}"
-      details: "Détails"
-      actual_points: "Points obtenus"
-      expected_points: "Points attendus"
-      packs:
-        regular: "Capsules standard"
-        bonus: "Capsules quotidiennes"
-        reward: "Récompenses de mission"
-        duel: "Capsules de duel"
-        pixel: "Capsules Pixel"
       empty:
         week: "Aucune capsule ouverte cette semaine."
         all_time: "Aucune capsule ouverte pour l'instant."
-      explainer: "Chaque carte rapporte selon sa rareté, doublons compris : 0 pour une Commune, 1 pour une Peu commune, 5 pour une Rare, 20 pour une Épique, 100 pour une Légendaire. L'indice compare les points obtenus à ce que les capsules promettent en moyenne : 0 correspond exactement à la moyenne, et seule une chance extraordinaire le rapproche de +500 ou de -500."
     labels:
       rngs_favourite:
         title: "Chouchou du RNG"
@@ -4018,6 +4157,13 @@ fr:
       nameless: "Joueur sans nom"
       invitations: "Invitations"
       friends: "Amis"
+      squad: "Escouade"
+      squad_line_html: "Vous êtes dans l'escouade %{squad}. Ses membres sont vos amis sans invitation."
+      no_squad_html: "Vous n'êtes dans aucune escouade. Cherchez-en une dans l'%{directory}."
+      directory: "Annuaire"
+      friend_squads: "Escouades de vos amis"
+      no_friend_squads: "Aucun de vos amis n'est dans une escouade."
+      no_other_friend_squads: "Aucun de vos amis n'est dans une autre escouade."
       no_invitations: "Aucune invitation en cours."
       invites_you: "%{name} vous invite"
       sent_to: "Envoyée à %{name}"
@@ -4068,6 +4214,7 @@ fr:
     remove_dialog:
       title: "Retirer %{name} ?"
       text: "%{name} quitte vos amis et vous quittez les siens. Aucun message n'est envoyé ; chacun de vous pourra réinviter l'autre."
+      squad: "%{name} reste dans votre escouade : vous restez connectés et aucun échange ni défi en cours n'est annulé."
       trade:
         zero: "Aucun échange en cours avec %{name} n'est annulé."
         one: "Votre échange en cours avec %{name} est annulé et ses cartes sont libérées."
@@ -4403,7 +4550,24 @@ fr:
         one: "1 carte affichée."
         other: "%{count} cartes affichées."
   trades:
+    rail:
+      tip: "%{name} · %{status}"
     title: "Échanges"
+    thread:
+      placeholder: "Écrire à %{name}…"
+      announcement: "%{name} : %{text}"
+      closed: "Échange terminé : messages en lecture seule"
+      empty: "Aucun message pour l'instant."
+      field: "Votre message"
+      heading: "Messages"
+      messages: "Messages"
+      menu: "Plus d'actions sur le message de %{name} de %{time}"
+      report: "Signaler"
+      report_message: "Signaler le message de %{name} de %{time}"
+      send: "Envoyer"
+      sent: "Message envoyé."
+      throttled: "Vous écrivez trop vite. Réessayez dans %{seconds} secondes."
+      unsent: "Votre message non envoyé"
     throttled: "Trop d'actions en une minute. Réessayez dans un instant."
     insufficient: "Exemplaires insuffisants"
     undo_dialog:
@@ -4413,25 +4577,32 @@ fr:
       keep: "Continuer à modifier"
       close: "Fermer"
     list:
+      ongoing: "En cours"
+      ended: "Terminés"
+      new_suggested:
+        zero: "Nouvel échange, %{count} suggestion"
+        one: "Nouvel échange, %{count} suggestion"
+        other: "Nouvel échange, %{count} suggestions"
       label: "Vos échanges"
       back: "Liste"
       empty: "Aucun échange pour l'instant."
       empty_invite: "Invitez un ami pour échanger des cartes."
-      yours: "En attente de vous"
-      theirs: "En attente de leur réponse"
-      recent: "Terminés récemment"
       new: "Nouvel échange"
     chooser:
       title: "Nouvel échange"
-      line: "Choisissez l'ami avec qui échanger."
       label: "Vos amis"
-      trade: "Échanger"
-      trade_with: "Échange avec %{name}"
       empty: "Aucun ami pour l'instant."
       empty_invite: "Invitez-en un avec votre lien ou votre code."
     row:
-      what_for_what: "%{theirs} contre %{yours}"
-      to_choose: "À choisir"
+      status: "%{state} · %{when}"
+      your_answer: "À vous de répondre"
+      their_answer: "En attente de %{name}"
+      last_own: "Vous : %{text}"
+      no_message: "Aucun message"
+      unread:
+        zero: "%{count} message non lu"
+        one: "%{count} message non lu"
+        other: "%{count} messages non lus"
       expires:
         zero: "expire dans %{count} j"
         one: "expire dans %{count} j"
@@ -4633,11 +4804,7 @@ fr:
       open_text: "%{name} a 7 jours pour choisir ce qui lui plaît en retour."
     suggestions:
       heading: "Suggestions"
-      line: "La Confrérie a identifié des opportunités de collaboration entre ses membres."
-      key: "Pour vos objectifs :"
       goal: "objectif %{number} : %{set}"
-      summary_mutual: "%{cards} contre %{given}"
-      summary_open: "%{cards} · à %{name} de choisir en retour"
       card: "%{title} (%{goals})"
       label_mutual: "Suggestion de %{name} : %{cards} contre %{given}. %{presence}."
       label_open: "Suggestion de %{name} : %{cards}, %{name} choisit en retour. %{presence}."
@@ -4646,8 +4813,8 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, vos parrainages, votre code ami, vos jauges de seum, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
-      kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos jauges de seum, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
+      kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
       submit: "Supprimer définitivement"
@@ -4671,7 +4838,221 @@ fr:
       submit: "ENVOYER LE SIGNALEMENT"
     create:
       sent: "Merci. L'équipe de modération examinera ce profil. Le joueur ne verra pas qui l'a signalé."
+      squad_sent: "Merci. L'équipe de modération examinera ce nom. Le chef d'escouade ne verra pas qui l'a signalé."
+      message_sent: "Merci. L'équipe de modération examinera ce message. %{name} ne verra pas qui l'a signalé."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+    message_dialog:
+      title: "Signaler ce message"
+      legend: "Pourquoi signalez-vous ce message ?"
+      note: "L'équipe de modération examinera ce message. L'auteur ne verra pas qui l'a signalé."
+      submit: "ENVOYER LE SIGNALEMENT"
+    squad_dialog:
+      title: "Signaler ce nom d'escouade"
+      reason: "Nom d'escouade inapproprié"
+      note: "L'équipe de modération examinera ce nom. Le chef d'escouade ne verra pas qui l'a signalé."
+      submit: "ENVOYER LE SIGNALEMENT"
+  squads:
+    cancel: "Annuler"
+    create:
+      text: "Vous dirigez %{name}."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade créée"
+    crest:
+      color_1: "Couleur 1"
+      color_2: "Couleur 2"
+      icon_color: "Couleur de l'icône"
+      colors: "Couleurs"
+      failed: "Le blason n'a pas été enregistré. Réessayez."
+      heading: "Blason de %{name}"
+      icon: "Icône"
+      icons:
+        cross: "Croix pattée"
+        crown: "Couronne"
+        eagle: "Aigle"
+        fleur: "Fleur de lys"
+        stag: "Cerf"
+        star: "Étoile"
+        swords: "Épées croisées"
+        tower: "Tour"
+      leave: "Quitter sans enregistrer le blason ?"
+      palette:
+        deep: "Bleu profond"
+        glacier: "Bleu glacier"
+        gold: "Or"
+        grey: "Gris"
+        jade: "Jade"
+        lime: "Lime"
+        night: "Nuit"
+        orange: "Orange"
+        sky: "Bleu ciel"
+        violet: "Violet"
+        white: "Blanc"
+      pattern: "Motif"
+      patterns:
+        checks: "Damier"
+        chevron: "Chevron"
+        diagonal: "Diagonale"
+        dots: "Pois"
+        plain: "Uni"
+        stripes: "Rayures"
+      preview: "Aperçu"
+      preview_label: "Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}, %{icon_color}"
+      save: "Enregistrer"
+      saved: "Blason enregistré."
+      shape: "Forme"
+      shapes:
+        banner: "Bannière"
+        diamond: "Losange"
+        hexagon: "Hexagone"
+        round: "Rond"
+        shield: "Écu"
+        square: "Carré"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Blason"
+    directory:
+      empty: "Aucune escouade publique pour l'instant."
+      found: "Créer une escouade"
+      full: "Complète"
+      heading: "Escouades publiques"
+      in_squad_html: "Vous êtes dans l'escouade %{name}."
+      screen: "Annuaire"
+      settings: "Réglages"
+      title: "Annuaire des escouades"
+    founding:
+      create: "Créer"
+      title: "Créer une escouade"
+      visibility: "Visibilité"
+    hidden_name: "Cellule opérationnelle n° %{serial}"
+    invitation:
+      ignore: "Ignorer"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+    invite:
+      button: "Inviter"
+      empty: "Aucun ami à inviter."
+      invited: "Invité"
+      named: "Inviter %{name}"
+      open: "Inviter"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Inviter dans %{name}"
+    join:
+      button: "Rejoindre"
+      just_full: "Cette escouade vient d'être complétée."
+      named: "Rejoindre %{name}"
+      private_profile: "Votre profil est privé : vous ne pouvez pas rejoindre d'escouade."
+      text: "Vous êtes dans l'escouade %{name}."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade rejointe"
+    leadership:
+      confirm: "Nommer chef"
+      open: "Nommer chef"
+      open_for: "Nommer %{name} Chef d'escouade"
+      text: "%{name} est maintenant Chef d'escouade."
+      text_for: "%{name} devient Chef d'escouade ; vous restez membre."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Nouveau chef"
+      title_for: "Nommer %{name} Chef d'escouade ?"
+    leave:
+      button: "Quitter l'escouade"
+      confirm: "Quitter"
+      hand_over_first: "Nommez un autre chef avant de quitter l'escouade."
+      text: "Vous avez quitté %{name}."
+      text_alone: "Vous êtes le seul membre : quitter dissout l'escouade."
+      text_for: "Vous quittez l'escouade."
+      text_for_war: "Vous quittez l'escouade et perdez la capsule de guerre de la semaine. Vos points comptent toujours pour l'escouade."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade quittée"
+      title_for: "Quitter %{name} ?"
+    member:
+      gone: "Ce joueur ne fait plus partie de l'escouade."
+      kicker: "Membre"
+      role: "Membre"
+    members:
+      caption: "Membres, %{count} sur %{max}"
+      heading: "Membres %{count} / %{max}"
+    members_count: "%{count} / %{max} membres"
+    name:
+      counter: "%{count} / %{max}"
+      invalid: "Un nom d'escouade compte de 3 à 24 caractères, sans caractère caché."
+      label: "Nom de l'escouade"
+      taken: "Ce nom est déjà pris."
+      too_long: "24 caractères au plus."
+      too_short: "3 caractères au moins."
+    name_notice:
+      hidden: "Le nom de l'escouade est masqué le temps que l'équipe de modération le vérifie."
+      refused: "Ce nom a été refusé. Choisissez-en un autre."
+      rename: "Renommer"
+      seen_as: "Les autres joueurs voient « %{placeholder} »."
+    record:
+      empty: "Aucune guerre pour l'instant."
+      lost: Défaite
+      spoken: "%{result} contre %{squad}, %{score}, semaine du %{week}"
+      spoken_tiebreak: "%{result} contre %{squad}, %{score}, %{tiebreak}, semaine du %{week}"
+      week: "semaine du %{date}"
+      won: Victoire
+    removal:
+      confirm: "Exclure"
+      open: "Exclure"
+      open_for: "Exclure %{name}"
+      text: "%{name} ne fait plus partie de l'escouade."
+      text_for: "%{name} quitte l'escouade."
+      text_for_war: "%{name} ne recevra pas la capsule de la guerre en cours."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Membre exclu"
+      title_for: "Exclure %{name} ?"
+    rename:
+      save: "Enregistrer"
+      saved: "Nom de l'escouade enregistré."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+    settings:
+      edit_crest: "Modifier le blason"
+      edit_name: "Renommer l'escouade"
+      leader: "Chef d'escouade"
+      leave: "Quitter l'escouade"
+      visibility: "Visibilité"
+    tabs:
+      label: "Sections de l'escouade"
+      members: "Membres"
+      record: "Palmarès"
+      settings: "Réglages"
+    title: "Escouade"
+    to_join:
+      all: "Toutes les escouades"
+      friends:
+        zero: "%{names} en fait partie"
+        one: "%{names} en fait partie"
+        other: "%{names} en font partie"
+    unavailable:
+      body: "Elle a peut-être été dissoute."
+      directory: "Annuaire des escouades"
+      title: "Cette escouade n'existe pas"
+    visibility:
+      now_private: "Escouade privée : elle n'apparaît plus dans l'annuaire."
+      now_public: "Escouade publique : elle apparaît dans l'annuaire."
+      private: "Privée"
+      public: "Publique"
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+    wins:
+      one: "%{count} victoire"
+      other: "%{count} victoires"
+      zero: "%{count} victoire"
+  staff_queues:
+    age: "il y a %{time}"
+    empty: "Rien à traiter."
+    keep: "GARDER LE NOM"
+    kinds:
+      accounts_tied: "Comptes liés"
+      message_reported: "Message signalé"
+      profile_reported: "Profil signalé"
+      squad_flagged: "Nom d'escouade signalé par Claude"
+      squad_reported: "Nom d'escouade signalé"
+      squad_unchecked: "Nom d'escouade non vérifié"
+      username_reported: "Pseudo signalé"
+    linked: "LIÉS"
+    open: "Ouvrir"
+    refuse: "REFUSER LE NOM"
+    stale: "Ce nom a changé depuis votre lecture."
+    title: "À traiter"
+    unlinked: "NON LIÉS"
   showcase_editors:
     show:
       title: "Modifier la vitrine"
@@ -4804,11 +5185,9 @@ fr:
       index:
         caption: "Indice des prix par rareté, base 100 au premier jour de prix"
         legend: "%{rarity} · %{index}"
-        summary: "Une carte %{rarity} coûte %{days} de capsules ; son indice est à %{index}, le plus haut des cinq."
+        summary: "Une carte %{rarity} coûte %{days} de capsules ; son indice est à %{index}, le plus haut des trois."
         title: "INDICE DES PRIX"
-      line: "Une carte se compte en jours de capsules, et cette mesure reste juste quand les PiCoins se multiplient."
       regular: "Joueur régulier : 40 à 50 capsules par jour, revenu médian des joueurs actifs."
-      subtitle: "prix moyen en PiCoins, avec sa valeur en jours de capsules d'un joueur régulier"
       tiles: "Prix de chaque rareté"
       tooltip: "%{series} : %{value}"
       window: "90 derniers jours"
@@ -4854,6 +5233,391 @@ fr:
         one: "%{number} mille PiCoins"
         other: "%{number} mille PiCoins"
         zero: "%{number} mille PiCoins"
+  communications:
+    fallbacks:
+      season_published: "La Direction a le plaisir d'annoncer qu'une nouvelle saison est ouverte. De nouvelles œuvres rejoignent les archives de la Confrérie, qui remercie ses membres de leur constance et précise que cette saison a été entièrement conçue pour leur bénéfice."
+    daily:
+      all_gaming_preferences_welcome: "La Confrérie accueille toutes les préférences vidéoludiques, sans distinction de genre, d'époque ou de popularité. Notre ambition est de permettre à chacun de découvrir des œuvres qui lui correspondent."
+      appreciating_unplayed_games: "L'un des privilèges de la collection est de pouvoir reconnaître la valeur d'un jeu sans jamais avoir à y jouer. La Confrérie défend pleinement cette liberté."
+      archived_works_distribution: "La Confrérie tient à rassurer ses membres : aucune œuvre retrouvée dans nos archives n'est oubliée. Certaines attendent simplement plus longtemps que d'autres avant d'être distribuées."
+      archives_always_open: "Les archives de la Confrérie restent accessibles à toute heure. La Direction ne dort jamais, et tient à préciser qu'il s'agit d'un choix d'organisation et non d'une inquiétude."
+      archives_reflect_diversity: "Des classiques oubliés aux créations les plus récentes, les archives de la Confrérie témoignent de la diversité du jeu vidéo. Chaque collection permet d'en découvrir une nouvelle facette."
+      archives_richness_personal_collection: "La richesse de nos archives permet à chaque membre de constituer une collection qui lui est propre. La Direction encourage cette démarche individuelle, au fondement de notre passion commune."
+      before_capsules_and_sets: "Bien avant les capsules et les sets, il y eut des jeux sauvés un par un, sans savoir si quelqu'un y rejouerait. La Confrérie se souvient de cette patience chaque fois qu'une collection s'agrandit."
+      behind_every_collection: "Derrière chaque collection se trouve un membre qui a pris le temps de la construire. La Confrérie vous remercie de ce soin, qui fait vivre nos archives bien au-delà de leurs rayonnages."
+      capsule_anticipation: "La Confrérie considère que l'attente fait pleinement partie du plaisir d'une capsule. Elle se félicite, à ce titre, de n'avoir jamais déçu aucun membre avant l'ouverture."
+      capsule_without_new_cards: "Il arrive qu'une capsule ne contienne aucune nouvelle carte pour votre collection. La Confrérie y voit une occasion privilégiée de redécouvrir celles que vous appréciez déjà."
+      cards_bring_back_memories: "Certaines cartes rappellent des centaines d'heures de jeu, d'autres des titres que vous découvrez aujourd'hui. La Confrérie se réjouit de réunir ces expériences dans une même collection."
+      cards_circulate_duplicates: "La Confrérie encourage la circulation des cartes entre ses membres. Les doublons constituent à cet égard une ressource que notre système de distribution renouvelle avec une remarquable constance."
+      collecting_was_resistance: "À une époque où les jeux vidéo étaient bannis, les collectionner constituait un acte de résistance. La Confrérie est fière d'avoir fait de cette pratique une activité parfaitement réglementée."
+      collection_enthusiasm_measured: "La Confrérie mesure régulièrement l'intérêt de ses membres pour la collection. Le nombre de capsules ouvertes confirme, chaque jour, la solidité de cet engagement."
+      collection_reflects_personality: "La Confrérie encourage chacun à constituer la collection qui lui ressemble. Notre système de distribution se charge naturellement de sélectionner les cartes qui la composeront."
+      collective_achievements_credit: "Les efforts de chacun rendent possibles les réussites de tous. La Direction vous remercie de lui permettre d'en assurer la coordination et la communication officielle."
+      common_cards_reputation: "La Confrérie tient à réhabiliter les cartes communes, trop souvent sous-estimées. Sans leur présence nombreuse et dévouée, aucune carte rare ne pourrait prétendre l'être."
+      communications_renewed_regularly: "La Direction veille à renouveler régulièrement ses communications. Elle espère ainsi que chacune vous parvienne au moment précis où vous n'aviez rien demandé."
+      community_goals_responsibility: "Les objectifs communautaires témoignent de la capacité de nos membres à unir leurs efforts. La Direction se charge de fixer la hauteur de leurs ambitions."
+      daily_bonus_expects_nothing: "La Confrérie offre chaque jour un bonus à ses membres, sans rien attendre en retour. Elle note simplement, avec beaucoup de délicatesse, qui est venu le chercher."
+      decisions_communicated_in_transparency: "Dans un souci de transparence, la Direction s'engage à communiquer ses décisions dès leur adoption. Cette procédure permet d'éviter toute incertitude pendant leur élaboration."
+      desirability_research: "Les services de la Confrérie étudient depuis longtemps ce qui rend une carte désirable. Leurs conclusions provisoires indiquent qu'il s'agit, pour l'essentiel, de ne pas encore la posséder."
+      distribution_methods_curiosity: "Certains membres ont exprimé le souhait de mieux comprendre nos méthodes de distribution. La Direction confirme que celles-ci font l'objet d'une documentation interne particulièrement complète."
+      duels_healthy_competition: "Les duels permettent à nos membres de se mesurer dans un esprit de saine émulation. La Confrérie félicite chaque vainqueur et remercie son adversaire d'avoir rendu cette victoire administrativement possible."
+      duels_strict_neutrality: "La Direction suit les duels avec la plus stricte neutralité. Elle soutient chaque participant jusqu'au résultat, puis se range avec la même conviction du côté du vainqueur."
+      duplicates_still_obtained: "Nous avons pris connaissance de vos remarques concernant les doublons. La Direction tient à rappeler qu'une carte déjà possédée reste une carte obtenue. Votre satisfaction est donc statistiquement justifiée."
+      earliest_expeditions: "Les premières expéditions de la Confrérie ont permis de retrouver des jeux que l'humanité croyait perdus. Leur retour marque le début d'une nouvelle ère pour les collectionneurs."
+      earth_no_longer_decides: "La Terre ne décide plus de ce que vous êtes autorisé à collectionner. Cette responsabilité incombe désormais exclusivement à la Confrérie."
+      every_ambition_encouraged: "La Confrérie encourage toutes les ambitions, qu'il s'agisse de réunir vos jeux favoris ou de posséder l'intégralité de nos archives. Aucune limite supérieure à votre engagement n'a été jugée nécessaire."
+      every_game_preserved: "La Confrérie préserve tous les jeux avec le même dévouement. Cela comprend ceux que leurs propres créateurs auraient préféré laisser là où nos expéditions les ont trouvés."
+      every_question_answered: "La Direction s'engage à répondre à toutes les questions de ses membres. Par souci de clarté, elle se charge également de déterminer celles qui méritent d'être posées."
+      every_season_new_cards: "Chaque saison apporte de nouvelles cartes à vos collections. La Direction rappelle à cette occasion qu'une collection complète n'est jamais qu'une collection en attente de la saison suivante."
+      feedback_arrives_daily: "Vos retours nous parviennent chaque jour en grand nombre. La Confrérie y voit la preuve d'un attachement profond, quelle que soit la manière dont il s'exprime."
+      feedback_invaluable: "Les remarques de nos membres sont précieuses. Afin de préserver l'efficacité de notre processus décisionnel, elles sont examinées indépendamment des décisions auxquelles elles se rapportent."
+      flukeometer_measures_luck: "Le Chattomètre mesure chaque semaine la chance de nos membres. La Direction rappelle qu'il s'agit d'un simple instrument de mesure, et qu'il serait injuste de lui reprocher ce qu'il constate."
+      forecasts_accurate: "La Direction aborde l'avenir avec une confiance totale. Elle rappelle que ses prévisions se sont toujours révélées exactes, une fois soigneusement ajustées aux événements."
+      forgotten_game_kept_by_its_card: "Un jeu oublié ne disparaît pas tant que quelqu'un en garde la carte. La Confrérie vous remercie de veiller, à votre manière, sur une part de ce patrimoine."
+      founders_defended_freedom_of_entertainment: "Nos fondateurs ont consacré leur existence à défendre la liberté du divertissement. La Confrérie continue d'honorer cet idéal en définissant les conditions dans lesquelles chacun peut en profiter."
+      founders_expeditions_journey: "Les expéditions de nos fondateurs ont parcouru l'espace à la recherche de jeux que plus personne n'espérait revoir. Chaque carte de votre collection prolonge aujourd'hui ce voyage."
+      founders_legacy: "Autrefois bannis de la Terre, les jeux vidéo ont retrouvé une place dans l'univers grâce au courage de nos fondateurs. La Confrérie est fière de poursuivre leur œuvre."
+      founders_recovered_games: "Chaque jeu retrouvé par nos fondateurs témoigne d'une époque où le divertissement était considéré comme superflu. La Confrérie demeure attachée à ce patrimoine et à sa transmission."
+      founders_refused_to_let_games_die: "Lorsque les jeux vidéo furent bannis de la Terre, quelques passionnés refusèrent de les laisser disparaître. Les archives auxquelles vous accédez aujourd'hui sont nées de leurs expéditions."
+      founders_refused_worthless_games: "Nos fondateurs ont refusé que les jeux vidéo soient considérés comme des activités sans valeur. La Direction se réjouit d'avoir, depuis, démontré le contraire."
+      founding_principles_commitment: "La Direction reste profondément attachée aux principes fondateurs de la Confrérie. Ceux-ci demeurent inchangés depuis sa création, bien que leur interprétation ait naturellement évolué."
+      free_access_administered: "La Confrérie œuvre depuis sa fondation pour garantir un libre accès au patrimoine vidéoludique. Afin d'en préserver les bénéfices, cet accès demeure exclusivement administré par nos services."
+      friendships_among_members: "La Confrérie se réjouit des amitiés qui se nouent entre ses membres. Elle rappelle qu'un ami représente aussi, d'un point de vue strictement administratif, une collection supplémentaire à consulter."
+      games_scattered_in_space: "Les jeux bannis de la Terre ont longtemps été dispersés aux quatre coins de l'espace. Les premières expéditions de nos fondateurs ont rendu possibles les collections que vous connaissez aujourd'hui."
+      heritage_wealth_benefits_members: "La Confrérie veille à ce que la richesse de notre patrimoine profite à l'ensemble de ses membres. Une organisation aussi généreuse nécessite naturellement des moyens à la hauteur de ses ambitions."
+      hundreds_of_hours_deserve_a_place: "Les jeux auxquels vous avez consacré des centaines d'heures méritent une place dans votre collection. Ceux auxquels vous n'avez jamais joué également, bien entendu."
+      independence_since_leaving_earth: "Depuis son départ de la Terre, la Confrérie exerce ses activités en toute indépendance. Cette liberté garantit que ses décisions ne subissent aucune influence extérieure à la Direction."
+      internal_study_new_cards: "Une récente étude interne confirme que nos membres apprécient particulièrement l'obtention de nouvelles cartes. La Direction se félicite de voir ses orientations stratégiques une nouvelle fois validées."
+      management_acknowledges_mistakes: "La Direction reconnaît volontiers qu'elle peut commettre des erreurs. Aucune n'ayant été constatée à ce jour, elle se tient prête à assumer la première avec dignité."
+      market_value_never_commented: "La Confrérie ne se prononce jamais sur la valeur des cartes proposées sur le marché. Elle se contente d'accompagner chaque transaction, avec la discrétion qui caractérise ses services."
+      members_enthusiasm_thanks: "La Confrérie remercie l'ensemble de ses membres pour leur enthousiasme. Chaque collection, quelle que soit sa taille, participe à faire vivre notre passion commune pour les jeux vidéo."
+      members_work_together_weekly: "Chaque semaine, des membres qui ne se connaissent pas œuvrent ensemble au même objectif. La Confrérie y voit l'une des plus belles choses qu'elle ait eu la bonne idée d'organiser."
+      mission_in_one_sentence: "La mission de la Confrérie tient en une phrase : retrouver les jeux perdus et les confier à ceux qui les aiment. Le règlement qui l'accompagne est sensiblement plus long."
+      modest_week_on_flukeometer: "Une semaine modeste au Chattomètre ne préjuge en rien de la suivante. La Direction s'abstient toutefois de tout pronostic, la chance ne relevant pas encore de ses services."
+      modesty_founding_value: "La modestie compte parmi les valeurs fondatrices de la Confrérie. La Direction estime, en toute objectivité, qu'aucune autre institution ne l'a jamais pratiquée avec autant d'excellence."
+      mutual_assistance_encouraged: "La Confrérie considère l'entraide comme une valeur essentielle. Elle encourage donc ses membres à coopérer, dans le respect des procédures qu'elle a généreusement mises à leur disposition."
+      new_members_welcome: "De nouveaux membres rejoignent régulièrement la Confrérie. Qu'ils soient les bienvenus : les archives sont vastes, et il reste de la place dans toutes les collections."
+      new_season_fresh_eyes: "Chaque nouvelle saison invite à regarder sa collection d'un œil neuf. La Confrérie vous souhaite d'y trouver autant de découvertes inattendues que de retrouvailles avec des jeux familiers."
+      no_capsule_better_than_another: "Aucune capsule n'est meilleure qu'une autre avant son ouverture. La Confrérie invite donc ses membres à en ouvrir plusieurs, par simple rigueur méthodologique."
+      no_decision_without_management: "Dans le cadre de notre engagement pour la transparence, la Direction confirme qu'aucune décision importante n'est prise sans avoir préalablement été approuvée par la Direction."
+      no_grudge_against_earth: "La Terre a jadis jugé les jeux vidéo superflus. La Confrérie n'en conserve aucune rancune et se borne à constater, de loin, que l'on ne semble toujours pas s'y amuser."
+      only_institution_preserving_heritage: "La Confrérie reste à ce jour la seule institution à préserver le patrimoine vidéoludique. Elle y voit un honneur, et remercie la concurrence de n'avoir jamais existé."
+      perseverance_salute: "La Confrérie salue la persévérance de ses membres, qualité qu'elle place au-dessus de toutes les autres. Le hasard se charge du reste, avec une compétence que nul ne conteste."
+      procedures_simplified: "La Confrérie simplifie régulièrement ses procédures internes. Les membres n'en constatent aucun effet, ce que la Direction considère comme la marque d'une réforme réussie."
+      random_distribution_impartial: "Notre système de distribution aléatoire garantit une parfaite impartialité. La Direction considère que tenir compte des préférences individuelles compromettrait cette égalité fondamentale."
+      rarity_classifications_in_your_interest: "La Direction rappelle que les classifications de rareté ont été établies dans l'intérêt des collectionneurs. Leur définition et leur interprétation relèvent donc naturellement de sa compétence exclusive."
+      rarity_joy_of_collecting: "La rareté de certaines cartes contribue au plaisir de la collection. La Confrérie veille attentivement à ce que ce plaisir ne soit pas compromis par une disponibilité excessive."
+      repeated_card_not_an_incident: "Recevoir plusieurs fois la même carte n'a rien d'un incident. La Confrérie y voit la preuve que son système de distribution tient tout particulièrement à vous la confier."
+      satisfaction_survey_results: "Notre dernière enquête de satisfaction a obtenu d'excellents résultats. La Direction remercie chaleureusement ceux de ses services qui ont pris le temps d'y répondre."
+      set_completion_perseverance: "Compléter un set demande de la persévérance et parfois beaucoup de chance. La Confrérie tient à saluer le travail de ses équipes, qui ont rendu ce défi possible."
+      showing_a_collection: "Une collection prend une autre saveur lorsqu'on peut la montrer à quelqu'un. La Confrérie vous encourage à retrouver vos amis parmi ses membres, ne serait-ce que pour leur présenter votre plus belle carte."
+      single_missing_card: "Il arrive qu'une seule carte manque pour compléter un set, et qu'elle se fasse longuement attendre. La Confrérie y voit une simple coïncidence et invite ses membres à partager cette lecture."
+      speculation_never_encouraged: "La Confrérie ne saurait encourager la spéculation sur les cartes. Elle observe simplement, avec un intérêt qu'elle qualifie de scientifique, ce que ses membres en font sur le marché."
+      successful_trade_two_members_pleased: "Un échange réussi laisse deux membres satisfaits de leur nouvelle carte. La Confrérie, qui a rendu leur rencontre possible, s'autorise à en compter un troisième."
+      survey_collectors_like_rare_cards: "Notre dernière consultation confirme que les collectionneurs apprécient particulièrement les cartes rares. La Direction étudie donc les moyens de rendre certaines cartes encore plus difficiles à obtenir."
+      trades_fairness_not_ruled_on: "La Confrérie ne juge jamais l'équité d'un échange conclu entre deux membres. Elle constate simplement que chacun repart convaincu d'avoir fait la meilleure affaire, et s'en félicite."
+      weekly_goal_credit: "Lorsque l'objectif communautaire de la semaine est atteint, le mérite en revient à l'ensemble des membres. Lorsqu'il ne l'est pas, la Direction veille à ce que la responsabilité reste tout aussi collective."
+    personal:
+      templates:
+        very_rare_card:
+          direction:
+            administrative_congratulations: "Félicitations pour %{carte}. Ce message a été rédigé avant le tirage et convient à toute carte, ce qui nous a fait gagner un temps précieux."
+            complaint_procedure: "Si %{carte} ne vous convient pas, une réclamation peut être déposée. Aucun agent ne l'ayant jamais fait, le guichet n'a pas encore été construit."
+            inventory: "Inventaire de vos cartes : %{carte} a été recomptée plusieurs fois. Le total était juste dès la première, mais le service aime la regarder."
+            job_title_change: "La plaque de votre bureau indique désormais « Détenteur de %{carte} ». Votre bureau n'existant pas, la plaque est conservée au secrétariat."
+            lost_property: "Objets trouvés : une mâchoire, tombée quand vous avez tiré %{carte}. %{agent} est prié de venir la récupérer à l'accueil."
+            minutes: "Compte rendu de la semaine : vous avez ouvert %{capsules} et tiré %{carte}. La rubrique « Résultats de la Direction » est restée vide, par souci de concision."
+            official_record: "Procès-verbal : l'agent a tiré %{carte} sans autorisation préalable. L'autorisation lui est accordée ce jour, avec effet à la date du tirage."
+            org_chart: "Suite à votre tirage, %{carte} apparaît dans l'organigramme, juste au-dessus de vous. Elle ne donne pas d'ordres pour l'instant."
+            seminar: "Un séminaire est organisé pour apprendre aux agents à tirer %{carte}. Le programme tient en une ligne : avoir de la chance."
+          family:
+            anniversary: "Nous fêterons chaque année l'anniversaire de %{carte}. Le vôtre, nous l'avons toujours un peu oublié, mais vous comprendrez la différence."
+            brotherhood_news: "Des nouvelles de la Confrérie : tout le monde va bien, et vous avez tiré %{carte}. Il ne s'est rien passé d'autre, nous avons vérifié."
+            disguised_promise: "Promis, nous ne parlerons de %{carte} à personne. Nous l'avons seulement dit à %{agent}, qui l'a seulement dit à tout le monde."
+            displayed_pride: "Nous sommes très fiers de %{carte}. Quelqu'un a demandé qui l'avait tirée, nous avons répondu « la maison », pour simplifier."
+            gift_with_a_condition: "Pour %{carte}, la maison vous a fait un gâteau. Il vous attend, à condition de le partager avec les collègues qui l'ont déjà entamé."
+            house_veteran: "Les anciens disent n'avoir jamais vu tirer %{carte} de toute leur carrière. Ils le disent à chaque carte, mais cette fois ils se sont levés."
+            sunday_lunch: "Au repas de dimanche, nous porterons un toast à %{carte}. %{agent} a demandé une autre table, il digère mal la réussite des autres."
+        last_of_the_ranking:
+          direction:
+            case_follow_up: "Suivi de dossier : votre chattomètre de %{chattometre} a été lu, relu, puis rangé. Tout en bas de la pile, par souci de cohérence."
+            committee: "Le Comité de direction s'est réuni au sujet de votre rang, %{rang}. Il a surtout vérifié qu'aucune place ne se trouvait derrière."
+            department_reorganisation: "Réorganisation des services : la place de %{rang} relève désormais du pôle Perspectives d'avenir. Elle n'en manque pas."
+            evaluation_grid: "Grille d'évaluation, rubrique « marge de progression » : avec un rang de %{rang}, vous obtenez la note maximale."
+            house_rules: "Le règlement intérieur exige qu'un agent ferme la marche chaque semaine. Votre rang de %{rang} est donc parfaitement réglementaire."
+            lost_property: "Objet trouvé tout en bas du Chattomètre : un chattomètre de %{chattometre}. Il vous attend à l'accueil, personne d'autre ne l'a réclamé."
+            processing_delay: "Les réclamations sur le Chattomètre sont traitées dans l'ordre des rangs, en commençant par le premier. Au rang de %{rang}, comptez un certain délai."
+            reference_form: "Pour toute question sur un chattomètre de %{chattometre}, remplissez le formulaire « Dernier recours ». Son nom n'a aucun rapport avec votre situation."
+            seminar: "Un séminaire de motivation est réservé aux agents classés %{rang}. La salle retenue est très petite, vous y serez à l'aise."
+          family:
+            affectionate_nickname: "Depuis que vous êtes %{rang}, la maison vous appelle « le petit dernier ». C'est affectueux, et cela nous évite de retenir votre matricule."
+            disguised_promise: "Nous vous promettons de ne jamais vous juger sur un chattomètre de %{chattometre}. Nous attendrons le suivant, que nous regarderons avec beaucoup d'attention."
+            displayed_pride: "Nous sommes fiers de vous et nous le disons partout. Nous précisons simplement « %{rang} » à voix plus basse."
+            gift_with_a_condition: "Nous vous offrons toute notre confiance, sans condition. Il suffira de nous la rendre intacte si votre chattomètre reste à %{chattometre}."
+            inheritance: "Votre place, %{rang}, se transmet dans la maison de semaine en semaine. Prenez-en soin, nous n'aimerions pas la voir partir chez un inconnu."
+            kitchen_coffee: "Venez prendre un café à la cuisine. Personne n'évoquera votre rang de %{rang}, nous nous sommes entraînés toute la matinée."
+            postcard: "Carte postale du haut du Chattomètre : la vue est superbe, on aperçoit presque votre chattomètre de %{chattometre}. Nous vous aurions bien emmené."
+        heavy_opener:
+          direction:
+            case_follow_up: "Votre dossier indique %{capsules_precedentes} la semaine dernière et %{capsules} cette semaine. Le service compétent en conclut que vous ouvrez des capsules, et clôt l'enquête."
+            department_reorganisation: "À la suite de vos %{capsules}, le service Comptage a été réorganisé. Il dispose désormais d'un second boulier."
+            derisory_symbolic_recognition: "En reconnaissance de vos %{capsules}, la Direction vous serre la main par courrier. Merci de conserver ce message, il tient lieu de poignée."
+            evaluation_grid: "Vos %{capsules} ont été notées selon la grille en vigueur. Elle ne comporte qu'une appréciation, « à surveiller », retenue pour sa polyvalence."
+            fictional_colleague_as_example: "Jusqu'ici, nous citions %{agent} en exemple pour son ardeur. Depuis vos %{capsules}, nous le citons toujours, mais comme exemple de modération."
+            job_description: "Votre fiche de poste prévoyait d'ouvrir des capsules « dans des proportions raisonnables ». Après %{capsules}, la mention a été retirée, faute de pouvoir la définir."
+            one_on_one_review: "Un entretien individuel est prévu au sujet de vos %{capsules}. Il durera le temps d'ouvrir la suivante, nous ne souhaitons pas vous retarder."
+            processing_delay: "Les félicitations dues pour vos %{capsules} sont en cours de traitement. Le service les rédige une par une et vient de terminer la première."
+            questionnaire: "Questionnaire : vos %{capsules} vous ont-elles laissé le temps de répondre à un questionnaire ? Si oui, la Direction s'en étonne."
+            reference_form: "Pour déclarer %{capsules}, utilisez le formulaire C-bis, « Ouverture en grand nombre ». Il ne prévoit qu'une case pour le total, merci d'écrire petit."
+            service_memo: "Note de service : le bruit des capsules ouvertes gêne les services voisins. Les agents qui ouvrent %{capsules} par semaine sont priés de continuer, mais en silence."
+            skills_review: "Votre bilan de compétences, établi sur %{capsules}, tient en un mot : ouvre. Il est jugé complet et servira de modèle."
+          family:
+            anniversary: "À la Confrérie, on fête tout : vos %{capsules} auront droit à leur anniversaire l'an prochain. Tâchez d'être encore là, les bougies sont déjà achetées."
+            disguised_promise: "Nous ne vous promettons rien pour vos %{capsules}. Mais si la Confrérie promettait un jour quelque chose, ce serait sûrement à quelqu'un comme vous."
+            displayed_pride: "Nous avons affiché vos %{capsules} dans le couloir, pour que chacun s'en inspire. Certains y ont vu un reproche, nous n'avons pas démenti."
+            gift_with_a_condition: "Nous vous offrons un mug « Meilleur agent » pour vos %{capsules}. Il reste à vous tant que vous le restez, nous avons gardé le ticket."
+            house_veteran: "Les anciens assurent qu'à leur époque, on ouvrait %{capsules} avant le déjeuner. Ne les écoutez pas, mais ne les décevez pas non plus."
+            inheritance: "Un jour, tout ceci sera à vous. En attendant, vos %{capsules} prouvent que vous savez déjà vous occuper de ce qui est à nous."
+            tender_reproach: "Vous avez ouvert %{capsules} sans rien nous dire. Nous l'avons appris par la comptabilité, comme des étrangers."
+        top_of_the_ranking:
+          direction:
+            case_follow_up: "Vous voilà %{rang} : votre dossier quitte la pile « à surveiller » pour la pile « à surveiller de près ». C'est notre plus haute distinction."
+            evaluation_grid: "Votre chattomètre de %{chattometre} dépasse la grille d'évaluation. Nous y avons ajouté la case « trop », que vous êtes libre de prendre pour un compliment."
+            job_title_change: "Un chattomètre de %{chattometre} appelait un nouvel intitulé de poste. Après délibération, le Comité de direction a retenu « agent », qui vous allait déjà très bien."
+            org_chart: "Votre rang, %{rang}, vous place au sommet de l'organigramme. Nous l'avons imprimé à l'envers afin que la Direction reste au-dessus."
+            processing_delay: "Les félicitations dues à un agent classé %{rang} sont en cours de traitement. Le délai habituel court jusqu'à une semaine après leur date de péremption."
+            seminar: "Le séminaire « Réussir avec modestie » vous attend, vous qui êtes %{rang}. La Direction y prendra la parole en premier, puis en dernier."
+            suggestion_box: "La boîte à idées contient une suggestion sur votre chattomètre de %{chattometre}. Elle est anonyme, mais rédigée sur le papier à en-tête de la Direction."
+          family:
+            affectionate_nickname: "Depuis votre chattomètre de %{chattometre}, on vous surnomme « la chance de la maison ». C'est affectueux, et cela nous évite de retenir votre matricule."
+            brotherhood_photo: "Pour la photo de la Confrérie, vous serez au premier rang, %{rang} oblige. Merci de vous baisser un peu, la Direction se tient juste derrière."
+            disguised_promise: "Avec un chattomètre de %{chattometre}, un jour, tout ceci sera à vous. Nous ne précisons ni quel jour, ni quoi, pour vous garder la surprise."
+            displayed_pride: "Nous sommes très fiers de vous, %{rang}, et nous le répétons partout. Nous précisons simplement que vous tenez cela de nous."
+            house_tradition: "Chez nous, la tradition veut que le mieux placé remercie la Direction en premier. Vous êtes %{rang}, nous avons donc commencé à attendre."
+            inheritance: "Un chattomètre de %{chattometre}, cela se transmet. Nous avons donc prévenu les plus jeunes que vous leur expliqueriez tout, bénévolement, comme on le fait à la Confrérie."
+            postcard: "Une carte postale circule dans la maison pour saluer votre chattomètre de %{chattometre}. Tout le monde a signé, %{agent} a seulement appuyé plus fort que les autres."
+            souvenir_album: "Nous avons collé votre chattomètre de %{chattometre} dans l'album de la maison. La page d'en face reste vide, vous saurez quoi en faire la semaine prochaine."
+        middle_of_the_ranking:
+          direction:
+            case_follow_up: "Suivi de dossier : votre chattomètre de %{chattometre} a reçu la mention « rien à signaler ». Nous l'avons aussitôt signalé à la Direction."
+            circular: "Circulaire : les chattomètres remarquables seront félicités, les chattomètres alarmants seront convoqués. Pour un chattomètre de %{chattometre}, elle prévoit une seconde circulaire."
+            complaint_procedure: "Votre place de %{rang} peut être contestée. La réclamation sera rangée au milieu de la pile, par souci de cohérence."
+            evaluation_grid: "Votre grille d'évaluation prévoit les mentions « remarquable » et « préoccupant ». Devant votre chattomètre de %{chattometre}, l'évaluateur a écrit « vu » dans la marge."
+            job_title_change: "L'intitulé de votre poste devait être révisé. Avec un chattomètre de %{chattometre}, la Direction n'a trouvé ni mieux ni pire, et le conserve."
+            lost_property: "Objet trouvé au milieu du couloir : un chattomètre de %{chattometre}, ni brillant ni abîmé. Personne ne l'ayant réclamé, nous en avons déduit qu'il était à vous."
+            org_chart: "Sur le nouvel organigramme, l'agent classé %{rang} figure au centre exact. C'est aussi l'emplacement de l'agrafe."
+            seminar: "Un séminaire réunit les premiers, un autre les derniers. Vous qui êtes %{rang}, vous êtes attendu dans le couloir entre les deux salles."
+          family:
+            affectionate_nickname: "Votre chattomètre de %{chattometre} vous vaut un petit nom à la maison : « ni l'un ni l'autre ». Répondez-y, cela nous ferait plaisir."
+            gift_with_a_condition: "La maison vous offre toute sa confiance pour votre chattomètre de %{chattometre}. Elle est à rendre en bon état à la fin de la semaine."
+            house_cake: "La maison fête votre place de %{rang} avec un gâteau. La part du milieu est pour vous, les bords décorés vont aux autres, vous comprendrez."
+            house_party: "La maison organise un pot en l'honneur de votre chattomètre de %{chattometre}. Ni fête ni adieu, nous n'avons pas su quoi acheter : apportez quelque chose."
+            inheritance: "%{agent} vous lègue sa devise : « ni trop, ni trop peu ». Il se porte très bien, il tenait simplement à s'en défaire."
+            postcard: "Nous vous écrivons une carte postale du milieu, où vous êtes %{rang}. Le temps y est moyen et le timbre reste à votre charge."
+        return_after_absence:
+          direction:
+            administrative_congratulations: "La Direction vous félicite de votre retour. Le présent courrier vaut également convocation."
+            department_reorganisation: "Votre service a déménagé pendant que vous n'étiez pas là. Le plan d'accès a été remis en main propre à chaque agent présent."
+            derisory_symbolic_recognition: "En l'honneur de votre retour, une minute d'applaudissements a été votée. Elle sera observée en silence, pour ne pas déranger les services."
+            fictional_colleague_as_example: "Prenez exemple sur %{agent}, qui n'a pas quitté son poste depuis %{absence}. Nous commençons d'ailleurs à nous demander s'il sait comment sortir."
+            inventory: "Inventaire de votre bureau : rien ne manque. %{agent} s'y est installé entre-temps, nous l'avons donc compté avec le mobilier."
+            minutes: "Compte rendu des réunions tenues sans vous en %{absence} : vous avez été désigné volontaire à chacune, à l'unanimité des présents."
+            official_record: "Procès-verbal : l'agent s'est présenté après %{absence} d'absence. Il a été formellement reconnu par plusieurs témoins, dont lui-même."
+            questionnaire: "Questionnaire de retour : comment avez-vous trouvé le temps sans nous ? Réponses admises : « long » ou « très long »."
+            reference_form: "Votre formulaire de retour porte la référence « Enfin ». Elle est purement administrative et ne traduit aucune impatience de notre part."
+            service_memo: "Note de service : toute absence de %{absence} doit être signalée sur place et en personne, chaque jour, par l'agent absent."
+          family:
+            affectionate_nickname: "Dans la maison, on vous surnomme désormais « %{absence} ». C'est affectueux, et nous aimerions ne pas avoir à le mettre à jour."
+            anniversary: "Nous avons fêté sans vous l'anniversaire de votre arrivée. Votre part de gâteau vous attend sur votre bureau depuis %{absence}, personne n'a osé y toucher."
+            brotherhood_photo: "La photo de la Confrérie a été prise sans vous. Nous vous y avons ajouté au feutre, vous y souriez, c'était important pour nous."
+            house_party: "Nous avons organisé un pot de retour chaque soir pendant %{absence}. Nous ne vous reprochons rien, mais la maison n'a plus de gobelets."
+            inheritance: "Sans nouvelles de vous, la Confrérie s'est partagé vos affaires de bureau. Votre retour crée un léger malaise, surtout autour de l'agrafeuse."
+            postcard: "Nous n'avons reçu aucune carte postale en %{absence}. Nous en avons donc écrit une de votre part, vous nous y dites que nous vous manquons."
+        week_without_capsule:
+          direction:
+            case_follow_up: "Votre dossier indique %{capsules_precedentes} la semaine précédente, puis rien. Nous avons cherché la page manquante : le dossier est complet, c'est bien ce qui nous inquiète."
+            department_reorganisation: "Après vos %{capsules_precedentes}, le service Ouvertures avait recruté. Après cette semaine, il devient le service Attentes, à effectif constant."
+            evaluation_grid: "Grille d'évaluation de la semaine : capsules ouvertes, aucune ; marge de progression, maximale. La Direction vous félicite pour ce dernier point."
+            fictional_colleague: "%{agent} s'est porté candidat à votre poste, qu'il croit libre depuis vos %{capsules_precedentes}. Nous lui avons répondu non, sur un ton peu assuré."
+            house_rules: "Rappel du règlement intérieur : toute semaine sans capsule doit être demandée à l'avance. Votre demande aurait été refusée, mais elle aurait été lue."
+            lost_property: "Objets trouvés : une habitude d'ouvrir, égarée après vos %{capsules_precedentes}. Elle vous attend au guichet, fermé cette semaine par solidarité."
+            processing_delay: "Votre semaine sans capsule a bien été reçue. Son délai de traitement reste indéterminé, le service n'ayant rien trouvé à traiter."
+            questionnaire: "Questionnaire : pourquoi aucune capsule cette semaine ? Réponses proposées : « j'allais le faire » et « j'allais vraiment le faire »."
+            reference_form: "Pour justifier une semaine sans capsule, veuillez joindre le formulaire « Rien à déclarer ». Il doit nous parvenir rempli."
+          family:
+            anniversary: "Une semaine sans capsule, cela se fête : la maison célèbre tous les anniversaires. Nous aurions seulement préféré ne pas avoir celui-ci."
+            disguised_promise: "Nous avons promis à tous que vous ouvririez des capsules la semaine prochaine. Ne vous sentez pas engagé, c'est seulement votre parole que nous avons donnée."
+            displayed_pride: "Nous sommes très fiers de vos %{capsules_precedentes} de la semaine précédente. Nous le sommes aussi de cette semaine, il nous faut seulement plus de temps."
+            postcard: "Carte postale de la maison : tout le monde va bien, les capsules aussi. Elles sont restées fermées toute la semaine, elles ont l'air reposées."
+            sunday_lunch: "Au repas du dimanche, chacun raconte ses capsules de la semaine. Pour votre tour, nous avons prévu un long moment de dessert."
+        long_streak:
+          direction:
+            administrative_congratulations: "Aucun modèle de félicitations n'était prévu pour %{serie} de suite. Nous vous adressons donc celui des départs en retraite : bonne continuation et merci pour tout."
+            complaint_procedure: "Si vous estimez que vos %{serie} d'assiduité méritaient mieux, une réclamation est possible. Elle se dépose en personne, un jour d'absence."
+            derisory_symbolic_recognition: "Pour saluer vos %{serie} de bons services, la Direction vous adresse une poignée de main. Elle vous parviendra par courrier interne, selon les stocks disponibles."
+            fictional_colleague_as_example: "On citait en exemple %{agent} pour son assiduité. Depuis votre série de %{serie}, on le cite toujours, mais comme contre-exemple."
+            inventory: "Inventaire : au bout de %{serie} à votre poste, vous figurez désormais dans la colonne du mobilier. Vous y êtes rangé entre la photocopieuse et le ficus."
+            job_title_change: "Suite à vos %{serie} d'affilée, l'intitulé de votre poste a été révisé. Il reste identique au précédent, mais il est désormais révisé."
+            official_record: "Procès-verbal de constat : vous êtes présent depuis %{serie}. Le contrôleur chargé de le vérifier s'est, lui, absenté dès le lendemain."
+            org_chart: "Vos %{serie} consécutifs vous valent une case dans l'organigramme. Elle n'est reliée à aucune autre, ce qui vous laisse une grande autonomie."
+            questionnaire: "Questionnaire de satisfaction : en %{serie} de présence, que pourrions-nous améliorer chez vous ? La question inverse n'est pas prévue au formulaire."
+            service_memo: "Note de service : une présence de %{serie} sans interruption suppose une autorisation préalable. Merci de déposer une demande pour chacun des jours concernés."
+          family:
+            affectionate_nickname: "Depuis vos %{serie} sans faute, nous vous appelons « le pilier » entre nous. C'est affectueux : un pilier, ça ne s'en va jamais."
+            disguised_promise: "Soyez tranquille, nous ne vous demanderons jamais plus que vos %{serie}. Nous demanderons seulement demain, puis nous reposerons la question le lendemain."
+            displayed_pride: "Nous sommes si fiers de vos %{serie} que nous en parlons à tout le monde. Nous avons même promis, en votre nom, que cela durerait."
+            house_tradition: "Vous venez chaque jour depuis %{serie} : dans la maison, on appelle cela une tradition. Et chez nous, une tradition ne se discute pas."
+            inheritance: "Pour vos %{serie} de fidélité, nous vous avons couché sur le testament de la maison. Vous héritez de la corvée d'archives."
+            kitchen_coffee: "Après %{serie}, nous préparons votre café avant même votre arrivée. Il serait dommage qu'il refroidisse un matin, nous avons horreur du gâchis."
+            postcard: "Nous voulions vous envoyer une carte postale pour fêter %{serie} ensemble. Mais vous n'êtes jamais parti, et nous comptons bien ne jamais l'envoyer."
+            souvenir_album: "Nous avons commencé un album de vos %{serie} parmi nous. Il reste beaucoup de pages blanches à la fin, mais nous vous faisons confiance."
+        very_lucky:
+          direction:
+            administrative_congratulations: "Vous êtes %{rang} : le service compétent vous adresse ses félicitations réglementaires. Elles ont été rédigées avant le résultat et conviennent à tous les cas."
+            complaint_procedure: "Aucune réclamation ne nous est parvenue au sujet de votre chattomètre de %{chattometre}. Le service Réclamations, désœuvré, vous prie d'en déposer une par courtoisie."
+            derisory_symbolic_recognition: "Pour votre chattomètre de %{chattometre}, la Direction vous serre la main. Le geste a été effectué en votre absence et consigné au dossier."
+            inventory: "Inventaire de la semaine : un chattomètre de %{chattometre}, aucune réclamation. Nos registres n'ont pas de colonne pour les bonnes nouvelles, nous en dessinons une."
+            minutes: "Compte rendu : votre chattomètre de %{chattometre} a été lu en réunion. La Direction a demandé qu'on le relise, plus lentement, en vérifiant le signe."
+            official_record: "Procès-verbal : il est constaté que vous êtes %{rang}. Les deux témoins ont signé, puis vous ont demandé à voix basse comment vous faisiez."
+            org_chart: "L'organigramme a été mis à jour pour tenir compte de votre semaine. Votre case y est tracée au crayon, par prudence."
+            seminar: "Un séminaire sur la chance est organisé autour de votre chattomètre de %{chattometre}. Vous y parlerez, la Direction s'assiéra devant et prendra des notes."
+            service_memo: "Note de service : un chattomètre de %{chattometre} ne doit pas être évoqué devant les collègues. Leur moral n'est pas prévu au budget."
+          family:
+            affectionate_nickname: "Depuis votre chattomètre de %{chattometre}, on vous appelle « notre chanceux » à la maison. Nous tenons beaucoup au mot « notre »."
+            anniversary: "Nous fêterons chaque année l'anniversaire de votre chattomètre de %{chattometre}. Nous avons oublié le vôtre, mais celui-ci nous a vraiment marqués."
+            disguised_promise: "Après un chattomètre de %{chattometre}, nous savons que la semaine prochaine sera aussi belle. Nous l'avons déjà annoncé à tout le monde, ne vous sentez pas obligé."
+            displayed_pride: "Nous avons accroché votre chattomètre de %{chattometre} dans l'entrée. Les visiteurs croient que c'est le nôtre et nous ne les détrompons pas."
+            inheritance: "Un chattomètre de %{chattometre}, vous tenez cela de nous. Nous ne l'avons jamais eu nous-mêmes, mais à la Confrérie, ces choses sautent une génération."
+            postcard: "Nous vous envoyons une carte postale pour votre chattomètre de %{chattometre}. Elle représente nos bureaux, pour que vous n'ayez pas envie d'aller ailleurs."
+            tender_reproach: "Vous êtes %{rang} et vous ne nous avez rien dit. Nous l'avons appris par le Chattomètre, comme des étrangers."
+        very_unlucky_and_inactive:
+          direction:
+            case_follow_up: "Votre dossier « chattomètre de %{chattometre} » a été transmis au service compétent. Le service compétent nous l'a renvoyé avec la mention « pas nous »."
+            circular: "Circulaire : le mot malchance est retiré du vocabulaire de la maison. Votre chattomètre de %{chattometre} est désormais une chance en cours d'acheminement."
+            complaint_procedure: "Toute réclamation contre un chattomètre de %{chattometre} est à adresser au Chattomètre lui-même. Il statue seul et en toute impartialité."
+            evaluation_grid: "Grille d'évaluation : avec %{capsules} et un chattomètre de %{chattometre}, vous obtenez la mention « a participé ». Le jury a longuement débattu du verbe."
+            inventory: "Inventaire de la semaine : %{capsules} et un chattomètre de %{chattometre}. Le service Inventaire a terminé avant midi et demande ce qu'il doit faire ensuite."
+            lost_property: "Une chance a été déposée aux objets trouvés et, vu votre chattomètre de %{chattometre}, nous avons pensé à vous. Elle appartenait à %{agent}."
+            official_record: "Procès-verbal : la séance consacrée à votre chattomètre de %{chattometre} a été ouverte, puis levée. Personne n'a souhaité prendre la parole en premier."
+            org_chart: "Votre chattomètre de %{chattometre} ne tenait pas dans l'organigramme. Nous y avons ajouté un sous-sol."
+            seminar: "Un séminaire sur la chance est organisé pour les agents au chattomètre de %{chattometre}. L'intervenant prévu a perdu ses notes, puis son train."
+          family:
+            affectionate_nickname: "À la maison, votre chattomètre de %{chattometre} vous vaut un surnom affectueux : « le Chanceux ». Nous avons voté, c'était cela ou votre matricule."
+            anniversary: "Chez nous, chaque capsule ouverte se fête comme un anniversaire. Avec %{capsules} cette semaine, il nous reste beaucoup de bougies."
+            disguised_promise: "Quoi qu'indique votre chattomètre de %{chattometre}, la maison sera toujours là pour vous. Aux heures de bureau, naturellement."
+            displayed_pride: "%{capsules} cette semaine : nous l'avons affiché sur le réfrigérateur de la maison. Il reste beaucoup de place autour, nous disons cela sans arrière-pensée."
+            gift_with_a_condition: "Pour votre chattomètre de %{chattometre}, la maison vous offre un mot gentil. Vous le recevrez dès que %{agent} aura fini de s'en servir."
+            inheritance: "À la Confrérie, un chattomètre de %{chattometre} se transmet de génération en génération. Nous cherchons encore de qui vous le tenez, %{agent} nie fermement."
+            tender_reproach: "Nous ne vous en voulons pas pour %{capsules} cette semaine. Nous le répétons simplement très souvent entre nous, pour en être sûrs."
+        three_unlucky_weeks_in_a_row:
+          direction:
+            administrative_congratulations: "La Direction vous félicite pour ce troisième chattomètre négatif d'affilée. Les félicitations étaient déjà imprimées, il aurait été dommage de les perdre."
+            department_reorganisation: "Votre troisième semaine sous zéro entraîne une réorganisation : le service Chance est supprimé. Il n'avait qu'un seul dossier, le vôtre, et n'y arrivait pas."
+            derisory_recognition: "En reconnaissance de trois semaines passées sous la barre du zéro, la Direction vous accorde une poignée de main. Elle vous parviendra par courrier interne, sous pli simple."
+            fictional_colleague: "%{agent} a traversé trois semaines comme les vôtres sans jamais se plaindre. Il faut dire qu'il n'a jamais su lire son chattomètre."
+            one_on_one_review: "Un entretien individuel fera le point sur votre chattomètre de %{chattometre}, troisième résultat négatif consécutif. Vous y serez représenté par %{agent}, qui a plus de chance."
+            processing_delay: "Votre demande de chance est enregistrée depuis trois semaines. Le délai de traitement est de trois semaines, les semaines négatives n'étant pas comptées."
+            questionnaire: "Questionnaire de satisfaction : comment jugez-vous vos trois dernières semaines ? Les réponses possibles sont « très chanceuses » et « ne se prononce pas »."
+            reference_form: "Pour déclarer trois semaines de malchance, utilisez le formulaire MC-Ter. Il se tire au sort parmi tous nos formulaires, nous vous souhaitons bonne chance."
+            service_memo: "Note de service : la malchance n'existe pas à la Confrérie. Vos trois semaines négatives sont donc classées « chance en cours d'acheminement »."
+            skills_review: "Après trois semaines sous zéro, votre bilan de compétences est formel : vous possédez une régularité remarquable. Nous regrettons seulement le domaine où elle s'exerce."
+          family:
+            affectionate_nickname: "Après trois semaines négatives, toute la maison vous appelle « Trèfle ». C'est affectueux, et nous espérons que cela finira par vous influencer."
+            anniversary: "Votre malchance fête ses trois semaines, et la maison y tient. Nous avons mis trois bougies sur le gâteau, faites un vœu, on ne sait jamais."
+            conditional_gift: "La maison vous a tricoté un porte-bonheur pour ces trois semaines difficiles. Vous le recevrez dès que vous n'en aurez plus besoin."
+            postcard: "Votre chance nous a écrit une carte postale, après trois semaines sans nouvelles. Elle va très bien et ne précise pas sa date de retour."
+            tender_reproach: "Trois semaines sous zéro, et vous ne nous avez rien dit. Nous l'avons appris par le Chattomètre, comme des étrangers."
+        assiduous_but_unlucky:
+          direction:
+            administrative_condolences: "Le service compétent a pris acte de votre chattomètre de %{chattometre} et vous adresse ses regrets réglementaires. Ils sont valables un an et non renouvelables."
+            derisory_recognition: "Pour %{serie} de présence, votre matricule sera affiché au tableau d'honneur. Le tableau se trouve dans un local fermé au personnel."
+            fictional_colleague: "On cite en exemple %{agent}, qui ouvre moins de capsules et s'en tire mieux. Nous n'avons jamais pu le joindre pour vérifier."
+            form: "Pour contester un chattomètre de %{chattometre}, veuillez remplir le formulaire de réclamation. Il n'est délivré qu'aux agents dont le chattomètre est positif."
+            inventory: "Inventaire en cours : la chance de vos %{capsules} est introuvable. Si vous la croisez, merci de nous la rapporter."
+            questionnaire: "Questionnaire obligatoire : après %{capsules} et un chattomètre de %{chattometre}, comment évaluez-vous la Confrérie ? Réponses admises : « très bien » et « excellent »."
+            reorganisation: "Suite à une réorganisation, vos %{capsules} relèvent désormais du Service des Efforts Non Aboutis. Votre interlocuteur n'a pas encore été nommé."
+            retroactive_bonus: "Votre prime d'assiduité pour %{serie} de présence a été accordée, puis indexée sur votre chattomètre. Elle s'établit donc à un chattomètre de %{chattometre}."
+            secret_object_audit: "Un audit portera prochainement sur un sujet que nous ne pouvons vous communiquer. Vos %{capsules} y figurent, à un titre qui reste à préciser."
+            service_memo: "Note de service : tout chattomètre négatif doit être déclaré avant d'être constaté. Le vôtre, %{chattometre}, ne nous est pourtant toujours pas parvenu."
+          family:
+            attention_reminder: "Vos %{capsules} font la fierté de la maison. Nous pensons déjà aux suivantes."
+            conditional_pride: "Nous sommes fiers de vous. Nous le serons davantage après ce chattomètre de %{chattometre}, mais nous savons attendre, un certain temps."
+            fictional_favorite_child: "Vos %{capsules} nous touchent. %{agent} en ouvre davantage, mais nous n'avons pas de préféré."
+            interested_concern: "Ne vous surmenez pas pour nous, %{capsules}, c'est déjà beaucoup. Nous avons simplement laissé les suivantes en évidence, au cas où."
+            obliging_gift: "Pour vos %{serie} parmi nous, nous voulions vous offrir quelque chose. Nous avons choisi notre confiance ; elle s'entretient en ouvrant des capsules."
+            reserved_seat: "Voilà %{serie} que vous occupez la même chaise. Nous préférons ne pas penser à ce qu'elle ressentirait un jour d'absence."
+            sacrifice_recalled: "Nous avons veillé sur chacune de vos %{capsules} sans rien demander. Nous ne demandons toujours rien, nous le rappelons simplement."
+            shared_sorrow: "Votre chattomètre de %{chattometre} nous fait autant de peine qu'à vous. Davantage, peut-être, mais nous nous taisons pour ne pas vous accabler."
+            supervised_freedom: "Après %{serie}, vous êtes libre de ne pas venir demain, bien sûr. Nous n'en dirons rien, mais nous le saurons."
+            unsolicited_apology: "Nous vous pardonnons ce chattomètre de %{chattometre}. Vous n'aviez rien demandé, mais cela nous faisait plaisir de pardonner quelque chose."
+            we_do_not_count: "Entre proches, on ne compte pas. Nous avons simplement retenu %{capsules} et %{serie}, par pure affection."
+            we_talk_about_you: "On parle beaucoup de vous à la maison, toujours avec tendresse. Votre chattomètre de %{chattometre} revient souvent, mais nous changeons vite de sujet."
+        new_player:
+          direction:
+            audit: "Un audit de votre intégration est programmé ; son objet sera communiqué après ses conclusions. Ce que vous avez ouvert cette semaine, %{capsules}, y figure déjà."
+            derisory_recognition: "Pour %{capsules} cette semaine, vous recevez la mention « Recrue identifiée » au tableau du couloir. Le couloir est fermé pour travaux, la mention demeure."
+            equipment_allocation: "Votre badge d'accès est en cours de fabrication. D'ici là, merci de ne pas entrer, tout en maintenant votre présence, enregistrée depuis %{jours}."
+            fictional_colleague: "À titre de repère, %{agent} aurait terminé son intégration avant d'être recruté. Son dossier reste introuvable, ce qui n'enlève rien à l'exemple."
+            form: "Le formulaire d'accueil doit être déposé avant votre arrivée. Celle-ci remontant à %{jours}, merci de joindre le formulaire de retard, à déposer dans les mêmes délais."
+            meeting: "Un point d'étape est fixé au terme de votre période d'essai. La durée de la période d'essai sera précisée lors de ce point."
+            punished_success: "Avec %{capsules} cette semaine et %{jours} chez nous, vous atteignez l'objectif d'intégration, que nous n'avions pas fixé. Il l'est désormais, un peu plus haut."
+            questionnaire: "Après %{jours} parmi nous, merci d'évaluer la qualité de votre accueil. Une seule réponse est proposée, afin de vous épargner l'embarras du choix."
+            reorganisation: "Le service Accueil, qui devait vous recevoir, a été fusionné avec le pôle Départs. Votre interlocuteur demeure inchangé et s'efforce de ne pas confondre."
+            retroactive_bonus: "Votre prime de bienvenue a été accordée, puis reprise à titre rétroactif : elle récompensait une ancienneté qu'une présence de %{jours} ne permet pas de constater."
+            service_memo: "Note de service aux recrues : l'enthousiasme est obligatoire dès le premier jour et soumis à autorisation préalable. Les demandes sont traitées sous un trimestre."
+          family:
+            attention_reminder: "Nous pensions à vous, sans raison particulière. La raison particulière vous sera précisée dès que vous repasserez nous voir."
+            dinner_without_you: "Ce soir, nous dînons tous ensemble pour parler de vous. Inutile de venir, vous seriez gêné, nous dirons surtout du bien."
+            fictional_colleague: "%{agent}, dont personne ici ne retrouve le visage, tenait à vous souhaiter la bienvenue. Lui, paraît-il, ne nous a jamais fait de peine."
+            hung_portrait: "Nous avons déjà accroché votre portrait dans l'entrée, après seulement %{jours}. Le décrocher laisserait un trou dans le mur, et ailleurs."
+            inheritance_promise: "Un jour, tout ceci sera à vous, disons-nous à chaque recrue. Nous le pensons chaque fois, c'est ce qui nous épuise tant."
+            nickname: "Après %{jours}, vous avez déjà un surnom chez nous. Nous ne vous le dirons pas, il est affectueux et vous pourriez vouloir en changer."
+            punished_success: "%{capsules} cette semaine, après %{jours} : nous sommes si fiers que nous avons promis davantage en votre nom. Vous ne voudriez pas nous faire mentir."
+            seat_at_the_table: "Nous vous avons gardé une place à table, celle de quelqu'un qui passait moins souvent. Il ne s'en est pas encore aperçu."
+            shared_secret: "%{capsules} cette semaine : nous n'en parlons à personne, cela reste entre nous. Entre nous tous, s'entend, et nous sommes nombreux à y penser."
+            welcome_emotion: "Quelqu'un a pleuré en apprenant votre arrivée. Nous préférons croire que c'était de joie, et comptons sur vous pour nous donner raison."
+            withheld_gift: "Nous vous avions préparé un cadeau de bienvenue. Nous le gardons pour que vous ayez une raison de rester, c'est notre façon de tenir à vous."
+        broken_streak:
+          direction:
+            audit: "Un audit est ouvert sur votre dernière journée d'absence. Son objet reste confidentiel, mais votre série de %{serie} figure en pièce jointe."
+            crossed_out_statement: "Le relevé de la semaine mentionne %{capsules} et une série de %{serie}. Seule la seconde ligne a été barrée, à la règle et avec regret."
+            derisory_recognition: "Votre série de %{serie} obtient une mention au tableau d'honneur. Le tableau a été décroché depuis, par souci de cohérence."
+            fictional_colleague: "%{agent} n'aurait jamais interrompu une série de %{serie}, selon son dossier. Le dossier est le seul élément dont nous disposions à son sujet."
+            form: "Pour déclarer la perte d'une série de %{serie}, remplissez le formulaire « Absence d'un jour ». Il se retire au guichet, ouvert uniquement le premier jour."
+            questionnaire: "Questionnaire obligatoire : la Confrérie a-t-elle été suffisamment présente durant vos %{serie} ? Une seule réponse possible, déjà cochée par nos soins."
+            reorganisation: "Votre série de %{serie} étant close, vous rejoignez le pôle Continuité Discontinue. Vous en êtes à la fois le responsable et l'effectif."
+            retroactive_bonus: "La prime d'assiduité pour %{serie} consécutifs devait être versée à la fin de la série. Elle exigeait un jour de plus, critère ajouté après coup."
+            service_memo: "Note de service : une série interrompue est réputée n'avoir jamais existé. Vos %{serie} n'ont donc jamais eu lieu."
+          family:
+            attention_reminder: "Nous avons gardé votre place au chaud après %{serie} passés ensemble. Elle refroidit un peu, mais nous soufflons dessus à tour de rôle."
+            condolences: "Nous avons observé un instant de silence pour votre série de %{serie}. Il dure encore, par égard pour vous, et commence à peser sur l'ambiance."
+            derisory_recognition: "Pour vos %{serie}, nous vous avons fait un dessin. Il vous représente en train de revenir, c'est le seul sujet que nous sachions dessiner."
+            false_casualness: "Surtout, ne pensez pas à nous. Nous avons très bien vécu la fin de vos %{serie}, et nous le répétons à qui veut l'entendre."
+            family_meal: "Nous mettons toujours votre couvert, comme pendant vos %{serie}. Personne n'a osé y toucher, ni débarrasser, ni commencer sans vous."
+            fictional_colleague: "%{agent} demande de vos nouvelles depuis votre départ, paraît-il. Nous n'avons jamais vu %{agent}, mais son inquiétude nous a semblé très sincère."
+            postponed_surprise: "Nous vous avions préparé une surprise pour le lendemain de vos %{serie}. Elle est toujours là, nous la décalons d'un jour chaque jour."
+            punished_success: "Vous nous avez trop bien habitués pendant %{serie}. Désormais un seul jour sans vous nous paraît long, et nous comptons vous le faire savoir régulièrement."
+            selective_pride: "%{capsules} cette semaine, et nous en parlons avec fierté autour de nous. Nous évitons seulement le sujet de votre absence, comme on fait entre proches."
+            tender_question: "Une simple question, par affection : ces derniers jours, c'était nous ? Répondez franchement, nous avons %{serie} de souvenirs pour nous consoler."
+            unrequested_apology: "Pour votre absence, nous vous pardonnons, cela va de soi. Il a tout de même fallu en discuter longuement, après %{serie} sans la moindre inquiétude."
+      slots:
+        agent: "Agent %{number}"
+        capsules:
+          zero: "aucune capsule"
+          one: "%{count} capsule"
+          other: "%{count} capsules"
+        days:
+          zero: "moins d'un jour"
+          one: "%{count} jour"
+          other: "%{count} jours"
+        ordinals:
+          one: "%{rank}er"
+          two: "%{rank}e"
+          few: "%{rank}e"
+          other: "%{rank}e"
+        rank:
+          one: "%{ordinal} sur %{total}"
+          other: "%{ordinal} sur %{total}"
   custom_sets:
     album:
       delete: "Supprimer"
@@ -5785,6 +6549,7 @@ fr:
           win: "Victoire contre %{name} aux points, %{mine} à %{theirs}"
         turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
         turn_label: "Tour %{number}"
+        turn_watched: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_name} %{mine_score}, %{name} %{theirs_score}."
         turns: "Les tours"
         versus:
           draw: "avec %{name}"
@@ -5872,6 +6637,8 @@ fr:
         lapsed: "%{name} n'a pas répondu à temps."
         again: "Défier quelqu'un d'autre"
       sheet_title: "Défier un ami"
+      sheet_title_opponent: "Défier %{name}"
+      too_late: "Ce duel pourrait se terminer après la fin de la guerre. Il ne compterait pas pour la guerre."
       waiting_html: "En attente de la réponse de <b>%{name}</b>…"
     decks:
       heading: "Mes decks"
@@ -6356,7 +7123,9 @@ fr:
         other_season: "appartient à une autre saison"
   errors:
     accounts:
+      invalid_note: "Cette note n'existe pas."
       changes_unavailable: "GitHub n'a donné aucun changement pour cette version."
+      screening_unavailable: "Claude n'a pas pu vérifier le nom. Réessayez dans un instant."
       writing_unavailable: "Claude n'a pas pu répondre. Réessayez dans un instant."
       invalid_time: "Cette heure n'a pas pu être lue."
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
@@ -6370,6 +7139,17 @@ fr:
       release_version_taken: "Cette version a déjà une note."
       announcement_not_found: "Cette annonce est introuvable."
       announcement_not_shown: "Cette annonce n'est plus sur le bandeau."
+      invalid_communication_text: "Écrivez la communication dans les deux langues, 280 caractères au plus chacune."
+      invalid_communication_schedule: "Ces dates et ce retour ne vont pas ensemble : le dernier jour suit le premier, un retour demande ses deux nombres, un premier jour, aucun dernier jour, et ne dure pas plus que son intervalle."
+      communication_already_published: "Cette communication est déjà publiée."
+      communication_not_published: "Cette communication n'est pas publiée."
+      communication_already_dismissed: "Cette communication est déjà écartée."
+      draft_unavailable: "Aucun brouillon n'a pu être rédigé pour cet événement."
+      announcement_generation_off: "La rédaction de brouillons est désactivée."
+      announcement_limit_reached: "La limite de brouillons du jour est atteinte."
+      unknown_announcement_event: "Cet événement n'a pas de texte de secours."
+      announcement_already_drafted: "Cet événement a déjà un brouillon."
+      communication_not_found: "Cette communication est introuvable."
       invalid_announcement: "Écrivez l'annonce dans les deux langues, 280 caractères au plus chacune."
       invalid_credit_donor: "Écrivez un nom de 60 caractères au plus."
       credit_donor_already_listed: "Ce donateur est déjà sur la page des crédits."
@@ -6395,6 +7175,7 @@ fr:
       banned: "Ce compte a été suspendu. Vous ne pouvez plus vous connecter."
       sign_in_failed: "La connexion a échoué de notre côté. Réessayez dans un instant."
       invalid_reason: "Choisissez un motif pour envoyer le signalement."
+      invalid_subject: "Ce signalement n'a pas pu être envoyé."
       player_not_found: "Ce profil est introuvable."
       cannot_report_self: "Vous ne pouvez pas signaler votre propre profil."
       rate_limited: "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain."
@@ -6447,6 +7228,7 @@ fr:
       stale_render: "Cette carte a changé pendant que son image d'aperçu était dessinée : cette image n'a pas été gardée."
     game:
       already_granted: "Cette récompense a déjà été accordée."
+      already_paired: "Une de ces escouades a déjà une guerre cette semaine."
       already_published: "Le verdict de la semaine est déjà tombé."
       already_referred: "Ce joueur a déjà un parrain."
       not_a_newcomer: "Seul un nouveau joueur peut être parrainé."
@@ -6467,11 +7249,15 @@ fr:
       order_not_withdrawable: "Cet ordre ne peut plus être retiré."
       player_not_deleted: "Ce joueur n'a pas supprimé son compte."
       steam_identity_required: "Liez d'abord votre compte Steam."
+      tie_already_reviewed: "Un autre membre de la modération a déjà tranché pour cette paire."
+      tie_not_found: "Ces comptes ne sont plus liés."
+      tie_not_reviewed: "Cette paire n'a aucune décision à annuler."
       unknown_chart: "Ce graphe n'existe pas."
       empty_pool: "Aucun jeu de la saison publiée ne peut être le puzzle du jour."
       achievement_already_claimed: "Vous avez déjà récupéré cette récompense."
       achievement_not_earned: "Vous n'avez pas obtenu ce succès."
       unknown_achievement: "Ce succès n'existe pas."
+      unknown_decision: "Décision inconnue."
       unknown_reaction: "Cette réaction n'existe pas."
       already_announced: "La réorganisation des services est déjà annoncée."
       already_awarded: "Le Comité de direction de cette saison est déjà nommé."
@@ -6496,6 +7282,10 @@ fr:
       friend_profile_private: "Le profil de %{name} est privé : échanges fermés."
       invalid_offer: "Proposez au plus quatre cartes différentes, avec une quantité d'au moins un chacune."
       invalid_request: "Demandez une à quatre cartes différentes, avec une quantité d'au moins un chacune."
+      message_empty: "Écrivez quelque chose avant d'envoyer."
+      message_too_long: "Un message est limité à 1 000 caractères."
+      not_connected: "Vous ne pouvez écrire qu'à un ami ou à un coéquipier d'escouade."
+      too_many_messages: "Vous avez atteint la limite de 250 messages dans ce fil."
       trade_already_sent: "Vous avez déjà envoyé cette proposition à %{name}."
       insufficient_copies: "Vous n'avez pas assez d'exemplaires libres d'une carte proposée : certains sont déjà dans un autre échange."
       trade_not_found: "Cet échange est introuvable."
@@ -6519,6 +7309,9 @@ fr:
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
       friend_removed: "Ce joueur a quitté le jeu."
       friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
+      war_challenge_pending: "Vous avez déjà un défi en attente pour cet adversaire dans la guerre."
+      partners_changing: "Des échanges et des défis ont continué d’évoluer ; réessayez."
+      war_not_ended: "Cette guerre n'est pas encore terminée."
       already_in_duel: "Vous avez déjà un duel ou un défi en attente."
       challenge_over: "Ce défi est terminé."
       stake_unavailable: "Cette mise n'est pas disponible pour l'instant."
@@ -6583,6 +7376,32 @@ fr:
       not_staff: "Seule l'équipe peut porter un titre d'équipe."
       unknown_title: "Ce titre n'existe pas."
       back_locked: "Ce dos de carte est encore verrouillé."
+      squad_not_found: "Cette escouade n'existe pas."
+      squad_dissolved: "Cette escouade a été dissoute."
+      squad_private: "On ne rejoint cette escouade que sur invitation."
+      squad_full: "Cette escouade n'a plus de place libre."
+      already_in_squad: "Vous appartenez déjà à une escouade."
+      profile_private: "Un profil privé ne peut pas rejoindre une escouade."
+      not_leader: "Seul le chef d'escouade peut faire cela."
+      not_in_squad: "Vous n'appartenez à aucune escouade."
+      leader_must_hand_over: "Passez le commandement avant de partir."
+      not_a_member: "Ce joueur ne fait pas partie de votre escouade."
+      invalid_squad_name: "Le nom d'une escouade compte de 3 à 24 caractères, sans caractère caché."
+      invalid_squad_crest: "Ce blason n'est pas fait des pièces proposées."
+      invalid_squad_visibility: "Une escouade est publique ou privée."
+      squad_name_taken: "Une autre escouade porte déjà ce nom."
+      squad_rename_limit: "Une escouade peut être renommée 3 fois par jour."
+      squad_name_hidden: "Le nom de cette escouade a été masqué par l'équipe de modération. Elle ne peut pas être renommée."
+      name_changed: "L'escouade a été renommée depuis votre consultation."
+      name_not_reviewable: "Ce nom n'attend aucune décision."
+      staff_required: "Seule la modération peut faire cela."
+      removed_from_squad: "Vous avez été retiré de cette escouade : seule une nouvelle invitation vous y ramène."
+      invitee_in_squad: "Ce joueur fait déjà partie d'une escouade."
+      too_many_invitations: "Cette escouade a déjà 10 invitations en attente."
+      already_invited: "Ce joueur a déjà une invitation pour cette escouade."
+      invitation_not_found: "Cette invitation n'existe pas."
+      invitation_closed: "Cette invitation n'est plus ouverte."
+      invalid_answer: "Une invitation s'accepte ou s'ignore."
       theme_locked: "Ce thème de menu est encore verrouillé."
       avatar_locked: "Cet avatar est encore verrouillé."
       supporter_required: "Les avatars animés sont réservés aux joueurs VIP."
@@ -6601,6 +7420,8 @@ fr:
       unknown_theme: "Ce thème de menu n'existe pas."
       showcase_edge: "Cette carte ne peut pas aller plus loin."
       unknown_direction: "Direction inconnue."
+      unknown_message: "Ce message n'existe pas."
+      unknown_window: "Ce jour ne peut plus recevoir ce message."
       position_out_of_range: "La vitrine n'a pas cette place."
       amounts_changed: "Les montants ont changé pendant votre choix. Ils sont redessinés ci-dessous : vérifiez-les puis validez à nouveau."
       empty_batch: "Choisissez au moins un exemplaire à confier."
@@ -6672,6 +7493,109 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  war_duels:
+    show:
+      no_turn: Aucun tour joué.
+      title: Duel de guerre
+  wars:
+    captions:
+      capsules: capsules standard ouvertes
+      duels: duels gagnés contre l'autre escouade
+      sales: chiffre d'affaires des ventes au marché
+    counters:
+      capsules:
+        long: Capsules ouvertes
+        short: CAPSULES
+        short_label: Capsules
+      duels:
+        long: Duels gagnés
+        short: DUELS
+        short_label: Duels
+      sales:
+        long: Chiffre d'affaires des ventes
+        short: MARCHÉ
+        short_label: Marché
+    duel:
+      busy: Duel en cours
+      challenge: DÉFIER
+      challenge_named: "Défier %{name}"
+      heading: Duel
+      sent: Défi envoyé
+    duels:
+      heading: Duels de la guerre
+      pages_label: Pages des duels de la guerre
+      spoken:
+        draw: "Égalité entre %{ours} et %{theirs}, %{score} à %{opponent_score}"
+        loss: "%{theirs} bat %{ours}, %{opponent_score} à %{score}"
+        win: "%{ours} bat %{theirs}, %{score} à %{opponent_score}"
+    front_spoken: "%{front} : votre escouade %{ours}, %{opponent} %{theirs}"
+    front_spoken_state: "%{front}, %{state} : votre escouade %{ours}, %{opponent} %{theirs}"
+    overall_spoken: Moyenne des trois fronts
+    decided:
+      age: "départagée à l'ancienneté"
+      capsules: "départagée aux capsules"
+      sales: "départagée au chiffre d'affaires"
+    fronts:
+      capsules: CAPSULES
+      duels: DUELS
+      sales: MARCHÉ
+    fronts_to:
+      zero: "%{count} front à %{theirs}"
+      one: "%{count} front à %{theirs}"
+      other: "%{count} fronts à %{theirs}"
+    late_joiner: "Vous avez rejoint l'escouade après le début de cette guerre : vous jouerez celle de lundi prochain."
+    panel:
+      against: contre
+      heading: GUERRE
+      no_squad_to_join: "Aucune escouade ouverte pour l'instant."
+      see_war: Voir la guerre
+    roster:
+      leader: Chef d'escouade
+      member: Membre
+    settling_short: DÉCOMPTE
+    settling_spoken: La guerre est terminée. La Confrérie fait les comptes.
+    show:
+      caption:
+        ours:
+          one: "Votre escouade, %{count} membre"
+          other: "Votre escouade, %{count} membres"
+          zero: "Votre escouade, %{count} membre"
+        theirs:
+          one: "Adversaires, %{count} membre"
+          other: "Adversaires, %{count} membres"
+          zero: "Adversaires, %{count} membre"
+      heading: "Guerre : %{ours} contre %{theirs}"
+      members:
+        one: "%{count} membre"
+        other: "%{count} membres"
+        zero: "%{count} membre"
+      ours: VOTRE ESCOUADE
+      roster_switch: Escouade à afficher
+      theirs: ADVERSAIRES
+      tiebreak:
+        age: Départagé à l'ancienneté
+        capsules: Départagé aux capsules
+        sales: Départagé au chiffre d'affaires
+    share_to: "%{ours} à %{theirs}"
+    states:
+      lost: perdu
+      tied: égalité
+      won: gagné
+    time_left:
+      days: FIN DANS %{count} J
+      days_spoken:
+        one: Fin dans %{count} jour
+        other: Fin dans %{count} jours
+        zero: Fin dans %{count} jour
+      hours: FIN DANS %{count} H
+      hours_spoken:
+        one: Fin dans %{count} heure
+        other: Fin dans %{count} heures
+        zero: Fin dans %{count} heure
+    title: Guerre
+    unpaired:
+      ineligible: Il faut 2 membres actifs pour être appariée.
+      no_opponent: Pas d'adversaire cette semaine
   welcomes:
     seen:
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."

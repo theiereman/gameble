@@ -1,0 +1,6 @@
+<%# locals: (row:) %>
+<% if current_player %>
+  <%= link_to squad_name(row.squad), squad_path(token: row.squad.token), class: "squad-board__name" %>
+<% else %>
+  <span class="squad-board__name"><%= squad_name(row.squad) %></span>
+<% end %>

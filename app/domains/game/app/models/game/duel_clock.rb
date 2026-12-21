@@ -41,6 +41,7 @@ module Game
 
     def due?(now)
       return false unless open?
+      return true if war_ended?(now)
 
       at = deadline(now)
       at.present? && at + (lanes_turn? ? JOB_DELAY : 0.seconds) <= now
@@ -57,6 +58,8 @@ module Game
     def forfeiting_roles(now) = absent_seats(now).select { expiry(it) <= now }.map { it.role.to_sym }
 
     private
+
+    def war_ended?(now) = challenge? && @duel.squad_war_id.present? && @duel.squad_war.ends_at <= now
 
     def lanes_turn? = @duel.state == "active" && @duel.turns?
 

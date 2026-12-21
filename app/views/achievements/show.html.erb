@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% content_for :back_button, true %>
 <% content_for :title, t(".title") %>
 <% content_for :screen_title, t(".title") %>
@@ -5,7 +6,7 @@
   <%= phone_back_link t("shell.tabs.me"), me_path %>
 <% end %>
 <% earned, to_earn = @tiles.partition(&:earned) %>
-<section class="achievements page page--regular" aria-labelledby="achievements-heading">
+<section class="achievements page page--regular" aria-labelledby="achievements-heading" data-controller="live-refresh" data-live-refresh-signal-value="rewards-updated">
   <h1 id="achievements-heading" class="visually-hidden"><%= t(".title") %></h1>
   <%= render "achievements/header", earned: earned.size, total: @tiles.size %>
   <% [ [ :to_earn, to_earn ], [ :earned, earned ] ].each do |group, tiles| %>

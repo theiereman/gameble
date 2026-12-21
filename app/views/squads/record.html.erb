@@ -1,0 +1,23 @@
+<%= render layout: "squads/shell", locals: { squad: @squad, tab: :record, member_count: @member_count, member: @viewer_member } do %>
+  <% if @wars.empty? %>
+    <%= render EmptyStateComponent.new(line: t("squads.record.empty")) %>
+  <% else %>
+    <ul class="squad__record" aria-label="<%= t("squads.tabs.record") %>">
+      <% @wars.each do |row| %>
+        <li class="squad__war">
+          <span class="squad__war-crest" aria-hidden="true"><%= render CrestComponent.new(squad: row.opponent, size: 32) %></span>
+          <span class="squad__war-who" aria-hidden="true">
+            <span class="squad__war-name"><%= squad_name(row.opponent) %></span>
+            <span class="squad__war-week"><%= t("squads.record.week", date: squad_week_label(row.starts_at)) %></span>
+          </span>
+          <span class="squad__war-outcome" aria-hidden="true">
+            <span class="<%= class_names("squad__war-result", "squad__war-result--won": row.won?) %>"><%= t(row.won? ? "squads.record.won" : "squads.record.lost") %></span>
+            <span class="squad__war-fronts"><%= squad_war_figure(row.ours, by_share: row.by_share?) %> – <%= squad_war_figure(row.theirs, by_share: row.by_share?) %></span>
+            <% if row.tiebreak %><span class="squad__war-week"><%= squad_war_tiebreak(row) %></span><% end %>
+          </span>
+          <span class="visually-hidden"><%= squad_war_spoken(row) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

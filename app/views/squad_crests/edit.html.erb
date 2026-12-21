@@ -1,0 +1,43 @@
+<% content_for :foreground_refresh_off, true %>
+<% turbo_exempts_page_from_cache %>
+<% content_for :back_button, true %>
+<% content_for :title, t("squads.crest.title") %>
+<% content_for :screen_title, t("squads.crest.title") %>
+<% name = squad_name(@squad) %>
+<% choices = Game::Squads::CrestPieces::CHOICES %>
+<%= tag.section class: "crest-editor page page--regular", aria: { labelledby: "crest-editor-heading" }, data: {
+      controller: "crest-editor", crest_editor_saved_value: @saved.to_h, crest_editor_names_value: crest_choice_names,
+      crest_editor_strings_value: { previewLabel: t("squads.crest.preview_label"), leave: t("squads.crest.leave") },
+      crest_editor_tall_shapes_value: CrestComponent::TALL_SHAPES, crest_editor_icon_raise_value: CrestComponent::ICON_RAISE } do %>
+  <h1 id="crest-editor-heading" class="visually-hidden"><%= t("squads.crest.heading", name:) %></h1>
+  <%= form_with url: squad_crest_path(token: @squad.token), method: :patch, class: "crest-editor__form",
+        data: { action: "change->crest-editor#choose submit->crest-editor#save" } do %>
+    <%= render PanelComponent.new(class: "crest-editor__frame") %>
+    <div class="crest-editor__preview">
+      <h2 class="crest-editor__heading kicker"><%= t("squads.crest.preview") %></h2>
+      <%= render CrestComponent.new(squad: @choice, size: 160, label: crest_preview_label(@choice), layer_data: crest_preview_layers) %>
+      <p class="crest-editor__name"><%= name %></p>
+    </div>
+    <div class="crest-editor__pickers">
+      <%= render "squad_crests/picker", field: :shape, keys: choices[:shape], choice: @choice, heading: t("squads.crest.shape") do |key| %>
+        <%= crest_drawing(crest_layer(CrestComponent.shape_file(key), @choice.color_1, data: crest_layer_data("swatch", field: "color_1"))) %>
+      <% end %>
+      <%= render "squad_crests/picker", field: :pattern, keys: choices[:pattern], choice: @choice, heading: t("squads.crest.pattern") do |key| %>
+        <%= crest_drawing(
+              crest_layer(CrestComponent.shape_file(@choice.shape), @choice.color_1, data: crest_preview_layers[:shape]),
+              crest_layer(CrestComponent.pattern_file(@choice.shape, key), @choice.color_2, data: crest_layer_data("layer swatch", layer: "pattern", pattern: key, field: "color_2"))) %>
+      <% end %>
+      <%= render "squad_crests/colors", choice: @choice %>
+      <%= render "squad_crests/picker", field: :icon, keys: choices[:icon], choice: @choice, heading: t("squads.crest.icon") do |key| %>
+        <%= crest_drawing(crest_layer(CrestComponent.icon_file(key), "white"), icon: true) %>
+      <% end %>
+    </div>
+    <div class="crest-editor__save">
+      <% if @failed %>
+        <p id="crest-editor-failed" class="crest-editor__failed" tabindex="-1" autofocus><%= t("squads.crest.failed") %></p>
+      <% end %>
+      <%= render ButtonComponent.new(type: :submit, describedby: ("crest-editor-failed" if @failed), class: "crest-editor__submit") do %><%= t("squads.crest.save") %><% end %>
+    </div>
+  <% end %>
+  <%= crest_templates %>
+<% end %>

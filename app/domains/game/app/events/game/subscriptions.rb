@@ -5,7 +5,7 @@ module Game
     SECTIONS = {
       registration: { Handlers::PlayerRegistered => [ Accounts::PlayerRegistered ] },
       deletion: { Handlers::PlayerDeleted => [ Accounts::PlayerDeleted ] },
-      ban: { Handlers::PlayerBanned => [ Accounts::PlayerBanned ] },
+      ban: { Handlers::PlayerBanned => [ Accounts::PlayerBanned ], Handlers::PlayerUnbanned => [ Accounts::PlayerUnbanned ] },
       removals: {
         Handlers::VisibilityChanged => [ Accounts::VisibilityChanged ],
         Handlers::RemovalFollowUps => Handlers::RemovalFollowUps::EVENTS
@@ -32,6 +32,12 @@ module Game
       decks: { Handlers::GameDecks => Handlers::GameDecks::EVENTS.keys },
       card_backs: { Handlers::CardBacks => Handlers::CardBacks::EVENTS.keys },
       activity: { Handlers::PlayerActivity => Handlers::PlayerActivity::EVENTS.keys },
+      squads: {
+        Handlers::SquadNameCheck => Handlers::SquadNameCheck::EVENTS,
+        Handlers::SquadNameNotices => Handlers::SquadNameNotices::EVENTS,
+        Handlers::SquadWarNotices => Handlers::SquadWarNotices::EVENTS,
+        Handlers::WarCapsules => Handlers::WarCapsules::EVENTS
+      },
       metrics: { Handlers::Metrics => Handlers::Metrics::EVENTS }
     }.freeze
     private_constant :SECTIONS

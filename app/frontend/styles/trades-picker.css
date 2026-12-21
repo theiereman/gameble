@@ -221,7 +221,7 @@
   font: var(--font-body-small);
 }
 
-@container (max-width: 699px) {
+@container (max-width: 619px) {
   .trade-board__form {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -234,6 +234,15 @@
 
   .trade-board__swap {
     transform: rotate(90deg);
+  }
+
+  .trade-board__actions:has(> .trade-board__decision) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trade-board__actions:has(> .trade-board__decision) .button:not(.button--link) {
+    width: 100%;
   }
 
   .trade-side {

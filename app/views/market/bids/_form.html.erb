@@ -5,7 +5,10 @@
   <%= hidden_field_tag :drawn_minimum, sheet.minimum, id: nil %>
   <%= tag.div class: "market-bid__field", data: bid_field_data(sheet, answered: !answer.nil?) do %>
     <div class="market-bid__field-head">
-      <label for="annonce-maximum" class="market-bid__label"><%= t("market.bids.form.label") %></label>
+      <span class="with-help">
+        <label for="annonce-maximum" class="market-bid__label"><%= t("market.bids.form.label") %></label>
+        <%= render "shell/help", id: "annonce-maximum-help", text: t("market.bids.form.fixed"), label: t("market.bids.form.label"), align: "start" %>
+      </span>
       <p class="<%= class_names("market-bid__available", "market-bid__available--short": sheet.available < sheet.minimum) %>">
         <span class="market-bid__available-label"><%= t("market.bids.form.available") %></span>
         <%= render PicoinAmountComponent.new(amount: sheet.available, class: "market-bid__available-amount") %>

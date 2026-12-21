@@ -1,5 +1,6 @@
 ---
 en:
+  help_button: "About %{label}"
   native_sign_ins:
     show:
       back_to_app: Back to the app
@@ -83,7 +84,7 @@ en:
     dialog:
       cancel: Cancel
       close: Close
-      kept: 'Kept, without your Steam id or your name: your past trades, your past duels, your first
+      kept: 'Kept, without your Steam id or your name: your past trades, your past duels, your squad wars, your first
         discoveries, your contributions to the weekly mission, your market history (listings,
         bids, buy orders and sales to orders, entrusted cards, Archive purchases, notices and PiCoin movements, your wallet emptied), reports,
         the moderation history, the market''s alt-account signals, settings versions and
@@ -94,9 +95,9 @@ en:
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your season decks, your season Elo ratings, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
-        your friends, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
+        your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
-        open trades will be cancelled.'
+        open trades will be cancelled. If you lead a squad, its leadership passes to the member who joined first, or the squad dissolves if you are its last member.'
       submit: Delete for good
       title: Delete my account
       word: DELETE
@@ -336,7 +337,6 @@ en:
       priced: average price %{amount}
   back_office:
     rank_tip: An officer acts only on a lower rank than their own.
-    help_button: "About %{label}"
     chart_switches:
       cancel: CANCEL
       confirm: "Publish %{chart} for every player?"
@@ -515,6 +515,50 @@ en:
           zero: "no feedback"
         empty: "Nothing yet."
         heading: "Testing"
+    exceptional_communications:
+      create:
+        created: "The communication is saved."
+      dismiss:
+        dismissed: "The draft is dismissed."
+      fallback:
+        drafted: "The fallback text is saved as a draft."
+      fields:
+        ends_on: "Last day (UTC), empty for no end"
+        repeat_every_days: "Comes back every (days)"
+        repeat_for_days: "Stays for (days)"
+        repeat_until: "Last return on or before (UTC), empty for ever"
+        starts_on: "First day (UTC), empty for as soon as published"
+        text_en: "Text in English"
+        text_fr: "Text in French"
+      index:
+        create: "Save the communication"
+        awaiting_heading: "Drafts to read"
+        awaiting_intro: "Written by the Direction's scribe when a game event happened. Read them, edit them if need be, then publish; nothing reaches the players until you do."
+        dismiss: "Dismiss"
+        empty: "No communication yet."
+        events:
+          season_published: "Season %{subject} is published and no draft exists for it."
+        fallback_heading: "Fallback texts"
+        fallback_intro: "Written by hand, for when no draft could be generated. Using one saves it as a draft to read and publish."
+        generated: "Generated draft"
+        heading: "The exceptional communications"
+        intro: "A message that takes the place of the daily one in the hub's message from management, in each player's language, %{length} characters at most. It shows in the 06:00 and 18:00 UTC windows while it is active, from its first day to its last, or again and again with a repeat. The most recently started one shows when several are active."
+        list_heading: "Every communication, newest first"
+        new_heading: "A new communication"
+        publish: "Publish"
+        publish_now: "Publish it now"
+        save: "Save the communication"
+        use_fallback: "Use the fallback text"
+        states:
+          draft: "Not published"
+          published: "Published"
+        withdraw: "Withdraw"
+      publish:
+        published: "The communication is published."
+      update:
+        updated: "The communication is updated."
+      withdraw:
+        withdrawn: "The communication is withdrawn."
     announcements:
       create:
         created: "The announcement is saved."
@@ -708,6 +752,10 @@ en:
       stale: "Another administrator has just changed the settings."
     market_signals:
       banned: "banned"
+      decisions:
+        linked: Linked
+        none: Not reviewed
+        unlinked: Not linked
       sentences:
         archive_purchase_of_tied_deposit: "Bought %{card} (season %{season}) from the Archives for %{price} PiCoins in the last 30 days; the other account, which another signal ties to it, entrusted that edition. Copies entrusted: %{deposited}, last on %{deposited_on}."
         bids_on_tied_seller: "Bids on the other account's listings, which another signal ties to it, in the last 30 days. Listings: %{listings}, bids: %{bids}."
@@ -719,6 +767,7 @@ en:
       show:
         account: "Account"
         caption: "Accounts matching an alt-account signal"
+        decision: Decision
         empty: "No account matches a signal."
         facts: "Facts"
         heading: "Alt-account signals"
@@ -729,6 +778,7 @@ en:
         ties_caption: "Pairs of accounts a signal ties to each other"
         ties_empty: "No signal ties two accounts."
         ties_heading: "Tied accounts"
+        undo: UNDO
       signals:
         archive_purchase_of_tied_deposit: "Archive purchase of a tied account's deposit"
         bids_on_tied_seller: "Bids on the listing of a tied account"
@@ -765,7 +815,7 @@ en:
         terms: "The terms of the market are in force and players can read them."
       settings:
         administrators_only: "Only an administrator can change the economy settings. Moderators see them read-only."
-        announcement_legend: "Announcement of this change"
+        announcement_legend: "Announcement of this change (optional)"
         groups:
           alerts: "Alerts"
           archive_shop: "Archive shop"
@@ -909,6 +959,9 @@ en:
             title: The Daily Pixel
           duels:
             title: The duels
+          exceptional_communications:
+            title: The exceptional communications
+            text: The messages that take the hub area for a time.
           announcements:
             title: The announcements
           credit_donors:
@@ -930,6 +983,10 @@ en:
           import_running: Running
           release_note_missing: "%{version} without a note"
           announcement_shown: Live
+          drafts_awaiting:
+            zero: No draft to read
+            one: One draft to read
+            other: "%{count} drafts to read"
     history:
       index:
         action: Action
@@ -1097,6 +1154,9 @@ en:
         history: The history
         latest_at: Latest report
         player: Player
+        subject: Reported
+        subject_profile: Profile
+        subject_squad_name: 'Squad name: %{text}'
         total: Total
     roadmaps:
       translate:
@@ -1295,6 +1355,7 @@ en:
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
       reward: GOAL
+      war: WAR CAPSULE
     card_label: "%{title} — %{details}"
     close: Close
     continue: Continue
@@ -1316,6 +1377,7 @@ en:
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
       reward: MISSION REWARD
+      war: WAR CAPSULE
     origin_label: Origin
     reserves:
       empty_special: No special capsule yet
@@ -1409,6 +1471,7 @@ en:
       origin_opening: 'OPENING · %{origin}'
       origin_pixel: PIXEL CAPSULE
       origin_reward: MISSION REWARD
+      origin_war: WAR CAPSULE
       reserve_unit:
         one: capsule in reserve
         other: capsules in reserve
@@ -1695,11 +1758,9 @@ en:
       index:
         caption: Price index per rarity, base 100 on the first day with a price
         legend: "%{rarity} · %{index}"
-        summary: "%{rarity} cards cost %{days} of capsules; their index is at %{index}, the highest of the five."
+        summary: "%{rarity} cards cost %{days} of capsules; their index is at %{index}, the highest of the three."
         title: PRICE INDEX
-      line: A card is counted in days of capsules, and that measure stays fair when PiCoins multiply.
       regular: "Regular player: 40 to 50 capsules a day, the median income of active players."
-      subtitle: average price in PiCoins, with its worth in days of a regular player's capsules
       tiles: Price of each rarity
       tooltip: "%{series}: %{value}"
       window: Last 90 days
@@ -1745,6 +1806,391 @@ en:
         one: "%{number} thousand PiCoins"
         other: "%{number} thousand PiCoins"
         zero: "%{number} thousand PiCoins"
+  communications:
+    fallbacks:
+      season_published: "Management is pleased to announce that a new season is now open. New works join the Brotherhood's archives, and the Brotherhood thanks its members for their perseverance, noting that this season was designed entirely for their benefit."
+    daily:
+      all_gaming_preferences_welcome: "The Brotherhood welcomes all gaming preferences, regardless of genre, era, or popularity. Our ambition is to help everyone discover games that suit their interests."
+      appreciating_unplayed_games: "One of the privileges of collecting is being able to appreciate a game's value without ever having to play it. The Brotherhood fully supports this freedom."
+      archived_works_distribution: "The Brotherhood wishes to reassure its members: no work recovered and stored in our archives is forgotten. Some simply wait longer than others before being distributed."
+      archives_always_open: "The Brotherhood's archives remain open at all hours. Management never sleeps, and wishes to clarify that this is an organizational choice and not a sign of concern."
+      archives_reflect_diversity: "From forgotten classics to the latest releases, the Brotherhood's archives reflect the diversity of video games. Every collection offers a new perspective on this heritage."
+      archives_richness_personal_collection: "The richness of our archives allows every member to build a collection of their own. Management encourages this individual pursuit, which lies at the heart of our shared passion."
+      before_capsules_and_sets: "Long before capsules and sets, there were games rescued one at a time, with no certainty anyone would ever play them again. The Brotherhood remembers that patience each time a collection grows."
+      behind_every_collection: "Behind every collection is a member who took the time to build it. The Brotherhood thanks you for that care, which keeps our archives alive far beyond their shelves."
+      capsule_anticipation: "The Brotherhood considers anticipation an essential part of the pleasure of a capsule. It is proud to note that no member has ever been disappointed before opening one."
+      capsule_without_new_cards: "Occasionally, a capsule may contain no new cards for your collection. The Brotherhood considers this a valuable opportunity to rediscover cards you already appreciate."
+      cards_bring_back_memories: "Some cards bring back memories of hundreds of hours played, while others introduce you to games you've never experienced. The Brotherhood is delighted to bring these experiences together in one collection."
+      cards_circulate_duplicates: "The Brotherhood encourages the circulation of cards among its members. Duplicate cards are a valuable resource in this regard, one that our distribution system replenishes with remarkable consistency."
+      collecting_was_resistance: "In an era when video games were banned, collecting them was an act of resistance. The Brotherhood is proud to have turned this practice into a fully regulated activity."
+      collection_enthusiasm_measured: "The Brotherhood regularly measures its members' enthusiasm for collecting. The number of capsules opened each day continues to confirm the strength of this commitment."
+      collection_reflects_personality: "The Brotherhood encourages everyone to build a collection that reflects their personality. Our distribution system naturally takes care of selecting the cards that will make it up."
+      collective_achievements_credit: "Individual efforts make collective achievements possible. Management thanks you for allowing it to oversee their coordination and official communication."
+      common_cards_reputation: "The Brotherhood wishes to restore the reputation of common cards, too often underestimated. Without their numerous and devoted presence, no rare card could claim to be one."
+      communications_renewed_regularly: "Management takes care to renew its communications regularly. It hopes each one will reach you at the precise moment you had not asked for anything."
+      community_goals_responsibility: "Community goals demonstrate our members' ability to work together. Management takes responsibility for determining the scale of their ambitions."
+      daily_bonus_expects_nothing: "Each day, the Brotherhood offers its members a bonus and expects nothing in return. It simply notes, with great tact, who came to collect it."
+      decisions_communicated_in_transparency: "In the interest of transparency, Management pledges to communicate its decisions as soon as they are adopted. This procedure eliminates any uncertainty during their development."
+      desirability_research: "The Brotherhood's departments have long studied what makes a card desirable. Their preliminary findings suggest it is, for the most part, not having it yet."
+      distribution_methods_curiosity: "Some members have expressed an interest in better understanding our distribution methods. Management confirms that these are covered by exceptionally comprehensive internal documentation."
+      duels_healthy_competition: "Duels allow our members to test themselves against one another in a spirit of healthy competition. The Brotherhood congratulates every winner and thanks their opponent for making that victory administratively possible."
+      duels_strict_neutrality: "Management follows duels with the strictest neutrality. It supports every participant until the result, then sides with the winner with equal conviction."
+      duplicates_still_obtained: "We have reviewed your feedback regarding duplicate cards. Management wishes to remind you that a card already owned is still a card obtained. Your satisfaction is therefore statistically justified."
+      earliest_expeditions: "The Brotherhood's earliest expeditions recovered games that humanity believed were lost. Their return marked the beginning of a new era for collectors."
+      earth_no_longer_decides: "Earth no longer decides what you are allowed to collect. That responsibility now rests exclusively with the Brotherhood."
+      every_ambition_encouraged: "The Brotherhood encourages every ambition, whether you wish to collect your favorite games or acquire our entire archive. No upper limit on your commitment has been deemed necessary."
+      every_game_preserved: "The Brotherhood preserves every game with the same devotion. That includes the ones their own creators would have preferred to leave where our expeditions found them."
+      every_question_answered: "Management is committed to answering every question from its members. For the sake of clarity, it also takes care of determining which ones deserve to be asked."
+      every_season_new_cards: "Every season brings new cards to your collections. Management takes this opportunity to note that a complete collection is merely a collection awaiting the next season."
+      feedback_arrives_daily: "Your feedback reaches us every day in great numbers. The Brotherhood sees it as proof of deep attachment, however it happens to be worded."
+      feedback_invaluable: "Our members' feedback is invaluable. To preserve the efficiency of our decision-making process, it is reviewed independently of the decisions to which it relates."
+      flukeometer_measures_luck: "Each week, the Flukeometer measures our members' luck. Management reminds members that it is merely a measuring instrument, and that blaming it for what it finds would be unfair."
+      forecasts_accurate: "Management looks to the future with complete confidence. It notes that its forecasts have always proved accurate, once carefully adjusted to events."
+      forgotten_game_kept_by_its_card: "A forgotten game does not disappear as long as someone keeps its card. The Brotherhood thanks you for watching over a share of this heritage in your own way."
+      founders_defended_freedom_of_entertainment: "Our founders devoted their lives to defending the freedom of entertainment. The Brotherhood continues to honor that ideal by defining the conditions under which everyone may enjoy it."
+      founders_expeditions_journey: "Our founders' expeditions crossed space in search of games no one expected to see again. Every card in your collection carries that journey a little further."
+      founders_legacy: "Once banished from Earth, video games found a new place in the universe thanks to the courage of our founders. The Brotherhood is proud to carry on their legacy."
+      founders_recovered_games: "Every game recovered by our founders bears witness to an era when entertainment was considered unnecessary. The Brotherhood remains committed to this heritage and its preservation for future generations."
+      founders_refused_to_let_games_die: "When video games were banished from Earth, a handful of enthusiasts refused to let them disappear. The archives you have access to today were born from their expeditions."
+      founders_refused_worthless_games: "Our founders refused to accept that video games were considered worthless activities. Management is pleased to have since demonstrated their considerable value."
+      founding_principles_commitment: "Management remains deeply committed to the Brotherhood's founding principles. These have remained unchanged since its creation, although their interpretation has naturally evolved."
+      free_access_administered: "Since its founding, the Brotherhood has worked to guarantee free access to gaming heritage. To preserve its benefits, access remains exclusively managed by our services."
+      friendships_among_members: "The Brotherhood is delighted by the friendships formed among its members. From a strictly administrative standpoint, a friend is also one more collection to browse."
+      games_scattered_in_space: "Games banished from Earth were scattered across the far reaches of space. Our founders' earliest expeditions made the collections you know today possible."
+      heritage_wealth_benefits_members: "The Brotherhood ensures that the wealth of our heritage benefits all its members. An organization of such generosity naturally requires resources worthy of its ambitions."
+      hundreds_of_hours_deserve_a_place: "Games you've spent hundreds of hours playing deserve a place in your collection. Naturally, so do the ones you've never played."
+      independence_since_leaving_earth: "Since leaving Earth, the Brotherhood has operated in complete independence. This freedom ensures that its decisions remain free from any influence outside Management."
+      internal_study_new_cards: "A recent internal study confirms that our members particularly enjoy obtaining new cards. Management is pleased to see its strategic decisions validated once again."
+      management_acknowledges_mistakes: "Management readily acknowledges that it can make mistakes. None having been identified to date, it stands ready to own the first with dignity."
+      market_value_never_commented: "The Brotherhood never comments on the value of cards offered on the market. It simply accompanies every transaction, with the discretion its services are known for."
+      members_enthusiasm_thanks: "The Brotherhood thanks all its members for their enthusiasm. Every collection, regardless of size, helps keep our shared passion for video games alive."
+      members_work_together_weekly: "Every week, members who have never met work together toward the same goal. The Brotherhood sees this as one of the finest things it ever had the good sense to organize."
+      mission_in_one_sentence: "The Brotherhood's mission fits in a single sentence: find the lost games and entrust them to those who love them. The accompanying regulations run somewhat longer."
+      modest_week_on_flukeometer: "A modest week on the Flukeometer says nothing about the next. Management nevertheless refrains from any forecast, as luck does not yet fall under its departments."
+      modesty_founding_value: "Modesty is among the Brotherhood's founding values. Management believes, in all objectivity, that no other institution has ever practised it with such excellence."
+      mutual_assistance_encouraged: "The Brotherhood considers mutual assistance an essential value. It therefore encourages its members to cooperate, in accordance with the procedures it has generously made available to them."
+      new_members_welcome: "New members regularly join the Brotherhood. They are most welcome: the archives are vast, and there is room left in every collection."
+      new_season_fresh_eyes: "Every new season is an invitation to look at your collection with fresh eyes. The Brotherhood wishes you as many unexpected discoveries as reunions with familiar games."
+      no_capsule_better_than_another: "No capsule is better than another before it is opened. The Brotherhood therefore invites its members to open several, purely as a matter of sound methodology."
+      no_decision_without_management: "As part of our commitment to transparency, Management confirms that no important decision is made without first receiving Management's approval."
+      no_grudge_against_earth: "Earth once ruled that video games were unnecessary. The Brotherhood holds no grudge and merely observes, from a distance, that no one there appears to be having fun yet."
+      only_institution_preserving_heritage: "The Brotherhood remains, to this day, the only institution preserving gaming heritage. It considers this an honor, and thanks the competition for never having existed."
+      perseverance_salute: "The Brotherhood salutes its members' perseverance, a quality it places above all others. Chance takes care of the rest, with a competence no one disputes."
+      procedures_simplified: "The Brotherhood regularly simplifies its internal procedures. Members notice no difference, which Management regards as the mark of a successful reform."
+      random_distribution_impartial: "Our randomized distribution system guarantees complete impartiality. Management considers that accommodating individual preferences would compromise this fundamental equality."
+      rarity_classifications_in_your_interest: "Management reminds members that rarity classifications were established in collectors' best interests. Their definition and interpretation therefore naturally fall under its exclusive authority."
+      rarity_joy_of_collecting: "The rarity of certain cards contributes to the joy of collecting. The Brotherhood takes great care to ensure that this enjoyment is not compromised by excessive availability."
+      repeated_card_not_an_incident: "Receiving the same card several times is not an incident. The Brotherhood takes it as proof that its distribution system is particularly keen to entrust it to you."
+      satisfaction_survey_results: "Our latest satisfaction survey produced excellent results. Management warmly thanks those of its departments that took the time to respond."
+      set_completion_perseverance: "Completing a set requires perseverance and sometimes a great deal of luck. The Brotherhood wishes to acknowledge the work of its teams, who made this challenge possible."
+      showing_a_collection: "A collection takes on a different flavor when there is someone to show it to. The Brotherhood encourages you to find your friends among its members, if only to show them your finest card."
+      single_missing_card: "Sometimes a single card is all that stands between you and a completed set, and it takes its time. The Brotherhood regards this as pure coincidence and invites its members to share that view."
+      speculation_never_encouraged: "The Brotherhood could never encourage speculation on cards. It merely observes, with an interest it describes as scientific, what its members get up to on the market."
+      successful_trade_two_members_pleased: "A successful trade leaves two members pleased with their new card. The Brotherhood, having made their meeting possible, permits itself to count a third."
+      survey_collectors_like_rare_cards: "Our latest survey confirms that collectors particularly appreciate rare cards. Management is therefore exploring ways to make certain cards even harder to obtain."
+      trades_fairness_not_ruled_on: "The Brotherhood never rules on the fairness of a trade between two members. It simply notes that each leaves convinced they got the better deal, and is pleased for both."
+      weekly_goal_credit: "When the weekly community goal is reached, the credit belongs to all our members. When it is not, Management ensures the responsibility remains just as collective."
+    personal:
+      slots:
+        agent: "Agent %{number}"
+        capsules:
+          zero: "no capsule"
+          one: "%{count} capsule"
+          other: "%{count} capsules"
+        days:
+          zero: "less than a day"
+          one: "%{count} day"
+          other: "%{count} days"
+        ordinals:
+          one: "%{rank}st"
+          two: "%{rank}nd"
+          few: "%{rank}rd"
+          other: "%{rank}th"
+        rank:
+          one: "%{ordinal} of %{total}"
+          other: "%{ordinal} of %{total}"
+      templates:
+        very_rare_card:
+          direction:
+            administrative_congratulations: "Congratulations on %{carte}. This message was drafted before the draw and suits any card, which saved us a great deal of time."
+            complaint_procedure: "Should %{carte} not be to your satisfaction, you may file a complaint. As no agent ever has, the complaints desk has not yet been built."
+            inventory: "Card inventory: %{carte} has been recounted several times. The total was right the first time. The department just likes looking at it."
+            job_title_change: "The nameplate on your office door now reads “Holder of %{carte}”. As you have no office, the nameplate is being held by the secretariat."
+            lost_property: "Lost property: a jaw, dropped when you pulled %{carte}. %{agent} is asked to collect it from the front desk."
+            minutes: "Weekly report: you opened %{capsules} and pulled %{carte}. The section headed “Results of the Direction” has been left blank, in the interest of brevity."
+            official_record: "For the record: the agent pulled %{carte} without prior authorization. Authorization is hereby granted, effective from the date of the draw."
+            org_chart: "Following your draw, %{carte} now appears on the organization chart, directly above you. It is not issuing orders at this time."
+            seminar: "A seminar will teach agents how to pull %{carte}. The full syllabus runs to a single line: be lucky."
+          family:
+            anniversary: "We will celebrate the birthday of %{carte} every year. Yours has always rather slipped our minds, but you can see the difference."
+            brotherhood_news: "News from the Brotherhood: everyone is well, and you pulled %{carte}. Nothing else happened. We checked."
+            disguised_promise: "We promise not to tell a soul about %{carte}. We only told %{agent}, who only told everyone."
+            displayed_pride: "We are very proud of %{carte}. Someone asked who pulled it. We said “the house”, to keep things simple."
+            gift_with_a_condition: "To mark %{carte}, the house baked you a cake. It is all yours, provided you share it with the colleagues who have already started on it."
+            house_veteran: "The old hands say they never saw %{carte} pulled in all their years here. They say that about every card, but this time they stood up."
+            sunday_lunch: "At Sunday lunch we will raise a glass to %{carte}. %{agent} has asked for another table; other people's success does not agree with them."
+        last_of_the_ranking:
+          direction:
+            case_follow_up: "File update: your Flukeometer of %{chattometre} has been read, reread, then filed. At the very bottom of the pile, for consistency."
+            committee: "The Management Committee met to discuss your rank, %{rang}. It mostly checked that there was no place behind it."
+            department_reorganisation: "Reorganization of services: the rank of %{rang} now reports to the Future Prospects unit. It has no shortage of them."
+            evaluation_grid: "Appraisal grid, under \"room for improvement\": with a rank of %{rang}, you receive the highest possible score."
+            house_rules: "Internal regulations require one agent to bring up the rear each week. Your rank of %{rang} is therefore fully compliant."
+            lost_property: "Lost property, found at the very bottom of the Flukeometer: a Flukeometer of %{chattometre}. It awaits you at reception; nobody else has claimed it."
+            processing_delay: "Flukeometer complaints are processed in rank order, starting from the top. At a rank of %{rang}, please allow some time."
+            reference_form: "For any question about a Flukeometer of %{chattometre}, please complete the \"Last Resort\" form. Its name has nothing to do with your situation."
+            seminar: "A motivational seminar is reserved for agents ranked %{rang}. The room we booked is very small; you will have plenty of space."
+          family:
+            affectionate_nickname: "Since you placed %{rang}, the house calls you \"the baby of the bunch\". It is affectionate, and it saves us learning your staff number."
+            disguised_promise: "We promise never to judge you on a Flukeometer of %{chattometre}. We will wait for the next one, which we will examine very closely."
+            displayed_pride: "We are proud of you and we tell everyone. We simply say \"%{rang}\" in a slightly lower voice."
+            gift_with_a_condition: "We are giving you our full trust, no strings attached. Simply return it undamaged should next week bring another Flukeometer of %{chattometre}."
+            inheritance: "Your place, %{rang}, is handed down in the house week after week. Look after it; we would hate to see it go to a stranger."
+            kitchen_coffee: "Come and have a coffee in the kitchen. Nobody will mention your rank of %{rang}; we rehearsed all morning."
+            postcard: "Postcard from the top of the Flukeometer: superb view, you can almost see your Flukeometer of %{chattometre}. We would gladly have brought you along."
+        heavy_opener:
+          direction:
+            case_follow_up: "Your file shows %{capsules_precedentes} last week and %{capsules} this week. The relevant department concludes that you open capsules, and has closed the investigation."
+            department_reorganisation: "Following your %{capsules}, the Counting department has been reorganized. It now has a second abacus."
+            derisory_symbolic_recognition: "In recognition of your %{capsules}, the Direction shakes your hand by mail. Please keep this message; it serves as the handshake."
+            evaluation_grid: "Your %{capsules} went through the current appraisal grid. It offers a single rating, \"to be monitored\", chosen for its versatility."
+            fictional_colleague_as_example: "Until now, we held up %{agent} as an example of zeal. Since your %{capsules}, we still do, but as an example of restraint."
+            job_description: "Your job description said to open capsules \"within reason\". After %{capsules}, the phrase was removed, as nobody could define it."
+            one_on_one_review: "A one-to-one meeting is scheduled about your %{capsules}. It will last as long as it takes to open the next one; we would hate to hold you up."
+            processing_delay: "The congratulations owed for your %{capsules} are being processed. The department writes them one at a time and has just finished the first."
+            questionnaire: "Questionnaire: did your %{capsules} leave you time to answer a questionnaire? If so, the Direction is surprised."
+            reference_form: "To declare %{capsules}, use form C-bis, \"Opening in Bulk\". It has a single box for the total, so please write small."
+            service_memo: "Memo: the noise of capsules being opened disturbs nearby departments. Agents opening %{capsules} a week are asked to carry on, but quietly."
+            skills_review: "Your skills assessment, based on %{capsules}, comes to one word: opens. It is considered complete and will serve as a template."
+          family:
+            anniversary: "At the Brotherhood we celebrate everything: your %{capsules} will get an anniversary next year. Do try to still be here; the candles are already bought."
+            disguised_promise: "We promise you nothing for your %{capsules}. But if the Brotherhood ever promised anything, it would surely be to someone like you."
+            displayed_pride: "We posted your %{capsules} in the corridor, to inspire everyone. Some took it as a reproach; we did not correct them."
+            gift_with_a_condition: "We are giving you a \"Best Agent\" mug for your %{capsules}. It is yours for as long as you are; we kept the receipt."
+            house_veteran: "The old hands swear that in their day, people opened %{capsules} before lunch. Do not listen to them, but do not disappoint them either."
+            inheritance: "One day, all this will be yours. Until then, your %{capsules} prove you already know how to look after what is ours."
+            tender_reproach: "You opened %{capsules} without a word to us. We heard it from Accounting, like strangers."
+        top_of_the_ranking:
+          direction:
+            case_follow_up: "Now that you rank %{rang}, your file moves from the \"to watch\" pile to the \"to watch closely\" pile. It is our highest distinction."
+            evaluation_grid: "Your Flukeometer of %{chattometre} runs off the appraisal grid. We have added a box marked \"too much\", which you are free to take as a compliment."
+            job_title_change: "A Flukeometer of %{chattometre} called for a new job title. After deliberation, the Management Committee settled on \"agent\", which already suited you so well."
+            org_chart: "Your rank, %{rang}, puts you at the top of the org chart. We have printed it upside down so that the Direction stays above you."
+            processing_delay: "The congratulations owed to an agent ranked %{rang} are being processed. The usual turnaround ends one week after they expire."
+            seminar: "The seminar \"Succeeding with Modesty\" awaits you, ranked %{rang} as you are. The Direction will speak first, and then last."
+            suggestion_box: "The suggestion box holds one note about your Flukeometer of %{chattometre}. It is anonymous, though written on the Direction's letterhead."
+          family:
+            affectionate_nickname: "Since your Flukeometer of %{chattometre}, the house calls you \"the luck of the house\". It is affectionate, and it saves us learning your staff number."
+            brotherhood_photo: "For the Brotherhood photo, you will be in the front row, as befits an agent ranked %{rang}. Kindly crouch a little, the Direction is standing right behind you."
+            disguised_promise: "With a Flukeometer of %{chattometre}, one day all this will be yours. We are not saying which day, or what, to keep it a surprise."
+            displayed_pride: "You rank %{rang}, we are very proud, and we say so everywhere. We simply add that you get it from us."
+            house_tradition: "House tradition has the best-placed agent thank the Direction first. You rank %{rang}, so we have started waiting."
+            inheritance: "A Flukeometer of %{chattometre} is meant to be passed on. We have told the younger ones you will explain everything, unpaid, as is the Brotherhood way."
+            postcard: "A card is going round the house to salute your Flukeometer of %{chattometre}. Everyone signed it; %{agent} merely pressed harder than the rest."
+            souvenir_album: "We have pasted your Flukeometer of %{chattometre} into the house album. The facing page is blank, and you will know what to do with it next week."
+        middle_of_the_ranking:
+          direction:
+            case_follow_up: "File update: your Flukeometer of %{chattometre} was marked \"nothing to report\". We reported this to the Direction at once."
+            circular: "Memo: outstanding Flukeometers will be congratulated, alarming ones will be summoned. For a Flukeometer of %{chattometre}, the memo provides for a second memo."
+            complaint_procedure: "Your place, %{rang}, may be contested. The complaint will be filed in the middle of the pile, for the sake of consistency."
+            evaluation_grid: "Your appraisal grid offers \"remarkable\" and \"concerning\". Faced with your Flukeometer of %{chattometre}, the assessor wrote \"seen\" in the margin."
+            job_title_change: "Your job title was due for review. With a Flukeometer of %{chattometre}, the Direction found nothing better and nothing worse, so it stays."
+            lost_property: "Found in the middle of the corridor: a Flukeometer of %{chattometre}, neither shiny nor damaged. Nobody claimed it, so we concluded it was yours."
+            org_chart: "On the new org chart, the agent ranked %{rang} sits in the exact middle. That is also where the staple goes."
+            seminar: "One seminar gathers the top agents, another the bottom ones. Ranked %{rang}, you are expected in the corridor between the two rooms."
+          family:
+            affectionate_nickname: "Your Flukeometer of %{chattometre} has earned you a pet name in the house: \"neither here nor there\". Do answer to it, it would mean a lot to us."
+            gift_with_a_condition: "The house offers you its full trust for your Flukeometer of %{chattometre}. The trust is due back, in good condition, at the end of the week."
+            house_cake: "The house is celebrating your place, %{rang}, with a cake. The middle slice is yours, the decorated edges go to the others, you understand."
+            house_party: "The house is putting on drinks to mark your Flukeometer of %{chattometre}. Neither a party nor a farewell, so we did not know what to buy: bring something."
+            inheritance: "%{agent} is leaving you their motto: \"not too much, not too little\". They are in perfect health, they just wanted rid of it."
+            postcard: "We are writing you a postcard from the middle, where you rank %{rang}. The weather is average and the stamp is at your expense."
+        return_after_absence:
+          direction:
+            administrative_congratulations: "The Direction congratulates you on your return. This letter also serves as a summons."
+            department_reorganisation: "Your department moved while you were away. Directions to the new location were handed, in person, to every agent present."
+            derisory_symbolic_recognition: "To mark your return, a minute of applause has been voted. It will be observed in silence, so as not to disturb the other departments."
+            fictional_colleague_as_example: "Consider the example of %{agent}, who has not left their desk in %{absence}. We are starting to wonder whether they know where the exit is."
+            inventory: "Inventory of your desk: nothing is missing. %{agent} moved in while you were gone and has therefore been counted with the furniture."
+            minutes: "Minutes of the meetings held without you over %{absence}: you were volunteered at every one, unanimously, by those present."
+            official_record: "Official record: you reported for duty after %{absence} away. You were formally identified by several witnesses, including yourself."
+            questionnaire: "Return questionnaire: how did the time without us feel? Accepted answers: “long” or “very long”."
+            reference_form: "Your return form carries the reference “At Last”. It is purely administrative and reflects no impatience on our part."
+            service_memo: "Memo: any absence of %{absence} must be reported on site and in person, every day, by the absent agent."
+          family:
+            affectionate_nickname: "Around here, your nickname is now “%{absence}”. It is affectionate, and we would rather not have to update it."
+            anniversary: "We celebrated the anniversary of your arrival without you. Your slice of cake has been waiting on your desk for %{absence}; nobody has dared touch it."
+            brotherhood_photo: "The Brotherhood's photo was taken without you. We drew you in with a marker. You are smiling in it, which mattered to us."
+            house_party: "We threw you a welcome-back party every evening for %{absence}. We are not blaming you, but we have run out of paper cups."
+            inheritance: "Having heard nothing from you, the Brotherhood divided up your desk supplies. Your return is causing some awkwardness, particularly around the stapler."
+            postcard: "We received no postcard in %{absence}. So we wrote one on your behalf, in which you tell us how much you miss us."
+        week_without_capsule:
+          direction:
+            case_follow_up: "Your file shows %{capsules_precedentes} the week before, then nothing. We searched for the missing page. The file is complete, which is exactly what worries us."
+            department_reorganisation: "After your %{capsules_precedentes}, the Openings department took on staff. After this week, it becomes the Waiting department, at constant headcount."
+            evaluation_grid: "Weekly appraisal: capsules opened, none; room for improvement, maximal. The Direction congratulates you on the latter."
+            fictional_colleague: "%{agent} has applied for your post, believing it vacant since your %{capsules_precedentes}. We said no, in a voice that lacked conviction."
+            house_rules: "House rules reminder: any week without a capsule must be requested in advance. Your request would have been denied, but it would have been read."
+            lost_property: "Lost property: one habit of opening capsules, mislaid after your %{capsules_precedentes}. It can be collected at the counter, closed this week in solidarity."
+            processing_delay: "Your week without a capsule has been duly received. Its processing time remains unknown, as the department found nothing to process."
+            questionnaire: "Questionnaire: why no capsule this week? Available answers: “I was about to” and “I really was about to”."
+            reference_form: "To justify a week without a capsule, please attach the form “Nothing to Declare”. It must reach us filled in."
+          family:
+            anniversary: "A week without a capsule calls for a celebration: the house marks every anniversary. We would simply have preferred not to have this one."
+            disguised_promise: "We have promised everyone that you will open capsules next week. Do not feel bound by it, it is only your word we gave."
+            displayed_pride: "We are very proud of your %{capsules_precedentes} the week before. We are proud of this week too, we simply need a little more time."
+            postcard: "Postcard from the house: everyone is well, the capsules too. They stayed shut all week and look thoroughly rested."
+            sunday_lunch: "At Sunday lunch, everyone tells the story of their capsules that week. For your turn, we have scheduled a very long dessert."
+        long_streak:
+          direction:
+            administrative_congratulations: "We had no congratulations template for %{serie} in a row. Please accept the retirement one instead: best of luck, and thank you for everything."
+            complaint_procedure: "If you feel your %{serie} of perfect attendance deserved better, you may lodge a complaint. It must be lodged in person, on a day you are absent."
+            derisory_symbolic_recognition: "In recognition of your %{serie} of loyal service, the Direction sends you a handshake. It will arrive by internal mail, subject to availability."
+            fictional_colleague_as_example: "We used to hold up %{agent} as a model of attendance. Since your streak of %{serie}, we still do, only now as a cautionary tale."
+            inventory: "Inventory: after %{serie} at your post, you are now listed under furniture. You are filed between the photocopier and the ficus."
+            job_title_change: "Following your %{serie} in a row, your job title has been reviewed. It is identical to the previous one, but it has now been reviewed."
+            official_record: "Official report: you have been present for %{serie}. The inspector assigned to verify this went absent the very next day."
+            org_chart: "Your %{serie} in a row have earned you a box on the org chart. It connects to no other box, which leaves you considerable autonomy."
+            questionnaire: "Satisfaction survey: after %{serie} of attendance, what could we improve about you? The form has no room for the question the other way round."
+            service_memo: "Memo: attending for %{serie} without a break requires prior authorization. Please file one request for each of the days concerned."
+          family:
+            affectionate_nickname: "Since your %{serie} without a miss, we call you “the pillar” among ourselves. It is meant fondly: a pillar never leaves."
+            disguised_promise: "Rest assured, we will never ask for more than your %{serie}. We will only ask for tomorrow, then ask again the day after."
+            displayed_pride: "We are so proud of your %{serie} that we tell everyone. We have even promised, on your behalf, that it will continue."
+            house_tradition: "You have come in every day for %{serie}: around here, we call that a tradition. And in this house, traditions are not up for discussion."
+            inheritance: "For your %{serie} of loyalty, we have written you into the house will. You inherit the filing."
+            kitchen_coffee: "After %{serie}, we now make your coffee before you arrive. It would be a shame if it went cold one morning. We do hate waste."
+            postcard: "We wanted to send you a postcard to celebrate %{serie} together. But you never left, and we fully intend never to send it."
+            souvenir_album: "We have started a scrapbook of your %{serie} among us. There are a great many blank pages left at the end, but we trust you."
+        very_lucky:
+          direction:
+            administrative_congratulations: "You rank %{rang}: the relevant department sends its statutory congratulations. They were drafted before the result and are suitable for all outcomes."
+            complaint_procedure: "No complaint has reached us about your Flukeometer of %{chattometre}. The Complaints department, with nothing to do, asks you to file one as a courtesy."
+            derisory_symbolic_recognition: "For your Flukeometer of %{chattometre}, the Direction shakes your hand. The gesture was performed in your absence and entered in your file."
+            inventory: "Weekly inventory: a Flukeometer of %{chattometre}, no complaints. Our ledgers have no column for good news, so we are drawing one in."
+            minutes: "Minutes: your Flukeometer of %{chattometre} was read out in the meeting. The Direction asked to hear it again, more slowly, with the sign double-checked."
+            official_record: "Official report: it is hereby noted that you rank %{rang}. Both witnesses signed, then asked you under their breath how you do it."
+            org_chart: "The org chart has been updated to reflect your week. Your box has been drawn in pencil, as a precaution."
+            seminar: "A seminar on luck is being held around your Flukeometer of %{chattometre}. You will speak. The Direction will sit in the front row and take notes."
+            service_memo: "Memo: a Flukeometer of %{chattometre} is not to be mentioned in front of colleagues. Their morale is not in the budget."
+          family:
+            affectionate_nickname: "Since your Flukeometer of %{chattometre}, the whole house calls you “our lucky one”. We are very attached to the word “our”."
+            anniversary: "We will celebrate the anniversary of your Flukeometer of %{chattometre} every year. We forgot your birthday, but this one really stayed with us."
+            disguised_promise: "After a Flukeometer of %{chattometre}, we know next week will be just as good. We have already told everyone, so please feel no pressure."
+            displayed_pride: "We have hung your Flukeometer of %{chattometre} in the entrance hall. Visitors assume it is ours, and we do not correct them."
+            inheritance: "A Flukeometer of %{chattometre}: you get that from us. We never had one ourselves, but in the Brotherhood these things skip a generation."
+            postcard: "We are sending you a postcard for your Flukeometer of %{chattometre}. It shows our offices, so you never feel tempted to go anywhere else."
+            tender_reproach: "You rank %{rang} and you did not tell us. We had to find out from the Flukeometer, like strangers."
+        very_unlucky_and_inactive:
+          direction:
+            case_follow_up: "Your file, “Flukeometer of %{chattometre}”, was forwarded to the relevant department. The relevant department sent it back marked “not us”."
+            circular: "Memo: the word “unlucky” is withdrawn from house vocabulary. Your Flukeometer of %{chattometre} is now luck in transit."
+            complaint_procedure: "Any complaint against a Flukeometer of %{chattometre} should be addressed to the Flukeometer itself. It rules alone and with complete impartiality."
+            evaluation_grid: "Performance review: with %{capsules} and a Flukeometer of %{chattometre}, you are rated “took part”. The panel debated the verb at length."
+            inventory: "Weekly inventory: %{capsules} and a Flukeometer of %{chattometre}. The Inventory department finished before noon and would like to know what to do with the afternoon."
+            lost_property: "Some luck was handed in to Lost Property and, given your Flukeometer of %{chattometre}, we thought of you. It belonged to %{agent}."
+            official_record: "Minutes: the meeting on your Flukeometer of %{chattometre} was opened, then adjourned. Nobody wished to be the first to speak."
+            org_chart: "Your Flukeometer of %{chattometre} did not fit on the org chart. We have added a basement."
+            seminar: "A seminar on luck is being held for agents with a Flukeometer of %{chattometre}. The scheduled speaker lost their notes, then missed their train."
+          family:
+            affectionate_nickname: "Around the house, your Flukeometer of %{chattometre} has earned you a fond nickname: “Lucky”. We put it to a vote, it was that or your staff number."
+            anniversary: "Here, every opened capsule is celebrated like a birthday. With %{capsules} this week, we have a great many candles left."
+            disguised_promise: "Whatever your Flukeometer of %{chattometre} may say, the Brotherhood will always be there for you. During office hours, naturally."
+            displayed_pride: "%{capsules} this week: we put it up on the office fridge. There is plenty of room left around it, which we mention for no reason at all."
+            gift_with_a_condition: "For your Flukeometer of %{chattometre}, the house would like to offer you a kind word. You will get it as soon as %{agent} has finished using it."
+            inheritance: "In the Brotherhood, a Flukeometer of %{chattometre} is handed down through the generations. We are still working out who you got it from; %{agent} firmly denies it."
+            tender_reproach: "We do not hold %{capsules} this week against you. We simply repeat that to each other very often, to be sure."
+        three_unlucky_weeks_in_a_row:
+          direction:
+            administrative_congratulations: "The Direction congratulates you on this third negative Flukeometer in a row. The congratulations were already printed, and it seemed a shame to waste them."
+            department_reorganisation: "Your third week below zero has triggered a reorganization: the Luck department is abolished. It had a single case, yours, and could not cope."
+            derisory_recognition: "In recognition of three weeks spent below zero, the Direction awards you a handshake. It will reach you by internal mail, in a plain envelope."
+            fictional_colleague: "%{agent} went through three weeks like yours without a single complaint. Then again, %{agent} never learned to read a Flukeometer."
+            one_on_one_review: "A one-to-one will review your Flukeometer of %{chattometre}, your third negative result in a row. You will be represented by %{agent}, who has better luck."
+            processing_delay: "Your request for luck has been on file for three weeks. Processing takes three weeks, not counting weeks below zero."
+            questionnaire: "Satisfaction survey: how would you rate your last three weeks? The available answers are “very lucky” and “no opinion”."
+            reference_form: "To declare three weeks of bad luck, please use form BL-C. It is drawn at random from all our forms, and we wish you good luck."
+            service_memo: "Memo: bad luck does not exist in the Brotherhood. Your three negative weeks have therefore been filed as “luck in transit”."
+            skills_review: "After three weeks below zero, your skills assessment is conclusive: you are remarkably consistent. We only regret the area it applies to."
+          family:
+            affectionate_nickname: "After three negative weeks, the whole house calls you “Clover”. It is meant fondly, and we hope it eventually rubs off on you."
+            anniversary: "Your bad luck turns three weeks old, and the house insists on marking it. There are three candles on the cake; make a wish, you never know."
+            conditional_gift: "The Brotherhood has knitted you a lucky charm for these three hard weeks. You will receive it the moment you no longer need it."
+            postcard: "Your luck has sent us a postcard, after three weeks without news. It is doing very well and gives no return date."
+            tender_reproach: "Three weeks below zero, and you never said a word. We had to hear it from the Flukeometer, like strangers."
+        assiduous_but_unlucky:
+          direction:
+            administrative_condolences: "The relevant department has noted a Flukeometer of %{chattometre} and extends its statutory regrets. They are valid for one year and may not be renewed."
+            derisory_recognition: "For %{serie} of attendance, your staff number will go up on the honor roll. The honor roll hangs in a room closed to staff."
+            fictional_colleague: "We like to hold up %{agent}, who opens fewer capsules and does rather better. We have never managed to reach them to confirm."
+            form: "To contest a Flukeometer of %{chattometre}, please complete the complaint form. It is issued only to agents whose Flukeometer is positive."
+            inventory: "Inventory in progress: the luck due on your %{capsules} cannot be located. Should you come across it, kindly return it to us."
+            questionnaire: "Mandatory survey: after %{capsules} and a Flukeometer of %{chattometre}, how would you rate the Brotherhood? Accepted answers: “very good” and “excellent”."
+            reorganisation: "Following a reorganization, the file on your %{capsules} now sits with the Department of Unrewarded Effort. Your point of contact has yet to be appointed."
+            retroactive_bonus: "Your attendance bonus for %{serie} of service was approved, then indexed to your Flukeometer of %{chattometre}. We will let you work out the sign."
+            secret_object_audit: "An audit will shortly examine a matter we are not at liberty to disclose. Your %{capsules} will feature in it, in a capacity yet to be determined."
+            service_memo: "Memo: a negative Flukeometer must be declared before it is recorded. We have recorded a Flukeometer of %{chattometre} and are still awaiting your declaration."
+          family:
+            attention_reminder: "The house could not be prouder of your %{capsules}. We are already thinking about the next ones."
+            conditional_pride: "We are proud of you. We will be prouder once this Flukeometer of %{chattometre} is behind us, and we know how to wait. For a while."
+            fictional_favorite_child: "We are touched by your %{capsules}. %{agent} opens more, but we do not have favorites."
+            interested_concern: "Do not wear yourself out for us; %{capsules} is already plenty. We have simply left the next ones out where you can see them, just in case."
+            obliging_gift: "For your %{serie} with us, we wanted to give you something. We settled on our trust. It is kept in good condition by opening capsules."
+            reserved_seat: "That makes %{serie} in the same chair. We would rather not imagine how it would feel if you missed a day."
+            sacrifice_recalled: "We have watched over your %{capsules} without asking for anything. We are still not asking. We are simply mentioning it."
+            shared_sorrow: "Your Flukeometer of %{chattometre} hurts us as much as it hurts you. More, possibly, but we keep quiet so as not to add to your burden."
+            supervised_freedom: "After %{serie}, you are of course free not to come tomorrow. We will say nothing. We will simply know."
+            unsolicited_apology: "We forgive you for a Flukeometer of %{chattometre}. You never asked, but it felt so good to forgive something."
+            we_do_not_count: "Among our own, nobody keeps count. We simply happened to note %{capsules} and %{serie}, out of pure affection."
+            we_talk_about_you: "You come up a lot around the house, always fondly. Your Flukeometer of %{chattometre} comes up too, but we change the subject quickly."
+        new_player:
+          direction:
+            audit: "An audit of your onboarding has been scheduled; its purpose will be disclosed once it has concluded. What you opened this week, %{capsules}, is already in the file."
+            derisory_recognition: "For %{capsules} this week, you are awarded the mention “Recruit Identified” on the corridor board. The corridor is closed for works; the mention stands."
+            equipment_allocation: "Your access badge is being manufactured. Until it arrives, please do not come in, while maintaining your attendance, on record for %{jours} now."
+            fictional_colleague: "For reference, %{agent} is said to have completed onboarding before being hired. The file cannot be found, which takes nothing away from the example."
+            form: "The welcome form must be filed before your arrival. Since you arrived %{jours} ago, please attach the late-filing form, which is due by the same deadline."
+            meeting: "A progress review is set for the end of your trial period. The length of the trial period will be specified at that review."
+            punished_success: "With %{capsules} this week and %{jours} with us, you have met the onboarding target, which we had not set. It is set now, slightly higher."
+            questionnaire: "After %{jours} with us, please rate the quality of your welcome. Only one answer is offered, to spare you the burden of choice."
+            reorganisation: "The Reception service, due to welcome you, has been merged with the Departures unit. Your contact is unchanged and doing their best not to confuse the two."
+            retroactive_bonus: "Your welcome bonus was granted, then withdrawn retroactively: it rewarded a seniority that %{jours} of presence cannot establish."
+            service_memo: "Memo to recruits: enthusiasm is mandatory from the first day and subject to prior authorization. Requests are processed within one quarter."
+          family:
+            attention_reminder: "We were thinking of you, for no particular reason. The particular reason will be explained as soon as you drop by."
+            dinner_without_you: "Tonight we are all having dinner to talk about you. No need to come, you would only feel awkward. We will mostly say nice things."
+            fictional_colleague: "%{agent}, whose face nobody here can quite recall, wanted to welcome you. That one, we are told, has never once hurt our feelings."
+            hung_portrait: "We have already hung your portrait in the entrance hall, after only %{jours}. Taking it down would leave a hole in the wall, and elsewhere."
+            inheritance_promise: "One day all this will be yours, we tell every recruit. We mean it every time, which is why we are so tired."
+            nickname: "After %{jours}, you already have a nickname here. We will not tell you what it is: it is affectionate, and you might want a different one."
+            punished_success: "%{capsules} this week, after %{jours}: we are so proud that we promised more on your behalf. You would not want to make liars of us."
+            seat_at_the_table: "We saved you a seat at the table. It belonged to someone who dropped by less often. They have not noticed yet."
+            shared_secret: "%{capsules} this week: we are telling no one, it stays between us. Between all of us, that is, and there are a great many of us."
+            welcome_emotion: "Someone cried on hearing you had arrived. We prefer to believe it was joy, and we are counting on you to prove us right."
+            withheld_gift: "We had a welcome gift ready for you. We are holding on to it so you have a reason to stay. It is our way of caring."
+        broken_streak:
+          direction:
+            audit: "An audit has been opened into your latest day of absence. Its subject remains confidential, but your streak of %{serie} is attached as an exhibit."
+            crossed_out_statement: "This week's statement lists %{capsules} and a streak of %{serie}. Only the second line has been struck out, with a ruler and with regret."
+            derisory_recognition: "Your streak of %{serie} earns a mention on the roll of honor. The board was taken down since, for the sake of consistency."
+            fictional_colleague: "According to the file, %{agent} would never have broken a streak of %{serie}. The file is the only thing we have on the subject."
+            form: "To report the loss of a streak of %{serie}, fill in the form “One-Day Absence”. It is at the counter, open on the first day only."
+            questionnaire: "Mandatory questionnaire: was the Brotherhood sufficiently present during your %{serie}? Only one answer is available, and we have ticked it for you."
+            reorganisation: "With your streak of %{serie} closed, you join the Discontinuous Continuity unit. You are both its head and its entire staff."
+            retroactive_bonus: "The attendance bonus for a streak of %{serie} was due when the streak ended. It required one more day, a criterion added after the fact."
+            service_memo: "Memo: an interrupted streak is deemed never to have existed. Your %{serie} therefore never took place."
+          family:
+            attention_reminder: "We kept your seat warm after %{serie} together. It is cooling a little, but we are taking turns blowing on it."
+            condolences: "We observed a moment of silence for your streak of %{serie}. It is still going, out of respect for you, and is starting to weigh on morale."
+            derisory_recognition: "For your %{serie}, we made you a drawing. It shows you coming back, which is the only subject we know how to draw."
+            false_casualness: "Please, do not give us a thought. We took the end of your %{serie} very well, and we say so to anyone who will listen."
+            family_meal: "We still set your place at the table, as we did throughout your %{serie}. Nobody dared touch it, clear it, or start without you."
+            fictional_colleague: "%{agent} has been asking after you since you left, we hear. Nobody here has ever seen %{agent}, but the concern sounded entirely sincere."
+            postponed_surprise: "We had a surprise ready for the day after your %{serie}. It is still here; we push it back one day every day."
+            punished_success: "You spoiled us for %{serie}. A single day without you now feels long, and we intend to let you know on a regular basis."
+            selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of your absence, as people who are close do."
+            tender_question: "One small question, asked fondly: these past days, was it us? Be honest, we have %{serie} of memories to console us."
+            unrequested_apology: "About your absence: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
   custom_sets:
     album:
       delete: Delete
@@ -2236,6 +2682,8 @@ en:
         lapsed: "%{name} did not answer in time."
         to_answer: to answer
       sheet_title: Challenge a friend
+      sheet_title_opponent: "Challenge %{name}"
+      too_late: This duel could end after the war does. It would not count for the war.
       waiting_html: "Waiting for <b>%{name}</b> to answer…"
     decks:
       cost: "%{cost} / %{budget} credits"
@@ -2608,6 +3056,7 @@ en:
           win: "Win against %{name} on points, %{mine} to %{theirs}"
         turn: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_score} to %{theirs_score}."
         turn_label: "Turn %{number}"
+        turn_watched: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_name} %{mine_score}, %{name} %{theirs_score}."
         turns: The turns
         versus:
           draw: "with %{name}"
@@ -2764,7 +3213,9 @@ en:
     without_clock: "To play without the clock: a deferred duel or practice against the bot."
   errors:
     accounts:
+      invalid_note: "There is no such memo."
       changes_unavailable: "GitHub gave no changes for that release."
+      screening_unavailable: "Claude could not check the name. Try again in a moment."
       writing_unavailable: "Claude could not answer. Try again in a moment."
       invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
@@ -2778,6 +3229,17 @@ en:
       release_version_taken: "That release already has a note."
       announcement_not_found: "That announcement could not be found."
       announcement_not_shown: "That announcement is no longer on the banner."
+      invalid_communication_text: "Write the communication in both languages, 280 characters at most each."
+      invalid_communication_schedule: "Those dates and repeat do not fit: the last day follows the first, a repeat needs both numbers, a first day, no last day, and stays no longer than its interval."
+      communication_already_published: "That communication is already published."
+      communication_not_published: "That communication is not published."
+      communication_already_dismissed: "That communication is already dismissed."
+      draft_unavailable: "No draft could be written for that event."
+      announcement_generation_off: "Writing drafts is switched off."
+      announcement_limit_reached: "The day's limit of drafts is reached."
+      unknown_announcement_event: "That event has no fallback text."
+      announcement_already_drafted: "That event already has a draft."
+      communication_not_found: "That communication could not be found."
       invalid_announcement: "Write the announcement in both languages, 280 characters at most each."
       invalid_credit_donor: "Write a name of 60 characters at most."
       credit_donor_already_listed: "That donor is already on the credits page."
@@ -2800,6 +3262,7 @@ en:
       identity_taken: That sign-in already belongs to another account.
       invalid_identity: That sign-in could not be read. Try again.
       invalid_reason: Choose a reason to send the report.
+      invalid_subject: That report could not be sent.
       invalid_role: 'That role does not exist: player, moderator or administrator.'
       invalid_session: That sign-in could not be verified. Try again.
       invalid_name: That name cannot be used. Type at least one visible character.
@@ -2878,6 +3341,7 @@ en:
         hall of fame sets short, unseen. Run steam:fill_card_sources, then publish.'
     game:
       already_granted: "This reward has already been granted."
+      already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
       not_a_newcomer: "Only a new player can be referred."
@@ -2898,6 +3362,9 @@ en:
       order_not_withdrawable: "This order can no longer be withdrawn."
       player_not_deleted: "This player has not deleted their account."
       steam_identity_required: "Link your Steam account first."
+      tie_already_reviewed: Another staff member has already decided this pair.
+      tie_not_found: These accounts are no longer tied.
+      tie_not_reviewed: This pair has no decision to undo.
       unknown_chart: This chart does not exist.
       empty_pool: No game of the published season can be the daily puzzle.
       achievement_already_claimed: You have already claimed this reward.
@@ -2908,10 +3375,37 @@ en:
       already_reposted: You reposted this card today. Try again tomorrow.
       already_sent: Invitation already sent.
       back_locked: This card back is still locked.
+      squad_not_found: This squad does not exist.
+      squad_dissolved: This squad has been dissolved.
+      squad_private: This squad is joined by invitation only.
+      squad_full: This squad has no free seat.
+      already_in_squad: You already belong to a squad.
+      profile_private: A private profile cannot join a squad.
+      not_leader: Only the squad leader can do that.
+      not_in_squad: You do not belong to a squad.
+      leader_must_hand_over: Hand the leadership over before leaving.
+      not_a_member: That player is not a member of your squad.
+      invalid_squad_name: A squad name holds 3 to 24 characters, with no hidden ones.
+      invalid_squad_crest: This crest is not made of the offered pieces.
+      invalid_squad_visibility: A squad is either public or private.
+      squad_name_taken: Another squad already has that name.
+      squad_rename_limit: A squad can be renamed 3 times a day.
+      squad_name_hidden: Staff hid this squad's name. It cannot be renamed.
+      name_changed: The squad was renamed since you looked at it.
+      name_not_reviewable: This name is not waiting for a decision.
+      staff_required: Only the moderation team can do that.
+      removed_from_squad: "You were removed from this squad. Only a new invitation brings you back."
+      invitee_in_squad: That player already belongs to a squad.
+      too_many_invitations: This squad already has 10 invitations waiting.
+      already_invited: That player already has an invitation to this squad.
+      invitation_not_found: This invitation does not exist.
+      invitation_closed: This invitation is no longer open.
+      invalid_answer: An invitation is accepted or ignored.
       theme_locked: This menu theme is still locked.
       avatar_locked: This avatar is still locked.
       supporter_required: Animated avatars are for VIP players.
       unknown_avatar: This avatar does not exist.
+      unknown_decision: Unknown decision.
       unknown_link: This link does not exist.
       profile_not_found: That profile could not be found.
       recently_visited: This profile was visited a moment ago.
@@ -2974,6 +3468,9 @@ en:
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_removed: That player is no longer in the game.
       friend_unreachable: This friend cannot receive a challenge right now.
+      war_challenge_pending: You already have a challenge waiting for this opponent in the war.
+      partners_changing: "Open trades and challenges kept changing; try again."
+      war_not_ended: This war has not ended yet.
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
       stake_unavailable: This stake is not available right now.
@@ -3022,6 +3519,10 @@ en:
       showcase_full: 'Showcase full: remove a card to add another.'
       not_staff: Only staff can wear a staff title.
       unknown_title: That title does not exist.
+      message_empty: Write something before sending.
+      message_too_long: Messages are limited to 1,000 characters.
+      not_connected: You can only write to a friend or a squadmate.
+      too_many_messages: "You reached the limit of 250 messages in this thread."
       trade_already_sent: You already sent this proposal to %{name}.
       trade_changed: This trade changed since you opened it. Check its new terms,
         then answer again.
@@ -3036,6 +3537,8 @@ en:
       unknown_back: That card back does not exist.
       unknown_code: No player has that code.
       unknown_direction: Unknown direction.
+      unknown_message: "That message does not exist."
+      unknown_window: "That day is not one this message can be recorded for."
       unknown_reaction: That reaction does not exist.
       already_announced: The reorganisation of services is already announced.
       already_awarded: The Executive Committee of this season is already named.
@@ -3238,8 +3741,22 @@ en:
       title: Price
   fortune_panels:
     panel:
+      lead:
+        one: "▼ %{count} point ahead"
+        other: "▼ %{count} points ahead"
+        zero: "▼ %{count} points ahead"
       no_standing: No capsule opened this week.
+      own_name: "You"
+      own_rank: "%{rank} · %{label}"
+      rank:
+        one: "#%{count}"
+        other: "#%{count}"
+        zero: "#%{count}"
       title: The Flukeometer
+      to_catch:
+        one: "▲ %{count} point to catch"
+        other: "▲ %{count} points to catch"
+        zero: "▲ %{count} points to catch"
   fortune_registers:
     show:
       empty:
@@ -3285,6 +3802,7 @@ en:
         label: Brotherhood views
         inventory: Inventory
         chart: Org chart
+        squads: Squads
       count:
         of: "/ %{total} cards discovered by the Brotherhood"
         spoken:
@@ -3357,6 +3875,20 @@ en:
         behind: "%{gap} ahead of the runner-up"
         tied_ahead: tied with the leader
         tied_behind: tied with the runner-up
+    squads:
+      title: Squad leaderboard
+      directory: Squad directory
+      empty: No squad yet.
+      rank: "Rank %{rank}"
+      own: Your squad
+      invitation_only: Invitation only
+      columns:
+        rank: "#"
+        squad: Squad
+        members: Members
+        wars: Wars
+        wins: Wins
+        action: Action
     week:
       title: "The Brotherhood this week – week %{week}"
       figures:
@@ -3433,6 +3965,55 @@ en:
       you: You
       you_badge: YOU
   fortunes:
+    breakdown:
+      actual: "Points earned"
+      average_note: "%{size} cards × (%{terms}) = %{points} points on average."
+      bell: "Curve of results: most often between %{low} and %{high} points, %{actual} earned here."
+      difference: "Points earned − average"
+      expected: "On average"
+      guaranteed_note: "%{size} cards (%{terms}), at least one %{rarity} guaranteed: %{points} points on average."
+      mean: "average %{points}"
+      packs:
+        bonus:
+          one: "%{count} daily"
+          other: "%{count} daily"
+          zero: "%{count} daily"
+        duel:
+          one: "%{count} duel"
+          other: "%{count} duel"
+          zero: "%{count} duel"
+        pixel:
+          one: "%{count} Pixel"
+          other: "%{count} Pixel"
+          zero: "%{count} Pixel"
+        regular:
+          one: "%{count} standard capsule"
+          other: "%{count} standard capsules"
+          zero: "%{count} standard capsules"
+        reward:
+          one: "%{count} mission reward"
+          other: "%{count} mission rewards"
+          zero: "%{count} mission rewards"
+        war:
+          one: "%{count} war"
+          other: "%{count} war"
+          zero: "%{count} war"
+        welcome:
+          one: "%{count} welcome"
+          other: "%{count} welcome"
+          zero: "%{count} welcome"
+      score: "Luck score"
+      spread_note:
+        one: "Average gap for %{count} capsule"
+        other: "Average gap for %{count} capsules"
+        zero: "Average gap for %{count} capsules"
+      summary: "Score detail"
+      varying_note: "Odds won in the Pixel game."
+      you: "you %{points}"
+      zone_note:
+        one: "average gap over %{count} capsule"
+        other: "average gap over %{count} capsules"
+        zero: "average gap over %{count} capsules"
     gauge:
       crowd:
         one: "%{count} ranked player on a scale from −500 to +500, the largest group near %{index}."
@@ -3490,19 +4071,6 @@ en:
       suspiciously_lucky:
         text: "Your capsules perform above forecast. The Brotherhood congratulates you, cautiously."
         title: "Suspiciously Lucky"
-    odds:
-      capsule: Capsule
-      expected_each: Points expected each
-      formula: "Luck score: (%{actual} earned − %{expected} expected) ÷ √%{variance} = %{z}"
-      intro: Every capsule promises an average score and a usual swing around it. Your
-        luck is how far your points land from that promise, measured in swings.
-      opened: Opened
-      title: Behind the luck
-      total: Total
-      variance_each: Swing² each
-      varies: Varies
-      varying_note: Pixel capsules are credited at the odds of the moment they were
-        opened, so their row has no fixed figure; the total adds each one at its own odds.
     periods:
       all_time: All time
       last_week: Last week
@@ -3511,22 +4079,9 @@ en:
     privileged: PRIVILEGED
     privileged_title: Privileged
     profile:
-      actual_points: Points earned
-      details: Details
       empty:
         all_time: No capsule opened yet.
         week: No capsule opened this week yet.
-      expected_points: Points expected
-      explainer: 'Each card scores by rarity, duplicates included: 0 for a Common, 1 for
-        an Uncommon, 5 for a Rare, 20 for an Epic, 100 for a Legendary. The index compares
-        the points earned with what the capsules promise on average: 0 is exactly average,
-        and only extraordinary luck brings it near +500 or -500.'
-      packs:
-        bonus: Daily capsules
-        duel: Duel capsules
-        pixel: Pixel capsules
-        regular: Standard capsules
-        reward: Mission rewards
       rank: Rank %{rank} of %{count}
       title: Fortune
     scale: "/ ±%{limit}"
@@ -3602,6 +4157,7 @@ en:
       cancel: Cancel
       close: Close
       confirm: Remove
+      squad: "%{name} stays in your squad: you stay connected and no trade or challenge in progress is cancelled."
       text: "%{name} leaves your friends and you leave theirs. No message is sent;
         either of you can invite the other again."
       title: Remove %{name}?
@@ -3619,12 +4175,17 @@ en:
       cancel_invitation_to: Cancel the invitation to %{name}
       empty: No friends yet.
       empty_invite: Invite one with your link or your code.
+      directory: squad directory
+      friend_squads: Your friends' squads
       friends: Friends
       ignore: Ignore
       invitations: Invitations
       invites_you: "%{name} invites you"
       nameless: Nameless player
+      no_friend_squads: None of your friends is in a squad.
       no_invitations: No invitation pending.
+      no_other_friend_squads: None of your friends is in another squad.
+      no_squad_html: "You belong to no squad. Look for one in the %{directory}."
       pending: Pending
       presence:
         activities:
@@ -3645,6 +4206,8 @@ en:
         online: Online
         private: Private profile
       sent_to: Sent to %{name}
+      squad: Squad
+      squad_line_html: "You are in the squad %{squad}. Its members are your friends with no invitation."
       title: Friends
     throttled: Too many removals in a minute. Try again in a moment.
   goal_rewards:
@@ -3968,11 +4531,16 @@ en:
         title: All my cards
         unique: unique cards
       all_sets_tile:
+        latest: "Last completed set: %{set}"
+        progress:
+          one: "%{completed} completed set out of %{total}"
+          other: "%{completed} completed sets out of %{total}"
+          zero: "%{completed} completed sets out of %{total}"
         title: All sets
         unit:
-          one: set
-          other: sets
-          zero: sets
+          one: "completed set"
+          other: "completed sets"
+          zero: "completed sets"
       custom_sets:
         count: Visible to you only · %{sets} / %{max}
         count_full: Visible to you only · %{sets} / %{max} · remove a set to create another
@@ -4210,7 +4778,6 @@ en:
         card: Card
         edition: Edition
         edition_value: "%{rarity} · season %{season}"
-        note: The Brotherhood's fixed price. The card keeps its rarity and season.
         short_line: "%{card} %{rarity} costs %{price}, you have %{available}."
         short_title: YOU ARE %{amount} PICOINS SHORT
         title: BUY FROM THE ARCHIVES?
@@ -4261,7 +4828,6 @@ en:
           other: "%{count} editions"
         empty: No card in the Archives for now.
         heading: The Brotherhood's Shop
-        line: "“The Archives destroy nothing. They give back, for a fair contribution to the 100-6-Tron.”"
         list_label: Archive cards
         no_match: No Archive card matches these filters.
         pages_label: More Archive cards
@@ -4350,7 +4916,7 @@ en:
           title: AUCTION EXTENDED
         outbid:
           action: SEE THE LISTING
-          body_html: "%{name} moved ahead on %{card}. Your %{amount} are available again. The Brotherhood never bids for you."
+          body_html: "%{name} moved ahead on %{card}. Your %{amount} are available again."
           title: YOU WERE OUTBID
       history:
         covered_html: "%{leader} keeps the lead over %{name}: the price goes up to %{amount}"
@@ -4400,7 +4966,7 @@ en:
         no_leader: "Price %{amount}, no bids. Ends at %{time}."
     suspended_banner:
       back: Back to the market
-      body: The Brotherhood is auditing its procedures. Auctions in progress end normally and buy orders stay held until they end. Nothing can be entrusted, sold, bid on or ordered for now.
+      body: "Auctions in progress end normally and buy orders stay held until they end. Nothing can be entrusted, sold, bid on or ordered for now."
       title: THE MARKET IS SUSPENDED
     cancellations:
       create:
@@ -4434,9 +5000,9 @@ en:
       show:
         empty_action: SEE THE LISTINGS
         empty_soon:
-          one: One listing ends within the hour. A bid only binds you if you win.
-          other: "%{number} listings end within the hour. A bid only binds you if you win."
-          zero: A bid only binds you if you win.
+          one: "One listing ends within the hour."
+          other: "%{number} listings end within the hour."
+          zero: "No listing ends within the hour."
         empty_title: No bid in progress
         heading: My bids
         summary:
@@ -4462,7 +5028,6 @@ en:
       relist_name: "Put up for sale again, %{card}"
       show:
         empty_action: PUT UP FOR SALE
-        empty_body: Choose a spare card, set a starting price and a duration. The card stays yours until it sells.
         empty_title: Nothing for sale yet
         heading: My sales
         summary:
@@ -4501,8 +5066,6 @@ en:
       result:
         available: "%{amount} available"
         balance_after: Balance after
-        body: "Your %{amount} PiCoins are held. When a player puts %{card} up for auction at this price or below, your order becomes a bid on it, with this price as its maximum."
-        closing: "Free cancellation. An order never bids on an auction already open."
         heading: "ORDER PLACED ON %{card}"
         reached: Rarities reached
       joins_collection: The card joins your collection.
@@ -4550,9 +5113,9 @@ en:
         rare: R
         uncommon: U
       new:
-        all_editions: "Every Rare or better edition of %{card}. A seller who opens an auction at your price or below makes your order its first bid."
+        free_cancel: "PiCoins returned if the order expires or you cancel it. Free cancellation."
+        tip: "A seller who opens an auction at your price or below makes your order its first bid. An order never bids on an auction already open."
         at_least: "At least %{amount}, the %{rarity} minimum"
-        auctions: "These are auctions: to win one, bid on its listing."
         available_now: AVAILABLE NOW
         best_order: Best current order
         current_price: Current price
@@ -4562,14 +5125,12 @@ en:
         edition_missed: "price too low"
         edition_reached: "included"
         editions_label: "Editions your order can buy"
-        free_cancel_html: "%{amount} PiCoins will be held, then returned if the order expires or if you cancel it. Free cancellation."
         goal: "You are missing this card for %{set}"
         heading: BUY ORDER
         heading_for: "Buy order · %{card}"
         held_now: Held now
         listing_name: "See the listing, %{rarity} season %{season}, sold by %{name}, %{amount} PiCoins"
         no_best_order: none
-        no_player_listing: No player listing for %{card}.
         not_sold: "%{card} exists only below Rare, and the market sells Rare cards and above: no buy order can reach it."
         archives: ARCHIVES
         fixed: fixed price
@@ -4614,6 +5175,7 @@ en:
       create:
         throttled: Slow down, the Archives are counting. Try again in a minute.
       new:
+        keys_label: "Keyboard shortcuts"
         all_cards: All cards
         bar_action: "Entrust"
         bar_label: Your entrusting selection
@@ -4741,8 +5303,7 @@ en:
         heading: Put a card up for sale
         listed: "%{card} is up for sale."
         received: Sold at the starting price, you receive
-        relisting: These amounts are those of your previous sale.
-        rules: The card is reserved during the sale. You can cancel as long as no offer is leading.
+        rules: "Can be cancelled while no offer leads."
         season: "Season %{number}"
         see_listing: View the sale
         sign_in: Sign in to put a card up for sale.
@@ -4786,8 +5347,8 @@ en:
           other: "The %{count} other copies are already entrusted: %{amount} PiCoins minted."
         intro:
           zero: "%{count} cards other players want."
-          one: "1 card other players want. Choose what to do with it, then validate."
-          other: "%{count} cards other players want. Choose what to do with each; a single validation applies everything."
+          one: "1 card other players want."
+          other: "%{count} cards other players want."
         heads:
           card: "CARD"
           seekers: "PLAYERS"
@@ -4811,7 +5372,7 @@ en:
           label: "Your choices"
           listed: "PUT UP FOR SALE"
           all: "ENTRUST ALL ANYWAY"
-          finality: "An entrusted card is not given back and an auction's stamp is not refunded. If you leave without validating, these cards stay in your collection."
+          finality: "An entrusted card is not given back and an auction's stamp is not refunded."
           validate:
             zero: "VALIDATE MY CHOICE"
             one: "VALIDATE MY CHOICE"
@@ -4851,7 +5412,6 @@ en:
       count:
         one: "%{count} card in the Archives"
         other: "%{count} cards in the Archives"
-      line: "Every Monday, a new list of entrusted cards."
       list_label: Featured Archive cards
       see_all: See the whole shop
       see_all_label: See the whole shop of the Brotherhood
@@ -4875,7 +5435,6 @@ en:
       wanted: Wanted cards
       no_match: No listings match these filters.
       nobody: "Nobody is selling “%{query}”"
-      nobody_body: No listing matches for now. Listings arrive all day long.
       search_label: Search a game
       search_placeholder: Search a game
       season_chip: "Season %{number}"
@@ -5026,6 +5585,9 @@ en:
         inspired: The loop of collecting cards and showing them off.
         name: WikiMasters
     home:
+      direction:
+        label: Message from Management
+        memo: "Staff memo no. %{number}"
       brotherhood:
         by_html: "by %{player}"
         empty: No card discovered yet.
@@ -5057,12 +5619,15 @@ en:
         collect_label: Collect the reward capsule
         collected: Collected
         line: Open %{target} capsules this week.
+        odds:
+          label: Drop chances of the reward capsule
+          title: Reward capsule drop chances
         previous_missed: 'Last week: %{figures}, missed'
         previous_reached: 'Last week: %{figures}'
         progress: "%{total} contributions of %{target} this week"
         reached: Accomplished
         reward: 'Reward: %{reward}'
-        reward_text: a rare capsule per contributor
+        reward_text: rare capsule
         title: Weekly mission
       goals:
         see_all: See all
@@ -5125,6 +5690,7 @@ en:
           one: "%{number} reward to claim"
           other: "%{number} rewards to claim"
         source_code: GitHub
+        squad: Squad
         special:
           one: "%{number} special capsule"
           other: "%{number} special capsules"
@@ -5399,7 +5965,7 @@ en:
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
           your collection, your showcase, your set tiers, your custom sets, your decks, your season decks, your season Elo ratings, your bought slots, your Steam library list, your goals, your achievements, your
           card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
-          your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, your activity feed entries and your reactions are erased,
+          your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, the Direction messages you saw, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns
           other players, the community or moderation (past trades, first discoveries,
           contributions to the weekly mission, reports, moderation history, the log
@@ -5475,7 +6041,9 @@ en:
           reports: 'a report: until a moderator handles it, then one year; if it targets
             an account deleted before it was handled, one year after the deletion;'
           signals: 'alt-account signals: replaced every day, they keep only the facts
-            of the latest calculation;'
+            of the latest calculation; a staff decision on a
+            pair of accounts is kept until it is undone or one of the two accounts is
+            deleted;'
           steam_library: 'the list of your Steam library''s games: as long as the account
             exists and the sync is on; it is erased at once when you turn "Sync my Steam
             games" off in the settings or delete your account;'
@@ -5557,7 +6125,8 @@ en:
           settings: your settings (profile visibility, reduced motion, Steam games sync);
           signals: alt-account signals, worked out each day from your capsule, trade,
             sale and bid activity, which only the moderation staff read and from which
-            no decision is taken automatically;
+            no decision is taken automatically; when the staff review a pair of accounts, their
+            decision, who took it and when are also stored;
           steam: your Steam id and your Steam profile name;
           steam_library: 'if you sign in with Steam and leave "Sync my Steam games" on
             in the settings: the list of the catalog games your Steam library holds,
@@ -6062,8 +6631,12 @@ en:
         other: "%{count} players"
   reports:
     create:
+      message_sent: Thank you. The moderation team will review this message. %{name}
+        will not see who reported it.
       sent: Thank you. The moderation team will review this profile. The player will
         not see who reported them.
+      squad_sent: Thank you. The moderation team will review this name. The squad's
+        leader will not see who reported it.
       throttled: Too many attempts in a minute. Try again in a moment.
     dialog:
       close: Close
@@ -6072,12 +6645,24 @@ en:
         who reported them.
       submit: SEND THE REPORT
       title: Report this profile
+    message_dialog:
+      legend: Why are you reporting this message?
+      note: The moderation team will review this message. The author will not see
+        who reported it.
+      submit: SEND THE REPORT
+      title: Report this message
     open: REPORT
     reasons:
       cheating: Cheating or abuse
       harassment: Harassment
       inappropriate_name: Inappropriate username
       other: Other
+    squad_dialog:
+      note: The moderation team will review this name. The squad's leader will not
+        see who reported it.
+      reason: Inappropriate squad name
+      submit: SEND THE REPORT
+      title: Report this squad name
   reposts:
     button: Repost
     create:
@@ -6375,6 +6960,17 @@ en:
       duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
+      squad_invitation: "%{name} invites you to join %{squad}."
+      squad_removed: "You are no longer in %{squad}."
+      squad_name_hidden: "Your squad's name is hidden pending review."
+      squad_name_refused: "Your squad's name was refused: choose another."
+      message: "%{name} wrote to you on a trade."
+      squad_war_capsule: A war capsule joins your reserve.
+      squad_war_lost: "War lost against %{squad}, %{score}."
+      squad_war_lost_tiebreak: "War lost against %{squad}, %{score}, %{tiebreak}."
+      squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
+      squad_war_won: "Victory against %{squad}, %{score}. Management reminds you that merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Management reminds you that merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -6440,6 +7036,10 @@ en:
       profile: My profile
       settings: Settings
       sign_out: Sign out
+      squad: Squad
+      staff_queue_waiting:
+        one: "%{number} item to review"
+        other: "%{number} items to review"
       support: Support
     rarity:
       columns:
@@ -6531,6 +7131,207 @@ en:
       previous: 'Back:'
     version:
       label: Deployed version
+  squads:
+    cancel: Cancel
+    create:
+      text: "%{name} is yours to lead."
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad founded
+    crest:
+      color_1: Colour 1
+      color_2: Colour 2
+      icon_color: Icon colour
+      colors: Colours
+      failed: The crest was not saved. Try again.
+      heading: Crest of %{name}
+      icon: Icon
+      icons:
+        cross: Cross
+        crown: Crown
+        eagle: Eagle
+        fleur: Lys flower
+        stag: Stag
+        star: Star
+        swords: Crossed swords
+        tower: Tower
+      leave: Leave without saving the crest?
+      palette:
+        deep: Deep blue
+        glacier: Ice blue
+        gold: Gold
+        grey: Grey
+        jade: Jade
+        lime: Lime
+        night: Night
+        orange: Orange
+        sky: Sky blue
+        violet: Violet
+        white: White
+      pattern: Pattern
+      patterns:
+        checks: Checks
+        chevron: Chevron
+        diagonal: Diagonal
+        dots: Dots
+        plain: Plain
+        stripes: Stripes
+      preview: Preview
+      preview_label: "Crest: %{shape}, %{pattern}, %{color_1} and %{color_2}, %{icon}, %{icon_color}"
+      save: Save
+      saved: Crest saved.
+      shape: Shape
+      shapes:
+        banner: Banner
+        diamond: Diamond
+        hexagon: Hexagon
+        round: Round
+        shield: Shield
+        square: Square
+      throttled: Too many attempts. Try again in a minute.
+      title: Crest
+    directory:
+      empty: No public squad yet.
+      found: Found a squad
+      full: Full
+      heading: Public squads
+      in_squad_html: You are in %{name}.
+      screen: Directory
+      settings: Settings
+      title: Squad directory
+    founding:
+      create: Create
+      title: Found a squad
+      visibility: Visibility
+    hidden_name: Operational cell no. %{serial}
+    invitation:
+      ignore: Dismiss
+      throttled: Too many attempts. Try again in a minute.
+    invite:
+      button: Invite
+      empty: No friend to invite.
+      invited: Invited
+      named: Invite %{name}
+      open: Invite
+      throttled: Too many attempts. Try again in a minute.
+      title: Invite to %{name}
+    join:
+      button: Join
+      just_full: This squad has just filled up.
+      named: Join %{name}
+      private_profile: "Your profile is private: you cannot join a squad."
+      text: You are in %{name}.
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad joined
+    leadership:
+      confirm: Make leader
+      open: Make leader
+      open_for: Make %{name} Squad leader
+      text: "%{name} is now Squad leader."
+      text_for: "%{name} becomes Squad leader; you stay a member."
+      throttled: Too many attempts. Try again in a minute.
+      title: New leader
+      title_for: Make %{name} Squad leader?
+    leave:
+      button: Leave the squad
+      confirm: Leave
+      hand_over_first: Make another member leader before leaving.
+      text: You left %{name}.
+      text_alone: "You are the only member: leaving dissolves the squad."
+      text_for: You leave the squad.
+      text_for_war: You leave the squad and lose this week's war capsule. What you scored still counts for the squad.
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad left
+      title_for: Leave %{name}?
+    member:
+      gone: This player is no longer in the squad.
+      kicker: Member
+      role: Member
+    members:
+      caption: "Members, %{count} of %{max}"
+      heading: Members %{count} / %{max}
+    members_count: "%{count} / %{max} members"
+    name:
+      counter: "%{count} / %{max}"
+      invalid: A squad name holds 3 to 24 characters, with no hidden ones.
+      label: Squad name
+      taken: This name is already taken.
+      too_long: 24 characters at most.
+      too_short: At least 3 characters.
+    name_notice:
+      hidden: The squad's name is hidden until the moderation team checks it.
+      refused: This name was refused. Choose another.
+      rename: Rename
+      seen_as: "Other players see “%{placeholder}”."
+    record:
+      empty: No war played yet.
+      lost: Loss
+      spoken: "%{result} against %{squad}, %{score}, week of %{week}"
+      spoken_tiebreak: "%{result} against %{squad}, %{score}, %{tiebreak}, week of %{week}"
+      week: "week of %{date}"
+      won: Win
+    removal:
+      confirm: Remove
+      open: Remove
+      open_for: Remove %{name}
+      text: "%{name} is no longer in the squad."
+      text_for: "%{name} leaves the squad."
+      text_for_war: "%{name} will not receive the current war's capsule."
+      throttled: Too many attempts. Try again in a minute.
+      title: Member removed
+      title_for: Remove %{name}?
+    rename:
+      save: Save
+      saved: Squad name saved.
+      throttled: Too many attempts. Try again in a minute.
+    settings:
+      edit_crest: Edit the crest
+      edit_name: Rename the squad
+      leader: Squad leader
+      leave: Leave the squad
+      visibility: Visibility
+    tabs:
+      label: Squad sections
+      members: Members
+      record: Record
+      settings: Settings
+    title: Squad
+    to_join:
+      all: All squads
+      friends:
+        one: "%{names} is in it"
+        other: "%{names} are in it"
+    unavailable:
+      body: It may have been dissolved.
+      directory: Squad directory
+      title: This squad does not exist
+    visibility:
+      now_private: "Private squad: it no longer shows in the directory."
+      now_public: "Public squad: it shows in the directory."
+      private: Private
+      public: Public
+      throttled: Too many attempts. Try again in a minute.
+    wins:
+      one: "%{count} win"
+      other: "%{count} wins"
+      zero: "%{count} win"
+  staff_queues:
+    age: "%{time} ago"
+    empty: Nothing to review.
+    keep: KEEP THE NAME
+    kinds:
+      accounts_tied: Tied accounts
+      message_reported: Message reported
+      profile_reported: Profile reported
+      squad_flagged: Squad name flagged by Claude
+      squad_reported: Squad name reported
+      squad_unchecked: Squad name not checked
+      username_reported: Username reported
+    linked: LINKED
+    open: Open
+    refuse: REFUSE THE NAME
+    stale: This name changed since you looked at it.
+    title: To review
+    unlinked: NOT LINKED
   showcase_editors:
     show:
       count: "%{chosen}/%{total}"
@@ -6629,6 +7430,8 @@ en:
       value_text: "%{count} of %{max}"
     unavailable: none available
   trades:
+    rail:
+      tip: "%{name} · %{status}"
     accepted:
       text:
         one: "%{cards} joins your collection."
@@ -6702,10 +7505,7 @@ en:
       empty: No friends yet.
       empty_invite: Invite one with your link or your code.
       label: Your friends
-      line: Choose the friend to trade with.
       title: New trade
-      trade: Trade
-      trade_with: Trade with %{name}
     closed:
       settings: SETTINGS
     duel:
@@ -6778,14 +7578,16 @@ en:
       title: Trade declined
     insufficient: Not enough copies
     list:
+      ongoing: In progress
+      ended: Finished
+      new_suggested:
+        one: New trade, %{count} suggestion
+        other: New trade, %{count} suggestions
       back: List
       empty: No trades yet.
       empty_invite: Invite a friend to trade cards.
       label: Your trades
       new: New trade
-      recent: Recently finished
-      theirs: Waiting for their answer
-      yours: Waiting for you
     outcome:
       accepted: done %{age}
       cancelled: cancelled %{age}
@@ -6794,6 +7596,14 @@ en:
       lost: lost in a duel %{age}
       won: won in a duel %{age}
     row:
+      status: "%{state} · %{when}"
+      your_answer: Your turn to answer
+      their_answer: Waiting for %{name}
+      last_own: "You: %{text}"
+      no_message: No message
+      unread:
+        one: "%{count} unread message"
+        other: "%{count} unread messages"
       duel_proposed:
         one: duel proposed · expires in %{count} d
         other: duel proposed · expires in %{count} d
@@ -6802,8 +7612,6 @@ en:
       expires:
         one: expires in %{count} d
         other: expires in %{count} d
-      to_choose: To choose
-      what_for_what: "%{theirs} for %{yours}"
     sent:
       open_text: "%{name} has 7 days to choose what they want in return."
       text: "%{name} has 7 days to answer. Your cards are reserved until then."
@@ -6840,12 +7648,23 @@ en:
       card: "%{title} (%{goals})"
       goal: 'goal %{number}: %{set}'
       heading: Suggestions
-      key: 'For your goals:'
       label_mutual: 'Suggestion from %{name}: %{cards} against %{given}. %{presence}.'
       label_open: 'Suggestion from %{name}: %{cards}, %{name} chooses in return. %{presence}.'
-      line: The Brotherhood has identified opportunities for collaboration among its members.
-      summary_mutual: "%{cards} against %{given}"
-      summary_open: "%{cards} · for %{name} to choose in return"
+    thread:
+      placeholder: Write to %{name}…
+      announcement: "%{name}: %{text}"
+      closed: "Trade over: messages read-only"
+      empty: No message yet.
+      field: Your message
+      heading: Messages
+      menu: "More actions on %{name}'s message from %{time}"
+      messages: Messages
+      report: Report
+      report_message: "Report %{name}'s message from %{time}"
+      send: Send
+      sent: Message sent.
+      throttled: "You are writing too fast. Try again in %{seconds} seconds."
+      unsent: Your unsent message
     throttled: Too many actions in one minute. Try again in a moment.
     title: Trades
     undo_dialog:
@@ -6855,6 +7674,108 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  war_duels:
+    show:
+      no_turn: No turn was played.
+      title: War duel
+  wars:
+    captions:
+      capsules: standard capsules opened
+      duels: duels won against the other squad
+      sales: sales revenue on the market
+    counters:
+      capsules:
+        long: Capsules opened
+        short: CAPSULES
+        short_label: Capsules
+      duels:
+        long: Duels won
+        short: DUELS
+        short_label: Duels
+      sales:
+        long: Sales revenue
+        short: MARKET
+        short_label: Market
+    duel:
+      busy: Duel in progress
+      challenge: CHALLENGE
+      challenge_named: "Challenge %{name}"
+      heading: Duel
+      sent: Challenge sent
+    duels:
+      heading: War duels
+      pages_label: War duel pages
+      spoken:
+        draw: "%{ours} and %{theirs} drew, %{score} to %{opponent_score}"
+        loss: "%{theirs} beat %{ours}, %{opponent_score} to %{score}"
+        win: "%{ours} beat %{theirs}, %{score} to %{opponent_score}"
+    front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
+    front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
+    overall_spoken: Average of the three fronts
+    decided:
+      age: decided by the older squad
+      capsules: decided by capsules
+      sales: decided on sales revenue
+    fronts:
+      capsules: CAPSULES
+      duels: DUELS
+      sales: MARKET
+    fronts_to:
+      one: "%{count} front to %{theirs}"
+      other: "%{count} fronts to %{theirs}"
+    late_joiner: "You joined after this war began: you play next Monday's war."
+    panel:
+      against: against
+      heading: WAR
+      no_squad_to_join: No open squad for now.
+      see_war: See the war
+    roster:
+      leader: Squad leader
+      member: Member
+    settling_short: COUNTING
+    settling_spoken: The war is over. The Brotherhood is doing the sums.
+    show:
+      caption:
+        ours:
+          one: "Your squad, %{count} member"
+          other: "Your squad, %{count} members"
+          zero: "Your squad, %{count} members"
+        theirs:
+          one: "Opponents, %{count} member"
+          other: "Opponents, %{count} members"
+          zero: "Opponents, %{count} members"
+      heading: "War: %{ours} against %{theirs}"
+      members:
+        one: "%{count} member"
+        other: "%{count} members"
+        zero: "%{count} members"
+      ours: YOUR SQUAD
+      roster_switch: Squad to show
+      theirs: OPPONENTS
+      tiebreak:
+        age: Decided by the older squad
+        capsules: Decided by capsules
+        sales: Decided on sales revenue
+    share_to: "%{ours} to %{theirs}"
+    states:
+      lost: lost
+      tied: tied
+      won: won
+    time_left:
+      days: ENDS IN %{count} D
+      days_spoken:
+        one: Ends in %{count} day
+        other: Ends in %{count} days
+        zero: Ends in %{count} days
+      hours: ENDS IN %{count} H
+      hours_spoken:
+        one: Ends in %{count} hour
+        other: Ends in %{count} hours
+        zero: Ends in %{count} hours
+    title: War
+    unpaired:
+      ineligible: A squad needs 2 active members to be paired.
+      no_opponent: No opponent this week
   welcomes:
     seen:
       throttled: Too many attempts in a minute. Try again in a moment.

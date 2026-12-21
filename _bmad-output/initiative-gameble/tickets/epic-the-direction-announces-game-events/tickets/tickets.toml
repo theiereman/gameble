@@ -1,0 +1,47 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A Claude client writes announcement drafts from game facts"
+description = "A client in the pattern of the existing Claude writer asks a model for a French and English draft from a JSON of facts, follows a JSON schema, defaults to Haiku and returns nothing without a key, on an API failure or a refusal."
+verify = "Client tests with a stubbed API return a valid draft, nothing without a key, and nothing on a refusal; the prompt contains no player data."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "A published season requests a draft that staff read and publish"
+description = "Tracer: the season publication event enqueues a job after commit, the job stores an unpublished draft and notifies staff that it awaits validation, and the back office lists drafts to edit and publish into the exceptional communications."
+verify = "Publishing a season leaves one unpublished draft and a staff notification; staff publish it and it shows on the hub; the handler never calls the model inside the transaction."
+covers = ["R2", "R3"]
+after = [1, "62.3"]
+hitl = false
+risk = "medium"
+unknown = "The other triggering events are not chosen; the author lists them after this tracer."
+
+[[entry]]
+id = 3
+type = "story"
+title = "Each event has a written fallback and a daily spend guard"
+description = "A hand-written French and English pair per triggering event that staff can publish when no draft exists, a daily limit on drafts and a switch that turns generation off."
+verify = "With no key the event offers its fallback; past the daily limit no draft is requested; the switch stops generation."
+covers = ["R4", "R5"]
+after = [2]
+hitl = false
+risk = "low"
+notes = ["The build writes the fallback texts in the Brotherhood voice; the author reviews them afterwards."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "Staff can dismiss a generated draft"
+description = "A staff-only action sets a generated draft aside so it stops counting on the dashboard tile and no longer appears among drafts to read, and a withdrawn generated communication does not return to the drafts to read."
+verify = "A test dismisses a draft and shows the tile count drops and the list no longer shows it; a withdrawn generated communication is not counted as awaiting; dismissal goes through an operation that publishes one event and is refused to non-staff."
+covers = []
+after = [3]
+hitl = false
+risk = "low"

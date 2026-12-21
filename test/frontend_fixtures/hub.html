@@ -1,9 +1,10 @@
-<div class="hub" data-controller="hub-menu" data-hub-menu-focus-first-value="false">
+<div class="hub" data-controller="hub-menu live-refresh" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="false">
   <header class="hub__kicker">
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading">Command bridge</h1>
   </header>
 
   
+
   
 
   <nav class="hub-menu" aria-label="Bridge menu" data-hub-menu-target="menu" data-action="keydown-&gt;hub-menu#press turbo:before-morph-attribute-&gt;hub-menu#keepShownList">
@@ -46,15 +47,22 @@
 </a></li>
 
     <li class="hub-menu__entry">
-  <a class="menu-item" aria-keyshortcuts="6" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/feed">
+  <a class="menu-item" aria-keyshortcuts="6" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/squads">
     <span class="menu-item__number" aria-hidden="true">06</span>
+    <span class="menu-item__label">Squad</span>
+    <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+</a></li>
+
+    <li class="hub-menu__entry">
+  <a class="menu-item" aria-keyshortcuts="7" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/feed">
+    <span class="menu-item__number" aria-hidden="true">07</span>
     <span class="menu-item__label">Activity feed</span>
     <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
 </a></li>
 
     <li class="hub-menu__entry">
-  <a class="menu-item" aria-keyshortcuts="7" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/achievements">
-    <span class="menu-item__number" aria-hidden="true">07</span>
+  <a class="menu-item" aria-keyshortcuts="8" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/achievements">
+    <span class="menu-item__number" aria-hidden="true">08</span>
     <span class="menu-item__label">Achievements</span>
     <span class="menu-item__meta" aria-hidden="true">0/84</span>
     <span class="visually-hidden">0 achievements earned out of 84</span>
@@ -63,8 +71,8 @@
 </a></li>
 
     <li class="hub-menu__entry">
-  <button type="button" class="menu-item" aria-keyshortcuts="8" aria-expanded="false" aria-controls="hub-menu-extras" data-hub-menu-target="item extrasEntry" data-action="hub-menu#openExtras">
-    <span class="menu-item__number" aria-hidden="true">08</span>
+  <button type="button" class="menu-item" aria-keyshortcuts="9" aria-expanded="false" aria-controls="hub-menu-extras" data-hub-menu-target="item extrasEntry" data-action="hub-menu#openExtras">
+    <span class="menu-item__number" aria-hidden="true">09</span>
     <span class="menu-item__label">Extras</span>
     <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
   </button>
@@ -112,7 +120,8 @@
 
   <span hidden="" data-controller="bonus-arc" data-action="turbo:before-stream-render@document-&gt;bonus-arc#render"></span>
 
-    <section class="hub-showcase hub-showcase--empty" aria-labelledby="hub-showcase-name">
+  <div class="hub__center">
+      <section class="hub-showcase hub-showcase--empty" aria-labelledby="hub-showcase-name">
     <div class="hub-showcase__stage">
       <span class="hub-showcase__frame" aria-hidden="true">
         <span class="hub-showcase__outline"><svg class="pixel-icon hub-showcase__wordmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 9" width="132" height="18" shape-rendering="crispEdges"><path fill="#fff3c4" d="M1 0h6v1h-6zM11 0h3v1h-3zM20 0h2v1h-2zM25 0h2v1h-2zM30 0h7v1h-7zM40 0h6v1h-6zM50 0h2v1h-2zM59 0h7v1h-7zM0 1h7v1h-7zM10 1h3v1h-3zM15 1h1v1h-1zM20 1h3v1h-3zM24 1h3v1h-3zM30 1h7v1h-7zM40 1h7v1h-7zM50 1h2v1h-2zM59 1h7v1h-7zM15 2h1v1h-1zM23 2h1v1h-1zM11 3h1v1h-1zM32 3h4v1h-4zM42 3h3v1h-3zM61 3h4v1h-4zM4 4h3v1h-3zM10 4h5v1h-5zM46 5h1v1h-1zM2 7h3v1h-3zM32 7h5v1h-5zM42 7h3v1h-3zM52 7h4v1h-4zM61 7h5v1h-5z"></path><path fill="#ffffff" d="M14 0h2v1h-2zM13 1h2v1h-2zM16 1h1v1h-1z"></path><path fill="#f4c542" d="M0 2h2v1h-2zM10 2h2v1h-2zM16 2h1v1h-1zM20 2h3v1h-3zM24 2h3v1h-3zM30 2h2v1h-2zM40 2h2v1h-2zM45 2h2v1h-2zM50 2h2v1h-2zM59 2h2v1h-2zM0 3h2v1h-2zM10 3h1v1h-1zM15 3h2v1h-2zM20 3h2v1h-2zM23 3h1v1h-1zM25 3h2v1h-2zM30 3h2v1h-2zM40 3h2v1h-2zM45 3h1v1h-1zM50 3h2v1h-2zM59 3h2v1h-2zM0 4h2v1h-2zM15 4h2v1h-2zM20 4h2v1h-2zM23 4h1v1h-1zM25 4h2v1h-2zM30 4h6v1h-6zM40 4h6v1h-6zM50 4h2v1h-2zM59 4h6v1h-6z"></path><path fill="#d99a1f" d="M0 5h2v1h-2zM4 5h3v1h-3zM11 5h1v1h-1zM13 5h4v1h-4zM20 5h2v1h-2zM25 5h2v1h-2zM30 5h2v1h-2zM40 5h2v1h-2zM45 5h1v1h-1zM50 5h2v1h-2zM59 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h1v1h-1zM15 6h2v1h-2zM20 6h2v1h-2zM25 6h2v1h-2zM30 6h2v1h-2zM40 6h2v1h-2zM45 6h2v1h-2zM50 6h2v1h-2zM59 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM11 7h1v1h-1zM15 7h2v1h-2zM20 7h2v1h-2zM25 7h2v1h-2zM30 7h2v1h-2zM40 7h2v1h-2zM45 7h2v1h-2zM50 7h2v1h-2zM59 7h2v1h-2zM6 8h1v1h-1z"></path><path fill="#ffe08a" d="M10 5h1v1h-1zM12 5h1v1h-1zM11 6h1v1h-1zM10 7h1v1h-1z"></path><path fill="#8f5e0a" d="M1 8h5v1h-5zM10 8h2v1h-2zM15 8h2v1h-2zM20 8h2v1h-2zM25 8h2v1h-2zM30 8h7v1h-7zM40 8h6v1h-6zM50 8h6v1h-6zM59 8h7v1h-7z"></path></svg></span>
@@ -128,11 +137,25 @@
 
   </section>
 
+    <section id="direction-communication" class="service-note" aria-label="Message from Management" data-controller="service-note" data-open="true" data-exceptional="false" data-service-note-note-value="NOTE" data-service-note-fold-url-value="/en/service-note/fold">
+  <button type="button" class="service-note__toggle" aria-expanded="true" aria-controls="direction-communication-body" data-service-note-target="toggle" data-action="service-note#toggle">
+    <span class="service-note__rule" aria-hidden="true"></span>
+    <span class="service-note__title">MEMO</span>
+    <svg class="pixel-icon service-note__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+    <span class="service-note__rule" aria-hidden="true"></span>
+  </button>
+  <div id="direction-communication-body" class="service-note__body">
+    <div class="service-note__clip">
+      <p class="service-note__text">DIRECTION MESSAGE</p>
+    </div>
+  </div>
+</section>
+  </div>
   <div class="hub__aside">
     <section class="panel brotherhood-panel hub-linked" aria-labelledby="brotherhood-panel-title">
   <div class="brotherhood-panel__head">
     <h2 id="brotherhood-panel-title" class="hub-section-title">
-      <a class="hub-linked__link" href="/en/inventory">The Brotherhood<svg class="chevron-icon hub-linked__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></a>
+      <a class="hub-linked__link" href="/en/brotherhood">The Brotherhood<svg class="chevron-icon hub-linked__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></a>
     </h2>
     <span class="brotherhood-panel__members">
       0 members
@@ -154,7 +177,7 @@
           <span class="brotherhood-panel__main">Tin Soldier</span>
           <span class="brotherhood-panel__sub brotherhood-panel__by">by <span class="player-name player-name--anonymous">An anonymous player</span></span>
         </span>
-        <time class="brotherhood-panel__age" datetime="TIME">14 days ago</time>
+        <time class="brotherhood-panel__age" datetime="TIME">AGE</time>
       </p>
   </div>
     <div class="brotherhood-panel__entry brotherhood-panel__org">
@@ -173,6 +196,24 @@
     </div>
 </section>
 
+    <section class="panel war-panel" aria-labelledby="war-panel-title">
+  <div class="war-panel__head">
+    <h2 id="war-panel-title" class="hub-section-title">WAR</h2>
+  </div>
+      <div class="empty-state">
+  <p class="empty-state__line">No open squad for now.</p>
+  
+</div>
+
+<p class="war-panel__links">
+  <a class="button button--link" href="/en/squads">All squads</a>
+
+  <a class="button button--link" href="/en/squads?found=1">Found a squad</a>
+
+</p>
+
+</section>
+
     <section class="panel panel--brackets hub-goal" id="community-goal" aria-labelledby="community-goal-title">
   
   <div id="community-goal-progress" class="hub-goal__progress">
@@ -182,7 +223,34 @@
   <p class="hub-goal__line">Open 500 capsules this week.</p>
   <div class="gauge hub-goal__gauge" aria-hidden="true"><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span><span class="gauge__segment"></span></div>
 
-    <p class="hub-goal__reward">Reward: a rare capsule per contributor</p>
+  <p class="hub-goal__reward">
+    Reward: rare capsule
+    <button type="button" class="help-button hub-goal__odds-button" popovertarget="goal-odds" aria-label="Drop chances of the reward capsule">i</button>
+  </p>
+  <section id="goal-odds" class="goal-odds" popover="" aria-labelledby="goal-odds-title">
+  <h3 id="goal-odds-title" class="visually-hidden">Reward capsule drop chances</h3>
+  <table class="goal-odds__table">
+    <tbody>
+        <tr class="goal-odds__row goal-odds__row--5">
+          <th scope="row" class="goal-odds__name">Legendary</th>
+          <td class="goal-odds__percent">0.12%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--4">
+          <th scope="row" class="goal-odds__name">Epic</th>
+          <td class="goal-odds__percent">5.88%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--3">
+          <th scope="row" class="goal-odds__name">Rare</th>
+          <td class="goal-odds__percent">24%</td>
+        </tr>
+        <tr class="goal-odds__row goal-odds__row--2">
+          <th scope="row" class="goal-odds__name">Uncommon</th>
+          <td class="goal-odds__percent">70%</td>
+        </tr>
+    </tbody>
+  </table>
+</section>
+
 </div>
 
   
@@ -206,113 +274,6 @@
       <a class="hub-linked__link" href="/en/register">The Flukeometer<svg class="chevron-icon hub-linked__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></a>
     </h2>
       <p class="fortune-panel__headline fortune-panel__label">No capsule opened this week.</p>
-    <div class="fortune-gauge">
-  <p class="visually-hidden" data-fortune-gauge-summary="">No player is ranked for this period yet.</p>
-  <div class="fortune-gauge__plot" aria-hidden="true">
-      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>      <span class="fortune-gauge__column">
-        <span class="fortune-gauge__band fortune-gauge__band--h0 fortune-gauge__band--cold"></span>
-</span>  </div>
-  <p class="fortune-gauge__scale" aria-hidden="true">
-    <span>-500</span><span>0</span><span>+500</span>
-  </p>
-</div>
-
 </div>
 </section>
 

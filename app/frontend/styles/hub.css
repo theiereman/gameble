@@ -1,6 +1,6 @@
 /*
  * The hub, "Pont de commandement". From 1180px three columns: kicker, menu
- * and set progress on the left (340px), the showcase in the centre, the
+ * and set progress on the left (340px) under the Direction's screen, the showcase in the centre, the
  * community goal and the daily booster panel on the right (340px), stacked
  * in a column of their own so neither side column waits on the other's
  * rows. From 720px two: the left column (260 to 300px) holds the kicker,
@@ -13,7 +13,7 @@
 .hub {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr) 340px;
-  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto auto 1fr;
   grid-template-areas:
     "kicker showcase aside"
     "menu showcase aside"
@@ -28,12 +28,25 @@
   grid-area: kicker;
 }
 
+.direction-screen {
+  grid-area: direction;
+  min-width: 0;
+}
+
 .hub-menu {
   grid-area: menu;
 }
 
-.hub-showcase {
+.hub__center {
   grid-area: showcase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.hub__center > .hub-showcase {
+  align-self: stretch;
 }
 
 .hub__pixel {

@@ -5,12 +5,14 @@ import "../lib/turbo"
 type FrameElement = HTMLElement & { reload(): void }
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["form", "frame", "cancel", "done", "friend"]
+  static targets = ["form", "frame", "cancel", "done", "friend", "late"]
 
   declare readonly formTarget: HTMLFormElement
   declare readonly friendTargets: HTMLInputElement[]
   declare readonly frameTarget: FrameElement
   declare readonly hasFrameTarget: boolean
+  declare readonly lateTarget: HTMLElement
+  declare readonly hasLateTarget: boolean
   declare readonly cancelTarget: HTMLElement
   declare readonly hasCancelTarget: boolean
 
@@ -45,11 +47,22 @@ export default class extends Controller<HTMLElement> {
       friend.disabled = live && friend.dataset.reachable !== "true"
       if (friend.disabled) friend.checked = false
     }
+    if (this.hasLateTarget) this.showLate(live)
   }
 
   again(): void {
     if (this.hasFrameTarget) this.frameTarget.hidden = true
     this.formTarget.hidden = false
+  }
+
+  private showLate(live: boolean): void {
+    const days = Array.from(this.formTarget.querySelectorAll<HTMLInputElement>('input[name="days"]')).find(
+      (input) => input.checked,
+    )
+    const mode = live ? "live" : days?.value
+    const friend = this.friendTargets.find((candidate) => candidate.checked)?.value
+    const late = (this.lateTarget.dataset.lateFor ?? "").split(" ")
+    this.lateTarget.hidden = friend !== this.lateTarget.dataset.lateFriend || mode === undefined || !late.includes(mode)
   }
 
   private reloadFrame(): void {

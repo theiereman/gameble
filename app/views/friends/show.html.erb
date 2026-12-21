@@ -37,24 +37,44 @@
           </ul>
         <% end %>
       <% end %>
+
+      <%= render "friends/friend_squads", rows: @friend_squads, own_squad: @squad %>
     </div>
 
     <div class="friends__main">
+      <%= render PanelComponent.new(tag: :section, class: "friends__squad", aria: { labelledby: "friends-squad-heading" }) do %>
+        <h2 id="friends-squad-heading" class="friends__heading kicker"><%= t(".squad") %></h2>
+        <% if @squad %>
+          <p class="friends__empty"><%= t(".squad_line_html", squad: link_to(squad_name(@squad), squad_path(token: @squad.token))) %></p>
+        <% else %>
+          <p class="friends__empty"><%= t(".no_squad_html", directory: link_to(t(".directory"), squads_path)) %></p>
+        <% end %>
+        <% if @squadmates.any? %>
+          <ul class="friends__list friends__roster">
+            <% @squadmates.each do |squadmate| %>
+              <%= render "friends/friend_row", friend: squadmate, supporters: @supporters, removable: @friend_ids.include?(squadmate.player.id) %>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
       <h2 class="visually-hidden"><%= t(".friends") %></h2>
       <% if @friends.empty? %>
         <%= render PanelComponent.new(tag: :p, class: "friends__empty") do %><%= t(".empty") %> <%= link_to t(".empty_invite"), "#friends-invite" %><% end %>
       <% else %>
         <ul class="friends__list friends__roster">
           <% @friends.each do |friend| %>
-            <%= render "friends/friend_row", friend:, supporters: @supporters %>
+            <%= render "friends/friend_row", friend:, supporters: @supporters, crest: @friend_crests[friend.player.id] %>
           <% end %>
         </ul>
       <% end %>
     </div>
   </div>
-  <% @friends.each do |friend| %>
+  <% (@squadmates + @friends).each do |friend| %>
     <%= render "friends/profile_dialog", friend: friend.player %>
-    <%= render "friends/remove_dialog", friend: friend.player, open_trades: @open_trade_counts.fetch(friend.player.id, 0) %>
+    <% if @friend_ids.include?(friend.player.id) %>
+      <%= render "friends/remove_dialog", friend: friend.player, kept_by_squad: @squadmate_ids.include?(friend.player.id),
+            open_trades: @open_trade_counts.fetch(friend.player.id, 0) %>
+    <% end %>
     <% unless Game::ProfileAccess.open_to_friends?(friend.player) %>
       <%= render "reports/dialog", owner: friend.player, id: friend_report_dialog_id(friend.player.token), from: "friends" %>
     <% end %>

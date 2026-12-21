@@ -1,0 +1,21 @@
+<%# locals: (message:, folded:, personal: nil) %>
+<% text = personal ? personal.template.text : message.text %>
+<% seen_url = personal_message_seen_path(situation: personal.template.situation, register: personal.template.register,
+     mechanism: personal.template.mechanism, window: personal.window_start.to_i) if personal %>
+<%= tag.section id: "direction-communication", class: "service-note", aria: { label: t("pages.home.direction.label") },
+      data: { controller: "service-note", open: (!folded).to_s, exceptional: (!personal && message.exceptional?).to_s,
+              service_note_note_value: message.note_id, service_note_fold_url_value: service_note_fold_path,
+              service_note_seen_url_value: seen_url } do %>
+  <button type="button" class="service-note__toggle" aria-expanded="<%= !folded %>" aria-controls="direction-communication-body"
+          data-service-note-target="toggle" data-action="service-note#toggle">
+    <span class="service-note__rule" aria-hidden="true"></span>
+    <span class="service-note__title"><%= t("pages.home.direction.memo", number: message.number) %></span>
+    <%= pixel_icon("arrow-small-right", class: "service-note__chevron") %>
+    <span class="service-note__rule" aria-hidden="true"></span>
+  </button>
+  <div id="direction-communication-body" class="service-note__body">
+    <div class="service-note__clip">
+      <p class="service-note__text"><%= text %></p>
+    </div>
+  </div>
+<% end %>

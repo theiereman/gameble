@@ -1,0 +1,23 @@
+<% turbo_exempts_page_from_cache %>
+<% dialog_squad = @squad if @viewer_member %>
+<%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @member_count, member: @viewer_member, header_only: @header_only } do %>
+  <% next if @header_only %>
+  <%= render "squads/unpaired", reason: @unpaired_reason if @unpaired_reason %>
+  <% if @plays_next_war %>
+    <p class="squad__note squad__war-note"><%= t("wars.late_joiner") %></p>
+  <% end %>
+  <h3 class="squad__heading kicker"><%= t("squads.members.heading", count: @members.size, max: Game::SquadMembership::SEATS) %></h3>
+  <%= render "wars/roster", rows: @counters || @members, counters: @counters.present?, caption: t("squads.members.caption", count: @members.size, max: Game::SquadMembership::SEATS), friends: @connected, dialog_squad: %>
+  <% if @invitable %>
+    <p class="squad__invite">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: SquadsHelper::INVITE_SHEET_ID) do %><%= t("squads.invite.open") %><% end %>
+    </p>
+    <%= render "squads/invite_sheet", squad: @squad, rows: @invitable %>
+  <% end %>
+  <% if dialog_squad %>
+    <% @members.reject { it.player == current_player }.each do |row| %>
+      <%= render "squad_members/dialog", squad: dialog_squad, player: row.player %>
+    <% end %>
+    <%= render "service_stars/sheet" %>
+  <% end %>
+<% end %>

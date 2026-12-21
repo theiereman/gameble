@@ -1,0 +1,27 @@
+<%# locals: (trades:, threads:, suggestions:, current:, current_page:, creating:) %>
+<nav class="trades-rail" aria-label="<%= t("trades.list.label") %>">
+  <ul class="trades-rail__items">
+    <li class="trades-rail__item">
+      <%= render ButtonComponent.new(href: new_trade_path, class: "trades-rail__new", aria_label: trade_new_label(suggestions),
+            aria_current: ("page" if creating), data: { tip: t("trades.list.new"), tip_align: "start", turbo_prefetch: false }) do %>
+        <span aria-hidden="true">+</span><%= trade_suggestion_pill(suggestions) %>
+      <% end %>
+    </li>
+    <% [ trades.ongoing, trades.recent ].each do |rows| %>
+      <% next if rows.empty? %>
+      <li class="trades-rail__rule" aria-hidden="true"></li>
+      <% rows.each do |row| %>
+        <% digest = trade_digest(threads, row) %>
+        <li class="trades-rail__item">
+          <%= link_to trade_path(token: row.token), class: class_names("trades-rail__trade", "trades-rail__trade--ended": !row.open?),
+                aria: { label: trade_rail_label(row, digest), current: (current_page ? "page" : "true" if current&.token == row.token) },
+                data: { tip: trade_rail_tip(row), tip_align: "start", turbo_prefetch: false } do %>
+            <%= player_avatar(row.friend, class_name: "trades-rail__avatar") %>
+            <% if digest.unread.positive? %><span class="trades-unread" aria-hidden="true"><%= number_with_delimiter(digest.unread) %></span><% end %>
+            <% if row.waiting_on_you? %><span class="trades-turn" aria-hidden="true"></span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
+  </ul>
+</nav>

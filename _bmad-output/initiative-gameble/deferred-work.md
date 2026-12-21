@@ -371,3 +371,7 @@
 - source_plan: `_bmad-output/initiative-gameble/tickets/epic-daily-pixel/tickets/tickets.toml`
   summary: Once the Daily Pixel has launched in production (first puzzle drawn on 2026-12-17), delete the launch gate: the `config.x.daily_pixel.launch_on` line in `config/environments/production.rb`, `Game::DailyPixel::Launch` (`app/domains/game/app/queries/game/daily_pixel/launch.rb`) with its test, the `Launch.open?` filter in `DailyPixelJob`, and the `daily_pixels.show.launch` keys in `en.yml` and `fr.yml`, so `daily_pixel_coming_line` always returns the `coming` line.
   evidence: Added with the launch-day "tomorrow's mission" message; the gate has no purpose after the first puzzle exists.
+
+- source_plan: `_bmad-output/initiative-gameble/tickets/epic-squads/tickets/story-the-leader-draws-the-crest-plan.md`
+  summary: The shared leave confirmation (`#confirm-dialog`, used by `LeaveGuard` in the crest and deck editors) reads "Confirmer / Annuler" and opens on its close button, where the copy deck asks "QUITTER / RESTER" with focus on RESTER.
+  evidence: `askConfirmation(message)` in app/frontend/lib/confirm_dialog.ts takes only a message and calls `showModal()` without focusing a button; EXPERIENCE.md Copy deck, Blason, and Accessibility "Destructive confirmations".

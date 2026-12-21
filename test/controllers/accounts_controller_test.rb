@@ -57,6 +57,13 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_daily_bonus_claims" => { fr: [ "vos bonus du jour" ], en: [ "your daily bonuses" ] },
     "game_goal_rewards" => { fr: [ "vos récompenses de la mission hebdo" ], en: [ "your weekly mission rewards" ] },
     "game_friendships" => { fr: [ "vos amis" ], en: [ "your friends" ] },
+    "game_squads" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_squad_members" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_squad_exclusions" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_squad_notices" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_messages" => { fr: [ "vos messages d'échange" ], en: [ "your trade messages" ] },
+    "game_conversation_reads" => { fr: [ "vos messages d'échange" ], en: [ "your trade messages" ] },
+    "game_squad_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_referrals" => { fr: [ "vos parrainages" ], en: [ "your referrals" ] },
     "game_daily_pixel_plays" => { fr: [ "vos parties du Daily Pixel" ], en: [ "your Daily Pixel games" ] },
@@ -67,6 +74,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_feed_reactions" => { fr: [ "vos réactions aux entrées du fil" ], en: [ "your reactions to feed entries" ] },
     "game_reaction_notices" => { fr: [ "vos réactions aux entrées du fil" ], en: [ "your reactions to feed entries" ] },
     "game_bell_reads" => { fr: [ "les notifications que vous avez lues" ], en: [ "the notifications you read" ] },
+    "game_personal_message_views" => { fr: [ "les messages de la Direction que vous avez vus" ], en: [ "the Direction messages you saw" ] },
     "game_profile_visits" => { fr: [ "vos visites de profils" ], en: [ "your profile visits" ] },
     "game_trade_views" => { fr: [ "la dernière ouverture de chacun de vos échanges" ], en: [ "when you last opened each of your trades" ] },
     "game_trades" => { fr: [ "Vos échanges en cours seront annulés" ], en: [ "Your open trades will be cancelled" ] }
@@ -76,6 +84,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_trades" => { fr: [ "vos échanges passés" ], en: [ "your past trades" ] },
     "game_duel_seats" => { fr: [ "vos duels passés" ], en: [ "your past duels" ] },
     "game_duel_notices" => { fr: [ "vos duels passés" ], en: [ "your past duels" ] },
+    "game_squad_war_members" => { fr: [ "vos guerres d'escouade" ], en: [ "your squad wars" ] },
     "game_first_discoveries" => { fr: [ "vos premières découvertes" ], en: [ "your first discoveries" ] },
     "game_weekly_contributions" => { fr: [ "vos contributions à la mission hebdo" ], en: [ "your contributions to the weekly mission" ] },
     "accounts_reports" => { fr: [ "les signalements" ], en: [ "reports" ] },
@@ -99,6 +108,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       en: [ "your market history (listings, bids, buy orders and sales to orders, entrusted cards, Archive purchases, notices and PiCoin movements, your wallet emptied)" ] },
     "game_market_alt_signals" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
     "game_market_tied_accounts" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
+    "game_market_tie_reviews" => { fr: [ "les signaux de comptes alternatifs" ], en: [ "the market's alt-account signals" ] },
     "game_market_settings" => { fr: [ "les versions des réglages du marché" ], en: [ "settings versions" ] },
     "game_market_chart_publications" => { fr: [ "les publications des graphes" ], en: [ "chart publications" ] }
   }.freeze

@@ -17,6 +17,7 @@ class PioneerRankingsController < ApplicationController
     @rows = Game::PioneerBoard.rows(standings.to_a)
     players = @rows.map(&:player)
     @supporters = Game::SupporterStatus.for_players(players)
+    @crests = Game::Squads::CrestsOf.for(players, viewer: current_player)
     @titles = Game::WornTitle.held_titles(players)
     @friends = Game::FriendsOf.call(current_player).to_set(&:id)
     respond_to do |format|

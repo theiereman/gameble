@@ -11,7 +11,9 @@ module Game
 
     scope :in_progress, -> { where(status: "open") }
     scope :due, ->(now) { in_progress.where(expires_at: ..now) }
+    scope :involving, ->(player) { where(proposer_id: player.id).or(where(recipient_id: player.id)) }
 
+    def involves?(player) = player.id.in?([ proposer_id, recipient_id ])
     def open? = status == "open"
     def expired?(now) = expires_at <= now
     def revision = proposed_at.utc.iso8601(6)

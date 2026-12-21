@@ -8,6 +8,7 @@ module Game
         TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
         EndChallengesOf::Silent.new.call(player:).value!
         CancelOpenTrades::Silent.new.call(player:).value!
+        Squads::RemovePlayerFromSquad::Silent.new.call(player:).value!
       end
     end
   end

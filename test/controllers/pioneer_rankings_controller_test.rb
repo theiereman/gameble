@@ -62,6 +62,21 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".pioneer-ranking__visitor a.button--primary"
   end
 
+  test "a squad member's row carries the small crest before the name, the crests asked in one query" do
+    _season, cards = published_cards(4)
+    lea = pioneer(1, "Lea")
+    max = pioneer(2, "Max")
+    discover(lea, cards[0, 2])
+    discover(max, cards[2, 2])
+    squad = Game::Squads::CreateSquad.new.call(player: lea, name: "Night Watch").value!
+    Game::Squads::JoinSquad.new.call(player: max, squad_token: squad.token).value!
+
+    assert_queries_match(/AS member_id/, count: 1) { get pioneer_ranking_path(locale: :en) }
+
+    assert_select "#pioneer-ranking-rows li.player-row", 2
+    assert_select "#pioneer-ranking-rows .player-name-crested svg.crest--size-16 + a.player-name--linked", 2
+  end
+
   test "a signed-in viewer off the podium sees their place tile, their own row raised and the pinned link to their place" do
     _season, cards = published_cards(10)
     discover(pioneer(1, "Lea"), cards[0, 4])
@@ -73,7 +88,7 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     get pioneer_ranking_path(locale: :en)
 
     assert_response :success
-    assert_select "a.org-place[href=?]", "/en/inventory/pioneers?page=1#pioneer-ranking-me" do
+    assert_select "a.org-place[href=?]", "/en/brotherhood/pioneers?page=1#pioneer-ranking-me" do
       assert_select ".org-place__kicker", "Your place · All seasons"
       assert_select ".org-place__title", "4th place"
       assert_equal [ "1 Discoveries", "4 Ranked pioneers", "1 To the podium" ],
@@ -84,7 +99,7 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".player-row__you", "You"
     end
     assert_select "li#pioneer-ranking-me[class*=grand-inventory__pioneer-row]", false
-    assert_select "a.pioneer-place__link[href=?]", "/en/inventory/pioneers?page=1#pioneer-ranking-me",
+    assert_select "a.pioneer-place__link[href=?]", "/en/brotherhood/pioneers?page=1#pioneer-ranking-me",
       text: "Your place: #4, 1 discovery, go to my row"
     assert_select ".pioneer-ranking__visitor", false
     assert_html_fixture "pioneer_ranking", "section.pioneer-ranking"
@@ -121,8 +136,8 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.segmented__option[name=seasons][value=current][aria-pressed=false]", "Current season"
     assert_select "form[role=search] input[type=hidden][name=seasons][value=week]"
     assert_select ".org-place__kicker", "Your place · This week"
-    assert_select "a.org-place[href=?]", "/en/inventory/pioneers?page=1&seasons=week#pioneer-ranking-me"
-    assert_select "a.pioneer-place__link[href=?]", "/en/inventory/pioneers?page=1&seasons=week#pioneer-ranking-me"
+    assert_select "a.org-place[href=?]", "/en/brotherhood/pioneers?page=1&seasons=week#pioneer-ranking-me"
+    assert_select "a.pioneer-place__link[href=?]", "/en/brotherhood/pioneers?page=1&seasons=week#pioneer-ranking-me"
     assert_select "#pioneer-ranking-rows li.player-row", 1
   end
 
@@ -159,9 +174,9 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "input#pioneer-ranking-search[value=KES]"
     assert_select "input[type=hidden][name=q][value=KES][form=pioneer-ranking-periods]"
-    assert_select "a.filters__clear:not([hidden])[href=?]", "/en/inventory/pioneers"
+    assert_select "a.filters__clear:not([hidden])[href=?]", "/en/brotherhood/pioneers"
     assert_select ".org-place__figure", text: /Ranked pioneers\s+3/
-    assert_select "a.org-place[href=?]", "/en/inventory/pioneers?page=1#pioneer-ranking-me"
+    assert_select "a.org-place[href=?]", "/en/brotherhood/pioneers?page=1#pioneer-ranking-me"
   end
 
   test "a search reloading only the results skips the viewer's place" do
@@ -211,7 +226,7 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Page 2 loaded", css_select("turbo-stream[action=update][target=pioneer-ranking-status] template").sole.text
     assert_select "turbo-stream[action=replace][target=collection-pages] template nav#collection-pages [aria-current=page]", /2/
     assert_select "turbo-stream[action=replace][target=pioneer-ranking-address] template span#pioneer-ranking-address[data-url=?]",
-      "/en/inventory/pioneers?page=2"
+      "/en/brotherhood/pioneers?page=2"
   end
 
   test "a supporter's row carries the VIP badge after their name, in the ranking and on the Brotherhood's Pioneers tile" do

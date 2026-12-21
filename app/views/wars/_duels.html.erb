@@ -1,0 +1,23 @@
+<%# locals: (rows:, pagy:) %>
+<% if rows.any? %>
+  <%= render PanelComponent.new(tag: :section, class: "duel-history war__history", aria: { labelledby: "war-duels-heading" }) do %>
+    <h2 id="war-duels-heading" class="duel-lobby__heading"><%= t("wars.duels.heading") %></h2>
+    <% supporters = Game::SupporterStatus.for_players(rows.flat_map { [ it.ours, it.theirs ] }.compact) %>
+    <ul class="duel-history__list">
+      <% rows.each do |row| %>
+        <li class="duel-history__item">
+          <% score = capture do %><%= render "wars/duel_score", ours: row.ours, theirs: row.theirs, score: row.score, opponent_score: row.opponent_score, outcome: row.outcome, supporters: %><% end %>
+          <% if row.readable? %>
+            <%= link_to (row.played? ? duel_path(token: row.token) : war_duel_path(token: row.token)), class: "duel-history__row" do %>
+              <%= score %>
+              <%= chevron_icon(class: "duel-history__chevron") %>
+            <% end %>
+          <% else %>
+            <div class="duel-history__row"><%= score %></div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <%= render "library/pages", pagy:, empty: false, label: t("wars.duels.pages_label") %>
+  <% end %>
+<% end %>

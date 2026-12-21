@@ -4,7 +4,7 @@
   box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-deep);
   padding: var(--space-unit);
   gap: var(--space-unit);
-  background: var(--color-line);
+  background: var(--color-line-deep);
 }
 
 .segmented__option {
@@ -23,6 +23,17 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: var(--cursor-point);
+  margin: 0;
+  box-shadow: none;
+}
+
+.segmented__option + .segmented__option {
+  margin-left: 0;
+}
+
+.segmented__option[aria-pressed="true"],
+.segmented__option[aria-current="true"] {
+  box-shadow: none;
 }
 
 .segmented__input {

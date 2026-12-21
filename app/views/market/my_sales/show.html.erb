@@ -4,7 +4,6 @@
 <% if empty %>
   <div class="market-empty market-screen__empty-state">
     <h2 class="market-empty__title"><%= t(".empty_title") %></h2>
-    <p class="market-empty__body market-screen__empty"><%= t(".empty_body") %></p>
     <%= render ButtonComponent.new(href: new_market_sale_path, disabled: @suspended) do %><%= t(".empty_action") %><% end %>
   </div>
 <% else %>

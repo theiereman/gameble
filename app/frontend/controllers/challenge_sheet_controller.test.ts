@@ -2,6 +2,7 @@
 import { Application } from "@hotwired/stimulus"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import lapsed from "../../../test/frontend_fixtures/challenge_sent_lapsed.html?raw"
+import opponent from "../../../test/frontend_fixtures/challenge_sheet_war_opponent.html?raw"
 import waiting from "../../../test/frontend_fixtures/challenge_sheet_waiting.html?raw"
 import { dispatchGameble } from "../lib/events"
 import { serverTemplate } from "../lib/server_html"
@@ -103,5 +104,27 @@ describe("the sheet of a challenge sent, on the server markup", () => {
 
     expect(frame().hidden).toBe(true)
     expect(form().hidden).toBe(false)
+  })
+})
+
+describe("the too-late line of a war duel, on the server markup", () => {
+  const line = () => document.querySelector<HTMLElement>(".duel-challenge__too-late")!
+
+  beforeEach(async () => {
+    await mount(opponent, { "bottom-sheet": BottomSheetController, "challenge-sheet": ChallengeSheetController })
+  })
+
+  it("shows only for the modes the server named, and for the opponent it was computed for", () => {
+    expect(line().hidden).toBe(true)
+
+    choose('input[name="mode"][value="deferred"]')
+    choose('input[name="days"][value="2"]')
+    expect(line().hidden).toBe(false)
+
+    choose('input[name="days"][value="1"]')
+    expect(line().hidden).toBe(true)
+
+    choose('input[name="days"][value="3"]')
+    expect(line().hidden).toBe(false)
   })
 })

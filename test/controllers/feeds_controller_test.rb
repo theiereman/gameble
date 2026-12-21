@@ -95,6 +95,15 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed p.visually-hidden[role=status][data-feed-announcer-target=status]", text: ""
   end
 
+  test "a squad member's entries carry the small crest before their name, asked in one query whatever the number of entries" do
+    Game::Squads::CreateSquad.new.call(player: @player, name: "Night Watch").value!
+    2.times { open_epic }
+
+    assert_queries_match(/AS member_id/, count: 1) { get feed_path(locale: :en) }
+
+    assert_select ".feed__sentence .player-name-crested svg.crest--size-16[aria-hidden=true] + a.feed__name", text: "Hugo", minimum: 10
+  end
+
   test "a supporter's entries carry the VIP badge after their name, asked in one query whatever the number of entries" do
     sam = accounts_players(:moderator).tap { it.update!(persona_name: "Sam") }
     grant_supporter(@player)

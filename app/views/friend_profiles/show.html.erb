@@ -1,3 +1,4 @@
+<% turbo_exempts_page_from_cache %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.friends"), friends_path %><% end %>
 <% content_for :title, friend_name(@owner) %>
@@ -23,12 +24,14 @@
         <% end %>
       </div>
       <%= render "friends/more_actions", player: @owner, menu_id: friend_profile_actions_menu_id(@owner.token),
-            report_dialog_id: friend_report_dialog_id(@owner.token), remove_dialog_id: friend_profile_remove_dialog_id(@owner.token) %>
+            report_dialog_id: friend_report_dialog_id(@owner.token), remove_dialog_id: (friend_profile_remove_dialog_id(@owner.token) if @friendship) %>
       <%= render "friends/public_profile_link", friend: @owner %>
       <%= render "friends/collection_link", friend: @owner %>
     </div>
     <%= render "reports/dialog", owner: @owner, id: friend_report_dialog_id(@owner.token), from: "friends" %>
-    <%= render "friends/remove_dialog", friend: @owner, open_trades: @open_trade_count, id: friend_profile_remove_dialog_id(@owner.token) %>
+    <% if @friendship %>
+      <%= render "friends/remove_dialog", friend: @owner, open_trades: @open_trade_count, kept_by_squad: @kept_by_squad, id: friend_profile_remove_dialog_id(@owner.token) %>
+    <% end %>
   </section>
 <% end %>
 <%= render "service_stars/sheet" %>

@@ -3,6 +3,8 @@
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 
+  <%= render "staff_queues/panel" if policy(:staff_queue).show? %>
+
   <% back_office_groups.each do |group, tiles| %>
     <section class="office-group" aria-labelledby="office-group-<%= group %>">
       <h2 class="office-group__heading kicker" id="office-group-<%= group %>"><%= t(".groups.#{group}") %></h2>

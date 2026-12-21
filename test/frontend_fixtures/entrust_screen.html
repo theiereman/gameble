@@ -53,10 +53,14 @@
   <section class="entrust-grid" aria-label="Your editions to entrust" data-controller="entrust-grid next-page" data-action="focusout-&gt;next-page#focusLeft">
     <div class="entrust-grid__head">
       <p class="entrust-grid__step kicker" data-entrust-grid-target="step" hidden="">Step 1 of 2</p>
-      <p id="entrust-results-status" class="copy-grid__count" role="status">3 editions</p>
+      <div class="with-help">
+        <p id="entrust-results-status" class="copy-grid__count" role="status">3 editions</p>
+        <span class="entrust-grid__keys"><button type="button" class="help-button" data-tip="Arrow keys move between cards, Space or Enter ticks, + and - change the copies." data-tip-align="start" aria-label="About Keyboard shortcuts" aria-describedby="entrust-keys-help">i</button>
+<span id="entrust-keys-help" class="visually-hidden">Arrow keys move between cards, Space or Enter ticks, + and - change the copies.</span>
+</span>
+      </div>
         <button type="button" class="button button--secondary button--small entrust-grid__select-all" data-entrust-grid-target="selectAll" data-action="entrust-grid#selectAll" data-url="/en/market/entrust/matching?filter%5Bquery%5D=" data-select-label="Select all (3)" data-clear-label="Deselect all (3)">Select all (3)</button>
 
-      <p class="entrust-grid__hint">Arrow keys move between cards, Space or Enter ticks, + and - change the copies.</p>
     </div>
     <p class="entrust-grid__failed" role="alert" data-entrust-grid-target="failed" hidden="">The editions could not be loaded. Nothing was ticked, try again.</p>
     <ul id="entrust-cells" class="entrust-grid__list" data-entrust-grid-target="list" data-action="keydown-&gt;entrust-grid#keydown">

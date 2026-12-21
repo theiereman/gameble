@@ -1,0 +1,73 @@
+<% content_for :back_button, true %>
+
+<div class="stack">
+  <h1><%= t(".heading") %></h1>
+
+  <%= render PanelComponent.new(tag: :p) do %>
+    <%= t(".intro", length: Accounts::TextLimits::EXCEPTIONAL_COMMUNICATION_TEXT) %>
+  <% end %>
+
+  <% if @awaiting.any? %>
+    <section class="stack" aria-labelledby="communication-awaiting-heading" data-communications-awaiting>
+      <h2 id="communication-awaiting-heading"><%= t(".awaiting_heading") %></h2>
+      <%= render PanelComponent.new(tag: :p) do %>
+        <%= t(".awaiting_intro") %>
+      <% end %>
+      <ol class="announcement-list">
+        <% @awaiting.each do |communication| %>
+          <%= render "back_office/exceptional_communications/communication", communication: %>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <% if @fallbacks.any? %>
+    <section class="stack" aria-labelledby="communication-fallback-heading" data-communications-fallbacks>
+      <h2 id="communication-fallback-heading"><%= t(".fallback_heading") %></h2>
+      <%= render PanelComponent.new(tag: :p) do %>
+        <%= t(".fallback_intro") %>
+      <% end %>
+      <% @fallbacks.each do |fallback| %>
+        <%= render PanelComponent.new(tag: :div, data: { communication_fallback: fallback[:event] }) do %>
+          <p><%= t(".events.#{fallback[:event].split(":").first}", subject: fallback[:event].split(":").last) %></p>
+          <p lang="fr"><%= fallback[:french] %></p>
+          <p lang="en"><%= fallback[:english] %></p>
+          <p class="announcement-editor__actions">
+            <%= render ButtonComponent.new(variant: :secondary, size: :small, method: :post, href: fallback_back_office_exceptional_communications_path, params: { event: fallback[:event] }) do %><%= t(".use_fallback") %><% end %>
+          </p>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="stack" aria-labelledby="communication-new-heading">
+    <h2 id="communication-new-heading"><%= t(".new_heading") %></h2>
+    <%= form_with url: back_office_exceptional_communications_path, method: :post, class: "announcement-editor", data: { communication_new: "" } do %>
+      <%= render "back_office/exceptional_communications/fields", dom: "communication-new" %>
+      <p class="announcement-editor__field announcement-editor__field--inline">
+        <%= hidden_field_tag :published, "0", id: nil %>
+        <%= check_box_tag :published, "1", true, id: "communication-new-published" %>
+        <label for="communication-new-published"><%= t(".publish_now") %></label>
+      </p>
+      <p class="announcement-editor__actions">
+        <%= render ButtonComponent.new(type: :submit) do %><%= t(".create") %><% end %>
+      </p>
+    <% end %>
+  </section>
+
+  <section class="stack" aria-labelledby="communication-list-heading">
+    <h2 id="communication-list-heading"><%= t(".list_heading") %></h2>
+
+    <% if @communications.empty? && @awaiting.empty? %>
+      <%= render PanelComponent.new(tag: :p) do %>
+        <%= t(".empty") %>
+      <% end %>
+    <% else %>
+      <ol class="announcement-list">
+        <% @communications.each do |communication| %>
+          <%= render "back_office/exceptional_communications/communication", communication: %>
+        <% end %>
+      </ol>
+    <% end %>
+  </section>
+</div>

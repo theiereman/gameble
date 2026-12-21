@@ -1,7 +1,7 @@
 module Game
   module Counterparts
     def self.call(player)
-      { trades: trade_partners(player.id), friends: (Friendship.other_ids(player.id) + invited(player.id)).uniq }
+      { trades: trade_partners(player.id), friends: (Connections.ids_for(player) + invited(player.id)).uniq }
     end
 
     def self.trade_partners(id)

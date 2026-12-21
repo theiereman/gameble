@@ -10,7 +10,6 @@
     <h2 id="shop-panel-heading" class="market-screen__section kicker shop-panel__heading">
       <%= t("markets.shop_panel.heading") %> <span class="shop-panel__count"><%= t("markets.shop_panel.count", count:) %></span>
     </h2>
-    <p class="shop-panel__line"><%= t("markets.shop_panel.line") %></p>
     <% if offers.any? %>
       <ul class="shop-panel__list" aria-label="<%= t("markets.shop_panel.list_label") %>">
         <% offers.each do |row| %>

@@ -64,7 +64,7 @@ module Game
       declined = DeclinedByFriend.call(player, friend_ids)
       spares = Spares.from_friends(player, friend_ids, wanted, declined, now)
       gives = Spares.from_player(player, spares.keys, declined, now)
-      befriended_at = friendship_dates(player)
+      befriended_at = Connections.since_by_id(player)
       ranked = friends.select { spares.key?(it.player.id) }.sort_by do
         [ gives.key?(it.player.id) ? 0 : 1, -spares[it.player.id].size, befriended_at.fetch(it.player.id), it.player.token ]
       end
@@ -91,11 +91,6 @@ module Game
       spares.map { Line.new(card_season_id: it.edition.card_season_id, card_id: it.card_id, goal_positions: it.goal_positions) }
     end
 
-    def self.friendship_dates(player)
-      Friendship.of(player.id).pluck(:low_player_id, :high_player_id, :created_at)
-        .to_h { |low, high, created_at| [ low == player.id ? high : low, created_at ] }
-    end
-
-    private_class_method :goal_positions_by_card, :suggestions, :fill, :friendship_dates, :lines_of
+    private_class_method :goal_positions_by_card, :suggestions, :fill, :lines_of
   end
 end

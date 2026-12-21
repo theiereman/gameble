@@ -55,11 +55,17 @@ export interface GamebleEventMap {
   "gameble:opening-revealing": OpeningRevealingDetail
   "gameble:trades-updated": StreamUpdatedDetail
   "gameble:friends-updated": StreamUpdatedDetail
+  "gameble:conversations-updated": StreamUpdatedDetail
   "gameble:reactions-updated": StreamUpdatedDetail
   "gameble:bank-updated": StreamUpdatedDetail
   "gameble:market-updated": StreamUpdatedDetail
   "gameble:listing-updated": StreamUpdatedDetail
   "gameble:duels-updated": StreamUpdatedDetail
+  "gameble:squads-updated": StreamUpdatedDetail
+  "gameble:profile-updated": StreamUpdatedDetail
+  "gameble:library-updated": StreamUpdatedDetail
+  "gameble:rewards-updated": StreamUpdatedDetail
+  "gameble:staff-queue-updated": StreamUpdatedDetail
   "gameble:sheet-shown": SheetShownDetail
   "gameble:touch-held": TouchHeldDetail
   "gameble:screen-shown": null

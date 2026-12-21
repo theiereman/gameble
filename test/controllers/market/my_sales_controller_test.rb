@@ -103,7 +103,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     sales
 
     ref = "#{@rare.card.slug}:#{@rare.season.number}"
-    assert_select "a.button[href=?]", new_market_sale_path(locale: :en, ref:, start: 9_000, relisting: 1), "PUT UP FOR SALE AGAIN"
+    assert_select "a.button[href=?]", new_market_sale_path(locale: :en, ref:, start: 9_000), "PUT UP FOR SALE AGAIN"
     assert_select "a.button[aria-label=?]", "Put up for sale again, Blue Depths"
   end
 

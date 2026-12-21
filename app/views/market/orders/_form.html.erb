@@ -47,7 +47,7 @@
       </dd>
     </div>
   </dl>
-  <p class="market-bid__small"><%= t("market.orders.new.free_cancel_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })) %></p>
+  <p class="market-bid__small"><%= t("market.orders.new.free_cancel") %></p>
   <button type="submit" class="button button--primary order-form__submit" data-order-form-target="button" <%= "disabled" if closed %>
           <%= tag.attributes(aria: { describedby: ("market-suspended-banner" if @suspended) }) %>>
     <%= t(running ? "market.orders.new.reprice" : "market.orders.new.submit") %><%= tag.span t("market.orders.new.submit_amount_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })), data: { order_form_target: "buttonAmount" }, hidden: price.nil? %>

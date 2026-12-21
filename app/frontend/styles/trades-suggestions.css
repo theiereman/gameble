@@ -1,124 +1,55 @@
+/* ---- The suggestions of the new trade: one row per friend, each one link to the prefilled board ---- */
+
 .trade-suggestions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-  padding-bottom: 14px;
-  box-shadow: inset 0 -2px 0 0 var(--color-line-soft);
-}
-
-.trade-suggestions__heading {
-  margin: 0;
-}
-
-.trade-suggestions__line {
-  margin: 0;
-  color: var(--color-text);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
-.trade-suggestions__key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px var(--space-4);
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.trade-suggestions__goal {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text-bright);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .trade-suggestions__rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.trade-suggestion {
-  --suggestion-indent: calc(32px + var(--space-4));
-
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: var(--space-4);
-  background: var(--color-panel-sunken);
-  outline: 2px dashed var(--color-line-deep);
-  outline-offset: -2px;
-  color: var(--color-text);
-}
-
-.trade-suggestion:hover {
-  outline-color: var(--color-accent);
-}
-
-.trade-suggestion--current {
-  background: var(--color-panel-raised);
-  outline: 0;
-  box-shadow:
-    inset 5px 0 0 0 var(--color-accent),
-    inset 0 0 0 2px var(--color-line);
-}
-
-.trade-suggestion:has(> .trade-suggestion__opener:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-  box-shadow: var(--focus-ring-gap);
-}
-
-.trade-suggestion--current:has(> .trade-suggestion__opener:focus-visible) {
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 5px 0 0 0 var(--color-accent),
-    inset 0 0 0 2px var(--color-line);
+.trade-suggestion + .trade-suggestion {
+  box-shadow: inset 0 2px 0 var(--color-line-soft);
 }
 
 .trade-suggestion__opener {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(160px, 200px) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--space-touch-min);
+  padding: var(--space-4) 0;
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.trade-suggestion__opener:focus-visible {
-  outline: none;
-  box-shadow: none;
+.trade-suggestion__opener:hover .trade-suggestion__name {
+  color: var(--color-accent);
 }
 
-.trade-suggestion__head {
+.trade-suggestion__who {
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
 }
 
 .trade-suggestion__avatar {
   flex: none;
   width: 32px;
   height: 32px;
-  opacity: 0.75;
 }
 
-.trade-suggestion:hover .trade-suggestion__avatar,
-.trade-suggestion--current .trade-suggestion__avatar {
-  opacity: 1;
-}
-
-.trade-suggestion__who {
-  flex: 1;
+.trade-suggestion__identity {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
 }
@@ -128,44 +59,95 @@
   color: var(--color-text-max);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+}
+
+.trade-suggestion__deal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.trade-suggestion__cards {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* A small card: the fluid card's small face scaled down, as the feed draws its cards. */
+.trade-suggestion__thumb,
+.trade-suggestion__open {
+  --trade-thumb-scale: 0.375;
+
+  flex: none;
+  width: calc(var(--card-s-width) * var(--trade-thumb-scale));
+  height: calc(var(--card-s-height) * var(--trade-thumb-scale));
+}
+
+.trade-suggestion__thumb {
+  display: block;
+}
+
+html .trade-suggestion__thumb > .card.card--s {
+  transform: scale(var(--trade-thumb-scale));
+  transform-origin: top left;
+}
+
+/* The friend's side left for them to choose. */
+.trade-suggestion__open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: 2px dashed var(--color-line);
+  outline-offset: -2px;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.trade-suggestion__swap {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-muted);
 }
 
 .trade-suggestion__marks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) 14px;
-  margin: 0;
-  padding-left: var(--suggestion-indent);
+  gap: var(--space-3) var(--space-4);
 }
 
 .trade-suggestion__mark {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-}
-
-.trade-suggestion__count,
-.trade-suggestion__summary {
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
+  gap: var(--space-2);
 }
 
 .trade-suggestion__count {
   color: var(--color-text-bright);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
 }
 
-.trade-suggestion__summary {
-  margin: 0;
-  padding-left: var(--suggestion-indent);
-  overflow-wrap: anywhere;
-  color: var(--color-text);
+.trade-suggestion__chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
 }
 
 @media (max-width: 719px) {
-  .trade-suggestion {
-    min-height: var(--space-touch-min);
+  .trade-suggestion__opener {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .trade-suggestion__deal,
+  .trade-suggestion__marks {
+    grid-column: 1;
+  }
+
+  .trade-suggestion__chevron {
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 

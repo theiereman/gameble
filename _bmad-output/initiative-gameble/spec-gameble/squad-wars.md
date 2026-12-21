@@ -25,9 +25,9 @@ Referenced by CAP-55, CAP-56, CAP-58. Source: `../forge-social-1-5/forge-social-
 |---|---|
 | Duels | Duels won against a member of the opposing squad |
 | Capsules | Standard capsules opened; special capsules never count |
-| Marché | PiCoins paid to the Brotherhood in market fees: listing stamp and sale commission |
+| Marché | Sales revenue: the gross final price of every card the member sold on the market during the war, before the commission (author, 2026-12-17). A sale to a member of the seller's own war roster, or to an account tied to the seller, counts for nothing |
 
-- **Tiebreak:** a war always has a winner; a tie is broken by standard capsules opened, then market fees paid.
+- **Tiebreak:** a war always has a winner; a tie is broken by standard capsules opened, then sales revenue.
 - **War duels:** during the war, members of the two opposing squads may challenge each other without being friends. Rules are `duel-rules.md`'s otherwise. An unanswered challenge starts no duel and counts nothing; a duel lost by absence counts. A war duel counts only if it ends before the war ends; the game warns when a challenge is sent too late to finish in time. A war duel between non-friends carries no stake.
 - **Reward:** one war capsule in the special reserve (CAP-4), 3 cards at the weekly goal reward's odds, at least one Épique or better (author, 2026-12-02) for every member of the winning squad's roster, active or not. The losing squad gets nothing.
 
@@ -40,6 +40,7 @@ Interface: Escouade / Squad, Guerre / War, Chef d'escouade / Squad leader, Front
 - Unbounded squads on raw totals (the biggest snowballs); per-member averages (abstract).
 - A league of all squads; squad-to-squad challenges (a strong squad would refuse forever).
 - A trades front (a trade counts equally for both sides); market action counts (free to inflate); market purchases (too little volume).
+- Market fees paid (listing stamp and sale commission) as the Marché counter: replaced by sales revenue (author, 2026-12-17).
 - Counting special capsules (an unbounded reserve rewards hoarding); drawn wars.
 - Rewards only for contributors; applications to public squads; uploaded crest images; Guilde and Clan as interface words.
 
@@ -49,13 +50,13 @@ Interface: Escouade / Squad, Guerre / War, Chef d'escouade / Squad leader, Front
 
 ## Confirmed by the author (2026-12-02)
 
-- A war always has a winner; a war level on fronts, capsules and fees goes to the older squad, a case the author does not expect.
+- A war always has a winner; a war level on fronts, capsules and sales revenue goes to the older squad, a case the author does not expect.
 - Squadmates see each other's wealth and holdings as friends do.
 - A leader invites only their own friends; a removed player returns only through a new invitation.
 - A removed member's figures still count for their side, who loses the capsule; a deleted account's figures leave with it.
 - The war capsule holds 3 cards at the weekly goal reward's odds with at least one Épique or better; a member who left before settlement gets none.
 - Pairing is a seeded shuffle that avoids last week's opponent; an odd squad sits out.
-- First settings: 1 h cooldown between squad changes, 3 renames a day, 10 pending invitations, 500 messages per trade thread, 15 min before a pending name check counts as unchecked.
+- First settings: no cooldown between squad changes (author, 2026-12-17), 3 renames a day, 10 pending invitations, 500 messages per trade thread, 15 min before a pending name check counts as unchecked.
 - Built after the duel beta and the job titles' service measures.
 
 ## Later

@@ -18,20 +18,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  min-height: 40px;
-}
-
-.trade-board__avatar {
-  width: 32px;
-  height: 32px;
+  gap: var(--space-3) var(--space-4);
 }
 
 .trade-board__title {
   margin: 0;
-  color: var(--color-text-max);
-  font: var(--font-screen-title);
-  letter-spacing: var(--tracking-screen-title);
+  overflow-wrap: anywhere;
+}
+
+/* The heading names the friend; its "Trade with" is read aloud only. */
+.trade-board__title span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .trade-board__title:focus {
@@ -44,7 +46,8 @@
   gap: var(--space-3);
   margin: 0 0 0 auto;
   color: var(--color-muted);
-  font: var(--font-body);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
 }
 
 .trade-board__expiry b {
@@ -83,6 +86,16 @@
   margin: 0;
   color: var(--color-alert);
   font: var(--font-body-small);
+}
+
+.trade-board__actions > :is(.trade-board__decision, .trade-board__action-set) > .trade-board__pair,
+.trade-board__decision {
+  display: contents;
+}
+
+.trade-board__actions:has(> .trade-board__decision) .button,
+.trade-board__actions:has(> .trade-board__decision) .button-form {
+  margin: 0;
 }
 
 .trade-board__actions {

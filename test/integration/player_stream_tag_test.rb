@@ -39,11 +39,15 @@ class PlayerStreamTagTest < ActionDispatch::IntegrationTest
     assert_select "turbo-cable-stream-source", 0
   end
 
-  test "the back-office subscribes to nothing" do
+  test "the back-office subscribes to the player's stream on its dashboard alone, where the staff queue lives" do
     sign_in accounts_players(:moderator)
 
     get back_office_path(locale: :en)
+    assert_response :success
+    assert_select "turbo-cable-stream-source", 1
+    assert_equal PlayerStream.name(accounts_players(:moderator), :en), Turbo::StreamsChannel.verified_stream_name(stream_source["signed-stream-name"])
 
+    get back_office_reports_path(locale: :en)
     assert_response :success
     assert_select "turbo-cable-stream-source", 0
   end

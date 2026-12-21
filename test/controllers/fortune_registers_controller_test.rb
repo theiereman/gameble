@@ -44,8 +44,8 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".register__summary .register__figure", text: /Active this week\s*1/
     assert_select ".register__summary .register__figure", text: /Capsules this week\s*2/
     assert_select ".register__summary .register__figure", text: /Privileged of 1\s*1/
-    assert_select ".fortune-gauge__column--privileged", minimum: 1
-    assert_select ".fortune-gauge__zone-label", "PRIVILEGED"
+    assert_select ".fortune-curve__line--privileged", 1
+    assert_select ".fortune-curve__zone-label", "PRIVILEGED"
     assert_select ".register__head", 1
     assert_select ".player-row", 1
     assert_select ".register__cut", false
@@ -90,7 +90,7 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     get fortune_register_path(locale: :en, period: "all_time")
 
     assert_select ".register__cut", false
-    assert_select ".fortune-gauge__column--privileged", false
+    assert_select ".fortune-curve__line--privileged", false
   end
 
   test "a private player has no row and counts nowhere, and sees their own index without a rank" do
@@ -212,31 +212,30 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".fortune__label", /RNG's Favourite/
       assert_select ".fortune__privileged", "PRIVILEGED"
       assert_select ".fortune__rank a[href=?]", fortune_register_path(locale: :en), "Rank 1 of 1"
-      assert_select ".profile-figure", text: /Points earned\s*500/
-      assert_select ".profile-figure--rarity-5 .profile-figure__value", "5"
       assert_select ".fortune__standing", /Top\s*100%/
-      assert_select ".fortune-odds h3", "Behind the luck"
-      assert_select ".fortune-odds tbody tr", 4
-      assert_select ".fortune-odds tfoot td:first-of-type", "1"
-      assert_select ".fortune-odds__formula", /\A\s*Luck score: \(500 earned − [\d.]+ expected\) ÷ √[\d.]+ = [\d.]+\s*\z/
+      assert_select ".fortune__compare .luck-detail__figure", "500"
+      assert_select ".luck-squares .luck-square.profile-figure--rarity-5", /5 × 100/
+      assert_select "details.fortune__details:not([open]) > summary", "Score detail"
+      assert_select ".luck-line--cards", 5
+      assert_select ".luck-line--packs", 1
+      assert_select ".luck-detail__formula dd", /÷ [\d.]+\s+i\s+= [\d.]+ → \+500/
+      assert_select ".luck-bell__zone[aria-label='average gap over 1 capsule']"
     end
   end
 
-  test "a profile's odds table shows the Pixel capsule row as varying, with a note, and the other rows as before" do
+  test "a profile's score detail shows where each kind of capsule's average comes from" do
     open_cards(@player, 5)
     create_pack(@player, kind: :pixel, cards: [ fixture_tier_ids[4] ] * 3, available_at: 1.minute.ago)
     Game::OpenPack.new.call(player: @player).value!
 
     get brother_path(locale: :en, token: @player.token)
 
-    assert_select ".fortune-odds tbody tr", 5
-    assert_select ".fortune-odds tbody tr:last-of-type" do
-      assert_select "th", "Pixel capsules"
-      assert_select "td", text: "Varies", count: 2
-    end
-    assert_select ".fortune-odds tbody tr:first-of-type td:nth-of-type(2)", /\A\d+\.\d{2}\z/
-    assert_select ".fortune-odds .fortune-odds__intro", count: 2
-    assert_select ".fortune-odds tbody tr:nth-of-type(5) th", "Pixel capsules"
+    assert_select ".luck-line--packs", 2
+    assert_select ".luck-line--packs .help-button[data-tip][aria-label]", count: 2
+    assert_select ".luck-line--packs:first-of-type .help-button[data-tip^='5 cards × (']"
+    assert_select ".luck-line--packs:last-of-type .help-button[data-tip='Odds won in the Pixel game.']"
+    assert_select ".luck-line--packs:first-of-type .luck-line__calc", /\A× [\d.]+\z/
+    assert_select ".luck-line--packs:last-of-type .luck-line__calc", ""
   end
 
   test "a player's card for the dialog: name, Add friend for a stranger, the week's share and rarities, then a link to the full profile" do
@@ -278,13 +277,13 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
 
     get fortune_register_path(locale: :en)
 
-    assert_select ".register__gauge .fortune-gauge__column", 49
-    assert_select ".fortune-gauge__marker", false
+    assert_select ".register__gauge .fortune-curve__line", minimum: 1
+    assert_select ".fortune-curve__marker", false
 
     sign_in(@player)
     get fortune_register_path(locale: :en)
 
-    assert_select ".register__gauge .fortune-gauge__marker", 1
+    assert_select ".register__gauge .fortune-curve__marker", 1
     assert_select ".top-bar__phone-back[href=?]", home_path(locale: :en)
   end
 

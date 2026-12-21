@@ -1,0 +1,4 @@
+<%# locals: (line:, trade_token:, count:, friend:) %>
+<%= render "trade_messages/appended", line:, trade_token:, count: %>
+<%= turbo_stream.replace "thread-form-#{trade_token}", partial: "trade_messages/form", locals: { trade_token:, friend:, body: nil, error: nil } %>
+<%= turbo_stream.append "thread-announcements-#{trade_token}" do %><p><%= t("trades.thread.sent") %></p><% end %>

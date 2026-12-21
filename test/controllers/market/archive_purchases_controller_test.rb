@@ -59,7 +59,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".purchase-confirmation__fact", text: /Édition\s+Rare · saison 1/
     assert_select ".purchase-confirmation__price", /500/
     assert_select ".purchase-confirmation__fact", text: /Solde après\s+500/
-    assert_select ".purchase-confirmation__note", "Prix fixe de la Confrérie. La carte garde sa rareté et sa saison."
+    assert_select ".purchase-confirmation__note", false
     assert_select "input[name=settings_token][value=?]", @settings.token
     assert_select "button[type=submit]", "ACHETER · 500"
     assert_purchase_token first

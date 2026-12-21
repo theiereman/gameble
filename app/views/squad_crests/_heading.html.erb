@@ -1,0 +1,4 @@
+<%# locals: (id:, heading:, field:, choice:, level:) %>
+<%= content_tag level, id:, class: "crest-editor__heading kicker" do %>
+  <%= heading %> <span class="crest-editor__choice">· <span data-crest-editor-target="choice" data-field="<%= field %>"><%= crest_choice_name(field, choice.public_send(field)) %></span></span>
+<% end %>

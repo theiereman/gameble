@@ -19,7 +19,30 @@ search:
 
 # Failure keys are built from failure codes at runtime (Steam::ClaimedSteamId.failure_key,
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
+ignore_missing:
+  - "communications.personal.templates.**"
+
 ignore_unused:
+  # The score detail names each kind of capsule and its odds note, looked up by kind.
+  - "fortunes.breakdown.packs.*"
+  - "fortunes.breakdown.{average,guaranteed}_note"
+  # The war screen's labels, states and lines, looked up by front kind or front state.
+  - "wars.{captions,counters,fronts,states}.*"
+  - "wars.counters.*.*"
+  - "wars.front_spoken*"
+  - "wars.show.{caption,tiebreak}.*"
+  # A war result is read by the squad that won or lost and by what decided it.
+  - "wars.decided.*"
+  # A war duel's spoken line, looked up by outcome; a turn's, by whether the reader played the duel.
+  - "wars.duels.spoken.*"
+  - "duels.lanes.result.{turn,turn_watched}"
+  - "squads.record.{won,lost}"
+  # The crest editor's piece names, looked up by piece.
+  - "squads.crest.{shapes,patterns,palette,icons}.*"
+  - "communications.daily.*"
+  - "communications.fallbacks.*"
+  - "communications.personal.*"
+  - "back_office.exceptional_communications.index.events.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.column_tips.*"
@@ -32,6 +55,8 @@ ignore_unused:
   - "charts.*.words.*"
   - "errors.*"
   - "shell.bell.market.*"
+  # A staff queue row names its kind: flagged, unchecked or reported name, username, profile or message.
+  - "staff_queues.kinds.*"
   - "back_office.markets.settings.groups.*"
   - "back_office.markets.settings.help.*"
   - "back_office.markets.settings.labels.*"
@@ -46,6 +71,7 @@ ignore_unused:
   - "slot_purchases.confirmation.title.*"
   - "slot_purchases.confirmation.spoken_title.*"
   - "slot_purchases.confirmation.lead.*"
+  - "back_office.market_signals.decisions.*"
   - "back_office.market_signals.sentences.*"
   - "back_office.market_signals.signals.*"
   - "back_office.market_signals.tie_sentences.*"
@@ -98,6 +124,8 @@ ignore_unused:
   - "achievements.show.groups.*"
   - "avatars.names.*"
   - "back_office.announcements.index.states.*"
+  - "back_office.exceptional_communications.fields.*"
+  - "back_office.exceptional_communications.index.states.*"
   - "back_office.cards.index.samples.*"
   - "back_office.cards.index.sizes.*"
   - "back_office.chart_switches.*"
@@ -248,6 +276,7 @@ ignore_unused:
   - "settings.show.summary.visibility.*"
   - "settings.show.visibility.*"
   - "shell.bell.duel_*"
+  - "shell.bell.squad_*"
   - "shell.bell.trade_*"
   - "shell.screens.*"
   - "shell.tabs.*"

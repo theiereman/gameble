@@ -1,0 +1,15 @@
+<%# locals: (squads:) %>
+<% if squads.empty? %>
+  <%= render EmptyStateComponent.new(line: t("wars.panel.no_squad_to_join")) %>
+<% else %>
+  <ul class="squads__list">
+    <% squads.each do |row| %>
+      <%= render "squads/join_row", row:, private_line_id: "war-panel-private-line" %>
+    <% end %>
+  </ul>
+  <%= render "squads/private_profile_line", id: "war-panel-private-line", rows: squads %>
+<% end %>
+<p class="war-panel__links">
+  <%= render ButtonComponent.new(variant: :link, href: squads_path) do %><%= t("squads.to_join.all") %><% end %>
+  <%= render ButtonComponent.new(variant: :link, href: squads_path(found: 1)) do %><%= t("squads.directory.found") %><% end %>
+</p>

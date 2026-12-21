@@ -73,7 +73,7 @@ class MarketExchangeTest < ApplicationSystemTestCase
     page.execute_script("document.getElementById('exchange-chart-rarity-prices').scrollIntoView({ block: 'center' })")
 
     assert_selector "#rarity-index[data-chart-layout=narrow] canvas[style*=height]"
-    assert_selector "#rarity-index .chart__legend-item", count: 5
+    assert_selector "#rarity-index .chart__legend-item", count: 3
     assert_selector "#reactor-flows[data-chart-layout=narrow]"
     within("#reactor-flows") do
       find("summary", text: "SHOW THE TABLE").click

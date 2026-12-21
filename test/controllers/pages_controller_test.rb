@@ -43,10 +43,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "terms.real_money" => "Il est interdit d'échanger des cartes ou des PiCoins contre de l'argent réel, dans Gameble ou en dehors\u202F: ni vente, ni achat, ni cession, ni intermédiaire. Un compte qui le fait peut être suspendu.",
       "terms.picoins" => "Les PiCoins sont la monnaie du jeu\u202F: ils ne se gagnent qu'en confiant des cartes à la Confrérie ou en vendant aux enchères, ne s'achètent jamais et ne se retirent jamais.",
       "privacy.stored.market" => "votre activité sur le marché\u202F: votre portefeuille de PiCoins (solde disponible et solde engagé), chaque mouvement de PiCoins, vos annonces, vos enchères avec les maximums que vous avez fixés, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, et vos notifications du marché\u202F;",
-      "privacy.stored.signals" => "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement\u202F;",
+      "privacy.stored.signals" => "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement\u202F; quand la modération examine une paire de comptes, sa décision, son auteur et sa date sont aussi conservés\u202F;",
       "privacy.market_visibility" => "Sur le marché, votre nom de profil figure sur vos annonces, dans l'historique des enchères où vous misez et dans les entrées du fil qui annoncent vos ventes, visibles de tous, y compris des visiteurs non connectés, quel que soit le réglage de votre profil. Vos maximums, eux, ne sont jamais montrés aux autres joueurs.",
       "privacy.retention.market" => "votre portefeuille, vos mouvements de PiCoins, vos annonces, vos enchères, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives et vos notifications du marché\u202F: tant que le compte existe\u202F; à la suppression du compte, les notifications du marché et les entrées du fil qui annoncent vos ventes sont supprimées, votre nom est effacé des historiques d'enchères et le solde est détruit, mais le registre des PiCoins reste, sans identité, tant que le jeu existe\u202F;",
-      "privacy.retention.signals" => "les signaux de comptes multiples\u202F: remplacés chaque jour, ils ne gardent que les faits du dernier calcul\u202F;",
+      "privacy.retention.signals" => "les signaux de comptes multiples\u202F: remplacés chaque jour, ils ne gardent que les faits du dernier calcul\u202F; une décision de la modération sur une paire de comptes est gardée jusqu'à son annulation ou la suppression de l'un des deux comptes\u202F;",
       "privacy.market_deletion" => "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut.",
       "updated" => "Dernière mise à jour\u202F: 7 décembre 2026"
     },
@@ -56,10 +56,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "terms.real_money" => "Trading cards or PiCoins for real money is forbidden, in Gameble or outside it: no sale, no purchase, no transfer, no go-between. An account that does so may be suspended.",
       "terms.picoins" => "PiCoins are the game's currency: they are earned only by entrusting cards to the Brotherhood or by selling at auction, and they are never bought and never withdrawn.",
       "privacy.stored.market" => "your market activity: your PiCoin wallet (available and committed balance), every PiCoin entry, your listings, your bids with the maximums you set, your buy orders, your sales to orders, your Archive purchases, your bought slots, and your market notices;",
-      "privacy.stored.signals" => "alt-account signals, worked out each day from your capsule, trade, sale and bid activity, which only the moderation staff read and from which no decision is taken automatically;",
+      "privacy.stored.signals" => "alt-account signals, worked out each day from your capsule, trade, sale and bid activity, which only the moderation staff read and from which no decision is taken automatically; when the staff review a pair of accounts, their decision, who took it and when are also stored;",
       "privacy.market_visibility" => "On the market, your profile name appears on your listings, in the bid histories where you bid and in the feed entries announcing your sales, visible to everyone, signed-out visitors included, whatever your profile setting. Your maximums, though, are never shown to other players.",
       "privacy.retention.market" => "your wallet, your PiCoin entries, your listings, your bids, your buy orders, your sales to orders, your Archive purchases and your market notices: as long as the account exists; when the account is deleted, the market notices and the feed entries announcing your sales are deleted, your name is erased from the bid histories and the balance is destroyed, but the PiCoin record stays, without identity, as long as the game exists;",
-      "privacy.retention.signals" => "alt-account signals: replaced every day, they keep only the facts of the latest calculation;",
+      "privacy.retention.signals" => "alt-account signals: replaced every day, they keep only the facts of the latest calculation; a staff decision on a pair of accounts is kept until it is undone or one of the two accounts is deleted;",
       "privacy.market_deletion" => "On the market, deleting your account deletes your market notices and the feed entries announcing your sales, erases your name from the bid histories, withdraws your open listings and your open buy orders and releases your maximums. A suspended account's open buy orders are withdrawn too and their PiCoins returned to its balance. Your PiCoin balance is destroyed without refund, once your listings, leading bids and buy orders are resolved. The PiCoin record is kept without identity, for the period stated above.",
       "updated" => "Last updated: 7 December 2026"
     }
@@ -132,12 +132,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub's menu is captured for the browser tests" do
-    sign_in(@player)
+    travel_to(Time.current.utc.change(hour: 9)) do
+      sign_in(@player)
 
-    get home_path(locale: :en)
-    get home_path(locale: :en)
+      get home_path(locale: :en)
+      get home_path(locale: :en)
 
-    assert_html_fixture "hub", ".hub"
+      assert_html_fixture "hub", ".hub"
+    end
   end
 
   test "the hub's extras list, hidden behind its back button: how it works, the release notes, then support, GitHub and Discord in a new tab" do
@@ -187,10 +189,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :fr)
 
     assert_response :success
-    assert_select ".hub[data-controller=hub-menu]"
-    assert_select "nav.hub-menu[aria-label=?] > ol.hub-menu__list:not([hidden]) > li", "Menu du pont", count: 8
-    assert_equal %w[1 2 3 4 5 6 7 8], main_menu_items.map { it["aria-keyshortcuts"] }
-    assert_equal %w[01 02 03 04 05 06 07 08], css_select(".hub-menu > ol:not([hidden]) .menu-item__number").map(&:text)
+    assert_select ".hub[data-controller~=hub-menu]"
+    assert_select "nav.hub-menu[aria-label=?] > ol.hub-menu__list:not([hidden]) > li", "Menu du pont", count: 9
+    assert_equal %w[1 2 3 4 5 6 7 8 9], main_menu_items.map { it["aria-keyshortcuts"] }
+    assert_equal %w[01 02 03 04 05 06 07 08 09], css_select(".hub-menu > ol:not([hidden]) .menu-item__number").map(&:text)
 
     # 01: the booster screen, its reserve in a lime badge.
     assert_select ".hub-menu a.menu-item[href='/fr/booster'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
@@ -225,19 +227,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".beta-tag", "BÊTA"
       assert_select ".menu-item__badge, .visually-hidden", 0
     end
-    # 06: the activity feed.
-    assert_select ".hub-menu a.menu-item[href='/fr/feed'][aria-keyshortcuts='6'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
+    # 06: the squad, the directory for a player in none, with no badge.
+    assert_select ".hub-menu a.menu-item[href='/fr/squads'][aria-keyshortcuts='6'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
+      assert_select ".menu-item__label", "Escouade"
+      assert_select ".menu-item__badge, .visually-hidden", 0
+    end
+    # 07: the activity feed.
+    assert_select ".hub-menu a.menu-item[href='/fr/feed'][aria-keyshortcuts='7'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Fil d'activité"
     end
     assert_select ".hub-menu a.menu-item[href='/fr/register']", 0
-    # 07: the achievements screen, none earned yet.
-    assert_select ".hub-menu a.menu-item[href='/fr/achievements'][aria-keyshortcuts='7'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
+    # 08: the achievements screen, none earned yet.
+    assert_select ".hub-menu a.menu-item[href='/fr/achievements'][aria-keyshortcuts='8'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Succès"
       assert_select ".menu-item__meta[aria-hidden=true]", "0/#{offered_achievement_count}"
       assert_select ".visually-hidden", "0 succès obtenu sur #{offered_achievement_count}"
     end
-    # 08: the extras, a button that swaps the list in place for the hidden one.
-    assert_select ".hub-menu button.menu-item[type=button][aria-keyshortcuts='8'][aria-expanded=false][aria-controls=hub-menu-extras][data-hub-menu-target~=extrasEntry][data-action='hub-menu#openExtras']" do
+    # 09: the extras, a button that swaps the list in place for the hidden one.
+    assert_select ".hub-menu button.menu-item[type=button][aria-keyshortcuts='9'][aria-expanded=false][aria-controls=hub-menu-extras][data-hub-menu-target~=extrasEntry][data-action='hub-menu#openExtras']" do
       assert_select ".menu-item__label", "Extras"
     end
     assert_select ".hub-menu [aria-disabled]", false
@@ -490,15 +497,18 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__title + .hub-goal__figures", text: "100 / 50,000"
     assert_select "#community-goal .hub-goal__line", text: "Open 50,000 capsules this week."
-    assert_select "#community-goal .hub-goal__reward", text: "Reward: a rare capsule per contributor"
+    assert_select "#community-goal .hub-goal__reward", text: "Reward: rare capsule i"
     assert_select "#community-goal .hub-goal__status", false
+    assert_select "#community-goal button.help-button[popovertarget=goal-odds]"
+    assert_select "#goal-odds[popover] .goal-odds__row", count: 4
+    assert_select "#goal-odds .goal-odds__row--5 .goal-odds__name", text: "Legendary"
     assert_select "#community-goal .gauge__segment", count: 24
     assert_select "#community-goal .gauge__segment--lit", count: 0
     assert_select "#community-goal .hub-fold", false
 
     get home_path(locale: :fr)
     assert_select "#community-goal .hub-goal__line", text: /\AOuvrez 50[\s\u00a0\u202f]000 capsules cette semaine\.\z/
-    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: une capsule rare par contributeur"
+    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: capsule rare i"
   end
 
   test "a reached goal folds behind its title bar and reads Accomplie on its reward line with a full lime gauge, in both languages" do
@@ -507,7 +517,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
-    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Accomplished · a rare capsule per contributor" do
+    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Accomplished · rare capsule i" do
       assert_select ".hub-goal__status", text: "Accomplished"
     end
     assert_select "#community-goal .hub-goal__figures", text: "210 / 200"
@@ -518,7 +528,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(@player, origin: "/fr")
     get home_path(locale: :fr)
-    assert_select "#community-goal .hub-goal__reward", text: "Accomplie · une capsule rare par contributeur"
+    assert_select "#community-goal .hub-goal__reward", text: "Accomplie · capsule rare i"
     assert_select "#community-goal .gauge__segment--lit", count: 24
   end
 
@@ -634,7 +644,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a hub load costs a fixed number of queries, however long the player's history" do
-    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 12)
+    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 1)
     hold(@player, catalog_card_seasons(:portal_one).id, 2)
     sign_in(@player)
     earn_goal_reward
@@ -646,13 +656,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # goal reward's claim slot,
     # showcase (card held, card view), collection (owned, total), the
     # player's goals (none here, so nothing to measure),
-    # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 06's
+    # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 08's
     # achievements earned and the rewards waiting to be claimed, the trades
     # waiting (menu 03 and the Trades tab share one count), the invitations waiting
     # (the player menu's), the LIVE ticker's entries and the feed strip's
-    # (none here, so no players or cards), the Flukeometer panel's standing,
-    # distribution, Privileged threshold and top three, the market settings in force,
-    # and La Confrérie panel (two counts, the latest discovery, its card, its pioneer and whether they are a supporter,
+    # (none here, so no players or cards), the Flukeometer panel's standing and
+    # neighbours, the market settings in force,
+    # the Pont's war panel (the squad lookup, then the open squads, none here), and La Confrérie panel (two counts, the latest discovery, its card, its pioneer and whether they are a supporter,
     # the week's figures, uncached in tests, and the player's worn post, none here, so no seat race).
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
@@ -662,6 +672,32 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     60.times { |index| create_pack(@player, cards: common, opened_at: (index + 1).minutes.ago) }
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
+  end
+
+  test "in the personal window a hub load adds a fixed number of queries, however long the history and the language, and none for the other hours" do
+    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 1)
+    sign_in(@player)
+    base = hub_query_count(:en)
+
+    travel_to Time.current.utc.change(hour: 12, min: 30)
+    personal = hub_query_count(:fr)
+    assert_operator personal, :>, base
+    assert_equal personal, hub_query_count(:en)
+
+    Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).each_key.with_index do |mechanism, index|
+      Game::RecordPersonalMessageSeen.new.call(player: @player, situation: :new_player, register: :direction, mechanism:, now: Time.current.beginning_of_day - (index % 6 + 1).days).value!
+    end
+    assert_equal personal, hub_query_count(:fr)
+  end
+
+  def hub_query_count(locale)
+    ActiveRecord::Base.connection.clear_query_cache
+    count = 0
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, payload| count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) || payload[:cached] }
+    get home_path(locale:)
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+    assert_response :success
+    count
   end
 
   test "sets and cards are addressed by kind, key and slug, never by database id" do

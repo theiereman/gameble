@@ -296,9 +296,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     sign_in(accounts_players(:moderator))
-    # The same, the viewer's lookup, the top bar's five and the trades and
-    # invitations waiting.
-    assert_request_queries(23) { get brother_set_path(locale: :en, token: @owner.token, kind: "theme", key: "rpg") }
+    # The same, the viewer's lookup, the top bar's five, the staff queue's three
+    # counts and the trades and invitations waiting.
+    assert_request_queries(26) { get brother_set_path(locale: :en, token: @owner.token, kind: "theme", key: "rpg") }
     assert_response :success
   end
 
@@ -727,6 +727,36 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a player outside every squad has no squad panel" do
+    get brother_path(locale: :en, token: @owner.token)
+
+    assert_select ".profile-squad", 0
+  end
+
+  test "a squad member's profile shows their squad in a panel of its own, with a join for a signed-in viewer in no squad" do
+    squad = Game::Squads::CreateSquad.new.call(player: @owner, name: "Night Watch").value!
+    squad.update_columns(name_review: "clear")
+
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select "section.profile-squad[aria-labelledby=profile-squad-heading]" do
+      assert_select "h2#profile-squad-heading.kicker", "Squad"
+      assert_select "svg.crest.crest--size-48[aria-hidden=true] + .squads__who span.squads__name", "Night Watch"
+      assert_select ".squads__facts", "1 / 5 members · 0 win"
+      assert_select ".button", 0
+    end
+
+    sign_in(accounts_players(:moderator))
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select ".profile-squad" do
+      assert_select "a.squads__name[href=?]", squad_path(locale: :en, token: squad.token), "Night Watch"
+      assert_select "form[action=?] button.button--secondary.button--small[aria-label='Join Night Watch']", squad_join_path(locale: :en, token: squad.token), "Join"
+    end
+
+    sign_in(@owner)
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select ".profile-squad .button", 0
+  end
+
   test "a visitor's profile costs a fixed number of queries whatever the owner's history, a signed-in viewer's more" do
     season = publish_sets_draft
     set_members(season, "horror").last(2).each { |id| hold(@owner, id, 1) }
@@ -740,8 +770,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     # the owner's worn title; the owner's avatar; the owner's fortune;
     # the owner's best cards on the stage and their faces; the back the owner
     # wears; whether the owner is a supporter; the owner's duel record and feats;
-    # the owner's service standings for the metrics panel.
-    assert_request_queries(28) { get brother_path(locale: :en, token: @owner.token) }
+    # the owner's service standings for the metrics panel; the owner's squad crest.
+    assert_request_queries(29) { get brother_path(locale: :en, token: @owner.token) }
     assert_response :success
     assert_select ".profile-stage__slot .profile-stage__back img[src*='back-standard-xl']", minimum: 1
     assert_select ".profile-stage [data-stage-flip-target=button][aria-pressed=false]", text: "Turn the cards over"
@@ -750,28 +780,29 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     hold_started_sets(season)
     open_packs(season, 3)
     %w[first_epic first_trade boosters_10 first_repost].each { unlock(it, 1.hour.ago) }
-    assert_request_queries(28) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(29) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-sets .set-tile", 5
     assert_select ".profile-achievements .achievement", 4
 
     sign_in(accounts_players(:moderator))
     # The same, the viewer's lookup and the top bar's five (reserve count,
-    # next pack, games per tier, rarity legend and its copies), the tab bar's trades and
-    # invitations waiting, the viewer's friendship and invitations with the owner,
-    # and the viewer's avatar beside the owner's.
-    assert_request_queries(44) { get brother_path(locale: :en, token: @owner.token) }
+    # next pack, games per tier, rarity legend and its copies), the staff queue's
+    # flagged names, open reports and undecided ties, the tab bar's trades and invitations waiting,
+    # the viewer's friendship and invitations with the owner, and the viewer's
+    # avatar beside the owner's.
+    assert_request_queries(48) { get brother_path(locale: :en, token: @owner.token) }
 
     # The chosen cards' views, however many.
     held = held_card_season_ids(@owner, limit: Game::ChosenShowcase::SIZE)
     held.each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
-    assert_request_queries(43) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(47) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-stage .card", held.size
     assert_response :success
 
     # The owner's edit link and drag hooks cost nothing more; their own indicators
     # read the grades, the standings, the published season and the seats.
     sign_in(@owner)
-    assert_request_queries(39) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(40) { get brother_path(locale: :en, token: @owner.token) }
     assert_select "[data-stage-order-target=slot]", held.size
   end
 

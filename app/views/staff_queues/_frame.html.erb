@@ -1,0 +1,10 @@
+<%# locals: (queue:) %>
+<turbo-frame id="staff-queue-items" target="_top" data-staff-queue-target="frame">
+  <% if queue.items.any? %>
+    <ul class="staff-queue__list">
+      <%= render partial: "staff_queues/row", collection: queue.items, as: :item %>
+    </ul>
+  <% else %>
+    <p class="staff-queue__empty"><%= t("staff_queues.empty") %></p>
+  <% end %>
+</turbo-frame>

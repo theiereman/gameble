@@ -1,22 +1,22 @@
 module Game
   module FortunePanel
-    TOP = 3
+    NEIGHBOURHOOD = 3
 
-    Panel = Data.define(:standing, :distribution, :privileged_floor, :top)
+    Panel = Data.define(:standing, :rows)
 
     def self.call(viewer, now: Time.current)
-      distribution = FortuneDistribution.call(now:)
-      Panel.new(standing: FortuneStanding.call(viewer, period: :week, now:), distribution:,
-        privileged_floor: Privileged.floor_index(now:), top: top(viewer, now, distribution.total))
+      standing = FortuneStanding.call(viewer, period: :week, now:)
+      Panel.new(standing:, rows: neighbourhood(viewer, standing, now))
     end
 
-    def self.top(viewer, now, ranked_count)
-      fortunes = FortuneBoard.ranked(now:).limit(TOP).to_a
+    def self.neighbourhood(viewer, standing, now)
+      first = standing.rank ? (standing.rank - 1).clamp(1, [ standing.ranked_count - NEIGHBOURHOOD + 1, 1 ].max) : 1
+      fortunes = FortuneBoard.ranked(now:).offset(first - 1).limit(NEIGHBOURHOOD).to_a
       return [] if fortunes.empty?
 
-      FortuneBoard.rows(fortunes, ranked_count:, viewer:, now:)
+      FortuneBoard.rows(fortunes, ranked_count: standing.ranked_count, viewer:, now:)
     end
 
-    private_class_method :top
+    private_class_method :neighbourhood
   end
 end

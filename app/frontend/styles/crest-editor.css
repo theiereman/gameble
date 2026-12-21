@@ -1,0 +1,215 @@
+/* The crest editor: the preview beside four radio pickers; on a phone the preview on top and Save under the last picker. */
+.crest-editor__form {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "preview pickers"
+    "save pickers"
+    ". pickers";
+  column-gap: var(--space-7);
+  align-items: start;
+}
+
+.crest-editor__frame {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  align-self: stretch;
+  padding: 0;
+}
+
+.crest-editor__preview {
+  position: relative;
+  grid-area: preview;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-panel-padding);
+  padding-bottom: var(--space-5);
+}
+
+.crest-editor__preview .crest-editor__heading {
+  align-self: stretch;
+}
+
+.crest-editor__name {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-number);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.crest-editor__save {
+  position: relative;
+  grid-area: save;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-7) var(--space-6);
+}
+
+.crest-editor__submit {
+  width: 100%;
+}
+
+.crest-editor__failed {
+  margin: 0;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+}
+
+.crest-editor__pickers {
+  grid-area: pickers;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  min-width: 0;
+}
+
+.crest-editor__picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.crest-editor__heading {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.crest-editor__choice {
+  color: var(--color-text-bright);
+  text-transform: none;
+}
+
+.crest-editor__colors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.crest-editor__options,
+.crest-editor__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.crest-editor__option,
+.crest-editor__swatch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.crest-editor__option {
+  width: 56px;
+  height: 56px;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--control-border);
+}
+
+.crest-editor__option:has(:checked) {
+  background: var(--color-panel-raised);
+  box-shadow: inset 0 0 0 var(--space-1) var(--color-accent);
+}
+
+.crest-editor__swatch {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+.crest-editor__swatch-color {
+  width: 100%;
+  height: 100%;
+  background: currentcolor;
+  box-shadow:
+    var(--control-border),
+    inset 0 0 0 var(--space-2) var(--color-outline);
+}
+
+.crest-editor__swatch:has(:checked) {
+  outline: var(--space-1) solid var(--color-accent);
+  outline-offset: var(--space-1);
+}
+
+.crest-editor__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.crest-editor__option:has(:focus-visible),
+.crest-editor__swatch:has(:focus-visible) {
+  z-index: 1;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.crest-editor__drawing {
+  display: block;
+  width: 32px;
+  height: 36px;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.crest-editor__drawing--icon {
+  height: 32px;
+}
+
+@media (max-width: 719px) {
+  .crest-editor__form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "preview"
+      "pickers"
+      "save";
+    row-gap: var(--space-stack-page);
+  }
+
+  .crest-editor__frame {
+    grid-row: 1;
+  }
+
+  .crest-editor__preview {
+    padding-bottom: var(--space-6);
+  }
+
+  .crest-editor__preview .crest {
+    --crest-size: 128px;
+  }
+
+  .crest-editor__save {
+    padding: 0;
+  }
+
+  .crest-editor__option,
+  .crest-editor__swatch {
+    width: var(--space-touch-min);
+    height: var(--space-touch-min);
+  }
+
+  .crest-editor__options,
+  .crest-editor__swatches {
+    gap: var(--space-touch-gap);
+  }
+
+  .crest-editor__drawing {
+    width: 28px;
+    height: 31.5px;
+  }
+
+  .crest-editor__drawing--icon {
+    height: 28px;
+  }
+}

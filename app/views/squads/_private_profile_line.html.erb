@@ -1,0 +1,4 @@
+<%# locals: (id:, rows:) %>
+<% if current_player && rows.any?(&:joinable?) && !Game::ProfileAccess.open_to_friends?(current_player) %>
+  <p id="<%= id %>" class="squads__line"><%= t("squads.join.private_profile") %> <%= link_to t("squads.directory.settings"), settings_path %></p>
+<% end %>

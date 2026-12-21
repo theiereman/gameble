@@ -17,6 +17,8 @@ module BellHelper
       (bell_wanted_line(items.wanted) if items.wanted),
       *items.promotions.map { bell_promotion_line(it) },
       *items.seat_losses.map { bell_seat_loss_line(it) },
+      *items.squads.map { bell_squad_line(it) },
+      *items.messages.map { bell_message_line(it) },
       (bell_daily_line(items.daily) if items.daily),
       bell_goal_line(items.goal)
     ].compact
@@ -104,6 +106,34 @@ module BellHelper
   def bell_seat_loss_line(loss)
     path = brother_path(token: loss.player_token)
     BellLine.new(key: "seat:#{loss.season_number}", path:, href: path, sentence: t("shell.bell.seat_lost"), action: t("shell.bell.see"))
+  end
+
+  def bell_squad_line(line)
+    return bell_war_result_line(line) if line.kind == :war_result
+
+    path = line.kind.in?(%i[name_hidden name_refused]) ? squad_settings_path(token: line.squad_token) : squad_path(token: line.squad_token)
+    sentence = t("shell.bell.squad_#{line.kind}", squad: line.squad_name, name: (friend_name(line.inviter) if line.inviter))
+    BellLine.new(key: "squad-#{line.kind.to_s.dasherize}:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
+  end
+
+  def bell_message_line(message)
+    path = trade_path(token: message.trade_token)
+    BellLine.new(key: "message:#{message.trade_token}:#{message.newest_token}", path:, href: path,
+      sentence: t("shell.bell.message", name: friend_name(message.player)), action: t("shell.bell.see"))
+  end
+
+  def bell_war_result_line(line)
+    result = line.result
+    path = squad_record_path(token: line.squad_token)
+    outcome = result.won ? "won" : "lost"
+    score = squad_war_score(result.ours, result.theirs, by_share: result.by_share)
+    sentence = if %w[average fronts].include?(result.decided_by)
+      t("shell.bell.squad_war_#{outcome}", squad: line.squad_name, score:)
+    else
+      t("shell.bell.squad_war_#{outcome}_tiebreak", squad: line.squad_name, score:, tiebreak: t("wars.decided.#{result.decided_by}"))
+    end
+    sentence = "#{sentence} #{t("shell.bell.squad_war_capsule")}" if result.capsule
+    BellLine.new(key: "squad-war-result:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
   end
 
   def bell_promotion_sentence(promotion)

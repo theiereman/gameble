@@ -63,6 +63,20 @@ class Game::RemoveFriendTest < ActiveSupport::TestCase
     assert_equal [ 2, 0 ], holding(@bob, @depths).slice(:quantity, :reserved).values
   end
 
+  test "unfriending a squadmate cancels nothing, since the squad still allows the trade" do
+    squad = Game::Squad.create!(name: "Duo", name_key: "duo", leader_id: @alice.id, **Game::Squads::Crest.columns)
+    [ @alice, @bob ].each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
+    trade = propose(@alice, @bob, { @portal => 1 }, { @depths => 1 })
+
+    remove(@alice, @bob).value!
+
+    assert_not friends?(@alice, @bob)
+    assert Game::Connections.connected?(@alice, @bob)
+    assert_predicate trade.reload, :open?
+    assert_equal 1, holding(@alice, @portal).reserved
+    assert_equal [], removals.sole.data[:trade_ids]
+  end
+
   test "an expired trade still open between them is cancelled as well" do
     trade = propose(@alice, @bob, { @portal => 1 }, { @depths => 1 })
     trade.update_columns(expires_at: 1.day.ago)

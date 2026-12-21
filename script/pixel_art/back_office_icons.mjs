@@ -177,6 +177,22 @@ export const BACK_OFFICE_ICONS = {
       ".ccc.......",
     ],
   },
+  "exceptional-communications": {
+    look: "an outlined star",
+    grid: [
+      ".....c.....",
+      "....c.c....",
+      "....c.c....",
+      "ccccc.ccccc",
+      "c.........c",
+      ".c.......c.",
+      "..c.....c..",
+      "..c.....c..",
+      ".c...c...c.",
+      ".c..c.c..c.",
+      "ccccc.ccccc",
+    ],
+  },
   "credit-donors": {
     look: "an outlined heart",
     grid: [

@@ -37,7 +37,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "sign_in_required", response.parsed_body.dig("error", "code")
   end
 
-  test "a player who never bid sees the empty line and the way on, in both languages" do
+  test "a player who never bid sees the empty title and the way on, in both languages" do
     sign_in(@bidder)
 
     bids
@@ -46,7 +46,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#market-tab[target=_top] section.market-screen[data-title=?]", "My bids"
     assert_select "h1", "Market"
     assert_select ".market-empty__title", "No bid in progress"
-    assert_select ".market-screen__empty", "A bid only binds you if you win."
+    assert_select ".market-screen__empty", false
     assert_select ".market-screen__empty-state a.button--link[href=?]", market_path(locale: :en)
 
     bids(locale: :fr)

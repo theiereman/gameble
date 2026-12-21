@@ -1,0 +1,2 @@
+<%# locals: (count:, groups:, modifier: nil) %>
+<span class="<%= class_names("filter-row__count", modifier) %>" data-collection-filters-target="pastilleCount" data-groups="<%= groups.join(" ") %>" <%= "hidden" if count.zero? %>><span class="visually-hidden"><%= t("library.filters.active") %></span> <span data-pastille-number><%= count %></span></span>

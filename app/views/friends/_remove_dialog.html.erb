@@ -13,7 +13,9 @@
     <%= form_with url: remove_friend_path(token: friend.token), class: "remove-friend-dialog__form", data: { turbo: false } do %>
       <div id="<%= dialog_id %>-text" class="remove-friend-dialog__text">
         <p><%= t(".text", name:) %></p>
-        <% if open_trades.positive? %>
+        <% if local_assigns[:kept_by_squad] %>
+          <p class="remove-friend-dialog__trade"><%= t(".squad", name:) %></p>
+        <% elsif open_trades.positive? %>
           <p class="remove-friend-dialog__trade"><%= t(".trade", name:, count: open_trades) %></p>
         <% end %>
       </div>

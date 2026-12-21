@@ -19,10 +19,16 @@
           <span id="player-menu-invitations-badge" class="stream-slot"><%= render "pages/menu_invitations_badge", invitations: shell_invitations_waiting %></span>
         <% end %>
       </li>
+      <li><%= link_to t("shell.player.squad"), own_squad_path, class: "player-menu__item", data: { turbo_prefetch: false } %></li>
       <li><%= link_to t("shell.player.settings"), settings_path, class: "player-menu__item", data: { turbo_prefetch: false } %></li>
       <li><%= donation_menu_item_to t("shell.player.support"), class: "player-menu__item" %></li>
       <% if policy([ :back_office, :dashboard ]).show? && !current_page?(back_office_path) %>
-        <li><%= link_to t("shell.player.back_office"), back_office_path, class: "player-menu__item" %></li>
+        <li>
+          <%= link_to back_office_path, class: "player-menu__item" do %>
+            <span class="player-menu__label"><%= t("shell.player.back_office") %></span>
+            <span id="player-menu-staff-queue-badge" class="stream-slot"><%= render "shell/menu_staff_queue_badge", count: shell_staff_queue_waiting %></span>
+          <% end %>
+        </li>
       <% end %>
       <li><%= button_to t("shell.player.sign_out"), session_path, method: :delete, class: "player-menu__item", form_class: "player-menu__form", form: { data: { turbo: false } } %></li>
     </ul>

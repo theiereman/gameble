@@ -64,11 +64,11 @@ class Catalog::RelationsTest < ActiveSupport::TestCase
     text = Catalog::CardText.first
     card = text.card
 
-    by_title = Catalog::CardSeason.matching_text(text.locale, "%#{text.title}%")
-    by_publisher = Catalog::CardSeason.matching_text("en", "%#{card.publisher}%") if card.publisher.present?
+    by_title = Catalog::CardSeason.matching_text(text.locale, text.title)
+    by_publisher = Catalog::CardSeason.matching_text("en", card.publisher) if card.publisher.present?
 
     assert_includes by_title.pluck(:card_id), card.id
     assert_includes by_publisher.pluck(:card_id), card.id if by_publisher
-    assert_empty Catalog::CardSeason.matching_text("en", "%no-such-text-anywhere%")
+    assert_empty Catalog::CardSeason.matching_text("en", "no-such-text-anywhere")
   end
 end

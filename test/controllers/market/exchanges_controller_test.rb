@@ -132,7 +132,7 @@ class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
     get market_exchange_path(locale: :fr)
 
     assert_select "[data-exchange-panel=rarity_prices] h2", "CE QUE COÛTE UNE CARTE"
-    assert_select ".rarity-tiles > li", 5
+    assert_select ".rarity-tiles > li", 3
     assert_select "figure#rarity-index figcaption .chart__staff-flag", "VISIBLE PAR LE STAFF"
   end
 
@@ -149,7 +149,7 @@ class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".rarity-tile--rare .chart--spark", false
     assert_select "#rarity-index .chart__legend-item", text: /Epic · 138\.5/
     assert_select "#rarity-index table caption", text: /base 100/
-    assert_select "#rarity-index table thead th", 6
+    assert_select "#rarity-index table thead th", 4
     assert_select "#rarity-index table tbody tr", 90
   end
 

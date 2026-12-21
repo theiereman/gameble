@@ -4,7 +4,9 @@
 <% if empty %>
   <div class="market-empty market-screen__empty-state">
     <h2 class="market-empty__title"><%= t(".empty_title") %></h2>
-    <p class="market-empty__body market-screen__empty"><%= t(".empty_soon", count: @pulse.ending_soon, number: number_with_delimiter(@pulse.ending_soon)) %></p>
+    <% if @pulse.ending_soon.positive? %>
+      <p class="market-empty__body market-screen__empty"><%= t(".empty_soon", count: @pulse.ending_soon, number: number_with_delimiter(@pulse.ending_soon)) %></p>
+    <% end %>
     <%= render ButtonComponent.new(variant: :link, href: market_path) do %><%= t(".empty_action") %><% end %>
   </div>
 <% else %>

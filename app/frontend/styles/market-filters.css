@@ -37,3 +37,17 @@
 .market-filters__wanted-count {
   opacity: 0.8;
 }
+
+@media (min-width: 720px) {
+  .market-filters__sheet-toggles,
+  .market-filters__count-narrow {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .market-filters__row-toggle,
+  .market-filters__count-wide {
+    display: none;
+  }
+}

@@ -3,12 +3,14 @@ require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../app/domains/game/test/support/squad_fixtures"
 
 class ReportsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
   include Friendships
   include ModerationRecords
+  include SquadFixtures
 
   setup do
     @owner = accounts_players(:player)
@@ -163,6 +165,21 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Choose a reason to send the report.", flash[:alert]
   end
 
+  test "a report sent from a squad member's profile comes back to the reporter's squad page, or to the directory once out of it" do
+    world = build_squad_world
+    reporter, reported = world.public_members.first(2)
+    sign_in(reporter)
+
+    assert_difference -> { report_count }, 1 do
+      post report_path_of(reported), params: { reason: "harassment", from: "squad" }
+    end
+    assert_redirected_to squad_path(locale: :en, token: world.public_squad.token)
+
+    sign_in(@reporter)
+    post report_path_of(@owner), params: { reason: "cheating", from: "squad" }
+    assert_redirected_to squads_path(locale: :en)
+  end
+
   test "a player is limited per minute" do
     sign_in(@reporter)
 
@@ -173,6 +190,44 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
       post report_path_of(@owner), params: { reason: "cheating" }
       assert_redirected_to home_path(locale: :en)
       assert_equal "Too many attempts in a minute. Try again in a moment.", flash[:alert]
+    end
+  end
+
+  test "a player reports a squad name from its page: the server names the leader and the text, and the squad page shows the report button to non-leaders only" do
+    world = build_squad_world
+    squad = world.public_squad
+    sign_in(@reporter.tap { it.update!(visibility: :public) })
+
+    get squad_path(locale: :en, token: squad.token)
+    assert_select "dialog#squad-report-dialog form[action=?]", squad_report_path(locale: :en, token: squad.token)
+
+    assert_difference -> { report_count }, 1 do
+      post squad_report_path(locale: :en, token: squad.token), params: { reason: "other", subject_text: "forged", player: @owner.token }
+    end
+    assert_redirected_to squad_path(locale: :en, token: squad.token)
+    report = sole_report
+    assert_equal [ world.public_members.first, "squad_name", squad.token, "Les Veilleurs", "inappropriate_name" ],
+      [ report.reported, report.subject_kind, report.subject_token, report.subject_text, report.reason ]
+
+    delete session_path
+    sign_in(world.public_members.first)
+    get squad_path(locale: :en, token: squad.token)
+    assert_select "dialog#squad-report-dialog", false
+    assert_no_difference -> { report_count } do
+      post squad_report_path(locale: :en, token: squad.token)
+    end
+    assert_equal "You cannot report your own profile.", flash[:alert]
+  end
+
+  test "a squad the reporter cannot see is not found and stores nothing" do
+    world = build_squad_world
+    sign_in(@reporter)
+
+    assert_no_difference -> { report_count } do
+      post squad_report_path(locale: :en, token: world.private_squad.token)
+      assert_response :not_found
+      post squad_report_path(locale: :en, token: "x" * 24)
+      assert_response :not_found
     end
   end
 end

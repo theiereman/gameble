@@ -10,8 +10,7 @@
 }
 
 .market-sale__notice p,
-.market-sale__card-only,
-.market-sale__relisting {
+.market-sale__card-only {
   margin: 0;
   color: var(--color-text);
   font: var(--font-body);
@@ -31,16 +30,6 @@
   color: var(--color-muted);
   font: var(--font-label);
   text-transform: uppercase;
-}
-
-.market-sale__relisting {
-  color: var(--color-gold);
-}
-
-.market-sale__sold {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
 }
 
 .market-sale__refusal,
@@ -67,7 +56,7 @@
 
 [data-layout="wide"] .sale-fields {
   flex-direction: row;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-6);
 }
 
@@ -287,9 +276,13 @@
   align-self: flex-start;
 }
 
-.sale-durations__choice {
+.sale-durations > legend {
+  margin-bottom: var(--space-1);
+}
+
+.sale-durations__options .sale-durations__choice {
   min-width: 5.5rem;
-  min-height: var(--space-touch-min);
+  min-height: calc(var(--space-touch-min) - 2 * var(--space-unit));
 }
 
 .sale-summary {
@@ -357,6 +350,10 @@
 
 .sale-cell__price {
   font: var(--font-body-small);
+}
+
+.sale-price:empty {
+  display: none;
 }
 
 .sale-price__value {

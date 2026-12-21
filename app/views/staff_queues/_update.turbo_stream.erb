@@ -1,0 +1,3 @@
+<%# locals: (count:, pending:) %>
+<%= turbo_stream.update "player-menu-badge", partial: "shell/player_menu_badge", locals: { pending: } %>
+<%= turbo_stream.update "player-menu-staff-queue-badge", partial: "shell/menu_staff_queue_badge", locals: { count: } %>
