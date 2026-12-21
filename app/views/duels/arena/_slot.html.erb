@@ -24,7 +24,7 @@
   <% if slot.edge %><%= arena_edge_arrow(side, slot.number.zero? ? :left : :right) %><% end %>
   <% events.each_with_index do |event, order| %>
     <% next if event.kind == :out || (event.kind == :hit && event.amount.to_i.zero?) %>
-    <%= tag.span class: "arena-mark arena-mark--#{event.kind} arena-mark--delay-#{[ slot.number + order, 6 ].min}", data: { kind: event.kind }, aria: { hidden: true } do %>
+    <%= tag.span class: "arena-mark arena-mark--#{event.kind} arena-mark--delay-#{[ slot.number + order, 6 ].min}", data: { kind: event.kind, amount: event.amount }, aria: { hidden: true } do %>
       <%= { hit: "−#{event.amount}", points: "+#{event.amount}", out: "✕", revive: "↺", summon: "✚" }.fetch(event.kind, "") %>
     <% end %>
   <% end %>

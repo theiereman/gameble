@@ -91,4 +91,26 @@ describe("the playback of a revealed turn on the board", () => {
     expect(classes("theirs")).toContain("arena-slot--blasted")
     expect(classes("mine")).not.toContain("arena-slot--blasted")
   })
+
+  it("moves the bar as each strike scores, then lands on the final lead", () => {
+    const root = board()
+    root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
+    root
+      .querySelector('[data-side="mine"]')!
+      .append(serverTemplate('<span class="arena-mark" data-kind="points" data-amount="6"></span>').content)
+    root.append(
+      serverTemplate(
+        '<div class="arena-bar" aria-valuenow="10" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div>',
+      ).content,
+    )
+    const length = new TurnStage(root, { lead: -2, goal: 100 }).play()
+    const lead = () => root.querySelector(".arena-bar__lead")!.textContent
+
+    expect(lead()).toBe("2")
+    vi.advanceTimersByTime(520 + 450 + 400)
+    expect(lead()).toBe("4")
+    expect(root.querySelector(".arena-bar")!.classList).toContain("arena-bar--ahead")
+    vi.advanceTimersByTime(length)
+    expect(lead()).toBe("10")
+  })
 })

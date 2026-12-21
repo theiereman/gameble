@@ -1,15 +1,20 @@
 import { beats, duration, lastStrike, type Beat, type Side, type Spot } from "./duel_arena_replay"
 
-export type BarState = { fill: string; lead: string }
+export type BarState = { lead: number; goal: number }
 
 const STRIKE_LANDS_MS = 400
 const STRIKE_ENDS_MS = 820
 const LANDING_MS = 460
+const BAR_STEPS = 20
 
 export function barState(root: HTMLElement): BarState | undefined {
-  const fill = root.querySelector(".arena-bar__fill")
-  const lead = root.querySelector(".arena-bar__lead")
-  return fill && lead ? { fill: fill.className, lead: lead.textContent ?? "" } : undefined
+  const bar = root.querySelector(".arena-bar")
+  const goal = Number(bar?.getAttribute("aria-valuemax"))
+  return bar && goal ? { lead: Number(bar.getAttribute("aria-valuenow")), goal } : undefined
+}
+
+export function fillStep(bar: BarState): number {
+  return Math.min(Math.floor((Math.abs(bar.lead) * BAR_STEPS) / bar.goal), BAR_STEPS)
 }
 
 // Plays the last revealed turn on the freshly rendered board, one beat at a time; a tap on the board skips to the end.
@@ -17,6 +22,7 @@ export class TurnStage {
   private timers: number[] = []
   private readonly after: BarState | undefined
   private finished = false
+  private shown: BarState | undefined
   private release: () => void = () => {}
   readonly done: Promise<void> = new Promise((resolve) => (this.release = resolve))
 
@@ -94,6 +100,7 @@ export class TurnStage {
       })
       this.later(STRIKE_LANDS_MS, () => {
         for (const spot of beat.strikers) this.reveal(this.slot(spot), "points")
+        this.score(beat.strikers)
         for (const spot of beat.struck) {
           const slot = this.slot(spot)
           if (slot?.querySelector('[data-kind="hit"]')) slot.classList.add("arena-slot--struck")
@@ -121,11 +128,26 @@ export class TurnStage {
   }
 
   private paintBar(state: BarState | undefined): void {
-    const fill = this.root.querySelector(".arena-bar__fill")
-    const lead = this.root.querySelector(".arena-bar__lead")
-    if (!state || !fill || !lead) return
-    fill.className = state.fill
-    lead.textContent = state.lead
+    const bar = this.root.querySelector(".arena-bar")
+    const fill = bar?.querySelector(".arena-bar__fill")
+    const lead = bar?.querySelector(".arena-bar__lead")
+    if (!state || !bar || !fill || !lead) return
+    const side = state.lead < 0 ? "behind" : "ahead"
+    bar.classList.toggle("arena-bar--ahead", state.lead > 0)
+    bar.classList.toggle("arena-bar--behind", state.lead < 0)
+    fill.className = `arena-bar__fill arena-bar__fill--${side} arena-bar__fill--w${fillStep(state)}`
+    lead.textContent = state.lead ? String(Math.abs(state.lead)) : ""
+    this.shown = state
+  }
+
+  // A strike's points move the bar as they land; whatever else the turn scored lands with the settle.
+  private score(strikers: Spot[]): void {
+    if (!this.shown) return
+    const points = strikers.reduce((sum, spot) => {
+      const mark = this.slot(spot)?.querySelector<HTMLElement>('.arena-mark[data-kind="points"]')
+      return sum + Number(mark?.dataset.amount ?? 0) * (spot.side === "mine" ? 1 : -1)
+    }, 0)
+    if (points) this.paintBar({ ...this.shown, lead: this.shown.lead + points })
   }
 
   private slot(spot: Spot): HTMLElement | null {
