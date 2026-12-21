@@ -1758,7 +1758,7 @@ en:
       index:
         caption: Price index per rarity, base 100 on the first day with a price
         legend: "%{rarity} · %{index}"
-        summary: "%{rarity} cards cost %{days} of capsules; their index is at %{index}, the highest of the five."
+        summary: "%{rarity} cards cost %{days} of capsules; their index is at %{index}, the highest of the three."
         title: PRICE INDEX
       regular: "Regular player: 40 to 50 capsules a day, the median income of active players."
       tiles: Price of each rarity

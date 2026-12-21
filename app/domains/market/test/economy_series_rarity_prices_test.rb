@@ -17,12 +17,12 @@ class Game::Market::EconomySeriesRarityPricesTest < ActiveSupport::TestCase
     snapshot!(day, average_price_epic: epic, median_daily_earnings: median)
   end
 
-  test "the rarity prices cover 90 days ending on the given day, one series per rarity" do
+  test "the rarity prices cover 90 days ending on the given day, one series per rarity the market sells" do
     result = prices
 
     assert_equal 90, result.days.size
     assert_equal @last_day, result.days.last
-    assert_equal %i[common uncommon rare epic legendary], result.rarities
+    assert_equal %i[rare epic legendary], result.rarities
     assert result.empty?
   end
 
@@ -32,7 +32,7 @@ class Game::Market::EconomySeriesRarityPricesTest < ActiveSupport::TestCase
     priced!(@last_day, epic: 16_000)
 
     assert_equal [ 1.5, nil, 1.6 ], prices.days_of_income[:epic].last(3)
-    assert_equal [ nil, nil, nil ], prices.days_of_income[:common].last(3)
+    assert_equal [ nil, nil, nil ], prices.days_of_income[:rare].last(3)
     assert_equal 1.6, prices.last_days_of_income(:epic)
     assert_equal [ 15_000, 16_000, 16_000 ], prices.average_prices[:epic].last(3)
     assert_equal 16_000, prices.last_average_price(:epic)
@@ -49,7 +49,7 @@ class Game::Market::EconomySeriesRarityPricesTest < ActiveSupport::TestCase
     assert_equal 120.0, result.index[:epic][49]
     assert_equal 143.0, result.last_index(:epic)
     assert_equal 4_300, result.change_basis_points(:epic)
-    assert_nil result.change_basis_points(:common)
+    assert_nil result.change_basis_points(:rare)
     assert_equal :epic, result.highest_index_rarity
   end
 

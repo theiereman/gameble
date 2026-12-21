@@ -40,7 +40,7 @@ class RarityPricesChartsHelperTest < ActionView::TestCase
     assert_includes drawing.table.caption, "base 100"
     assert_equal [ :epic, "Epic · 143", 4 ], drawing.legend[3]
     assert_equal [ :uncommon, "Uncommon", 2 ], drawing.legend[1]
-    assert_equal "Epic cards cost 1.4 days of capsules; their index is at 143, the highest of the five.", drawing.summary
+    assert_equal "Epic cards cost 1.4 days of capsules; their index is at 143, the highest of the three.", drawing.summary
   end
 
   test "without any price the summary says so" do

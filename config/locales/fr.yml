@@ -5139,7 +5139,7 @@ fr:
       index:
         caption: "Indice des prix par rareté, base 100 au premier jour de prix"
         legend: "%{rarity} · %{index}"
-        summary: "Une carte %{rarity} coûte %{days} de capsules ; son indice est à %{index}, le plus haut des cinq."
+        summary: "Une carte %{rarity} coûte %{days} de capsules ; son indice est à %{index}, le plus haut des trois."
         title: "INDICE DES PRIX"
       regular: "Joueur régulier : 40 à 50 capsules par jour, revenu médian des joueurs actifs."
       tiles: "Prix de chaque rareté"
