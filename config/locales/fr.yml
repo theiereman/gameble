@@ -5446,7 +5446,6 @@ fr:
     arena:
       you: Vous
       energy_most: "max %{count}"
-      full_defence: "max %{count}"
       rating_label: "Classement de saison %{rating}"
       menu:
         open: Menu

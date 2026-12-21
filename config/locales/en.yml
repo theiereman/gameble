@@ -2276,7 +2276,6 @@ en:
     arena:
       you: You
       energy_most: "max %{count}"
-      full_defence: "max %{count}"
       rating_label: "Season rating %{rating}"
       menu:
         open: Menu
