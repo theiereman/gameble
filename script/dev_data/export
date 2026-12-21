@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Publishes production's card catalogue, and no player data, for development setups.
+#   script/dev_data/export             writes tmp/catalog.sql.gz
+#   script/dev_data/export --publish   also uploads it to the public "dev-data" release
+# The tables are an allowlist: never add one that holds anything about a player.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+tables=(
+  catalog_themes catalog_tag_classifications
+  catalog_cards catalog_card_texts catalog_seasons catalog_card_seasons
+  catalog_sets catalog_set_tiers catalog_set_memberships
+)
+arguments=(--username=gameble --data-only --no-owner)
+for table in "${tables[@]}"; do arguments+=("--table=public.$table"); done
+
+mkdir -p tmp
+ssh -o ProxyCommand="cloudflared access ssh --hostname %h" root@ssh.gameble.net \
+  "docker exec gameble-db pg_dump ${arguments[*]} gameble_production" | gzip > tmp/catalog.sql.gz
+ls -lh tmp/catalog.sql.gz
+
+if [[ ${1:-} == --publish ]]; then
+  gh release view dev-data > /dev/null 2>&1 ||
+    gh release create dev-data --prerelease --latest=false --title "Development data" --notes "The card catalogue for development setups."
+  gh release upload dev-data tmp/catalog.sql.gz --clobber
+fi

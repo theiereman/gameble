@@ -14,6 +14,8 @@ npm install                   # the Ruby suite builds the Vite assets first and 
 bin/setup --skip-server       # gems, npm packages, databases
 ```
 
+To try a branch without installing anything, create a GitHub Codespace on it: it builds the app with seeded data and opens it in the browser, signed in as a fake player through `/dev/sign-in`.
+
 The database connection reads `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASSWORD`, with defaults matching `compose.yaml`. Every variable the app reads is listed, with an example, in [.env.example](.env.example). `PUBLIC_URL` is required in production only. The Steam import reads `STEAM_API_KEY`, or, outside production, the ignored file `config/steam_api.key`. Sign-in reads `CLERK_SECRET_KEY`, or the ignored file `config/clerk_secret.key`; see docs/operations.md (Clerk).
 
 ## Run

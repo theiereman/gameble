@@ -1,0 +1,5 @@
+services:
+  app:
+    environment:
+      CODESPACE_NAME:
+      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:
