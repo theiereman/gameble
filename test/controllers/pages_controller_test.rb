@@ -65,7 +65,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 57
+  PLAYER_HUB_QUERIES = 55
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -660,8 +660,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # achievements earned and the rewards waiting to be claimed, the trades
     # waiting (menu 03 and the Trades tab share one count), the invitations waiting
     # (the player menu's), the LIVE ticker's entries and the feed strip's
-    # (none here, so no players or cards), the Flukeometer panel's standing,
-    # distribution, Privileged threshold and top three, the market settings in force,
+    # (none here, so no players or cards), the Flukeometer panel's standing and
+    # neighbours, the market settings in force,
     # the Pont's war panel (the squad lookup, then the open squads, none here), and La Confrérie panel (two counts, the latest discovery, its card, its pioneer and whether they are a supporter,
     # the week's figures, uncached in tests, and the player's worn post, none here, so no seat race).
     assert_hub_queries(PLAYER_HUB_QUERIES)

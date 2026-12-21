@@ -1,0 +1,27 @@
+<%# locals: (breakdown:, capsules:) %>
+<% at = luck_bell_scale(breakdown) %>
+<% low = at.call(breakdown.usual_low) %>
+<% high = at.call(breakdown.expected + breakdown.spread) %>
+<% you = at.call(breakdown.actual) %>
+<% mean = at.call(breakdown.expected) %>
+<% you_first = breakdown.difference.negative? %>
+<% note = t("fortunes.breakdown.zone_note", count: capsules) %>
+<svg class="luck-bell" role="group" aria-label="<%= t("fortunes.breakdown.bell", low: luck_points(breakdown.usual_low, precision: 0), high: luck_points(breakdown.usual_high, precision: 0), actual: number_with_delimiter(breakdown.actual)) %>">
+  <rect class="luck-bell__zone" x="<%= low %>%" y="1" width="<%= (high - low).round(2) %>%" height="83" tabindex="0" role="img" aria-label="<%= note %>" />
+  <svg class="luck-bell__plot" width="100%" height="85" viewBox="0 0 1000 85" preserveAspectRatio="none" aria-hidden="true">
+    <polyline class="luck-bell__curve" points="<%= luck_bell_points(breakdown, at) %>" />
+  </svg>
+  <g aria-hidden="true">
+    <line class="luck-bell__axis" x1="0" x2="100%" y1="85" y2="85" />
+    <line class="luck-bell__mean" x1="<%= mean %>%" x2="<%= mean %>%" y1="0" y2="85" />
+    <line class="luck-bell__you" x1="<%= you %>%" x2="<%= you %>%" y1="0" y2="85" />
+    <text class="luck-bell__bound" x="<%= low %>%" y="101"><%= luck_points(breakdown.usual_low, precision: 0) %></text>
+    <text class="luck-bell__bound" x="<%= high %>%" y="101"><%= luck_points(breakdown.usual_high, precision: 0) %></text>
+    <text class="<%= class_names("luck-bell__label", "luck-bell__label--you", "luck-bell__label--before": you_first) %>" x="<%= you %>%" dx="<%= you_first ? -4 : 4 %>" y="101"><%= t("fortunes.breakdown.you", points: number_with_delimiter(breakdown.actual)) %></text>
+    <text class="<%= class_names("luck-bell__label", "luck-bell__label--before": !you_first) %>" x="<%= mean %>%" dx="<%= you_first ? 4 : -4 %>" y="101"><%= t("fortunes.breakdown.mean", points: luck_points(breakdown.expected)) %></text>
+  </g>
+  <svg class="luck-bell__tip" x="<%= ((low + high) / 2).round(2) %>%" y="3" width="1" height="20" aria-hidden="true">
+    <rect x="-110" y="0" width="220" height="20" />
+    <text x="0" y="14"><%= note %></text>
+  </svg>
+</svg>

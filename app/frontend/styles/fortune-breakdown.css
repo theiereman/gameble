@@ -1,0 +1,285 @@
+.luck-bar {
+  display: block;
+  width: 100%;
+  height: var(--space-3);
+  background: var(--color-panel-raised);
+  fill: var(--figure-color, var(--color-accent));
+}
+
+.luck-bar--mean {
+  fill: var(--color-line-deep);
+}
+
+.luck-bar--rarity-1 {
+  fill: var(--color-rarity-commune);
+}
+
+.luck-bar--rarity-2 {
+  fill: var(--color-rarity-peu-commune);
+}
+
+.luck-bar--rarity-3 {
+  fill: var(--color-rarity-rare);
+}
+
+.luck-bar--rarity-4 {
+  fill: var(--color-rarity-epique);
+}
+
+.luck-bar--rarity-5 {
+  fill: var(--color-rarity-legendaire);
+}
+
+.luck-bar--gauge {
+  fill: var(--color-alert);
+}
+
+.luck-bar--gauge.fortune-index--up {
+  fill: var(--color-lime);
+}
+
+.luck-bar--gauge line {
+  stroke: var(--color-text);
+  stroke-width: var(--space-unit);
+}
+
+.fortune__gauge-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.fortune__compare {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0 0 0 auto;
+  align-self: flex-start;
+  text-align: right;
+}
+
+.fortune__compare dd {
+  margin: var(--space-2) 0 0;
+}
+
+.luck-squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  font: var(--font-body-small);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.luck-square {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--figure-color, var(--color-text));
+}
+
+.luck-square::before {
+  width: var(--space-3);
+  height: var(--space-3);
+  background: currentcolor;
+  content: "";
+}
+
+.luck-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-top: var(--space-5);
+  font: var(--font-body-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.luck-detail__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-7);
+}
+
+.luck-detail__total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+
+.luck-detail__figure {
+  color: var(--color-text-max);
+  font: var(--font-count-large);
+  letter-spacing: var(--tracking-count-large);
+}
+
+.luck-detail__figure--mean {
+  color: var(--color-muted);
+}
+
+.luck-detail__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.luck-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 6ch;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.luck-line .luck-bar {
+  grid-column: 1 / -1;
+}
+
+.luck-line__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--figure-color, var(--color-text));
+}
+
+.luck-line__calc {
+  color: var(--color-muted);
+}
+
+.luck-line__total {
+  color: var(--color-text-max);
+  text-align: right;
+}
+
+.luck-detail__formula {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-7);
+  margin: 0;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-panel-raised);
+}
+
+.luck-detail__formula dt {
+  color: var(--color-muted);
+}
+
+.luck-detail__formula dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-number);
+  letter-spacing: var(--tracking-number);
+}
+
+.luck-bell {
+  overflow: visible;
+  width: 100%;
+  height: 105px;
+  font: var(--font-label);
+}
+
+.luck-bell__zone {
+  fill: var(--color-panel-raised);
+  outline: none;
+}
+
+.luck-bell__zone:is(:hover, :focus-visible) {
+  stroke: var(--color-accent);
+  stroke-width: var(--space-unit);
+}
+
+.luck-bell__plot,
+.luck-bell g {
+  pointer-events: none;
+}
+
+.luck-bell__curve {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--space-unit);
+  vector-effect: non-scaling-stroke;
+}
+
+.luck-bell__axis {
+  stroke: var(--color-line);
+  stroke-width: var(--space-unit);
+}
+
+.luck-bell__mean {
+  stroke: var(--color-text);
+  stroke-width: var(--space-unit);
+  stroke-dasharray: 4 4;
+}
+
+.luck-bell__you {
+  stroke: var(--color-alert);
+  stroke-width: 3px;
+}
+
+.luck-bell__bound {
+  fill: var(--color-muted);
+  text-anchor: middle;
+}
+
+.luck-bell__label {
+  fill: var(--color-text);
+}
+
+.luck-bell__label--before {
+  text-anchor: end;
+}
+
+.luck-bell__label--you {
+  fill: var(--color-alert);
+}
+
+.luck-bell__tip {
+  display: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.luck-bell__zone:is(:hover, :focus-visible) ~ .luck-bell__tip {
+  display: block;
+}
+
+.luck-bell__tip rect {
+  fill: var(--color-panel);
+  stroke: var(--color-line);
+}
+
+.luck-bell__tip text {
+  fill: var(--color-text-bright);
+  text-anchor: middle;
+}
+
+@media (max-width: 719px) {
+  .fortune__compare {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .luck-bell {
+    height: 121px;
+  }
+
+  .luck-bell__label {
+    translate: 0 16px;
+  }
+
+  .luck-detail__formula {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

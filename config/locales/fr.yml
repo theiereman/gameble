@@ -3751,8 +3751,22 @@ fr:
       maximum: "Prix maximum"
   fortune_panels:
     panel:
-      title: "Le Chattomètre"
+      lead:
+        one: "▼ %{count} point d’avance"
+        other: "▼ %{count} points d’avance"
+        zero: "▼ %{count} point d’avance"
       no_standing: "Aucune capsule ouverte cette semaine."
+      own_name: "Vous"
+      own_rank: "%{rank} · %{label}"
+      rank:
+        one: "%{count}ᵉʳ"
+        other: "%{count}ᵉ"
+        zero: "%{count}ᵉʳ"
+      title: "Le Chattomètre"
+      to_catch:
+        one: "▲ %{count} point à prendre"
+        other: "▲ %{count} points à prendre"
+        zero: "▲ %{count} point à prendre"
   fortune_registers:
     show:
       title: "Le Chattomètre"
@@ -3970,6 +3984,55 @@ fr:
       you: "Vous"
       you_badge: "VOUS"
   fortunes:
+    breakdown:
+      actual: "Points obtenus"
+      average_note: "%{size} cartes × (%{terms}) = %{points} points en moyenne."
+      bell: "Courbe des résultats : le plus souvent entre %{low} et %{high} points, %{actual} obtenus ici."
+      difference: "Points obtenus − moyenne"
+      expected: "En moyenne"
+      guaranteed_note: "%{size} cartes (%{terms}), au moins une %{rarity} garantie : %{points} points en moyenne."
+      mean: "moyenne %{points}"
+      packs:
+        bonus:
+          one: "%{count} quotidienne"
+          other: "%{count} quotidiennes"
+          zero: "%{count} quotidienne"
+        duel:
+          one: "%{count} de duel"
+          other: "%{count} de duel"
+          zero: "%{count} de duel"
+        pixel:
+          one: "%{count} Pixel"
+          other: "%{count} Pixel"
+          zero: "%{count} Pixel"
+        regular:
+          one: "%{count} capsule standard"
+          other: "%{count} capsules standard"
+          zero: "%{count} capsule standard"
+        reward:
+          one: "%{count} de mission"
+          other: "%{count} de mission"
+          zero: "%{count} de mission"
+        war:
+          one: "%{count} de guerre"
+          other: "%{count} de guerre"
+          zero: "%{count} de guerre"
+        welcome:
+          one: "%{count} de bienvenue"
+          other: "%{count} de bienvenue"
+          zero: "%{count} de bienvenue"
+      score: "Score de chance"
+      spread_note:
+        one: "Écart moyen pour %{count} capsule"
+        other: "Écart moyen pour %{count} capsules"
+        zero: "Écart moyen pour %{count} capsule"
+      summary: "Détail du score"
+      varying_note: "Probabilités gagnées dans la partie Pixel."
+      you: "vous %{points}"
+      zone_note:
+        one: "écart moyen sur %{count} capsule"
+        other: "écart moyen sur %{count} capsules"
+        zero: "écart moyen sur %{count} capsule"
     gauge:
       you: "VOUS"
       privileged: "PRIVILÉGIÉS"
@@ -3987,17 +4050,6 @@ fr:
     privileged: "PRIVILÉGIÉ"
     privileged_title: "Privilégié"
     scale: "/ ±%{limit}"
-    odds:
-      title: "Derrière la chance"
-      intro: "Chaque capsule promet un score moyen et un écart habituel autour de lui. Votre chance mesure de combien vos points s'éloignent de cette promesse, en nombre d'écarts."
-      capsule: "Capsule"
-      opened: "Ouvertes"
-      expected_each: "Points attendus par capsule"
-      variance_each: "Écart² par capsule"
-      varies: "Variable"
-      varying_note: "Les capsules Pixel sont créditées aux probabilités du moment où elles ont été ouvertes : leur ligne n'a donc pas de valeur fixe, et le total compte chacune à ses propres probabilités."
-      total: "Total"
-      formula: "Score de chance : (%{actual} obtenus − %{expected} attendus) ÷ √%{variance} = %{z}"
     share:
       top: "Top"
       bottom: "Derniers"
@@ -4005,20 +4057,9 @@ fr:
     profile:
       title: "Fortune"
       rank: "Rang %{rank} sur %{count}"
-      details: "Détails"
-      actual_points: "Points obtenus"
-      expected_points: "Points attendus"
-      packs:
-        regular: "Capsules standard"
-        bonus: "Capsules quotidiennes"
-        reward: "Récompenses de mission"
-        duel: "Capsules de duel"
-        pixel: "Capsules Pixel"
-        war: "Capsules de guerre"
       empty:
         week: "Aucune capsule ouverte cette semaine."
         all_time: "Aucune capsule ouverte pour l'instant."
-      explainer: "Chaque carte rapporte selon sa rareté, doublons compris : 0 pour une Commune, 1 pour une Peu commune, 5 pour une Rare, 20 pour une Épique, 100 pour une Légendaire. L'indice compare les points obtenus à ce que les capsules promettent en moyenne : 0 correspond exactement à la moyenne, et seule une chance extraordinaire le rapproche de +500 ou de -500."
     labels:
       rngs_favourite:
         title: "Chouchou du RNG"

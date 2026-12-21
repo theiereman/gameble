@@ -1,31 +1,47 @@
 <%# locals: (panel:) %>
+<% standing = panel.standing %>
 <section class="fortune-panel" aria-labelledby="fortune-panel-title">
   <%= render PanelComponent.new(class: "fortune-panel__frame hub-linked") do %>
     <h2 id="fortune-panel-title" class="hub-section-title">
       <%= link_to fortune_register_path, class: "hub-linked__link" do %><%= t(".title") %><%= chevron_icon(class: "hub-linked__arrow") %><% end %>
     </h2>
-    <% if panel.standing.opened? %>
-      <p class="fortune-panel__headline">
-        <span class="<%= class_names("fortune-index", "fortune-index__value", fortune_index_tone(panel.standing.index)) %>"><%= fortune_index_text(panel.standing.index) %></span>
-        <span class="fortune-panel__label"><%= fortune_label_title(panel.standing.index) %></span>
-      </p>
-    <% else %>
+    <% if !standing.opened? %>
       <p class="fortune-panel__headline fortune-panel__label"><%= t(".no_standing") %></p>
+    <% elsif !standing.rank %>
+      <p class="fortune-panel__headline">
+        <span class="<%= class_names("fortune-index", "fortune-index__value", fortune_index_tone(standing.index)) %>"><%= fortune_index_text(standing.index) %></span>
+        <span class="fortune-panel__label"><%= fortune_label_title(standing.index) %></span>
+      </p>
     <% end %>
-    <%= render "fortunes/gauge", distribution: panel.distribution, standing: panel.standing, privileged_floor: panel.privileged_floor %>
-    <% if panel.top.any? %>
-      <ol class="fortune-panel__rows">
-        <% panel.top.each do |row| %>
-          <li class="fortune-panel__row">
-            <span class="fortune-panel__rank"><%= row.rank %></span>
-            <span class="fortune-panel__who">
-              <% if row.privileged %>
-                <span class="fortune-panel__privileged" tabindex="0" role="note" aria-label="<%= t("fortunes.privileged_title") %>" data-tip="<%= t("fortunes.privileged_title") %>"></span>
-              <% end %>
-              <span class="fortune-panel__name"><%= row.shown ? public_profile_title(row.player) : t("fortune_registers.show.hidden_player") %></span>
+    <% if panel.rows.any? %>
+      <% preload_avatars(panel.rows.select(&:shown).map(&:player)) %>
+      <ol class="fortune-chain">
+        <% [ nil, *panel.rows ].each_cons(2) do |above, row| %>
+          <% own = row.player == current_player %>
+          <% if above %>
+            <% gap = above.index - row.index %>
+            <% if own %>
+              <li class="fortune-chain__link fortune-chain__link--ahead"><%= t(".to_catch", count: gap) %></li>
+            <% elsif above.player == current_player %>
+              <li class="fortune-chain__link fortune-chain__link--behind"><%= t(".lead", count: gap) %></li>
+            <% else %>
+              <li class="fortune-chain__link" aria-hidden="true"></li>
+            <% end %>
+          <% end %>
+          <%= tag.li class: class_names("fortune-chain__node", "fortune-chain__node--own": own) do %>
+            <%= player_avatar((row.player if row.shown), class_name: "fortune-chain__avatar") %>
+            <span class="fortune-chain__who">
+              <span class="fortune-chain__line">
+                <span class="fortune-chain__name"><%= own ? t(".own_name") : row.shown ? public_profile_title(row.player) : t("fortune_registers.show.hidden_player") %></span>
+                <% if row.privileged %>
+                  <span class="fortune-chain__privileged" tabindex="0" role="note" aria-label="<%= t("fortunes.privileged_title") %>" data-tip="<%= t("fortunes.privileged_title") %>"></span>
+                <% end %>
+              </span>
+              <% rank = t(".rank", count: row.rank) %>
+              <span class="fortune-chain__meta"><%= own ? t(".own_rank", rank:, label: fortune_label_title(row.index)) : rank %></span>
             </span>
-            <span class="<%= class_names("fortune-panel__row-index", "fortune-index", fortune_index_tone(row.index)) %>"><%= fortune_index_text(row.index) %></span>
-          </li>
+            <span class="<%= "fortune-chain__index" %>"><%= fortune_index_text(row.index) %></span>
+          <% end %>
         <% end %>
       </ol>
     <% end %>

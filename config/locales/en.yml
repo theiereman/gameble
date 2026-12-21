@@ -3507,8 +3507,22 @@ en:
       title: Price
   fortune_panels:
     panel:
+      lead:
+        one: "▼ %{count} point ahead"
+        other: "▼ %{count} points ahead"
+        zero: "▼ %{count} points ahead"
       no_standing: No capsule opened this week.
+      own_name: "You"
+      own_rank: "%{rank} · %{label}"
+      rank:
+        one: "#%{count}"
+        other: "#%{count}"
+        zero: "#%{count}"
       title: The Flukeometer
+      to_catch:
+        one: "▲ %{count} point to catch"
+        other: "▲ %{count} points to catch"
+        zero: "▲ %{count} points to catch"
   fortune_registers:
     show:
       empty:
@@ -3717,6 +3731,55 @@ en:
       you: You
       you_badge: YOU
   fortunes:
+    breakdown:
+      actual: "Points earned"
+      average_note: "%{size} cards × (%{terms}) = %{points} points on average."
+      bell: "Curve of results: most often between %{low} and %{high} points, %{actual} earned here."
+      difference: "Points earned − average"
+      expected: "On average"
+      guaranteed_note: "%{size} cards (%{terms}), at least one %{rarity} guaranteed: %{points} points on average."
+      mean: "average %{points}"
+      packs:
+        bonus:
+          one: "%{count} daily"
+          other: "%{count} daily"
+          zero: "%{count} daily"
+        duel:
+          one: "%{count} duel"
+          other: "%{count} duel"
+          zero: "%{count} duel"
+        pixel:
+          one: "%{count} Pixel"
+          other: "%{count} Pixel"
+          zero: "%{count} Pixel"
+        regular:
+          one: "%{count} standard capsule"
+          other: "%{count} standard capsules"
+          zero: "%{count} standard capsules"
+        reward:
+          one: "%{count} mission reward"
+          other: "%{count} mission rewards"
+          zero: "%{count} mission rewards"
+        war:
+          one: "%{count} war"
+          other: "%{count} war"
+          zero: "%{count} war"
+        welcome:
+          one: "%{count} welcome"
+          other: "%{count} welcome"
+          zero: "%{count} welcome"
+      score: "Luck score"
+      spread_note:
+        one: "Average gap for %{count} capsule"
+        other: "Average gap for %{count} capsules"
+        zero: "Average gap for %{count} capsules"
+      summary: "Score detail"
+      varying_note: "Odds won in the Pixel game."
+      you: "you %{points}"
+      zone_note:
+        one: "average gap over %{count} capsule"
+        other: "average gap over %{count} capsules"
+        zero: "average gap over %{count} capsules"
     gauge:
       crowd:
         one: "%{count} ranked player on a scale from −500 to +500, the largest group near %{index}."
@@ -3774,19 +3837,6 @@ en:
       suspiciously_lucky:
         text: "Your capsules perform above forecast. The Brotherhood congratulates you, cautiously."
         title: "Suspiciously Lucky"
-    odds:
-      capsule: Capsule
-      expected_each: Points expected each
-      formula: "Luck score: (%{actual} earned − %{expected} expected) ÷ √%{variance} = %{z}"
-      intro: Every capsule promises an average score and a usual swing around it. Your
-        luck is how far your points land from that promise, measured in swings.
-      opened: Opened
-      title: Behind the luck
-      total: Total
-      variance_each: Swing² each
-      varies: Varies
-      varying_note: Pixel capsules are credited at the odds of the moment they were
-        opened, so their row has no fixed figure; the total adds each one at its own odds.
     periods:
       all_time: All time
       last_week: Last week
@@ -3795,23 +3845,9 @@ en:
     privileged: PRIVILEGED
     privileged_title: Privileged
     profile:
-      actual_points: Points earned
-      details: Details
       empty:
         all_time: No capsule opened yet.
         week: No capsule opened this week yet.
-      expected_points: Points expected
-      explainer: 'Each card scores by rarity, duplicates included: 0 for a Common, 1 for
-        an Uncommon, 5 for a Rare, 20 for an Epic, 100 for a Legendary. The index compares
-        the points earned with what the capsules promise on average: 0 is exactly average,
-        and only extraordinary luck brings it near +500 or -500.'
-      packs:
-        bonus: Daily capsules
-        duel: Duel capsules
-        pixel: Pixel capsules
-        regular: Standard capsules
-        reward: Mission rewards
-        war: War capsules
       rank: Rank %{rank} of %{count}
       title: Fortune
     scale: "/ ±%{limit}"

@@ -24,9 +24,9 @@ class HubFortunePanelTest < ActionDispatch::IntegrationTest
 
   def this_week(time) = week_of(time)
 
-  test "the hub panel reads this week only: the player's index, one marker in the gauge, the top 3 and the link to the register" do
+  test "the hub panel chains the player to the neighbour on each side this week, with the gap to each" do
     4.times { |number| luck(other(number), 3.0 - number, week_start: this_week(THURSDAY)) }
-    luck(@player, -1.5, week_start: this_week(THURSDAY))
+    luck(@player, 0.5, week_start: this_week(THURSDAY))
     luck(@player, 4.0, week_start: nil)
     sign_in(@player)
 
@@ -37,16 +37,29 @@ class HubFortunePanelTest < ActionDispatch::IntegrationTest
       assert_select ".panel.hub-linked h2 a.hub-linked__link[href=?]", fortune_register_path(locale: :fr), "Le Chattomètre"
       assert_select "a", 1
       assert_select "button, [role=group], turbo-frame", false
-      assert_select ".fortune-panel__headline .fortune-index__value", /\A-\d+\z/
-      assert_select ".fortune-gauge__column", 49
-      assert_select ".fortune-gauge__marker", 1
-      assert_select ".fortune-gauge__you", "VOUS"
-      assert_select ".fortune-panel__row", 3
-      assert_select ".fortune-panel__row .fortune-panel__privileged", 1
-      assert_select ".fortune-gauge__zone-label", "PRIVILÉGIÉS"
-      assert_select ".fortune-gauge .visually-hidden", /5 joueurs classés.*Vous êtes à -\d+, rang 5 sur 5\./
+      assert_select ".fortune-chain__node", 3
+      assert_select ".fortune-chain__node:nth-of-type(3).fortune-chain__node--own .fortune-chain__meta", /4ᵉ · /
+      assert_select ".fortune-chain__link--ahead", /\A▲ \d+ points? à prendre\z/
+      assert_select ".fortune-chain__link--behind", /\A▼ \d+ points? d’avance\z/
+      assert_select ".fortune-chain__privileged", false
     end
     assert_select ".hub__aside .hub__phone-feed .live-strip"
+  end
+
+  test "the leader and the last one still see three players, on the side that has them" do
+    3.times { |number| luck(other(number), 2.0 - number, week_start: this_week(THURSDAY)) }
+    sign_in(@player)
+
+    { 3.0 => [ 1, "behind" ], -3.0 => [ 3, "ahead" ] }.each do |z_score, (position, side)|
+      Game::Fortune.where(player_id: @player.id).delete_all
+      luck(@player, z_score, week_start: this_week(THURSDAY))
+
+      travel_to(THURSDAY) { get home_path(locale: :en) }
+
+      assert_select ".fortune-chain__node", 3
+      assert_select ".fortune-chain__link--#{side}", 1
+      assert_select ".fortune-chain > li:nth-child(#{position * 2 - 1}).fortune-chain__node--own"
+    end
   end
 
   test "on Monday the panel shows only this week's board, never last week's winner" do
@@ -61,26 +74,26 @@ class HubFortunePanelTest < ActionDispatch::IntegrationTest
     assert_select ".fortune-panel" do
       assert_select ".fortune-panel__headline", /Aucune capsule ouverte cette semaine/
       assert_no_match(/Player1|Semaine passée/, css_select(".fortune-panel").text)
-      assert_select ".fortune-panel__row", 1
-      assert_select ".fortune-panel__name", "Membre discret"
+      assert_select ".fortune-chain__node", 1
+      assert_select ".fortune-chain__name", "Membre discret"
       assert_select "a.hub-linked__link[href=?]", fortune_register_path(locale: :fr)
     end
   end
 
-  test "a player with no standing sees the curve without a marker, and a private player's index stays theirs" do
+  test "a player with no standing sees the leaders without a link to their own, and a private player's index stays theirs" do
     luck(other(1), 1.0, week_start: this_week(THURSDAY))
     sign_in(@player)
 
     travel_to(THURSDAY) { get home_path(locale: :en) }
-    assert_select ".fortune-gauge__marker", false
+    assert_select ".fortune-chain__node--own, .fortune-chain__link--ahead", false
     assert_select ".fortune-panel__headline", /No capsule opened this week/
 
     @player.update!(visibility: :private)
     luck(@player, 1.0, week_start: this_week(THURSDAY))
 
     travel_to(THURSDAY) { get home_path(locale: :en) }
-    assert_select ".fortune-gauge__marker", false
+    assert_select ".fortune-chain__node--own", false
     assert_select ".fortune-panel__headline .fortune-index__value"
-    assert_select ".fortune-panel__row", 1
+    assert_select ".fortune-chain__node", 1
   end
 end

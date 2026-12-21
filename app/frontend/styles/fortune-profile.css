@@ -10,63 +10,6 @@
   font: var(--font-banner-small);
 }
 
-.fortune-odds {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  box-shadow: inset 0 var(--space-unit) 0 0 var(--color-line-soft);
-}
-
-.fortune-odds__title {
-  margin: 0;
-}
-
-.fortune-odds__intro,
-.fortune-odds__formula {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
-}
-
-.fortune-odds__formula {
-  color: var(--color-text-bright);
-}
-
-.fortune-odds__scroll {
-  overflow-x: auto;
-}
-
-.fortune-odds__table {
-  width: 100%;
-  border-collapse: collapse;
-  font: var(--font-body-small);
-  font-variant-numeric: tabular-nums;
-}
-
-.fortune-odds__table th,
-.fortune-odds__table td {
-  padding: var(--space-2) var(--space-3);
-  text-align: right;
-  box-shadow: inset 0 calc(-1 * var(--space-unit)) 0 0 var(--color-line-soft);
-}
-
-.fortune-odds__table th:first-child {
-  text-align: left;
-}
-
-.fortune-odds__table thead th {
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.fortune-odds__table tfoot th,
-.fortune-odds__table tfoot td {
-  color: var(--color-text-max);
-}
-
 .player-card {
   display: flex;
   flex-direction: column;

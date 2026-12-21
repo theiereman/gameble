@@ -1,22 +1,28 @@
 <%# locals: (distribution:, standing:, privileged_floor: nil) %>
-<% marked_band = (Game::FortuneDistribution.band_of(standing.index) if standing&.rank) %>
-<% privileged_band = (Game::FortuneDistribution.band_of(privileged_floor) if privileged_floor) %>
+<% curve = fortune_curve(distribution, floor: privileged_floor, index: (standing.index if standing&.rank)) %>
 <div class="fortune-gauge">
   <p class="visually-hidden" data-fortune-gauge-summary><%= fortune_gauge_text(distribution, standing) %></p>
-  <div class="fortune-gauge__plot" aria-hidden="true">
-    <% distribution.columns.each_with_index do |column, band| %>
-      <%= tag.span class: class_names("fortune-gauge__column", "fortune-gauge__column--privileged": privileged_band && band >= privileged_band,
-            "fortune-gauge__column--mine": band == marked_band) do %>
-        <span class="<%= class_names("fortune-gauge__band", "fortune-gauge__band--h#{column.level}", "fortune-gauge__band--#{column.heat}") %>"></span>
-        <% if band == marked_band %>
-          <span class="<%= class_names("fortune-gauge__marker", "fortune-gauge__marker--start": band < 6, "fortune-gauge__marker--end": band > 42) %>"><span class="fortune-gauge__you"><%= t("fortunes.gauge.you") %></span></span>
-        <% end %>
+  <svg class="fortune-curve" aria-hidden="true" focusable="false">
+    <% if curve.floor %>
+      <rect class="fortune-curve__zone" x="<%= curve.floor %>%" y="0" width="<%= (100 - curve.floor).round(2) %>%" height="100%" />
+    <% end %>
+    <svg width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none">
+      <% curve.parts.each do |part| %>
+        <polygon class="<%= class_names("fortune-curve__area", "fortune-curve__area--privileged": part.privileged) %>" points="<%= part.area %>" />
+        <polyline class="<%= class_names("fortune-curve__line", "fortune-curve__line--privileged": part.privileged) %>" points="<%= part.line %>" />
       <% end %>
+    </svg>
+    <line class="fortune-curve__axis" x1="0" x2="100%" y1="100%" y2="100%" />
+    <% if curve.floor %>
+      <text class="fortune-curve__zone-label" x="99%" y="14"><%= t("fortunes.gauge.privileged") %></text>
     <% end %>
-    <% if privileged_band %>
-      <span class="fortune-gauge__zone-label"><%= t("fortunes.gauge.privileged") %></span>
+    <% if curve.marker %>
+      <% x, y = curve.marker %>
+      <line class="fortune-curve__marker" x1="<%= x %>%" x2="<%= x %>%" y1="<%= y %>%" y2="100%" />
+      <circle class="fortune-curve__dot" cx="<%= x %>%" cy="<%= y %>%" r="5" />
+      <text class="<%= class_names("fortune-curve__you", "fortune-curve__you--start": x < 8, "fortune-curve__you--end": x > 92) %>" x="<%= x %>%" y="<%= y %>%" dy="-10"><%= t("fortunes.gauge.you") %></text>
     <% end %>
-  </div>
+  </svg>
   <p class="fortune-gauge__scale" aria-hidden="true">
     <span><%= fortune_index_text(-Game::FortuneScale::LIMIT) %></span><span>0</span><span><%= fortune_index_text(Game::FortuneScale::LIMIT) %></span>
   </p>
