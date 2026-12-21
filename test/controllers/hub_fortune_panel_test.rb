@@ -51,7 +51,7 @@ class HubFortunePanelTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     { 3.0 => [ 1, "behind" ], -3.0 => [ 3, "ahead" ] }.each do |z_score, (position, side)|
-      Game::Fortune.where(player_id: @player.id).delete_all
+      delete_fortunes_of!(@player)
       luck(@player, z_score, week_start: this_week(THURSDAY))
 
       travel_to(THURSDAY) { get home_path(locale: :en) }

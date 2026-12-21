@@ -70,6 +70,7 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     resize_to 360, 780
     assert_no_selector ".filter-row .market-filters__mine"
     find(".filter-row__pastille", text: /more/i).click
+    wait_for_dialog_to_finish_opening("dialog[open]")
     within(".market-filters__sheet-toggles") { find(".market-filters__mine", text: /hide my sales/i).click }
     assert_unchecked_field "hide_mine", visible: :all
   end
