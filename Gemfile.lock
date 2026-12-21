@@ -86,7 +86,7 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     aggregate_root (3.3.0)
       ruby_event_store (= 3.3.0)
-    anthropic (2.21.0)
+    anthropic (2.22.0)
       base64 (~> 0.1)
       connection_pool (>= 2, < 4)
       opentelemetry-api (>= 1.2.4, < 2)
@@ -122,7 +122,7 @@ GEM
     constant_resolver (0.3.0)
     crass (1.0.10)
     date (3.5.1)
-    debug (1.11.2)
+    debug (1.12.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
     dotenv (3.2.0)
@@ -587,7 +587,7 @@ PLATFORMS
 
 DEPENDENCIES
   action_push_native (~> 0.3.1)
-  anthropic (~> 2.21.0)
+  anthropic (~> 2.22.0)
   bootsnap
   brakeman
   bundler-audit
@@ -652,7 +652,7 @@ CHECKSUMS
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   aggregate_root (3.3.0) sha256=5cc460969e7a5be0fb238d7e16bd8a3c82f18a37c436cc71279fdcadd5c76695
-  anthropic (2.21.0) sha256=27b1f8a12d9b3019c466bb3095bfa2bf129c9493eabf1a894c6e0d15f0f0e4f5
+  anthropic (2.22.0) sha256=65254e9ca3fb56cea53f329a7867929240bf380f0df1152e4e52243b1eaebd6d
   arkency-command_bus (0.4.1) sha256=8acac50774080ecf6828ba2f953f1ae293e80878efd555267dbd61b2ee764bde
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
@@ -672,7 +672,7 @@ CHECKSUMS
   constant_resolver (0.3.0) sha256=b94886294298fb8d5db3715bac65e65493fae7b12b8a6f867cbf898944e64e83
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   date (3.5.1) sha256=750d06384d7b9c15d562c76291407d89e368dda4d4fff957eb94962d325a0dc0
-  debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
+  debug (1.12.0) sha256=5d59f4a5469958b112acf597219fad6ea9cf9283ed478723bd481369c8ee90ca
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
   dry-cli (1.4.1) sha256=b8015bb76c708aa8705a36faf694973e75eeeffca39b89c8e172dc6f66a7d874
