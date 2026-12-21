@@ -35,14 +35,21 @@
     font-size: 14px;
   }
 
-  .arena-card__family {
-    width: 20px;
-    height: 20px;
+  .arena-slot .arena-card__family {
+    width: 28px;
+    height: 28px;
   }
 
-  .arena-card__family .arena-icon {
-    width: 14px;
-    height: 14px;
+  .arena-slot .arena-card__head {
+    padding-right: 22px;
+  }
+
+  .arena-hand__fan .arena-card__family {
+    top: -10px;
+    right: -10px;
+    width: 42px;
+    height: 42px;
+    border-width: 3px;
   }
 
   .arena-hand__fan .arena-card {
@@ -67,7 +74,7 @@
   }
 
   .arena-hand__fan .arena-card__head {
-    padding-left: 32px;
+    padding-inline: 32px;
   }
 
   .arena-card__cost {

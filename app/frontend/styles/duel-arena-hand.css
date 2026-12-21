@@ -40,7 +40,14 @@
 }
 
 .arena-hand__fan .arena-card__head {
-  padding: 0 2px 0 22px;
+  padding: 0 20px 0 22px;
+}
+
+.arena-hand__fan .arena-card__family {
+  top: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
 }
 
 .arena-hand__fan .arena-card__stats {

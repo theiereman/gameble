@@ -3,7 +3,6 @@
   "arena-card--worn": defence < full, "arena-card--boosted": attack > face.attack) do %>
   <span class="arena-card__body">
     <span class="arena-card__head">
-      <span class="arena-card__family" title="<%= arena_family_name(face.family) %>"><%= arena_family_icon(face.family) %></span>
       <span class="arena-card__name"><%= arena_card_title(face) %></span>
     </span>
     <%= arena_art(face, place) %>
@@ -14,4 +13,5 @@
     <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
   </span>
   <% if place != :slot %><span class="arena-card__cost"><%= face.cost %></span><% end %>
+  <span class="arena-card__family" title="<%= arena_family_name(face.family) %>"><%= arena_family_icon(face.family) %></span>
 <% end %>

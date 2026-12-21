@@ -336,3 +336,27 @@
     filter: drop-shadow(0 0 10px var(--color-lime)) brightness(1.3);
   }
 }
+
+/* ---- A strike's points fly from the striker into the bar. ---- */
+
+.arena--replay .arena-mark--points.arena-mark--flying {
+  z-index: 9;
+  animation: arena-points-fly calc(600ms * var(--motion)) cubic-bezier(0.5, 0, 0.8, 0.6) forwards;
+}
+
+@keyframes arena-points-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  20% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 0.2;
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(0.5);
+  }
+}

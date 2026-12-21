@@ -75,4 +75,19 @@ describe("the playback of a revealed turn", () => {
       "settle",
     ])
   })
+
+  it("lets the two edge cards of a column strike each in its turn, the opponent's first", () => {
+    const played = beats(
+      [],
+      [
+        { side: "mine", slot: 0 },
+        { side: "theirs", slot: 0 },
+      ],
+    )
+
+    expect(played.filter((beat) => beat.kind === "strike").map((beat) => beat.strikers)).toEqual([
+      [{ side: "theirs", slot: 0 }],
+      [{ side: "mine", slot: 0 }],
+    ])
+  })
 })

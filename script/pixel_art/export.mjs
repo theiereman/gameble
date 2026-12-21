@@ -1987,7 +1987,7 @@ const DESCRIPTIONS = {
   "bell.svg": "The header's bell, what is new for the player, 7 × 8",
   ...Object.fromEntries(Object.entries(BACK_OFFICE_ICONS).map(([name, { look }]) => [`office-${name}.svg`, `Back-office tile icon, ${name.replace("-", " ")}: ${look}, 11 × 11 (text colour)`])),
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),
-  ...Object.fromEntries(Object.entries(TOKEN_PORTRAITS).map(([key, { look }]) => [`token-${key.replaceAll("_", "-")}.svg`, `Summoned duel unit: ${look}, 16 × 16`])),
+  ...Object.fromEntries(Object.entries(TOKEN_PORTRAITS).map(([key, { look }]) => [`token-${key.replaceAll("_", "-")}.svg`, `Summoned duel unit: ${look}, 32 × 32`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",
   "starfield.svg": "Star field tile, 480 × 480 CSS px, repeated under the content; a few stars faintly tinted gold, orange, blue or red",
   "nebula.png": `Nebula tile behind the star field: faint blue and violet clouds and a pale band of the galaxy, ${NEBULA_WIDTH} × ${NEBULA_HEIGHT}, drawn at 4 CSS px per pixel`,

@@ -6,6 +6,7 @@ const STRIKE_LANDS_MS = 400
 const STRIKE_ENDS_MS = 820
 const LANDING_MS = 460
 const POWER_ACTS_MS = 500
+const POINTS_FLY_MS = 560
 const POWER_ENDS_MS = 1150
 const UNCAUSED = ":not([data-cause])"
 const BAR_STEPS = 20
@@ -99,8 +100,7 @@ export class TurnStage {
         this.fall(falling)
       })
       this.later(STRIKE_LANDS_MS, () => {
-        for (const spot of beat.strikers) this.reveal(this.slot(spot), "points", UNCAUSED)
-        this.score(beat.strikers)
+        this.sendPoints(beat.strikers)
         for (const spot of beat.struck) {
           const slot = this.slot(spot)
           if (slot?.querySelector(`[data-kind="hit"]${UNCAUSED}`)) this.strike(slot)
@@ -198,6 +198,22 @@ export class TurnStage {
   }
 
   // A strike's points move the bar as they land; whatever else the turn scored lands with the settle.
+  // A strike that hits an empty slot sends its points flying into the bar, which moves as they land.
+  private sendPoints(strikers: Spot[]): void {
+    const bar = this.root.querySelector(".arena-bar")?.getBoundingClientRect()
+    for (const spot of strikers) {
+      const mark = this.slot(spot)?.querySelector<HTMLElement>(`.arena-mark[data-kind="points"]${UNCAUSED}`)
+      if (!mark) continue
+      const from = mark.getBoundingClientRect()
+      if (bar) {
+        mark.style.setProperty("--fly-x", `${bar.left + bar.width / 2 - (from.left + from.width / 2)}px`)
+        mark.style.setProperty("--fly-y", `${bar.top + bar.height / 2 - (from.top + from.height / 2)}px`)
+      }
+      mark.classList.add("arena-mark--shown", "arena-mark--flying")
+    }
+    this.later(POINTS_FLY_MS, () => this.score(strikers))
+  }
+
   private score(strikers: Spot[]): void {
     if (!this.shown) return
     const points = strikers.reduce((sum, spot) => {

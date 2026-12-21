@@ -92,7 +92,7 @@ describe("the playback of a revealed turn on the board", () => {
     expect(classes("mine")).not.toContain("arena-slot--blasted")
   })
 
-  it("moves the bar as each strike scores, then lands on the final lead", () => {
+  it("sends each strike's points flying into the bar, which moves as they land, then lands on the final lead", () => {
     const root = board()
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
     root
@@ -108,6 +108,9 @@ describe("the playback of a revealed turn on the board", () => {
 
     expect(lead()).toBe("2")
     vi.advanceTimersByTime(520 + 400)
+    expect(root.querySelector('[data-kind="points"]')!.classList).toContain("arena-mark--flying")
+    expect(lead()).toBe("2")
+    vi.advanceTimersByTime(560)
     expect(lead()).toBe("4")
     expect(root.querySelector(".arena-bar")!.classList).toContain("arena-bar--ahead")
     vi.advanceTimersByTime(length)

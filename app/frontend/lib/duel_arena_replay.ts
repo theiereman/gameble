@@ -21,25 +21,36 @@ export function target(slot: number): number {
 }
 
 // The order a revealed turn is shown in: the new cards land one at a time, slot by slot, their powers play in the
-// order they fired, every column strikes from left to right, the powers acting each turn play, then the fallen leave.
+// order they fired, every column strikes from left to right (an edge card on its own), the powers acting each turn play, then the fallen leave.
 export function beats(arrivals: Spot[], fighters: Spot[], powers: Power[] = []): Beat[] {
   const landing = [...arrivals].sort((a, b) => a.slot - b.slot || (a.side === "theirs" ? -1 : 1))
   const columns = [...new Set(fighters.map((spot) => spot.slot))].sort((a, b) => a - b)
   return [
     ...landing.map((spot): Beat => ({ kind: "arrive", spot })),
     ...played(powers, false),
-    ...columns.map((column): Beat => {
-      const strikers = fighters.filter((spot) => spot.slot === column)
-      return {
-        kind: "strike",
+    ...columns.flatMap((column) =>
+      volleys(
+        fighters.filter((spot) => spot.slot === column),
         column,
-        strikers,
-        struck: strikers.map((spot) => ({ side: foe(spot.side), slot: target(column) })),
-      }
-    }),
+      ),
+    ),
     ...played(powers, true),
     { kind: "settle" },
   ]
+}
+
+// Two cards facing each other strike together; the edge cards aim one step inward, so each strikes in its turn.
+function volleys(strikers: Spot[], column: number): Beat[] {
+  const strike = (together: Spot[]): Beat => ({
+    kind: "strike",
+    column,
+    strikers: together,
+    struck: together.map((spot) => ({ side: foe(spot.side), slot: target(column) })),
+  })
+  if (target(column) === column) return [strike(strikers)]
+  return [...strikers]
+    .sort((a, b) => (a.side === "theirs" ? -1 : 1) - (b.side === "theirs" ? -1 : 1))
+    .map((spot) => strike([spot]))
 }
 
 function played(powers: Power[], upkeep: boolean): Beat[] {
