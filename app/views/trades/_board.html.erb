@@ -37,18 +37,6 @@
         <%= render "trades/duel", trade:, duel_sheet: local_assigns[:duel_sheet] %>
       <% end %>
     </header>
-    <% if yours %>
-      <%= tag.div class: class_names("trade-board__decision", "trade-board__read-only": editor) do %>
-        <div class="trade-board__pair">
-          <% if trade.friend_side.empty? %>
-            <p class="trade-board__open"><%= t("trades.board.open_request", name: friend_name(trade.friend)) %></p>
-          <% else %>
-            <%= render ButtonComponent.new(href: accept_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.accept") %><% end %>
-          <% end %>
-          <%= render ButtonComponent.new(variant: :danger, href: decline_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.decline") %><% end %>
-        </div>
-      <% end %>
-    <% end %>
     <% at_stake = trade.state == :in_duel %>
     <% staked = %i[duel_received duel_sent in_duel].include?(trade.state) %>
     <% won = trade.state == :duelled && trade.outcome == "won" %>
@@ -66,6 +54,16 @@
     <% end %>
     <div class="trade-board__actions">
       <% if yours %>
+        <%= tag.div class: class_names("trade-board__decision", "trade-board__read-only": editor) do %>
+          <div class="trade-board__pair">
+            <% if trade.friend_side.empty? %>
+              <p class="trade-board__open"><%= t("trades.board.open_request", name: friend_name(trade.friend)) %></p>
+            <% else %>
+              <%= render ButtonComponent.new(href: accept_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.accept") %><% end %>
+            <% end %>
+            <%= render ButtonComponent.new(variant: :danger, href: decline_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.decline") %><% end %>
+          </div>
+        <% end %>
         <%= tag.div class: class_names("trade-board__action-set", "trade-board__read-only": editor) do %>
           <div class="trade-board__pair">
             <span class="trade-board__action" data-trade-board-target="editButton" data-action="click->trade-board#edit">

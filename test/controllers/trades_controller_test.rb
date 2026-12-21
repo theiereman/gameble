@@ -214,7 +214,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#trade-thread textarea[readonly][hidden][data-trade-thread-target=unsent]"
   end
 
-  test "the board of a trade waiting for the player: its line, expiry, reserved copies and three actions" do
+  test "the board of a trade waiting for the player: its line, expiry, reserved copies and its answers grouped with its other actions" do
     trade = from_lea
     sign_in @alice
 
@@ -225,11 +225,11 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trades-rail__trade[aria-current=page][href=?]", trade_path(token: trade.token, locale: :fr)
     assert_select ".top-bar__phone-back[href='/fr/trades']", /Liste/
     assert_select ".trade-board" do
-      assert_select ".trade-board__header + .trade-board__decision .trade-board__pair" do
+      assert_select ".trade-board__actions > .trade-board__decision:first-child .trade-board__pair" do
         assert_select "form:first-child[action=?] button", accept_trade_path(token: trade.token, locale: :fr), "Accepter"
         assert_select "form:last-child[action=?] button.button--danger", decline_trade_path(token: trade.token, locale: :fr), "Refuser"
       end
-      assert_select ".trade-board__actions form[action=?]", accept_trade_path(token: trade.token, locale: :fr), 0
+      assert_select ".trade-board__decision + .trade-board__action-set a[href=?]", counter_trade_path(token: trade.token, locale: :fr), "Contre-proposer"
       assert_select ".trade-chip--alert", "À vous"
       assert_select ".trade-board__expiry", /Expire dans\s+7 j/
       assert_select ".trade-board__message", "Lea vous propose cet échange."

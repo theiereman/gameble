@@ -9,14 +9,7 @@
           Expires in <b>7 d</b>
       </p>
     </header>
-      <div class="trade-board__decision trade-board__read-only">
-        <div class="trade-board__pair">
-            <form class="button-form" method="post" action="/en/trades/TOKEN/accept"><button class="button button--primary" type="submit">Accept</button><input type="hidden" name="revision" value="TIME"></form>
-
-          <form class="button-form" method="post" action="/en/trades/TOKEN/decline"><button class="button button--danger" type="submit">Decline</button><input type="hidden" name="revision" value="TIME"></form>
-
-        </div>
-</div>    <div class="trade-side trade-side--friend trade-board__read-only">
+    <div class="trade-side trade-side--friend trade-board__read-only">
   <p class="trade-side__header">
     <span class="trade-side__label">Lea gives</span>
     <span class="trade-side__count">1 card</span>
@@ -154,7 +147,14 @@
     <p class="trade-side__help" hidden="hidden" data-trade-board-side-target="help">Leave this side empty: Lea will choose what they want in return.</p>
 </div>
     <div class="trade-board__actions">
-        <div class="trade-board__action-set trade-board__read-only">
+        <div class="trade-board__decision trade-board__read-only">
+          <div class="trade-board__pair">
+              <form class="button-form" method="post" action="/en/trades/TOKEN/accept"><button class="button button--primary" type="submit">Accept</button><input type="hidden" name="revision" value="TIME"></form>
+
+            <form class="button-form" method="post" action="/en/trades/TOKEN/decline"><button class="button button--danger" type="submit">Decline</button><input type="hidden" name="revision" value="TIME"></form>
+
+          </div>
+</div>        <div class="trade-board__action-set trade-board__read-only">
           <div class="trade-board__pair">
             <span class="trade-board__action" data-trade-board-target="editButton" data-action="click-&gt;trade-board#edit">
               <a class="button button--secondary" href="/en/trades/TOKEN/counter">Counter</a>

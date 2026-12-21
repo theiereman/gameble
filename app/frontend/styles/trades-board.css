@@ -13,12 +13,23 @@
   row-gap: var(--space-5);
 }
 
-.trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__decision) {
-  grid-template-areas:
-    "header header header"
-    "decision decision decision"
-    "friend middle own"
-    "actions actions actions";
+/* Wide, the answer to the trade leaves the actions for its own row under the header; on a phone it stays with them. */
+@media (min-width: 720px) {
+  .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__actions > .trade-board__decision) {
+    grid-template-areas:
+      "header header header"
+      "decision decision decision"
+      "friend middle own"
+      "actions actions actions";
+  }
+
+  .trade-board:not([data-editing]) .trade-board__actions:has(> .trade-board__decision) {
+    display: contents;
+  }
+
+  .trade-board__actions > .trade-board__action-set > .trade-board__pair {
+    grid-area: actions;
+  }
 }
 
 .trade-board__header {

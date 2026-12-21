@@ -232,14 +232,16 @@
       "actions";
   }
 
-  .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__decision) {
-    grid-template-areas:
-      "header"
-      "decision"
-      "friend"
-      "middle"
-      "own"
-      "actions";
+  @media (min-width: 720px) {
+    .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__actions > .trade-board__decision) {
+      grid-template-areas:
+        "header"
+        "decision"
+        "friend"
+        "middle"
+        "own"
+        "actions";
+    }
   }
 
   .trade-board__swap {
