@@ -27,7 +27,7 @@
   opacity: 0;
 }
 
-.arena--replay .arena-slot.arena-slot--landed > .arena-slot__card {
+.arena--replay .arena-slot.arena-slot--landed[data-side] > .arena-slot__card {
   opacity: 1;
   animation: arena-land calc(460ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
@@ -56,6 +56,22 @@
 
 .arena--replay .arena-slot--strike[data-slot="4"] > .arena-slot__card {
   --lunge-x: -70%;
+}
+
+.arena--replay .arena-slot--clash[data-side="mine"] > .arena-slot__card {
+  --lunge-y: -36%;
+}
+
+.arena--replay .arena-slot--clash[data-side="theirs"] > .arena-slot__card {
+  --lunge-y: 36%;
+}
+
+.arena--replay .arena-slot.arena-slot--landed.arena-slot--still[data-side] > .arena-slot__card {
+  animation: none;
+}
+
+.arena--replay .arena-slot--still > .arena-slot__fallen {
+  display: none;
 }
 
 .arena--replay .arena-slot--struck > .arena-slot__card .arena-card {

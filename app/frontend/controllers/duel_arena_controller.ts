@@ -66,12 +66,27 @@ export default class extends Controller<HTMLElement> {
   connect(): void {
     this.plan = planFor(this.energyValue, this.mostValue)
     this.paint()
+    document.addEventListener("turbo:before-stream-render", this.holdWhilePlaying)
     this.replayNewTurn()
   }
 
   disconnect(): void {
+    document.removeEventListener("turbo:before-stream-render", this.holdWhilePlaying)
     this.drag?.cancel()
     this.stage?.finish()
+  }
+
+  // The same board can arrive again while a turn plays back (the answer to the post, then the broadcast); it waits.
+  private holdWhilePlaying = (event: Event): void => {
+    const stream = event.target as Element
+    const detail = (event as CustomEvent<{ render: (stream: Element) => Promise<void> }>).detail
+    const stage = this.stage
+    if (!stage?.playing || stream.getAttribute("target") !== this.element.id || !detail?.render) return
+    const render = detail.render
+    detail.render = async (streamed) => {
+      await stage.done
+      await render(streamed)
+    }
   }
 
   selectCard(event: Event): void {
@@ -137,9 +152,11 @@ export default class extends Controller<HTMLElement> {
     seenTurns.set(this.tokenValue, seen)
     if (!previous || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
     if (this.turnValue > previous.turn) return this.replay(seen, previous.bar, 0)
+    if (this.turnValue !== previous.turn || !previous.length) return
     const elapsed = Date.now() - (previous.startedAt ?? 0)
-    if (this.turnValue === previous.turn && previous.length && elapsed < previous.length)
-      this.replay(seen, previous.from, elapsed)
+    if (elapsed < previous.length) return this.replay(seen, previous.from, elapsed)
+    Object.assign(seen, { from: previous.from, startedAt: previous.startedAt, length: previous.length })
+    this.element.classList.add("arena--replayed")
   }
 
   private replay(seen: SeenTurn, from: BarState | undefined, elapsed: number): void {

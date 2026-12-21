@@ -16,6 +16,8 @@ export class TurnStage {
   private timers: number[] = []
   private readonly after: BarState | undefined
   private finished = false
+  private release: () => void = () => {}
+  readonly done: Promise<void> = new Promise((resolve) => (this.release = resolve))
 
   constructor(
     private readonly root: HTMLElement,
@@ -31,7 +33,8 @@ export class TurnStage {
     const queue = beats(this.spots('[data-arrived][data-side="theirs"]'), this.fighters())
     let at = 0
     for (const beat of queue) {
-      this.later(Math.max(at - elapsed, 0), () => this.show(beat))
+      if (at < elapsed) this.skip(beat)
+      else this.later(at - elapsed, () => this.show(beat))
       at += duration(beat)
     }
     this.later(Math.max(at - elapsed, 0), () => this.finish())
@@ -44,6 +47,19 @@ export class TurnStage {
     this.timers.forEach((timer) => window.clearTimeout(timer))
     this.paintBar(this.after)
     this.root.classList.replace("arena--replay", "arena--replayed")
+    this.release()
+  }
+
+  get playing(): boolean {
+    return !this.finished
+  }
+
+  // A board rendered again mid-playback takes the beats already played as done, without playing them twice.
+  private skip(beat: Beat): void {
+    const done = (slot: Element | null | undefined) => slot?.classList.add("arena-slot--landed", "arena-slot--still")
+    if (beat.kind === "arrive") done(this.slot(beat.spot))
+    if (beat.kind === "summon") this.summoned().forEach(done)
+    if (beat.kind === "settle") this.root.querySelectorAll(".arena-slot:has(> .arena-slot__fallen)").forEach(done)
   }
 
   private show(beat: Beat): void {
@@ -54,8 +70,12 @@ export class TurnStage {
     }
     if (beat.kind === "strike") {
       const strikers = beat.strikers.map((spot) => this.slot(spot))
+      const clash = new Set(beat.strikers.map((spot) => spot.side)).size > 1
       for (const slot of strikers) slot?.classList.add("arena-slot--strike")
-      this.later(STRIKE_ENDS_MS, () => strikers.forEach((slot) => slot?.classList.remove("arena-slot--strike")))
+      if (clash) for (const slot of strikers) slot?.classList.add("arena-slot--clash")
+      this.later(STRIKE_ENDS_MS, () =>
+        strikers.forEach((slot) => slot?.classList.remove("arena-slot--strike", "arena-slot--clash")),
+      )
       this.later(STRIKE_LANDS_MS, () => {
         for (const spot of beat.strikers) this.reveal(this.slot(spot), "points")
         for (const spot of beat.struck) {
