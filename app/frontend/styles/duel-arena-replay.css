@@ -113,7 +113,7 @@
   font-size: clamp(1.4rem, 7dvh, 2.4rem);
 }
 
-.arena--replay .arena-slot__fallen--gone {
+.arena--replay .arena-slot[data-side][data-slot] > .arena-slot__card.arena-slot__fallen--gone {
   animation: arena-fall calc(700ms * var(--motion)) ease-in forwards;
 }
 
