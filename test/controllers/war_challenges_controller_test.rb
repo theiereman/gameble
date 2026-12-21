@@ -34,11 +34,11 @@ class WarChallengesControllerTest < ActionDispatch::IntegrationTest
     get war_path(locale: :en)
     assert_select ".war__history", 0
 
-    finish_war_duel(@mine, @rival, at: Time.current - 1.hour)
+    finish_lanes_war_duel(@mine, @rival, at: Time.current - 1.hour)
     Game::ChallengeFriend.new.call(player: @mine, friend_token: @rival.token).value!
     get war_path(locale: :en)
 
-    assert_select ".war__history .duel-history__name", "Max"
+    assert_select ".war__history .war-duel-score__player--theirs", "Max"
     assert_select ".war__roster--theirs .war-roster__status", text: "Challenge sent"
     assert_select ".war__roster--theirs .war-roster__challenge[aria-label=?]", "Challenge #{@theirs.last.persona_name}"
     assert_select ".war__roster--theirs .war-roster__challenge[aria-label=?]", "Challenge Max", 0

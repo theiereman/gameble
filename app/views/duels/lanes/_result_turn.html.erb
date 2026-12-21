@@ -1,12 +1,12 @@
-<%# locals: (turn:, name:) %>
+<%# locals: (turn:, name:, mine_name: nil) %>
 <% row = turn.row %>
 <li class="lanes-result__turn">
-  <span class="visually-hidden"><%= lanes_result_sentence(turn, name) %></span>
+  <span class="visually-hidden"><%= lanes_result_sentence(turn, name, mine_name:) %></span>
   <span class="lanes-result__number" aria-hidden="true"><%= t("duels.lanes.result.turn_label", number: row.number) %></span>
   <span class="lanes-result__after" aria-hidden="true"><%= t("duels.lanes.result.score_after", mine: turn.mine_score, theirs: turn.theirs_score) %></span>
   <% { mine: [ row.mine, row.mine_points, row.theirs_points ], theirs: [ row.theirs, row.theirs_points, row.mine_points ] }.each do |side, (faces, points, against)| %>
     <span class="<%= class_names("lanes-result__played", "lanes-result__played--#{side}", "lanes-result__played--ahead": points > against) %>" aria-hidden="true">
-      <span class="lanes-result__who"><%= side == :mine ? t("duels.lanes.score.you") : name %></span>
+      <span class="lanes-result__who"><%= side == :mine ? mine_name || t("duels.lanes.score.you") : name %></span>
       <span class="lanes-result__points"><%= t("duels.lanes.journal.points", points:) %></span>
       <span class="lanes-result__cards">
         <% faces.each do |face| %>

@@ -6319,6 +6319,7 @@ fr:
           win: "Victoire contre %{name} aux points, %{mine} à %{theirs}"
         turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
         turn_label: "Tour %{number}"
+        turn_watched: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_name} %{mine_score}, %{name} %{theirs_score}."
         turns: "Les tours"
         versus:
           draw: "avec %{name}"
@@ -7252,6 +7253,10 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  war_duels:
+    show:
+      no_turn: Aucun tour joué.
+      title: Duel de guerre
   wars:
     captions:
       capsules: capsules standard ouvertes
@@ -7276,6 +7281,13 @@ fr:
       challenge_named: "Défier %{name}"
       heading: Duel
       sent: Défi envoyé
+    duels:
+      heading: Duels de la guerre
+      pages_label: Pages des duels de la guerre
+      spoken:
+        draw: "Égalité entre %{ours} et %{theirs}, %{score} à %{opponent_score}"
+        loss: "%{theirs} bat %{ours}, %{opponent_score} à %{score}"
+        win: "%{ours} bat %{theirs}, %{score} à %{opponent_score}"
     front_spoken: "%{front} : votre escouade %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state} : votre escouade %{ours}, %{opponent} %{theirs}"
     overall_spoken: Moyenne des trois fronts
@@ -7303,7 +7315,6 @@ fr:
     settling_short: DÉCOMPTE
     settling_spoken: La guerre est terminée. La Confrérie fait les comptes.
     show:
-      duels: Duels de la guerre
       caption:
         ours:
           one: "Votre escouade, %{count} membre"

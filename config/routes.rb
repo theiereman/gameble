@@ -260,6 +260,7 @@ Rails.application.routes.draw do
     get "squad" => "own_squads#show", as: :own_squad
     get "squads" => "squads#index", as: :squads
     get "war" => "wars#show", as: :war
+    get "war/duels/:token" => "war_duels#show", as: :war_duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads" => "squads#create"
     post "squad/leave" => "squad_leaves#create", as: :leave_squad
     get "squads/:token" => "squads#show", as: :squad, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

@@ -1,0 +1,21 @@
+<% content_for :back_button, true %>
+<% content_for :title, t(".title") %>
+<% content_for :screen_title, t(".title") %>
+<% name = duel_plain_name(@board.opponent) %>
+<% turns = @board.result.turns %>
+<section class="war-duel page page--regular" aria-labelledby="war-duel-heading">
+  <h1 id="war-duel-heading" class="visually-hidden"><%= t(".title") %></h1>
+  <%= render PanelComponent.new do %>
+    <%= render "wars/duel_score", ours: @player, theirs: @board.opponent, score: @board.score, opponent_score: @board.opponent_score,
+          outcome: @board.result.outcome, supporters: Game::SupporterStatus.for_players([ @player, @board.opponent ].compact) %>
+  <% end %>
+  <% if turns.any? %>
+    <ol class="lanes-result__turns" aria-label="<%= t("duels.lanes.result.turns") %>">
+      <% turns.each do |turn| %>
+        <%= render "duels/lanes/result_turn", turn:, name:, mine_name: duel_plain_name(@player) %>
+      <% end %>
+    </ol>
+  <% else %>
+    <%= render EmptyStateComponent.new(line: t(".no_turn")) %>
+  <% end %>
+</section>

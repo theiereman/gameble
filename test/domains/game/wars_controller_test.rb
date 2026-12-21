@@ -15,9 +15,9 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
   setup do
     build_war
     travel_to @monday + 4.days + 2.hours
-    finish_war_duel(@ours.first, @theirs.first)
-    finish_war_duel(@ours.last, @theirs.last)
-    finish_war_duel(@theirs.first, @ours.last)
+    finish_lanes_war_duel(@ours.first, @theirs.first)
+    finish_lanes_war_duel(@ours.last, @theirs.last)
+    finish_lanes_war_duel(@theirs.first, @ours.last)
     open_capsules!(@ours.first, 2, on: @monday + 1.day)
     open_capsules!(@theirs.last, 5, on: @monday + 2.days)
     ledger_sale!(@ours.first, @theirs.last, 30, at: @monday + 1.day)
@@ -53,7 +53,7 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".war__squad-name a.player-name--linked", 2
     assert_select ".war__squad-name a[href=?]", squad_path(locale: :fr, token: @their_side.squad.token), "Escouade 1"
     assert_select ".war__history .duel-lobby__heading", "Duels de la guerre"
-    assert_select ".war__history .duel-history__row", 1
+    assert_select ".war__history .duel-history__row", 3
     assert_select ".war-roster__record", 0
     assert_select "[style]", 0
   end
@@ -180,5 +180,24 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".war__roster--theirs a[href*='/brothers/']", 2
     assert_select ".war__roster--theirs .war-roster__member:first-child .player-name--linked", 0
+  end
+
+  test "the war lists every finished duel, a page at a time, the viewer's squad on the left" do
+    watched = finish_lanes_war_duel(@theirs.first, @ours.last, at: @monday + 2.days)
+    played = 10.times.map { finish_lanes_war_duel(@ours.first, @theirs.first) }
+    sign_in(@ours.first)
+
+    get war_path(locale: :fr)
+
+    assert_select ".war__history .duel-lobby__heading", "Duels de la guerre"
+    assert_select ".war__history .duel-history__row", 10
+    assert_select ".war__history .duel-history__item:first-child a[href=?]", war_duel_path(locale: :fr, token: watched.token) do
+      assert_select ".war-duel-score[data-outcome=loss] .war-duel-score__player:first-child", text: /#{@ours.last.persona_name}/
+    end
+    assert_select ".war__history a[href=?]", duel_path(locale: :fr, token: played.last.token)
+
+    get war_path(locale: :fr, page: 2)
+
+    assert_select ".war__history .duel-history__row", 4
   end
 end

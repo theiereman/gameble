@@ -33,6 +33,9 @@ ignore_unused:
   - "wars.show.{caption,tiebreak}.*"
   # A war result is read by the squad that won or lost and by what decided it.
   - "wars.decided.*"
+  # A war duel's spoken line, looked up by outcome; a turn's, by whether the reader played the duel.
+  - "wars.duels.spoken.*"
+  - "duels.lanes.result.{turn,turn_watched}"
   - "squads.record.{won,lost}"
   # The crest editor's piece names, looked up by piece.
   - "squads.crest.{shapes,patterns,palette,icons}.*"

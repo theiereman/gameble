@@ -2829,6 +2829,7 @@ en:
           win: "Win against %{name} on points, %{mine} to %{theirs}"
         turn: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_score} to %{theirs_score}."
         turn_label: "Turn %{number}"
+        turn_watched: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_name} %{mine_score}, %{name} %{theirs_score}."
         turns: The turns
         versus:
           draw: "with %{name}"
@@ -7440,6 +7441,10 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  war_duels:
+    show:
+      no_turn: No turn was played.
+      title: War duel
   wars:
     captions:
       capsules: standard capsules opened
@@ -7464,6 +7469,13 @@ en:
       challenge_named: "Challenge %{name}"
       heading: Duel
       sent: Challenge sent
+    duels:
+      heading: War duels
+      pages_label: War duel pages
+      spoken:
+        draw: "%{ours} and %{theirs} drew, %{score} to %{opponent_score}"
+        loss: "%{theirs} beat %{ours}, %{opponent_score} to %{score}"
+        win: "%{ours} beat %{theirs}, %{score} to %{opponent_score}"
     front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
     overall_spoken: Average of the three fronts
@@ -7490,7 +7502,6 @@ en:
     settling_short: COUNTING
     settling_spoken: The war is over. The Brotherhood is doing the sums.
     show:
-      duels: War duels
       caption:
         ours:
           one: "Your squad, %{count} member"

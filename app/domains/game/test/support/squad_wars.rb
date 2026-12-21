@@ -24,14 +24,24 @@ module SquadWars
 
   def counters(figures) = [ figures.duels, figures.capsules, figures.sales ]
 
-  def finish_war_duel(winner, loser, at: @monday + 1.day, war: @war, result: "challenger", mode: "live", ending: "life", state: "finished")
+  def finish_war_duel(winner, loser, at: @monday + 1.day, war: @war, result: "challenger", mode: "live", ending: "life", state: "finished", rules_version: 2)
     finished = state == "finished"
-    duel = Game::Duel.create!(rules_version: 2, state:, result: (result if finished), ending: (ending if finished), mode:, squad_war_id: war&.id,
+    cards, order = rules_version < 3 ? [ [], [] ] : [ Array.new(8) { {} }, (0...8).to_a ]
+    duel = Game::Duel.create!(rules_version:, state:, result: (result if finished), ending: (ending if finished), mode:, squad_war_id: war&.id,
       started_at: at - 1.hour, first_caller: "challenger", challenger_life: 3, opponent_life: 0, ended_at: at, shot_days: (1 if mode == "deferred"),
-      challenger_cards: [], opponent_cards: [], challenger_draw_order: [], opponent_draw_order: [])
+      challenger_cards: cards, opponent_cards: cards, challenger_draw_order: order, opponent_draw_order: order)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: winner.id, status: "left")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: loser.id, status: "left")
     duel
+  end
+
+  def finish_lanes_war_duel(winner, loser, at: @monday + 1.day)
+    finish_war_duel(winner, loser, at:, ending: "points", rules_version: Game::DuelRules.of_kind(:lanes)::VERSION)
+  end
+
+  def move_into_war(duel, challenger:, opponent:)
+    Game::Duel.where(id: duel.id).update_all(squad_war_id: @war.id)
+    { "challenger" => challenger, "opponent" => opponent }.each { |role, player| Game::DuelSeat.where(duel_id: duel.id, role:).update_all(player_id: player.id) }
   end
 
   def settle_wars! = Game::SquadWar.update_all(status: "settled")
