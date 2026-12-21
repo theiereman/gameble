@@ -81,11 +81,14 @@
   pointer-events: none;
   translate: var(--drag-x, 0) var(--drag-y, 0);
   rotate: var(--drag-tilt, 0deg);
-  transition: rotate 120ms ease-out;
+  scale: 0.82;
+  transition:
+    rotate 120ms ease-out,
+    scale 120ms ease-out;
 }
 
 .arena-hand__fan > .arena-hand__card--dragging {
-  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y)) scale(1.08);
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y));
 }
 
 .arena-slot.arena-slot--hovered {
