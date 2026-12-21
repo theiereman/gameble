@@ -20,8 +20,7 @@ class PagesController < ApplicationController
     now = Time.current
     @direction_communication = Accounts::DirectionCommunication.at(now)
     @personal_message = Game::HubPersonalMessage.call(current_player, locale: I18n.locale, now:) if Accounts::DirectionCommunication.personal_window?(now)
-    @direction_window_start = Accounts::DirectionCommunication.window_start(now)
-    @direction_fresh = !@personal_message&.seen
+    @note_folded = current_player.folded_notes.include?(@direction_communication.note_id) if @direction_communication
     @bank = Game::BankSummary.call(current_player)
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)

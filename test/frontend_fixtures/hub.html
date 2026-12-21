@@ -5,19 +5,6 @@
 
   
 
-  <section id="direction-communication" class="direction-screen" aria-label="Message from Management" data-controller="direction-screen" data-exceptional="false" data-direction-screen-screen-value="SCREEN" data-direction-screen-fresh-value="true">
-  <span class="direction-screen__bar" aria-hidden="true"></span>
-  <div class="direction-screen__mail">
-    <svg class="pixel-icon direction-screen__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 8" width="22" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h11v1h-11zM0 1h2v1h-2zM9 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM10 6h1v1h-1zM0 7h11v1h-11z"></path></svg>
-    <span class="direction-screen__from">Direction</span>
-    <time datetime="TIME" data-controller="local-time" data-local-time-style-value="time" class="direction-screen__time">06:00 UTC</time>
-  </div>
-  <div class="direction-screen__body">
-    <p class="direction-screen__text" data-direction-screen-target="text">DIRECTION MESSAGE</p>
-  </div>
-</section>
-
-
   
 
   <nav class="hub-menu" aria-label="Bridge menu" data-hub-menu-target="menu" data-action="keydown-&gt;hub-menu#press turbo:before-morph-attribute-&gt;hub-menu#keepShownList">
@@ -133,7 +120,8 @@
 
   <span hidden="" data-controller="bonus-arc" data-action="turbo:before-stream-render@document-&gt;bonus-arc#render"></span>
 
-    <section class="hub-showcase hub-showcase--empty" aria-labelledby="hub-showcase-name">
+  <div class="hub__center">
+      <section class="hub-showcase hub-showcase--empty" aria-labelledby="hub-showcase-name">
     <div class="hub-showcase__stage">
       <span class="hub-showcase__frame" aria-hidden="true">
         <span class="hub-showcase__outline"><svg class="pixel-icon hub-showcase__wordmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 9" width="132" height="18" shape-rendering="crispEdges"><path fill="#fff3c4" d="M1 0h6v1h-6zM11 0h3v1h-3zM20 0h2v1h-2zM25 0h2v1h-2zM30 0h7v1h-7zM40 0h6v1h-6zM50 0h2v1h-2zM59 0h7v1h-7zM0 1h7v1h-7zM10 1h3v1h-3zM15 1h1v1h-1zM20 1h3v1h-3zM24 1h3v1h-3zM30 1h7v1h-7zM40 1h7v1h-7zM50 1h2v1h-2zM59 1h7v1h-7zM15 2h1v1h-1zM23 2h1v1h-1zM11 3h1v1h-1zM32 3h4v1h-4zM42 3h3v1h-3zM61 3h4v1h-4zM4 4h3v1h-3zM10 4h5v1h-5zM46 5h1v1h-1zM2 7h3v1h-3zM32 7h5v1h-5zM42 7h3v1h-3zM52 7h4v1h-4zM61 7h5v1h-5z"></path><path fill="#ffffff" d="M14 0h2v1h-2zM13 1h2v1h-2zM16 1h1v1h-1z"></path><path fill="#f4c542" d="M0 2h2v1h-2zM10 2h2v1h-2zM16 2h1v1h-1zM20 2h3v1h-3zM24 2h3v1h-3zM30 2h2v1h-2zM40 2h2v1h-2zM45 2h2v1h-2zM50 2h2v1h-2zM59 2h2v1h-2zM0 3h2v1h-2zM10 3h1v1h-1zM15 3h2v1h-2zM20 3h2v1h-2zM23 3h1v1h-1zM25 3h2v1h-2zM30 3h2v1h-2zM40 3h2v1h-2zM45 3h1v1h-1zM50 3h2v1h-2zM59 3h2v1h-2zM0 4h2v1h-2zM15 4h2v1h-2zM20 4h2v1h-2zM23 4h1v1h-1zM25 4h2v1h-2zM30 4h6v1h-6zM40 4h6v1h-6zM50 4h2v1h-2zM59 4h6v1h-6z"></path><path fill="#d99a1f" d="M0 5h2v1h-2zM4 5h3v1h-3zM11 5h1v1h-1zM13 5h4v1h-4zM20 5h2v1h-2zM25 5h2v1h-2zM30 5h2v1h-2zM40 5h2v1h-2zM45 5h1v1h-1zM50 5h2v1h-2zM59 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h1v1h-1zM15 6h2v1h-2zM20 6h2v1h-2zM25 6h2v1h-2zM30 6h2v1h-2zM40 6h2v1h-2zM45 6h2v1h-2zM50 6h2v1h-2zM59 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM11 7h1v1h-1zM15 7h2v1h-2zM20 7h2v1h-2zM25 7h2v1h-2zM30 7h2v1h-2zM40 7h2v1h-2zM45 7h2v1h-2zM50 7h2v1h-2zM59 7h2v1h-2zM6 8h1v1h-1z"></path><path fill="#ffe08a" d="M10 5h1v1h-1zM12 5h1v1h-1zM11 6h1v1h-1zM10 7h1v1h-1z"></path><path fill="#8f5e0a" d="M1 8h5v1h-5zM10 8h2v1h-2zM15 8h2v1h-2zM20 8h2v1h-2zM25 8h2v1h-2zM30 8h7v1h-7zM40 8h6v1h-6zM50 8h6v1h-6zM59 8h7v1h-7z"></path></svg></span>
@@ -149,6 +137,20 @@
 
   </section>
 
+    <section id="direction-communication" class="service-note" aria-label="Message from Management" data-controller="service-note" data-open="true" data-exceptional="false" data-service-note-note-value="NOTE" data-service-note-fold-url-value="/en/service-note/fold">
+  <button type="button" class="service-note__toggle" aria-expanded="true" aria-controls="direction-communication-body" data-service-note-target="toggle" data-action="service-note#toggle">
+    <span class="service-note__rule" aria-hidden="true"></span>
+    <span class="service-note__title">MEMO</span>
+    <svg class="pixel-icon service-note__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+    <span class="service-note__rule" aria-hidden="true"></span>
+  </button>
+  <div id="direction-communication-body" class="service-note__body">
+    <div class="service-note__clip">
+      <p class="service-note__text">DIRECTION MESSAGE</p>
+    </div>
+  </div>
+</section>
+  </div>
   <div class="hub__aside">
     <section class="panel brotherhood-panel hub-linked" aria-labelledby="brotherhood-panel-title">
   <div class="brotherhood-panel__head">

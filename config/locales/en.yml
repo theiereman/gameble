@@ -2979,6 +2979,7 @@ en:
     without_clock: "To play without the clock: a deferred duel or practice against the bot."
   errors:
     accounts:
+      invalid_note: "There is no such memo."
       changes_unavailable: "GitHub gave no changes for that release."
       screening_unavailable: "Claude could not check the name. Try again in a moment."
       writing_unavailable: "Claude could not answer. Try again in a moment."
@@ -5300,8 +5301,8 @@ en:
         name: WikiMasters
     home:
       direction:
-        from: Direction
         label: Message from Management
+        memo: "Staff memo no. %{number}"
       brotherhood:
         by_html: "by %{player}"
         empty: No card discovered yet.

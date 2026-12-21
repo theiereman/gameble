@@ -12,7 +12,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     sign_in(@player)
   end
 
-  test "the hub shows the screen named for assistive tech and the message of the current window, in the player's language" do
+  test "the hub shows the note named for assistive tech and the message of the current window, in the player's language" do
     travel_to Time.utc(2026, 12, 16, 7) do
       key = Accounts::DirectionCommunication.at.key
 
@@ -47,7 +47,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
       travel_to(time) do
         get home_path(locale: :en)
         assert_response :success
-        css_select("#direction-communication .direction-screen__text").text
+        css_select("#direction-communication .service-note__text").text
       end
     end
 
@@ -63,19 +63,18 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def area_text = css_select("#direction-communication .direction-screen__text").text
+  def area_text = css_select("#direction-communication .service-note__text").text
 
-  def beacon = css_select("#direction-communication [data-controller=seen]")
+  def beacon = css_select("#direction-communication[data-service-note-seen-url-value]")
 
   test "in the personal window a player with a situation sees a personal message and the beacon of the shown day" do
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :fr)
 
       assert_response :success
-      assert_select "#direction-communication .direction-screen__from", "Direction"
       assert_select "#direction-communication h2", false
       assert_equal 1, beacon.size
-      assert_match %r{\A/fr/personal-message/\w+/(direction|family)/\w+/seen\?window=#{Time.utc(2026, 12, 16).to_i}\z}, beacon.first["data-seen-url-value"]
+      assert_match %r{\A/fr/personal-message/\w+/(direction|family)/\w+/seen\?window=#{Time.utc(2026, 12, 16).to_i}\z}, beacon.first["data-service-note-seen-url-value"]
       assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :fr).key}", locale: :fr)
     end
   end
@@ -83,14 +82,14 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
   test "a reload in the window shows the same message, before and after the beacon" do
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :fr)
-      first = [ area_text, beacon.first["data-seen-url-value"] ]
+      first = [ area_text, beacon.first["data-service-note-seen-url-value"] ]
 
-      post beacon.first["data-seen-url-value"], as: :json
+      post beacon.first["data-service-note-seen-url-value"], as: :json
       assert_response :no_content
       travel_to(PERSONAL_WINDOW + 4.hours)
       get home_path(locale: :fr)
 
-      assert_equal first, [ area_text, beacon.first["data-seen-url-value"] ]
+      assert_equal first, [ area_text, beacon.first["data-service-note-seen-url-value"] ]
     end
   end
 
@@ -115,60 +114,81 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def screen = css_select("#direction-communication").first
+  def note = css_select("#direction-communication").first
 
-  test "the screen carries the start of the window in UTC for the reader's local time" do
-    travel_to Time.utc(2026, 12, 16, 14, 20) do
-      get home_path(locale: :en)
+  def title = css_select("#direction-communication .service-note__title").text
 
-      assert_select "#direction-communication time.direction-screen__time[datetime='2026-12-16T12:00:00Z'][data-controller=local-time]"
+  test "the note is numbered by its window, and an exceptional one keeps its number when it comes back" do
+    travel_to Time.utc(2026, 12, 1, 7) do
+      get home_path(locale: :fr)
+      assert_equal "Note de service n° 2", title
+    end
+
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true, starts_on: Date.new(2026, 12, 2)).value!
+
+    [ 6, 18 ].each do |hour|
+      travel_to Time.utc(2026, 12, 2, hour, 30) do
+        get home_path(locale: :en)
+        assert_equal "Staff memo no. 6", title
+      end
     end
   end
 
-  test "an exceptional communication is framed in gold and a daily one is not" do
+  test "an exceptional note is gold and a daily one is not" do
     travel_to Time.utc(2026, 12, 16, 12, 30) do
       get home_path(locale: :en)
-      assert_equal "false", screen["data-exceptional"]
+      assert_equal "false", note["data-exceptional"]
     end
 
     Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true, starts_on: Date.new(2026, 12, 16)).value!
     travel_to Time.utc(2026, 12, 16, 18, 30) do
       get home_path(locale: :en)
-      assert_equal "true", screen["data-exceptional"]
+      assert_equal "true", note["data-exceptional"]
     end
   end
 
-  test "the screen is the first block of the hub, before the menu, and not in the right column" do
+  test "the note sits under the showcase, not in the side columns" do
     get home_path(locale: :en)
 
-    assert_select ".hub > #direction-communication ~ .hub-menu"
+    assert_select ".hub__center > #direction-communication"
     assert_select ".hub__aside #direction-communication", false
   end
 
-  test "the screen markup the frontend tests mount" do
+  test "a folded note stays folded until the next one, and can be opened again" do
     travel_to Time.utc(2026, 12, 16, 7) do
       get home_path(locale: :en)
+      assert_equal "true", note["data-open"]
+      id = note["data-service-note-note-value"]
 
-      assert_html_fixture "direction_screen", "#direction-communication"
+      post service_note_fold_path(locale: :en), params: { note: id, folded: true }, as: :json
+      assert_response :no_content
+      get home_path(locale: :en)
+      assert_equal "false", note["data-open"]
+      assert_select "#direction-communication button[aria-expanded=false]"
+
+      post service_note_fold_path(locale: :en), params: { note: id, folded: false }, as: :json
+      get home_path(locale: :en)
+      assert_equal "true", note["data-open"]
+      post service_note_fold_path(locale: :en), params: { note: id, folded: true }, as: :json
+    end
+
+    travel_to Time.utc(2026, 12, 17, 7) do
+      get home_path(locale: :en)
+      assert_equal "true", note["data-open"]
     end
   end
 
-  test "the daily message is rendered for typing" do
+  test "a note that does not exist is refused" do
+    post service_note_fold_path(locale: :en), params: { note: "nonsense", folded: true }, as: :json
+
+    assert_response :unprocessable_content
+  end
+
+  test "the note markup the frontend tests mount" do
     travel_to Time.utc(2026, 12, 16, 7) do
       get home_path(locale: :en)
 
-      assert_equal "true", screen["data-direction-screen-fresh-value"]
-    end
-  end
-
-  test "a personal message is rendered for typing until its view is recorded, then whole" do
-    travel_to PERSONAL_WINDOW do
-      get home_path(locale: :fr)
-      assert_equal "true", screen["data-direction-screen-fresh-value"]
-
-      post beacon.first["data-seen-url-value"], as: :json
-      get home_path(locale: :fr)
-      assert_equal "false", screen["data-direction-screen-fresh-value"]
+      assert_html_fixture "service_note", "#direction-communication"
     end
   end
 
@@ -187,9 +207,8 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :en)
 
-      assert_select "#direction-communication .direction-screen__from", "Direction"
       assert_equal 1, beacon.size
-      assert_match %r{\A/en/personal-message/\w+/(direction|family)/\w+/seen\?window=}, beacon.first["data-seen-url-value"]
+      assert_match %r{\A/en/personal-message/\w+/(direction|family)/\w+/seen\?window=}, beacon.first["data-service-note-seen-url-value"]
       assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :en).key}", locale: :en)
     end
   end

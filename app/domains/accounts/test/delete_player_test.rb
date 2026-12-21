@@ -11,7 +11,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
   end
 
   test "the record stays, anonymised: no Steam id, no name, a new token, deleted_at; PlayerDeleted carries its id only" do
-    @player.update!(persona_name: "Gabe", menu_theme: "rpg")
+    @player.update!(persona_name: "Gabe", menu_theme: "rpg", folded_notes: [ "window:1" ])
     token = @player.token
 
     result = travel_to(Time.utc(2026, 10, 7, 12)) { delete_account }
@@ -21,6 +21,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_nil @player.steam_id
     assert_nil @player.persona_name
     assert_nil @player.menu_theme
+    assert_empty @player.folded_notes
     assert_not_equal token, @player.token
     assert_match(/\A[1-9A-HJ-NP-Za-km-z]{24}\z/, @player.token)
     assert_equal Time.utc(2026, 10, 7, 12), @player.deleted_at

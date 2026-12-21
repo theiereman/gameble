@@ -5,7 +5,6 @@
     grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
     grid-template-rows: auto auto auto auto auto auto 1fr;
     grid-template-areas:
-      "direction showcase"
       "kicker showcase"
       "menu showcase"
       "aside showcase"
@@ -28,10 +27,6 @@
 
   .hub__aside {
     display: contents;
-  }
-
-  .direction-screen {
-    order: -1;
   }
 
   .hub-menu {
@@ -58,7 +53,7 @@
     letter-spacing: var(--tracking-kicker-phone);
   }
 
-  .hub-showcase {
+  .hub__center {
     display: none;
   }
 

@@ -10,15 +10,16 @@
 
   <%= render "pages/welcome" if @welcome %>
 
-  <%= render "pages/direction_communication", message: @direction_communication, window_start: @direction_window_start, fresh: @direction_fresh, personal: @personal_message if @direction_communication %>
-
   <%= render "pages/release_note", note: @release_note if @release_note %>
 
   <%= render "pages/menu", bank: @bank, collection: @collection, achievements: @achievements, squad: @war_panel.squad %>
 
   <span hidden data-controller="bonus-arc" data-action="turbo:before-stream-render@document->bonus-arc#render"></span>
 
-  <%= render "pages/showcase", card: @showcase, bank: @bank %>
+  <div class="hub__center">
+    <%= render "pages/showcase", card: @showcase, bank: @bank %>
+    <%= render "pages/service_note", message: @direction_communication, folded: @note_folded, personal: @personal_message if @direction_communication %>
+  </div>
   <div class="hub__aside">
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
     <%= render "wars/panel", panel: @war_panel, squads_to_join: @squads_to_join || [] %>

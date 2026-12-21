@@ -375,8 +375,8 @@ fr:
   pages:
     home:
       direction:
-        from: Direction
         label: Communiqué de la Direction
+        memo: "Note de service n° %{number}"
       live:
         open: "Ouvrir le fil"
         title: "Fil d'activité"
@@ -6833,6 +6833,7 @@ fr:
         other_season: "appartient à une autre saison"
   errors:
     accounts:
+      invalid_note: "Cette note n'existe pas."
       changes_unavailable: "GitHub n'a donné aucun changement pour cette version."
       screening_unavailable: "Claude n'a pas pu vérifier le nom. Réessayez dans un instant."
       writing_unavailable: "Claude n'a pas pu répondre. Réessayez dans un instant."
