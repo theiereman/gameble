@@ -14,6 +14,7 @@ const PLAYBACK_MARKS = ["arena-slot--unlocked", ...ARRIVALS]
 
 // A card's arrival plays once: left on, it would play again whenever the card moves to a slot.
 function playOnce(card: HTMLElement, arrival: string): void {
+  leaveFromPile(card)
   card.classList.add(arrival)
   const played = (event: AnimationEvent) => {
     if (event.target !== card) return
@@ -21,6 +22,15 @@ function playOnce(card: HTMLElement, arrival: string): void {
     card.removeEventListener("animationend", played)
   }
   card.addEventListener("animationend", played)
+}
+
+// A card drawn or dealt sets off from the player's own pile.
+function leaveFromPile(card: HTMLElement): void {
+  const pile = card.closest(".arena")?.querySelector(".arena-pile--mine .arena-pile__summary")?.getBoundingClientRect()
+  if (!pile) return
+  const at = card.getBoundingClientRect()
+  card.style.setProperty("--from-x", `${pile.left + pile.width / 2 - (at.left + at.width / 2)}px`)
+  card.style.setProperty("--from-y", `${pile.top + pile.height / 2 - (at.top + at.height / 2)}px`)
 }
 
 function placeOf(element: HTMLElement): string {
@@ -150,16 +160,22 @@ export default class extends Controller<HTMLElement> {
     restoreMarks()
   }
 
-  // The marks a finished playback leaves (slots it unlocked, cards it drew) outlive a morph of the same turn.
+  // The marks a playback leaves (slots it unlocked, cards it drew or dealt) outlive a morph of the same turn, and an
+  // arrival still moving carries on from where it was.
   private keepPlaybackMarks(): () => void {
     const kept = PLAYBACK_MARKS.flatMap((mark) =>
-      [...this.element.querySelectorAll<HTMLElement>(`.${mark}`)].map((element) => ({ mark, at: placeOf(element) })),
+      [...this.element.querySelectorAll<HTMLElement>(`.${mark}`)].map((element) => ({
+        mark,
+        at: placeOf(element),
+        played: element.getAnimations?.()[0]?.currentTime ?? null,
+      })),
     )
     return () =>
-      kept.forEach(({ mark, at }) => {
+      kept.forEach(({ mark, at, played }) => {
         const element = this.element.querySelector<HTMLElement>(at)
-        if (element && ARRIVALS.includes(mark)) playOnce(element, mark)
-        else element?.classList.add(mark)
+        if (!element || !ARRIVALS.includes(mark)) return element?.classList.add(mark)
+        playOnce(element, mark)
+        if (played !== null) element.getAnimations?.().forEach((animation) => (animation.currentTime = played))
       })
   }
 

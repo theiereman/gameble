@@ -1,5 +1,6 @@
 module ArenaHelper
   ART_SIZE = { hand: [ 44, 40 ], slot: [ 44, 40 ], deck: [ 40, 36 ] }.freeze
+  SHARDS = 12
 
   FAMILY_PATHS = {
     fps: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',

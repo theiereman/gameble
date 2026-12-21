@@ -106,7 +106,7 @@ export class TurnStage {
         for (const spot of beat.struck) {
           const slot = this.slot(spot)
           if (slot?.querySelector(`[data-kind="hit"]${UNCAUSED}`)) this.strike(slot)
-          if (slot && !slot.querySelector(":scope > .arena-slot__card")) slot.classList.add("arena-slot--blasted")
+          if (slot && !slot.querySelector(":scope > .arena-slot__card")) this.flash(slot, "arena-slot--blasted")
           this.reveal(slot, "hit", UNCAUSED)
         }
       })

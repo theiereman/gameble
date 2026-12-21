@@ -18,7 +18,8 @@
   <% elsif committed %>
     <span class="arena-slot__card"><%= render "duels/arena/card", face: committed.face, place: :slot %></span>
   <% elsif fallen %>
-    <span class="arena-slot__card arena-slot__fallen" aria-hidden="true"><%= render "duels/arena/card", face: fallen, place: :slot %></span>
+    <% card = render("duels/arena/card", face: fallen, place: :slot) %>
+    <span class="arena-slot__card arena-slot__fallen" aria-hidden="true"><%= card %><span class="arena-shards"><% ArenaHelper::SHARDS.times do %><span class="arena-shard"><%= card %></span><% end %></span></span>
   <% end %>
   <% if opening %><span class="arena-slot__lock arena-slot__opening" aria-hidden="true"><%= arena_lock_icon %><%= slot.opens_on %></span><% end %>
   <% if slot.edge %><%= arena_edge_arrow(side, slot.number.zero? ? :left : :right) %><% end %>
