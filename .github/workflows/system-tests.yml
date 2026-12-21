@@ -1,6 +1,12 @@
 name: System tests
 
-# The browser tests run before a release candidate goes to production:
+# The browser tests run on every release candidate: deploy-staging.yml calls
+# this workflow on the candidate's commit and deploys only when it passes, so
+# a candidate that runs on staging needs no second run to reach production.
+# They also run every night on develop, so a regression shows up the day after
+# it lands. Never on a push or a pull request, where their minutes are not
+# worth the signal. Run by hand to check a branch.
+on:
 # deploy-production.yml calls this workflow on the candidate's commit and
 # deploys only when it passes. They also run every night on develop, so a
 # regression shows up the day after it lands rather than on release day.

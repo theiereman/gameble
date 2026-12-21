@@ -4,7 +4,7 @@ name: CI
 # the database checks and the non-system tests), as do pushes to main, pull requests, manual runs (workflow_dispatch)
 # and every release candidate, whose staging deploy calls this whole workflow
 # first (workflow_call). The system tests are not part of it: they run once, in
-# system-tests.yml, before a release goes to production.
+# system-tests.yml, on each release candidate.
 on:
   pull_request:
   push:
