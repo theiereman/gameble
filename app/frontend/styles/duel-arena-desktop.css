@@ -178,4 +178,17 @@
     height: 250px;
     font-size: 15px;
   }
+
+  .arena-result {
+    min-width: 520px;
+    padding: var(--space-5);
+  }
+
+  .arena-result__title {
+    font-size: 4rem;
+  }
+
+  .arena-result__text {
+    font-size: 1.2rem;
+  }
 }
