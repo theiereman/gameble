@@ -5446,6 +5446,11 @@ fr:
     arena:
       you: Vous
       energy_most: "max %{count}"
+      marks:
+        drawn:
+          zero: "+0 carte"
+          one: "+1 carte"
+          other: "+%{count} cartes"
       rating_label: "Classement de saison %{rating}"
       menu:
         open: Menu

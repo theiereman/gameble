@@ -46,12 +46,29 @@ module ArenaHelper
 
   def arena_art(face, size)
     width, height = ART_SIZE.fetch(size)
+    return arena_token_art(face.token) if face.token
     return tag.span(arena_family_icon(face.family), class: "arena-card__art arena-card__art--icon") if face.image_url.blank?
 
     tag.span(class: "arena-card__art", data: { controller: "card-art", card_art_url_value: face.image_url, card_art_width_value: width,
       card_art_height_value: height, card_art_palette_width_value: CardComponent::PALETTE[:width],
       card_art_palette_height_value: CardComponent::PALETTE[:height], card_art_fluid_value: true }) do
       tag.canvas(width:, height:, class: "arena-card__canvas", data: { card_art_target: "canvas" })
+    end
+  end
+
+  def arena_mark_text(event)
+    case event.kind
+    when :hit then "−#{event.amount}"
+    when :points then "+#{event.amount}"
+    when :draw then t("duels.arena.marks.drawn", count: event.amount)
+    when :power, :upkeep then [ arena_power_name(event.face), ("+#{event.amount}" if event.amount.to_i.positive?) ].compact.join(" ")
+    else { revive: "↺", summon: "✚", boost: "▲" }.fetch(event.kind, "")
+    end
+  end
+
+  def arena_token_art(token)
+    tag.span(class: "arena-card__art arena-card__art--token") do
+      image_tag vite_asset_path("images/pixel/token-#{token.to_s.dasherize}.svg"), alt: "", class: "arena-card__portrait"
     end
   end
 

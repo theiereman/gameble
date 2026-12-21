@@ -82,6 +82,7 @@
   animation: arena-land calc(460ms * var(--motion)) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+.arena--replay .arena-row:has(.arena-slot--powering),
 .arena--replay .arena-row:has(.arena-slot--strike) {
   position: relative;
   z-index: 4;
@@ -286,5 +287,52 @@
     opacity: 0;
     translate: 40vw -25vh;
     rotate: 25deg;
+  }
+}
+
+/* ---- A power playing: its card flares under its name, then the cards it boosts glow. ---- */
+
+.arena--replay .arena-slot--powering > .arena-slot__card {
+  position: relative;
+  z-index: 4;
+  animation: arena-power calc(1150ms * var(--motion)) ease-in-out;
+}
+
+.arena--replay .arena-slot--boosted > .arena-slot__card {
+  animation: arena-boost calc(800ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-mark--power.arena-mark--shown,
+.arena--replay .arena-mark--upkeep.arena-mark--shown {
+  top: -18%;
+  z-index: 8;
+  border: 2px solid currentcolor;
+  font-size: clamp(0.9rem, 4dvh, 1.5rem);
+  white-space: nowrap;
+  animation-duration: calc(1700ms * var(--motion));
+}
+
+@keyframes arena-power {
+  0%,
+  100% {
+    filter: none;
+    scale: 1;
+  }
+
+  35%,
+  70% {
+    filter: drop-shadow(0 0 10px var(--color-rarity-legendaire)) brightness(1.25);
+    scale: 1.12;
+  }
+}
+
+@keyframes arena-boost {
+  0%,
+  100% {
+    filter: none;
+  }
+
+  40% {
+    filter: drop-shadow(0 0 10px var(--color-lime)) brightness(1.3);
   }
 }

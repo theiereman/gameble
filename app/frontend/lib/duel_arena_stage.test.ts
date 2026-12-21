@@ -22,7 +22,7 @@ describe("the playback of a revealed turn on the board", () => {
   it("lets two cards facing each other meet halfway", () => {
     new TurnStage(board(), undefined).play()
 
-    vi.advanceTimersByTime(520 + 450)
+    vi.advanceTimersByTime(520)
 
     expect(classes("mine")).toContain("arena-slot--clash")
     expect(classes("theirs")).toContain("arena-slot--clash")
@@ -74,11 +74,11 @@ describe("the playback of a revealed turn on the board", () => {
     const length = new TurnStage(root, undefined).play()
     const ghost = () => root.querySelector(".arena-slot__fallen")!.classList
 
-    vi.advanceTimersByTime(520 + 450 + 800)
+    vi.advanceTimersByTime(520 + 800)
     expect(ghost()).not.toContain("arena-slot__fallen--gone")
     vi.advanceTimersByTime(30)
     expect(ghost()).toContain("arena-slot__fallen--gone")
-    expect(520 + 450 + 830).toBeLessThan(length - 900)
+    expect(520 + 830).toBeLessThan(length - 900)
   })
 
   it("blasts a struck slot only when no card stands in it", () => {
@@ -86,7 +86,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
     new TurnStage(root, undefined).play()
 
-    vi.advanceTimersByTime(520 + 450 + 400)
+    vi.advanceTimersByTime(520 + 400)
 
     expect(classes("theirs")).toContain("arena-slot--blasted")
     expect(classes("mine")).not.toContain("arena-slot--blasted")
@@ -107,10 +107,27 @@ describe("the playback of a revealed turn on the board", () => {
     const lead = () => root.querySelector(".arena-bar__lead")!.textContent
 
     expect(lead()).toBe("2")
-    vi.advanceTimersByTime(520 + 450 + 400)
+    vi.advanceTimersByTime(520 + 400)
     expect(lead()).toBe("4")
     expect(root.querySelector(".arena-bar")!.classList).toContain("arena-bar--ahead")
     vi.advanceTimersByTime(length)
     expect(lead()).toBe("10")
+  })
+
+  it("plays a power: its card flares, then the units it summons land and the cards it hurts shake", () => {
+    const root = board()
+    const mark = (kind: string, cause: number) =>
+      serverTemplate(`<span class="arena-mark" data-kind="${kind}" data-cause="${cause}" data-amount="0"></span>`)
+        .content
+    root.querySelector('[data-side="mine"]')!.append(mark("power", 3))
+    root.querySelector('[data-side="theirs"]')!.append(mark("hit", 3))
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520 + 10)
+    expect(classes("mine")).toContain("arena-slot--powering")
+    expect(classes("theirs")).not.toContain("arena-slot--struck")
+    vi.advanceTimersByTime(500)
+    expect(classes("theirs")).toContain("arena-slot--struck")
+    expect(root.querySelector('[data-kind="hit"]')!.classList).toContain("arena-mark--shown")
   })
 })

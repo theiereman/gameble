@@ -18,6 +18,10 @@ module Game
         EXPANSION_DRAW = 2
         COASTER_POINTS = 2
 
+        EACH_TURN = %i[cultural_victory harvest roller_coaster infirmary].freeze
+
+        def self.acts_each_turn?(power) = EACH_TURN.include?(power)
+
         def self.revives?(power) = REVIVING.include?(power)
 
         def self.returns_to_hand?(power) = RETURN_BOOSTS.key?(power)

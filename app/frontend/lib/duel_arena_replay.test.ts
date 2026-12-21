@@ -27,12 +27,11 @@ describe("the playback of a revealed turn", () => {
       "theirs1",
       "theirs2",
       "mine2",
-      "summon",
       "strike",
       "strike",
       "settle",
     ])
-    expect(played[4]).toEqual({
+    expect(played[3]).toEqual({
       kind: "strike",
       column: 0,
       strikers: [{ side: "theirs", slot: 0 }],
@@ -41,8 +40,8 @@ describe("the playback of a revealed turn", () => {
   })
 
   it.each([
-    ["is struck by the edge, then strikes in its own column", { side: "mine", slot: 1 }, 2],
-    ["only strikes", { side: "theirs", slot: 0 }, 1],
+    ["is struck by the edge, then strikes in its own column", { side: "mine", slot: 1 }, 1],
+    ["only strikes", { side: "theirs", slot: 0 }, 0],
     ["takes no part in any strike", { side: "mine", slot: 4 }, -1],
   ] as const)("lets a falling card leave after the last strike it %s", (_case, spot, beat) => {
     const played = beats(
@@ -54,5 +53,26 @@ describe("the playback of a revealed turn", () => {
     )
 
     expect(lastStrike(played, spot)).toBe(beat)
+  })
+
+  it("plays the arrival powers in the order they fired before the strikes, the upkeep after them", () => {
+    const played = beats(
+      [{ side: "mine", slot: 2 }],
+      [{ side: "mine", slot: 2 }],
+      [
+        { cause: 9, spot: { side: "mine", slot: 3 }, upkeep: true },
+        { cause: 4, spot: { side: "theirs", slot: 1 }, upkeep: false },
+        { cause: 0, spot: { side: "mine", slot: 2 }, upkeep: false },
+      ],
+    )
+
+    expect(played.map((beat) => (beat.kind === "power" ? beat.cause : beat.kind))).toEqual([
+      "arrive",
+      0,
+      4,
+      "strike",
+      9,
+      "settle",
+    ])
   })
 })

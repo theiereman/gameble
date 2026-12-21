@@ -138,7 +138,38 @@ module Game
           ranked = arrivals.each_with_index.sort_by { |(role, _, unit), order| [ -RARITIES.index(card_of(role, unit).rarity), order ] }
           ranked.each do |(role, slot, unit), _|
             power = card_of(role, unit).power
-            Powers.play(self, role, slot, unit, power) if power && slots(role)[slot].equal?(unit)
+            next unless power && slots(role)[slot].equal?(unit)
+
+            noting_power(role, slot, unit, :power) { Powers.play(self, role, slot, unit, power) }
+          end
+        end
+
+        # A power is noted (on arrival, or each turn as upkeep) before what it does, with the points it scored; what it does (hits, summons, cards drawn,
+        # units boosted) points back at it.
+        def noting_power(role, slot, unit, kind)
+          gained = @gains[role]
+          held = side(role)[:hand].size
+          before = boosts
+          at = @events.size
+          yield
+          drawn = side(role)[:hand].size - held
+          @events << Event.new(role:, slot:, kind: :draw, amount: drawn, card: unit[:card]) if drawn.positive?
+          boosted(before).each { |(of, at_slot, boosted_unit)| note(of, at_slot, :boost, nil, boosted_unit) }
+          caused = @events.slice!(at..).map { it.with(cause: at) }
+          @events.push(Event.new(role:, slot:, kind:, amount: @gains[role] - gained, card: unit[:card], cause: at), *caused)
+        end
+
+        def boosts
+          ROLES.flat_map do |role|
+            slots(role).each_with_index.filter_map { |unit, slot| [ role, slot, unit, unit.values_at(:attack_bonus, :defence_bonus, :worn) ] if unit }
+          end
+        end
+
+        def boosted(before)
+          before.filter_map do |role, slot, unit, was|
+            now = unit.values_at(:attack_bonus, :defence_bonus, :worn)
+            gain_of = now[0] - was[0] + now[1] - was[1] - (now[2] - was[2])
+            [ role, slot, unit ] if gain_of.positive? && slots(role)[slot].equal?(unit)
           end
         end
 
@@ -179,9 +210,11 @@ module Game
 
         def turn_powers
           ROLES.each do |role|
-            slots(role).compact.each do |unit|
-              power = card_of(role, unit).power
-              Powers.each_turn(self, role, unit, power) if power
+            slots(role).each_with_index do |unit, slot|
+              power = unit && card_of(role, unit).power
+              next unless power && Powers.acts_each_turn?(power)
+
+              noting_power(role, slot, unit, :upkeep) { Powers.each_turn(self, role, unit, power) }
             end
           end
         end

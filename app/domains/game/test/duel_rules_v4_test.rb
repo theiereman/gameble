@@ -151,6 +151,25 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal 0, board.deck(:challenger).last
   end
 
+  test "a power is noted before what it does, each effect pointing back at it" do
+    squad = card(2, 2, rarity: :epic, power: :squad)
+    board = play(skip_turns(start(challenger: deck(squad)), 1), challenger: at([ 0, 2 ]))
+    events = board.turns.last.events
+    power = events.index { it.kind == :power }
+
+    assert_equal [ :power, :summon, :summon ], events[power, 3].map(&:kind)
+    assert_equal [ power ] * 3, events[power, 3].map(&:cause)
+    assert_nil events.find { it.kind == :points }.cause
+  end
+
+  test "a power acting each turn is noted as upkeep with the points it scored" do
+    coaster = card(0, 5, family: :management, rarity: :legendary, power: :roller_coaster)
+    board = play(start(challenger: deck(coaster)), challenger: at([ 0, 2 ]))
+
+    upkeep = board.turns.last.events.find { it.kind == :upkeep }
+    assert_equal [ 2, 2 ], [ upkeep.slot, upkeep.amount ]
+  end
+
   test "powers summon, revive, strike twice, fill the board and return to hand" do
     powered = ->(power, attack: 2, defence: 2) { card(attack, defence, rarity: :epic, power:) }
     cases = {

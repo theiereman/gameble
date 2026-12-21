@@ -8,7 +8,20 @@ type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; star
 const seenTurns = new Map<string, SeenTurn>()
 
 const DRAWN = "arena-hand__card--drawn"
-const PLAYBACK_MARKS = ["arena-slot--unlocked", DRAWN, "arena-hand__card--dealt"]
+const DEALT = "arena-hand__card--dealt"
+const ARRIVALS = [DRAWN, DEALT]
+const PLAYBACK_MARKS = ["arena-slot--unlocked", ...ARRIVALS]
+
+// A card's arrival plays once: left on, it would play again whenever the card moves to a slot.
+function playOnce(card: HTMLElement, arrival: string): void {
+  card.classList.add(arrival)
+  const played = (event: AnimationEvent) => {
+    if (event.target !== card) return
+    card.classList.remove(arrival)
+    card.removeEventListener("animationend", played)
+  }
+  card.addEventListener("animationend", played)
+}
 
 function placeOf(element: HTMLElement): string {
   const { index, side, slot } = element.dataset
@@ -95,13 +108,7 @@ export default class extends Controller<HTMLElement> {
 
   private dealOpeningHand(): void {
     this.handCardTargets.forEach((card) => {
-      card.classList.add("arena-hand__card--dealt")
-      const dealt = (event: AnimationEvent) => {
-        if (event.target !== card) return
-        card.classList.remove("arena-hand__card--dealt")
-        card.removeEventListener("animationend", dealt)
-      }
-      card.addEventListener("animationend", dealt)
+      playOnce(card, DEALT)
     })
   }
 
@@ -133,7 +140,7 @@ export default class extends Controller<HTMLElement> {
     this.drag?.cancel()
     window.Turbo.morphElements(this.element, next)
     if (this.turnValue !== turn) {
-      for (const card of this.handCardTargets) if (!held.has(card.dataset.index)) card.classList.add(DRAWN)
+      for (const card of this.handCardTargets) if (!held.has(card.dataset.index)) playOnce(card, DRAWN)
       return this.start()
     }
     this.selected = null
@@ -148,7 +155,12 @@ export default class extends Controller<HTMLElement> {
     const kept = PLAYBACK_MARKS.flatMap((mark) =>
       [...this.element.querySelectorAll<HTMLElement>(`.${mark}`)].map((element) => ({ mark, at: placeOf(element) })),
     )
-    return () => kept.forEach(({ mark, at }) => this.element.querySelector(at)?.classList.add(mark))
+    return () =>
+      kept.forEach(({ mark, at }) => {
+        const element = this.element.querySelector<HTMLElement>(at)
+        if (element && ARRIVALS.includes(mark)) playOnce(element, mark)
+        else element?.classList.add(mark)
+      })
   }
 
   selectCard(event: Event): void {

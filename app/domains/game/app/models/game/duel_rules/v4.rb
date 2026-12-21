@@ -33,7 +33,9 @@ module Game
       end
 
       Placement = Data.define(:card, :slot)
-      Event = Data.define(:role, :slot, :kind, :amount, :card)
+      Event = Data.define(:role, :slot, :kind, :amount, :card, :cause) do
+        def initialize(role:, slot:, kind:, amount:, card:, cause: nil) = super
+      end
       Turn = Data.define(:number, :placements, :events, :gains)
 
       Board = Data.define(:mode, :cards, :sides, :empty_turns, :turns, :ending, :result) do

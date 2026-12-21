@@ -2276,6 +2276,10 @@ en:
     arena:
       you: You
       energy_most: "max %{count}"
+      marks:
+        drawn:
+          one: "+1 card"
+          other: "+%{count} cards"
       rating_label: "Season rating %{rating}"
       menu:
         open: Menu

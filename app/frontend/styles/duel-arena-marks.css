@@ -25,6 +25,17 @@
   color: var(--color-lime);
 }
 
+.arena-mark--out {
+  display: none;
+}
+
+.arena-mark--boost {
+  color: var(--color-lime);
+}
+
+.arena-mark--draw,
+.arena-mark--power,
+.arena-mark--upkeep,
 .arena-mark--revive,
 .arena-mark--summon {
   color: var(--color-rarity-legendaire);
