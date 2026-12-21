@@ -43,4 +43,25 @@ describe("the playback of a revealed turn on the board", () => {
     expect(rendered).toBe(true)
     expect(document.querySelector(".arena")!.classList).toContain("arena--replayed")
   })
+
+  it("lands an arriving card once, then leaves it free to strike", () => {
+    new TurnStage(board(), undefined).play()
+
+    vi.advanceTimersByTime(10)
+    expect(classes("theirs")).toContain("arena-slot--landing")
+    vi.advanceTimersByTime(500)
+    expect(classes("theirs")).not.toContain("arena-slot--landing")
+    expect(classes("theirs")).toContain("arena-slot--landed")
+  })
+
+  it("unlocks the slots this turn opens only once the playback ends", () => {
+    const root = board()
+    root.querySelector('[data-side="mine"]')!.setAttribute("data-opening", "")
+    const length = new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(length - 1)
+    expect(classes("mine")).not.toContain("arena-slot--unlocked")
+    vi.advanceTimersByTime(1)
+    expect(classes("mine")).toContain("arena-slot--unlocked")
+  })
 })

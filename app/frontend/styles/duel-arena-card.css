@@ -49,7 +49,8 @@
   border-color: #3a3150;
 }
 
-.arena-slot--closed {
+.arena-slot--closed,
+.arena--replay .arena-slot[data-opening] {
   border-style: solid;
   border-color: #16253a;
   background: repeating-linear-gradient(135deg, #0b131d 0 8px, #0d1724 8px 16px);
@@ -247,7 +248,7 @@
 .arena-card__canvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -313,8 +314,26 @@
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201.5%2021.5%205v7c0%206.2-4.3%2010.6-9.5%2012.5C6.8%2022.6%202.5%2018.2%202.5%2012V5z%22%20fill%3D%22%231f5fa8%22%20stroke%3D%22%239fd0ff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M12%204%2019%206.6V12c0%204.6-3%208-7%209.6%22%20fill%3D%22none%22%20stroke%3D%22%235fa6ec%22%20stroke-width%3D%221.2%22%20opacity%3D%22.7%22/%3E%3C/svg%3E");
 }
 
+.arena-card--worn .arena-card__stats {
+  z-index: 2;
+}
+
 .arena-card--worn .arena-card__stat--defence {
+  position: relative;
   color: #ffb3b3;
+}
+
+.arena-card__full {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 2;
+  padding: 0 3px;
+  background: color-mix(in srgb, var(--color-outline) 85%, transparent);
+  color: var(--color-text-max);
+  font-size: 0.6em;
+  white-space: nowrap;
+  translate: -50% -55%;
 }
 
 .arena-card--boosted .arena-card__stat--attack {

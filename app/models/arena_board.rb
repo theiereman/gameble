@@ -55,6 +55,8 @@ class ArenaBoard
 
   def last_turn_number = last_turn&.number
 
+  def opening?(slot) = last_turn.present? && !finished? && slot.open && slot.face.nil? && slot.opens_on == turn
+
   def fatigue_events(side) = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
 
   private

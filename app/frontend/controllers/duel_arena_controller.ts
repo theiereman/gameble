@@ -76,7 +76,7 @@ export default class extends Controller<HTMLElement> {
     this.stage?.finish()
   }
 
-  // The same board can arrive again while a turn plays back (the answer to the post, then the broadcast); it waits.
+  // The same board can arrive again while a turn plays back (the answer to the post, then the broadcast); it waits, then morphs in.
   private holdWhilePlaying = (event: Event): void => {
     const stream = event.target as Element
     const detail = (event as CustomEvent<{ render: (stream: Element) => Promise<void> }>).detail
@@ -85,8 +85,25 @@ export default class extends Controller<HTMLElement> {
     const render = detail.render
     detail.render = async (streamed) => {
       await stage.done
-      await render(streamed)
+      const next = (streamed as Element & { templateContent?: DocumentFragment }).templateContent?.firstElementChild
+      if (next && this.sameTurn(next)) this.morphInto(next)
+      else await render(streamed)
     }
+  }
+
+  private sameTurn(next: Element): boolean {
+    return next.getAttribute("data-duel-arena-turn-value") === String(this.turnValue)
+  }
+
+  // Replacing the board again would redraw every card art for a frame; the turn already played back stays played.
+  private morphInto(next: Element): void {
+    const unlocked = [...this.element.querySelectorAll(".arena-slot--unlocked")].map((slot) =>
+      slot.getAttribute("data-slot"),
+    )
+    window.Turbo.morphElements(this.element, next)
+    this.element.classList.add("arena--replayed")
+    for (const slot of this.element.querySelectorAll<HTMLElement>(".arena-slot[data-opening]"))
+      if (unlocked.includes(slot.dataset.slot ?? null)) slot.classList.add("arena-slot--unlocked")
   }
 
   selectCard(event: Event): void {
@@ -226,10 +243,9 @@ export default class extends Controller<HTMLElement> {
       const placed = slotOf(this.plan, index) !== undefined
       card.setAttribute("aria-pressed", String(card === this.selected))
       card.classList.toggle("arena-hand__card--placed", placed)
-      card.classList.toggle(
-        "arena-hand__card--dear",
-        !placed && !affordable(this.plan, Number(card.dataset.cost), index),
-      )
+      const payable = affordable(this.plan, Number(card.dataset.cost), index)
+      card.classList.toggle("arena-hand__card--dear", !placed && !payable)
+      card.classList.toggle("arena-hand__card--playable", this.openValue && !placed && payable)
     }
     for (const slot of this.slotTargets) {
       const taken = cardOn(this.plan, this.slotNumber(slot)) !== undefined

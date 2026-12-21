@@ -103,6 +103,10 @@
   filter: saturate(0.45) brightness(0.8);
 }
 
+.arena-hand__card--playable .arena-card__cost {
+  animation: arena-gem-glint calc(1600ms * var(--motion)) ease-in-out infinite;
+}
+
 .arena-foe-hand {
   position: absolute;
   top: calc(var(--arena-foe-h) * -0.6);
@@ -465,5 +469,16 @@ body:has(.arena) .announcement {
   .arena-hand__fan .arena-card__stats {
     top: 15%;
     font-size: 20px;
+  }
+}
+
+@keyframes arena-gem-glint {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.45) drop-shadow(0 0 6px var(--arena-gold));
   }
 }

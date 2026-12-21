@@ -3,9 +3,10 @@
 <% key = "#{side}-slot-#{slot.number}" %>
 <% committed = board.committed_at(slot.number) if side == :mine && slot.face.nil? %>
 <% fallen = board.fallen_at(side, slot.number) if slot.face.nil? %>
+<% opening = board.opening?(slot) %>
 <%= tag.div class: class_names("arena-slot", "arena-slot--edge": slot.edge, "arena-slot--closed": !slot.open, "arena-slot--filled": slot.face, "arena-slot--committed": committed),
   data: { slot: slot.number, side:, duel_arena_target: (side == :mine ? "slot" : nil), action: (side == :mine ? "click->duel-arena#placeOnSlot" : nil),
-    open: (slot.open && slot.face.nil?), arrived: board.arrived?(side, slot.number) || nil } do %>
+    open: (slot.open && slot.face.nil?), arrived: board.arrived?(side, slot.number) || nil, opening: opening || nil } do %>
   <% if !slot.open %>
     <span class="arena-slot__lock" role="img" aria-label="<%= t("duels.arena.opens_on", turn: slot.opens_on) %>"><%= arena_lock_icon %><%= slot.opens_on %></span>
   <% elsif slot.face %>
@@ -19,6 +20,7 @@
   <% elsif fallen %>
     <span class="arena-slot__card arena-slot__fallen" aria-hidden="true"><%= render "duels/arena/card", face: fallen, place: :slot %></span>
   <% end %>
+  <% if opening %><span class="arena-slot__lock arena-slot__opening" aria-hidden="true"><%= arena_lock_icon %><%= slot.opens_on %></span><% end %>
   <% if slot.edge %><%= arena_edge_arrow(side, slot.number.zero? ? :left : :right) %><% end %>
   <% events.each_with_index do |event, order| %>
     <% next if event.kind == :hit && event.amount.to_i.zero? %>

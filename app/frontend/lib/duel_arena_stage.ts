@@ -4,6 +4,7 @@ export type BarState = { fill: string; lead: string }
 
 const STRIKE_LANDS_MS = 400
 const STRIKE_ENDS_MS = 820
+const LANDING_MS = 460
 
 export function barState(root: HTMLElement): BarState | undefined {
   const fill = root.querySelector(".arena-bar__fill")
@@ -46,6 +47,9 @@ export class TurnStage {
     this.finished = true
     this.timers.forEach((timer) => window.clearTimeout(timer))
     this.paintBar(this.after)
+    this.root
+      .querySelectorAll(".arena-slot[data-opening]")
+      .forEach((slot) => slot.classList.add("arena-slot--unlocked"))
     this.root.classList.replace("arena--replay", "arena--replayed")
     this.release()
   }
@@ -63,9 +67,9 @@ export class TurnStage {
   }
 
   private show(beat: Beat): void {
-    if (beat.kind === "arrive") this.slot(beat.spot)?.classList.add("arena-slot--landed")
+    if (beat.kind === "arrive") this.land(this.slot(beat.spot))
     if (beat.kind === "summon") {
-      for (const slot of this.summoned()) slot.classList.add("arena-slot--landed")
+      for (const slot of this.summoned()) this.land(slot)
       this.reveal(this.root, "summon")
     }
     if (beat.kind === "strike") {
@@ -91,6 +95,11 @@ export class TurnStage {
       for (const kind of ["out", "revive", "fatigue"]) this.reveal(this.root, kind)
       this.paintBar(this.after)
     }
+  }
+
+  private land(slot: HTMLElement | null): void {
+    slot?.classList.add("arena-slot--landed", "arena-slot--landing")
+    this.later(LANDING_MS, () => slot?.classList.remove("arena-slot--landing"))
   }
 
   private reveal(scope: Element | null | undefined, kind: string): void {
