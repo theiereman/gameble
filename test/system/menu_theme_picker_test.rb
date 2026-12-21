@@ -29,7 +29,7 @@ class MenuThemePickerTest < ApplicationSystemTestCase
 
   def visit_me
     visit me_path(locale: :en)
-    assert_selector ".me[data-controller=me]"
+    assert_selector ".me[data-controller~=me]"
   end
 
   def open_sheet
