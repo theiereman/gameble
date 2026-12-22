@@ -310,7 +310,7 @@
 
 .arena-card__stat {
   --stat-edge: #f0752a;
-  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%2011%2011%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23ffc08f%27%20d%3D%27M2%200h1v1h-1zM6%200h1v1h-1zM10%200h1v1h-1zM3%201h1v1h-1zM7%201h1v1h-1zM3%202h1v1h-1zM7%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23f0752a%27%20d%3D%27M2%201h1v1h-1zM6%201h1v1h-1zM10%201h1v1h-1zM1%202h2v1h-2zM5%202h2v1h-2zM9%202h2v1h-2zM1%203h2v1h-2zM5%203h2v1h-2zM9%203h2v1h-2zM1%204h2v1h-2zM5%204h2v1h-2zM9%204h2v1h-2zM1%205h2v1h-2zM5%205h2v1h-2zM9%205h2v1h-2zM0%206h2v1h-2zM4%206h2v1h-2zM8%206h2v1h-2zM0%207h2v1h-2zM4%207h2v1h-2zM8%207h2v1h-2zM1%208h1v1h-1zM5%208h1v1h-1zM9%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a63f12%27%20d%3D%27M0%208h1v1h-1zM4%208h1v1h-1zM8%208h1v1h-1zM0%209h1v1h-1zM4%209h1v1h-1zM8%209h1v1h-1zM0%2010h1v1h-1zM4%2010h1v1h-1zM8%2010h1v1h-1z%27/%3E%3C/svg%3E");
+  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%2011%2011%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M8%200h3v1h-3zM7%201h3v1h-3zM6%202h3v1h-3zM5%203h3v1h-3zM4%204h3v1h-3zM3%205h3v1h-3zM4%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9b8c8%27%20d%3D%27M10%201h1v1h-1zM9%202h2v1h-2zM8%203h2v1h-2zM7%204h2v1h-2zM6%205h2v1h-2zM5%206h2v1h-2zM5%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23f0752a%27%20d%3D%27M0%204h2v1h-2zM0%205h3v1h-3zM1%206h3v1h-3zM2%207h3v1h-3zM3%208h4v1h-4zM5%209h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23a63f12%27%20d%3D%27M1%208h2v1h-2zM0%209h3v1h-3zM0%2010h2v1h-2z%27/%3E%3C/svg%3E");
 
   display: flex;
   align-items: center;
