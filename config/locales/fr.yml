@@ -6445,7 +6445,7 @@ fr:
       rank: "%{rank}e"
     guided_duel:
       button: "Partie guidée"
-      offer: "Apprenez en jouant : six tours contre le bot, expliqués coup par coup."
+      offer: "Apprenez en jouant"
       start: "Jouer la partie guidée"
       later: "Plus tard"
     season_tutorial:

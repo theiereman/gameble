@@ -240,6 +240,7 @@
 
 .duels__learn :is(form, .button) {
   width: 100%;
+  margin: 0;
 }
 
 .duel-guide__offer {
@@ -253,9 +254,8 @@
 }
 
 .duel-guide__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  display: grid;
+  gap: var(--space-5);
 }
 
 /* A phone held upright with its browser bars showing. */

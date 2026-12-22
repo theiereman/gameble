@@ -2955,7 +2955,7 @@ en:
       rank: "#%{rank}"
     guided_duel:
       button: "Guided duel"
-      offer: "Learn by playing: six turns against the bot, explained move by move."
+      offer: "Learn by playing"
       start: "Play the guided duel"
       later: "Later"
     season_tutorial:
