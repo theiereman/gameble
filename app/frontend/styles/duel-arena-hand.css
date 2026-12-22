@@ -398,12 +398,12 @@ body:has(.arena) .announcement {
 
   .arena-chip {
     min-height: 24px;
-    padding: 1px 5px;
-    font-size: 11px;
+    padding: 1px 4px;
+    font-size: 10.5px;
   }
 
   .arena-chip .arena-icon {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .arena-card__name {
@@ -479,7 +479,7 @@ body:has(.arena) .announcement {
   }
 
   .arena-chip .arena-icon {
-    font-size: 16px;
+    font-size: 20px;
   }
 
   .arena-hand__fan .arena-card__stats {

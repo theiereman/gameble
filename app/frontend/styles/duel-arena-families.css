@@ -12,7 +12,7 @@
 .arena-chip {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: clamp(3px, 0.45vw, var(--space-3));
   width: 100%;
   min-height: 28px;
   padding: var(--space-1) var(--space-3);
@@ -25,8 +25,7 @@
 }
 
 .arena-chip .arena-icon {
-  color: var(--arena-family);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .arena-chip__name {

@@ -35,9 +35,8 @@
 }
 
 .arena-deck__tally-item .arena-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--arena-family);
+  width: 22px;
+  height: 22px;
 }
 
 .arena-deck__tally-item .arena-deck__tally-link--some {
@@ -89,9 +88,8 @@
 }
 
 .arena-deck__family-head .arena-icon {
-  width: var(--space-6);
-  height: var(--space-6);
-  color: var(--arena-family);
+  width: 22px;
+  height: 22px;
 }
 
 .arena-deck__owned {

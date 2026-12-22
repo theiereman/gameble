@@ -1,7 +1,9 @@
 /* ---- A card on the board reads from afar: its plates and its title grow with the slot. ---- */
 
 .arena-slot .arena-card__stats {
-  margin-top: 1.5cqw;
+  --plate-inset: max(2px, 2cqw);
+
+  margin: 1.5cqw calc(var(--plate-inset) - 3px) var(--plate-inset);
   font-size: 19cqw;
 }
 
@@ -31,7 +33,11 @@
   display: none;
 }
 
-@media (height <= 480px) {
+.arena-slot .arena-card__art--icon {
+  font-size: 40cqw;
+}
+
+@container (width < 90px) {
   .arena-slot .arena-card__stat::before {
     width: 0.5em;
     height: 0.5em;

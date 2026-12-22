@@ -30,6 +30,10 @@
   flex: none;
 }
 
+.arena-icon--family {
+  image-rendering: pixelated;
+}
+
 /* ---- Slots: dashed while open, striped and locked until their turn, the edges aiming one step inward. ---- */
 
 .arena-slot {
@@ -132,6 +136,8 @@
 .arena-card {
   --arena-rarity: var(--color-rarity-commune);
   --arena-frame: 3px;
+  --arena-ground: color-mix(in srgb, var(--arena-family) 30%, var(--color-panel-sunken));
+  --arena-band: color-mix(in srgb, var(--arena-family) 55%, var(--color-outline));
 
   position: relative;
   display: block;
@@ -153,11 +159,7 @@
   box-sizing: border-box;
   height: 100%;
   padding: 3px 3px 0;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--arena-family) 30%, var(--color-panel)),
-    var(--color-panel-sunken) 60%
-  );
+  background: var(--arena-ground);
 }
 
 .arena-card--uncommon {
@@ -190,6 +192,8 @@
   align-items: center;
   min-width: 0;
   padding-right: 18px;
+  background: var(--arena-band);
+  box-shadow: 0 0 0 3px var(--arena-band);
 }
 
 .arena-card__family {
@@ -202,15 +206,13 @@
   width: 22px;
   height: 22px;
   border: 2px solid var(--arena-family);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--arena-family) 35%, var(--color-outline));
+  background: var(--color-panel-sunken);
   box-shadow: 0 0 0 1px var(--color-outline);
-  color: var(--color-text-max);
 }
 
 .arena-card__family .arena-icon {
-  width: 60%;
-  height: 60%;
+  width: 82%;
+  height: 82%;
 }
 
 .arena-card__name {
@@ -259,9 +261,7 @@
 
 .arena-card__art--icon {
   place-items: center;
-  color: var(--arena-family);
-  font-size: 2.6em;
-  opacity: 0.9;
+  font-size: 3.4em;
 }
 
 .arena-card--deck .arena-card__stats {
@@ -300,7 +300,7 @@
   grid-row: 4;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
-  margin: 3px -3px 0;
+  margin: 3px 0;
   font: 800 15px / 1 var(--font-family-jetbrains-mono);
   letter-spacing: -0.06em;
   pointer-events: none;
@@ -316,11 +316,10 @@
   gap: 0.1em;
   box-sizing: border-box;
   height: 1.35em;
+  padding-top: 0.05em;
   border: max(2px, 0.08em) solid var(--stat-edge);
   background: var(--color-panel-sunken);
   color: var(--color-text-max);
-  -webkit-text-stroke: 0.2em var(--color-outline);
-  paint-order: stroke fill;
 }
 
 .arena-card__stat::before {

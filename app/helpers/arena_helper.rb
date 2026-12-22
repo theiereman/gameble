@@ -2,20 +2,11 @@ module ArenaHelper
   ART_SIZE = { hand: [ 44, 40 ], slot: [ 44, 40 ], deck: [ 40, 36 ] }.freeze
   SHARDS = 12
 
-  FAMILY_PATHS = {
-    fps: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
-    rpg: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
-    strategy: '<path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"/>',
-    survival: '<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/><path d="M4 21h16"/>',
-    management: '<rect x="3" y="14" width="8" height="7"/><rect x="13" y="14" width="8" height="7"/><rect x="8" y="7" width="8" height="7"/><path d="M12 2v5"/>',
-    arcade: '<rect x="3" y="9" width="18" height="10" rx="3"/><path d="M8 12v4M6 14h4"/><circle cx="16" cy="13" r="1"/><circle cx="18" cy="15" r="1"/><path d="M12 9V4"/>'
-  }.freeze
-
   LOCK_PATH = '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
 
   ARROW_PATHS = { up_right: "M7 17 17 7M9 7h8v8", up_left: "M17 17 7 7M15 7H7v8", down_right: "M7 7l10 10M17 9v8H9", down_left: "M17 7 7 17M7 9v8h8" }.freeze
 
-  def arena_family_icon(family, **attrs) = arena_svg(FAMILY_PATHS.fetch(family.to_sym), class: [ "arena-icon", "arena-icon--#{family}", attrs[:class] ])
+  def arena_family_icon(family) = image_tag(vite_asset_path("images/pixel/family-#{family}.svg"), alt: "", class: "arena-icon arena-icon--family")
 
   def arena_lock_icon = arena_svg(LOCK_PATH, class: "arena-icon arena-icon--lock")
 
