@@ -46,6 +46,25 @@
   }
 }
 
+@container (width < 110px) {
+  .arena-slot .arena-card--worn .arena-card__left {
+    font-size: 0.76em;
+  }
+
+  .arena-slot .arena-card--worn .arena-card__full {
+    font-size: 0.48em;
+  }
+
+  .arena-slot .arena-card--worn .arena-card__stat--defence {
+    padding-right: 0;
+  }
+
+  .arena-slot .arena-card--worn .arena-card__stat--defence::before {
+    width: 0.44em;
+    height: 0.44em;
+  }
+}
+
 @container (width < 76px) {
   .arena-slot .arena-card--worn .arena-card__stat--defence::before,
   .arena-slot .arena-card--worn .arena-card__stat--defence::after {

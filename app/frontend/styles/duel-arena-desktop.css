@@ -20,7 +20,7 @@
   }
 
   .arena-card .arena-card__stat {
-    border-width: max(var(--arena-line), 0.11em);
+    border-width: clamp(2px, 2.9cqw, max(var(--arena-line), 0.11em));
   }
 
   .arena-slot .arena-card .arena-card__stats {
