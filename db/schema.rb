@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -853,6 +853,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_090000) do
     t.integer "opponent_cards_out", limit: 2, default: 0, null: false
     t.bigint "squad_war_id"
     t.datetime "rated_at"
+    t.boolean "guided", default: false, null: false
     t.index ["move_deadline_at"], name: "index_game_duels_on_open_move_deadline_at", where: "(((state)::text = 'challenged'::text) OR ((state)::text = 'accepted'::text) OR ((state)::text = 'active'::text))"
     t.index ["squad_war_id"], name: "index_game_duels_on_squad_war_id", where: "(squad_war_id IS NOT NULL)"
     t.index ["token"], name: "index_game_duels_on_token", unique: true

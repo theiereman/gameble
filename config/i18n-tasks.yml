@@ -173,6 +173,7 @@ ignore_unused:
   - "duel_stats.short.*"
   - "duel_stats.values.*"
   - "duels.arena.families.*"
+  - "duels.arena.guide.*"
   - "duels.arena.pile.*"
   - "duels.arena.powers.*"
   - "duels.arena.rarities.*"

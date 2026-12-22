@@ -2,7 +2,7 @@ module Game
   # What one seat of a season duel sees: its own hand, both boards, the other side's hand only as a count, both piles
   # as counts, and the last revealed turn as events seen from this seat.
   class ArenaSeatView < Data.define(:token, :stream_key, :state, :practice, :deferred, :move_number, :role, :turn, :energy, :goal,
-    :mine, :theirs, :ready, :committed, :other_ready, :last_turn, :deadline, :ending, :outcome, :capsule, :rating_change)
+    :mine, :theirs, :ready, :committed, :other_ready, :last_turn, :deadline, :ending, :outcome, :capsule, :rating_change, :guided, :guide)
     Face = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token)
     Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
     Family = Data.define(:family, :count, :tier, :tiers, :values)
@@ -11,6 +11,10 @@ module Game
     Arrival = Data.define(:side, :slot)
     LastTurn = Data.define(:number, :events, :gains, :arrivals)
     Committed = Data.define(:face, :slot)
+
+    GuideStep = Data.define(:step, :card, :beside, :foe) do
+      delegate :key, :act, :spot, :side, :slot, to: :step
+    end
 
     RatingChange = Data.define(:before, :after) do
       def amount = after - before
@@ -34,7 +38,16 @@ module Game
         other_ready: active && duel.placements.any? { it.turn == board.turn && it.role == foe.to_s },
         last_turn: last_turn(board, role, face), deadline: (duel.move_deadline_at if active && !duel.practice?),
         ending: duel.ending&.to_sym, outcome: outcome(duel.result, role),
-        capsule: (duel.capsule&.to_sym if duel.result == role.to_s), rating_change: rating_change(seat))
+        capsule: (duel.capsule&.to_sym if duel.result == role.to_s), rating_change: rating_change(seat),
+        guided: duel.guided?, guide: (duel.guided? && active && own.empty? ? guide(board, role, face) : []))
+    end
+
+    def self.guide(board, role, face)
+      foe = DuelRules.arena.other(role)
+      GuidedDuel.steps(board).map do |step|
+        GuideStep.new(step:, card: (face.call(role, step.card) if step.card), beside: (face.call(role, step.beside) if step.beside),
+          foe: (face.call(foe, step.foe) if step.foe))
+      end
     end
 
     def self.faces(duel, board, locale)

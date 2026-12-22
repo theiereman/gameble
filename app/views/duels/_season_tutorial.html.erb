@@ -1,8 +1,8 @@
-<%# locals: (offered: true) %>
+<%# locals: (opener: true) %>
 <% tutorial = SeasonTutorial.new %>
 <%= tag.div class: "duel-tutorial season-tutorial", data: { controller: "tutorial", tutorial_bottom_sheet_outlet: "#season-tutorial", tutorial_seen_key_value: "gameble:season-tutorial-seen",
-  tutorial_offered_value: offered, action: "close->tutorial#stop:capture" } do %>
-  <% if offered %>
+  tutorial_offered_value: false, action: "close->tutorial#stop:capture" } do %>
+  <% if opener %>
     <%= tag.a(t("duels.tutorial.button"), **bottom_sheet_opener("season-tutorial").deep_merge(
           class: "button button--quiet duel-tutorial__opener", data: { tutorial_target: "opener", action: "tutorial#restart" })) %>
   <% end %>

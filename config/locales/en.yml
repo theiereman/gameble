@@ -2730,6 +2730,25 @@ en:
         loss: Loss
         win: Win
     arena:
+      guide:
+        goal: "Pull the bar to your side: a lead of %{goal} points wins."
+        first_card: "Play %{card} on the open slot: it costs your %{energy} energy."
+        nothing_left: "The button is green: you have nothing left to play, so end the turn."
+        unopposed: "%{card} had nothing in front of it: its attack became points."
+        linked: "Play %{card} next to %{beside}: its Link makes it stronger for each neighbour of its family."
+        blind: "End the turn: the bot plays at the same time as you, without showing its cards."
+        clash: "%{card} and %{foe} struck each other: %{card} fell, and the damage left over gave the bot a point."
+        power: "Play %{card}: its power, Squad, summons two Recruits beside it."
+        summons: "End the turn to see the Recruits arrive."
+        family: "Three FPS cards are in play: their family is active and they all gain attack."
+        edge: "%{foe} is on the edge: it strikes diagonally, and no card can strike it."
+        two_cards: "You have %{energy} energy, enough for two cards: play %{card} in the centre first."
+        own_edge: "Then play %{card} on the edge."
+        legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
+        fatigue: "You draw a card each turn: once your pile is empty, fatigue costs you points every turn."
+        close: "End the turn."
+        win: "The bar is almost there: end the turn to win."
+        next: "Continue"
       you: You
       energy_most: "max %{count}"
       marks:
@@ -2898,6 +2917,7 @@ en:
       ready: Ready
       rotate: Turn your phone on its side to play.
       result:
+        compose: "Build my deck"
         again: Play again
         back: Back to duels
         draw: Draw
@@ -2933,6 +2953,11 @@ en:
     season_ranking:
       link: Season ranking · %{rating}
       rank: "#%{rank}"
+    guided_duel:
+      button: "Guided duel"
+      offer: "Learn by playing: six turns against the bot, explained move by move."
+      start: "Play the guided duel"
+      later: "Later"
     season_tutorial:
       foe: Opponent
       lead:

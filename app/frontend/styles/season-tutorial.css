@@ -232,9 +232,30 @@
   box-shadow: 0 var(--space-6) var(--color-panel);
 }
 
-.duels__actions .season-tutorial .duel-tutorial__opener {
-  align-self: stretch;
+.duels__learn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.duels__learn :is(form, .button) {
   width: 100%;
+}
+
+.duel-guide__offer {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.duel-guide__text {
+  margin: 0;
+  font: var(--font-body);
+}
+
+.duel-guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 /* A phone held upright with its browser bars showing. */

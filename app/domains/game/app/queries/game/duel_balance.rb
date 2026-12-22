@@ -52,7 +52,7 @@ module Game
           SELECT COUNT(DISTINCT (turn, role)) AS seat_turns
             FROM game_duel_placements WHERE duel_id = duel.id AND turn <= duel.revealed_turns
         ) AS placed ON TRUE
-       WHERE duel.state = 'finished' AND duel.rules_version = :rules_version
+       WHERE duel.state = 'finished' AND NOT duel.guided AND duel.rules_version = :rules_version
        GROUP BY 1
     SQL
 

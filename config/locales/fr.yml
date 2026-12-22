@@ -6216,6 +6216,25 @@ fr:
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
     arena:
+      guide:
+        goal: "Tirez la barre de votre côté : avec %{goal} points d'avance, vous gagnez."
+        first_card: "Posez %{card} sur l'emplacement ouvert : elle coûte vos %{energy} énergies."
+        nothing_left: "Le bouton est vert : vous n'avez plus rien à jouer, finissez le tour."
+        unopposed: "%{card} n'avait personne en face : son attaque est devenue des points."
+        linked: "Posez %{card} à côté de %{beside} : son Lien la renforce pour chaque carte voisine de sa famille."
+        blind: "Finissez le tour : le bot joue en même temps que vous, sans montrer ses cartes."
+        clash: "%{card} et %{foe} se sont frappées : %{card} est tombée, et le dégât en trop a donné un point au bot."
+        power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
+        summons: "Finissez le tour pour voir arriver les Recrues."
+        family: "Trois cartes FPS sont en jeu : leur famille est active et elles gagnent toutes de l'attaque."
+        edge: "%{foe} est au bord : elle frappe en diagonale, et aucune carte ne peut la frapper."
+        two_cards: "Vous avez %{energy} énergies, de quoi jouer deux cartes : posez d'abord %{card} au centre."
+        own_edge: "Posez ensuite %{card} au bord."
+        legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même au bord."
+        fatigue: "Vous piochez une carte par tour : une fois la pioche vide, la fatigue vous coûte des points à chaque tour."
+        close: "Finissez le tour."
+        win: "La barre est presque au bout : finissez le tour pour gagner."
+        next: "Continuer"
       you: Vous
       energy_most: "max %{count}"
       marks:
@@ -6388,6 +6407,7 @@ fr:
       ready: Prêt
       rotate: Tournez votre téléphone pour jouer.
       result:
+        compose: "Composer mon deck"
         again: Rejouer
         back: Retour aux duels
         draw: Égalité
@@ -6423,6 +6443,11 @@ fr:
     season_ranking:
       link: Classement de saison · %{rating}
       rank: "%{rank}e"
+    guided_duel:
+      button: "Partie guidée"
+      offer: "Apprenez en jouant : six tours contre le bot, expliqués coup par coup."
+      start: "Jouer la partie guidée"
+      later: "Plus tard"
     season_tutorial:
       foe: Adversaire
       lead:

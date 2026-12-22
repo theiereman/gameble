@@ -5,7 +5,7 @@ class ArenaBoard
   Player = Data.define(:player, :avatar, :back)
 
   delegate :token, :stream_key, :move_number, :turn, :energy, :goal, :mine, :theirs, :committed, :other_ready, :last_turn, :practice,
-    :deadline, :ending, :outcome, :lead, :finished?, :accepting_cards?, :ready, :capsule, :rating_change, to: :view
+    :deadline, :ending, :outcome, :lead, :finished?, :accepting_cards?, :ready, :capsule, :rating_change, :guided, :guide, to: :view
 
   attr_reader :view
 

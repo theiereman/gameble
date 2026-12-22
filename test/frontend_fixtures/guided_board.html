@@ -1,0 +1,513 @@
+<div id="duel-board" class="arena arena--opening" data-controller="duel-arena" data-duel-arena-token-value="TOKEN" data-duel-arena-turn-value="0" data-duel-arena-energy-value="2" data-duel-arena-most-value="5" data-duel-arena-open-value="true" data-duel-arena-placed-text-value="%{title} goes to slot %{slot}." data-duel-arena-removed-text-value="%{title} goes back to your hand." data-duel-arena-expensive-text-value="Not enough energy for this card." data-duel-arena-bottom-sheet-outlet="#arena-detail-sheet" data-duel-arena-end-turn-prompt-outlet="#arena-sheets" data-duel-arena-duel-guide-outlet="#arena-guide" data-action="keydown@window-&gt;duel-arena#escape">
+    <span hidden="" data-controller="duel-practice-leave" data-action="turbo:visit@document-&gt;duel-practice-leave#left" data-duel-practice-leave-url-value="/en/duels/practice/TOKEN/leave"></span>
+  <p class="arena__rotate">Turn your phone on its side to play.</p>
+  <h1 id="duel-heading" class="visually-hidden">Season duel against Bot</h1>
+  <div class="arena__board">
+    <aside class="arena-side arena-side--theirs">
+  <div class="arena-player">
+    <svg class="pixel-icon arena-player__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path><g class="avatar-frame" transform="scale(0)"><path fill="#0b1520" d="M4 5h1v1h-1zM8 5h1v1h-1z"></path><path fill="#66c0f4" d="M6 5h1v1h-1zM10 5h1v1h-1z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.3797;0.5316"></animateTransform></g><g class="avatar-frame" transform="scale(0)"><path fill="#66c0f4" d="M5 5h1v1h-1zM9 5h1v1h-1z"></path><path fill="#0b1520" d="M7 5h1v1h-1zM11 5h1v1h-1z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.6076;0.7595"></animateTransform></g><g class="avatar-frame" transform="scale(0)"><path fill="#66c0f4" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1" keyTimes="0;0.962"></animateTransform></g></svg>
+    <span class="arena-player__name">Bot</span>
+      <span class="arena-player__rating" aria-label="Season rating 1200">1200</span>
+  </div>
+  <ul class="arena-families" aria-label="Your opponent's families in play">
+    <li>
+      <button type="button" class="arena-chip arena-family--fps" data-action="duel-arena#showDetail" data-detail-key="family-theirs-fps" aria-label="FPS: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg>
+        <span class="arena-chip__name">FPS</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-fps" data-title="FPS">
+        <div class="arena-synergy arena-family--fps">
+          <p class="arena-synergy__text">Your FPS cards gain attack.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +1 attack</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 attack</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 attack</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--rpg" data-action="duel-arena#showDetail" data-detail-key="family-theirs-rpg" aria-label="RPG: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--rpg"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path></svg>
+        <span class="arena-chip__name">RPG</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-rpg" data-title="RPG">
+        <div class="arena-synergy arena-family--rpg">
+          <p class="arena-synergy__text">Your RPG cards gain defence.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +1 defence</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 defence</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 defence</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--strategy" data-action="duel-arena#showDetail" data-detail-key="family-theirs-strategy" aria-label="Strategy: 0 of 2, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--strategy"><path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"></path></svg>
+        <span class="arena-chip__name">Strategy</span>
+        <span class="arena-chip__count">0<small>/2</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-strategy" data-title="Strategy">
+        <div class="arena-synergy arena-family--strategy">
+          <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>2</b><span>2 cards: 4 points per card</span></li>
+              <li class=""><b>4</b><span>4 cards: 5 points per card</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-theirs-survival" aria-label="Survival: 0 of 2, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--survival"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"></path><path d="M4 21h16"></path></svg>
+        <span class="arena-chip__name">Survival</span>
+        <span class="arena-chip__count">0<small>/2</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-survival" data-title="Survival">
+        <div class="arena-synergy arena-family--survival">
+          <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>2</b><span>2 cards: 4 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 6 points</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--management" data-action="duel-arena#showDetail" data-detail-key="family-theirs-management" aria-label="Management: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--management"><rect x="3" y="14" width="8" height="7"></rect><rect x="13" y="14" width="8" height="7"></rect><rect x="8" y="7" width="8" height="7"></rect><path d="M12 2v5"></path></svg>
+        <span class="arena-chip__name">Management</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-management" data-title="Management">
+        <div class="arena-synergy arena-family--management">
+          <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 attack per turn</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--arcade" data-action="duel-arena#showDetail" data-detail-key="family-theirs-arcade" aria-label="Arcade: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--arcade"><rect x="3" y="9" width="18" height="10" rx="3"></rect><path d="M8 12v4M6 14h4"></path><circle cx="16" cy="13" r="1"></circle><circle cx="18" cy="15" r="1"></circle><path d="M12 9V4"></path></svg>
+        <span class="arena-chip__name">Arcade</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-theirs-arcade" data-title="Arcade">
+        <div class="arena-synergy arena-family--arcade">
+          <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
+              <li class=""><b>4</b><span>4 cards: 2 splash damage</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+</ul>
+
+</aside>
+
+    <div class="arena-mat">
+      <div class="arena-foe-hand" data-count="4" aria-label="Your opponent holds 4 cards">
+        <img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png">
+      </div>
+      <div class="arena-lane arena-lane--theirs">
+    <span class="arena-energy arena-energy--theirs" aria-label="2 energy left out of 2">
+      <span class="arena-energy__gem">2</span>
+      
+    </span>
+  <div class="arena-row arena-row--theirs" aria-label="Your opponent's slots">
+    <div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="0" data-side="theirs" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
+  
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--left"><path d="M7 7l10 10M17 9v8H9"></path></svg>
+</div><div class="arena-slot arena-slot--closed" data-slot="1" data-side="theirs" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
+  
+  
+</div><div class="arena-slot" data-slot="2" data-side="theirs" data-open="true"></div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="theirs" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
+  
+  
+</div><div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="4" data-side="theirs" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
+  
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--right"><path d="M17 7 7 17M7 9v8h8"></path></svg>
+</div>
+  </div>
+  <details class="arena-pile arena-pile--theirs">
+  <summary class="arena-pile__summary" aria-label="Your opponent's deck">
+      <img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png">
+      <b class="arena-pile__count">11</b>
+    
+  </summary>
+  <p class="arena-pile__tip">
+    11 cards left in your opponent's deck
+  </p>
+</details>
+
+</div>
+
+      <div class="arena-mid">
+        <span class="arena-mid__name">Bot</span>
+        <div class="arena-bar" role="meter" aria-label="Points lead, first to 100 wins" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 out of 100">
+  <span class="arena-bar__fill arena-bar__fill--ahead arena-bar__fill--w0"></span>
+  <span class="arena-bar__lead"></span>
+</div>
+        <span class="arena-mid__name arena-mid__name--mine">You</span>
+      </div>
+      <div class="arena-lane arena-lane--mine">
+    <span class="arena-energy arena-energy--mine" aria-label="2 energy left out of 2">
+      <span class="arena-energy__gem" data-duel-arena-target="energy">2</span>
+      <span class="arena-energy__most">max 2</span>
+    </span>
+  <div class="arena-row arena-row--mine" aria-label="Your slots">
+    <div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="0" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
+  
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--left"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+</div><div class="arena-slot arena-slot--closed" data-slot="1" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
+  
+  
+</div><div class="arena-slot" data-slot="2" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="true"></div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>2</span>
+  
+  
+</div><div class="arena-slot arena-slot--edge arena-slot--closed" data-slot="4" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
+    <span class="arena-slot__lock" role="img" aria-label="Opens on turn 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--lock"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>3</span>
+  
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--right"><path d="M17 17 7 7M15 7H7v8"></path></svg>
+</div>
+  </div>
+  <details class="arena-pile arena-pile--mine">
+  <summary class="arena-pile__summary" aria-label="Your deck">
+      <img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png">
+      <b class="arena-pile__count">11</b>
+    
+  </summary>
+  <p class="arena-pile__tip">
+    11 cards left in your deck
+  </p>
+</details>
+
+</div>
+
+    </div>
+    <aside class="arena-side arena-side--mine">
+  <div class="arena-player">
+    <svg class="pixel-icon arena-player__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path><g class="avatar-frame" transform="scale(0)"><path fill="#0b1520" d="M4 5h1v1h-1zM8 5h1v1h-1z"></path><path fill="#66c0f4" d="M6 5h1v1h-1zM10 5h1v1h-1z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.3797;0.5316"></animateTransform></g><g class="avatar-frame" transform="scale(0)"><path fill="#66c0f4" d="M5 5h1v1h-1zM9 5h1v1h-1z"></path><path fill="#0b1520" d="M7 5h1v1h-1zM11 5h1v1h-1z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.6076;0.7595"></animateTransform></g><g class="avatar-frame" transform="scale(0)"><path fill="#66c0f4" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="3.95s" repeatCount="indefinite" values="0;1" keyTimes="0;0.962"></animateTransform></g></svg>
+    <span class="arena-player__name">You</span>
+      <span class="arena-player__rating" aria-label="Season rating 1200">1200</span>
+  </div>
+  <ul class="arena-families" aria-label="Your families in play">
+    <li>
+      <button type="button" class="arena-chip arena-family--fps" data-action="duel-arena#showDetail" data-detail-key="family-mine-fps" aria-label="FPS: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg>
+        <span class="arena-chip__name">FPS</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-fps" data-title="FPS">
+        <div class="arena-synergy arena-family--fps">
+          <p class="arena-synergy__text">Your FPS cards gain attack.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +1 attack</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 attack</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 attack</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--rpg" data-action="duel-arena#showDetail" data-detail-key="family-mine-rpg" aria-label="RPG: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--rpg"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path></svg>
+        <span class="arena-chip__name">RPG</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-rpg" data-title="RPG">
+        <div class="arena-synergy arena-family--rpg">
+          <p class="arena-synergy__text">Your RPG cards gain defence.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +1 defence</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 defence</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 defence</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--strategy" data-action="duel-arena#showDetail" data-detail-key="family-mine-strategy" aria-label="Strategy: 0 of 2, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--strategy"><path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"></path></svg>
+        <span class="arena-chip__name">Strategy</span>
+        <span class="arena-chip__count">0<small>/2</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-strategy" data-title="Strategy">
+        <div class="arena-synergy arena-family--strategy">
+          <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>2</b><span>2 cards: 4 points per card</span></li>
+              <li class=""><b>4</b><span>4 cards: 5 points per card</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-mine-survival" aria-label="Survival: 0 of 2, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--survival"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"></path><path d="M4 21h16"></path></svg>
+        <span class="arena-chip__name">Survival</span>
+        <span class="arena-chip__count">0<small>/2</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-survival" data-title="Survival">
+        <div class="arena-synergy arena-family--survival">
+          <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>2</b><span>2 cards: 4 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 6 points</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--management" data-action="duel-arena#showDetail" data-detail-key="family-mine-management" aria-label="Management: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--management"><rect x="3" y="14" width="8" height="7"></rect><rect x="13" y="14" width="8" height="7"></rect><rect x="8" y="7" width="8" height="7"></rect><path d="M12 2v5"></path></svg>
+        <span class="arena-chip__name">Management</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-management" data-title="Management">
+        <div class="arena-synergy arena-family--management">
+          <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 attack per turn</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+    <li>
+      <button type="button" class="arena-chip arena-family--arcade" data-action="duel-arena#showDetail" data-detail-key="family-mine-arcade" aria-label="Arcade: 0 of 3, see the synergy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--arcade"><rect x="3" y="9" width="18" height="10" rx="3"></rect><path d="M8 12v4M6 14h4"></path><circle cx="16" cy="13" r="1"></circle><circle cx="18" cy="15" r="1"></circle><path d="M12 9V4"></path></svg>
+        <span class="arena-chip__name">Arcade</span>
+        <span class="arena-chip__count">0<small>/3</small></span>
+</button>      <template data-duel-arena-target="detail" data-key="family-mine-arcade" data-title="Arcade">
+        <div class="arena-synergy arena-family--arcade">
+          <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
+          <ol class="arena-synergy__tiers">
+              <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
+              <li class=""><b>4</b><span>4 cards: 2 splash damage</span></li>
+          </ol>
+        </div>
+      </template>
+    </li>
+</ul>
+
+</aside>
+
+  </div>
+  <div class="arena__dock">
+    <div class="arena-dock__menu">
+      <a class="button button--secondary button--small arena-dock__menu-button" data-bottom-sheet-opens="arena-menu" href="#arena-menu">Menu</a>
+
+    </div>
+    <form class="arena-hand" data-duel-arena-target="form" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="turn" id="turn" value="1">
+    <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
+    <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
+    <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
+    <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
+    <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
+    <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
+    <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
+    <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
+    <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
+    <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
+  <div class="arena-hand__fan" aria-label="Your hand" data-duel-arena-target="fan" data-count="4">
+      <button type="button" class="arena-hand__card" aria-label="Squad, FPS, Uncommon, cost 2, attack 3, defence 2" aria-pressed="false" data-duel-arena-target="handCard" data-index="0" data-cost="2" data-detail-key="hand-0" data-title="Squad" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+        <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Squad</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">2</span>
+    </span>
+    
+  </span>
+  <span class="arena-card__cost">2</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+        <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">DOOM Eternal</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">5</span>
+    </span>
+    <span class="arena-card__power">Link</span>
+  </span>
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+</button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 5, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+        <span class="arena-card arena-family--fps arena-card--epic arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Apex Legends</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">5</span>
+      <span class="arena-card__stat arena-card__stat--defence">5</span>
+    </span>
+    <span class="arena-card__power">Squad</span>
+  </span>
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+</button>      <button type="button" class="arena-hand__card" aria-label="Ready or Not, FPS, Uncommon, cost 3, attack 3, defence 4" aria-pressed="false" data-duel-arena-target="handCard" data-index="3" data-cost="3" data-detail-key="hand-3" data-title="Ready or Not" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+        <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Ready or Not</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">4</span>
+    </span>
+    
+  </span>
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+</button>  </div>
+    <template id="arena-detail-hand-0" data-duel-arena-target="detail" data-key="hand-0" data-title="Squad">
+  <div class="arena-detail">
+    <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Squad</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">2</span>
+    </span>
+    
+  </span>
+  <span class="arena-card__cost">2</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+    <div class="arena-detail__text">
+      <p class="arena-detail__meta">
+        FPS · Uncommon · costs 2 energy
+      </p>
+      <p class="arena-detail__stats">Attack 3, defence 2 out of 2</p>
+      <p class="arena-detail__family">Your FPS cards gain attack.</p>
+    </div>
+  </div>
+</template>
+
+    <template id="arena-detail-hand-1" data-duel-arena-target="detail" data-key="hand-1" data-title="DOOM Eternal">
+  <div class="arena-detail">
+    <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">DOOM Eternal</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">5</span>
+    </span>
+    <span class="arena-card__power">Link</span>
+  </span>
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+    <div class="arena-detail__text">
+      <p class="arena-detail__meta">
+        FPS · Rare · costs 3 energy
+      </p>
+      <p class="arena-detail__stats">Attack 3, defence 5 out of 5</p>
+        <p class="arena-detail__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</p>
+      <p class="arena-detail__family">Your FPS cards gain attack.</p>
+    </div>
+  </div>
+</template>
+
+    <template id="arena-detail-hand-2" data-duel-arena-target="detail" data-key="hand-2" data-title="Apex Legends">
+  <div class="arena-detail">
+    <span class="arena-card arena-family--fps arena-card--epic arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Apex Legends</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">5</span>
+      <span class="arena-card__stat arena-card__stat--defence">5</span>
+    </span>
+    <span class="arena-card__power">Squad</span>
+  </span>
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+    <div class="arena-detail__text">
+      <p class="arena-detail__meta">
+        FPS · Epic · costs 4 energy
+      </p>
+      <p class="arena-detail__stats">Attack 5, defence 5 out of 5</p>
+        <p class="arena-detail__power"><b>Squad</b> Summons 2 Recruits 1/1 next to it.</p>
+      <p class="arena-detail__family">Your FPS cards gain attack.</p>
+    </div>
+  </div>
+</template>
+
+    <template id="arena-detail-hand-3" data-duel-arena-target="detail" data-key="hand-3" data-title="Ready or Not">
+  <div class="arena-detail">
+    <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
+  <span class="arena-card__body">
+    <span class="arena-card__head">
+      <span class="arena-card__name">Ready or Not</span>
+    </span>
+    <span class="arena-card__art arena-card__art--icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+    <span class="arena-card__stats">
+      <span class="arena-card__stat arena-card__stat--attack">3</span>
+      <span class="arena-card__stat arena-card__stat--defence">4</span>
+    </span>
+    
+  </span>
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+</span>
+    <div class="arena-detail__text">
+      <p class="arena-detail__meta">
+        FPS · Uncommon · costs 3 energy
+      </p>
+      <p class="arena-detail__stats">Attack 3, defence 4 out of 4</p>
+      <p class="arena-detail__family">Your FPS cards gain attack.</p>
+    </div>
+  </div>
+</template>
+
+</form>
+    <div class="arena-dock__turn">
+      <span class="arena-dock__turn-number">Turn 1</span>
+        <button type="button" class="button button--primary arena-dock__end" data-action="duel-arena#endTurn" data-duel-arena-target="endButton" data-menu-theme="default">End turn</button>
+
+    </div>
+  </div>
+  <aside id="arena-guide" class="arena-guide" hidden="hidden" aria-live="polite" data-controller="duel-guide" data-duel-guide-turn-value="1">
+  <div class="panel panel--brackets panel--compact">
+      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="read" data-spot="bar">
+        <p class="arena-guide__text">Pull the bar to your side: a lead of 100 points wins.</p>
+          <button type="button" class="button button--primary button--small arena-guide__next" data-action="duel-guide#next">Continue</button>
+
+</div>      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="play" data-spot="slot" data-side="mine" data-slot="2" data-card="0">
+        <p class="arena-guide__text">Play Squad on the open slot: it costs your 2 energy.</p>
+</div>      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="end" data-spot="end">
+        <p class="arena-guide__text">The button is green: you have nothing left to play, so end the turn.</p>
+</div></div>
+</aside>
+  <p class="visually-hidden" role="status" data-duel-arena-target="announce"></p>
+</div>

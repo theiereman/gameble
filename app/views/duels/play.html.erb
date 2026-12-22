@@ -12,7 +12,7 @@
     <%= turbo_stream_from(*DuelStream.streamables(@arena_board.stream_key), channel: DuelSeatChannel) %>
     <%= render "duels/arena/board", board: @arena_board %>
     <%= render "duels/arena/sheets" %>
-    <%= render "duels/season_tutorial", offered: false %>
+    <%= render "duels/season_tutorial", opener: false %>
   </section>
 <% elsif @lanes_board %>
   <section class="page page--wide" aria-labelledby="duel-heading" data-controller="duel-lanes-link"

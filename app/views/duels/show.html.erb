@@ -15,7 +15,10 @@
         <%= render(@decks.is_a?(ArenaDeckList) ? "duels/season_decks_link" : "duels/decks_link", decks: @decks) %>
         <% if @decks.is_a?(ArenaDeckList) %>
           <%= render "duels/season_ranking_link" %>
-          <%= render "duels/season_tutorial" %>
+          <div class="duels__learn">
+            <%= render "duels/guided_duel" %>
+            <%= render "duels/season_tutorial" %>
+          </div>
         <% else %>
           <%= render "duels/tutorial" %>
         <% end %>

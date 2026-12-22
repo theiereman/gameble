@@ -1,0 +1,72 @@
+/* ---- The guided duel: one explanation at a time beside what it is about, which glows; the other hand cards wait dimmed. ---- */
+
+.arena-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: min(320px, 44vw);
+  filter: drop-shadow(var(--overlay-shadow));
+  translate: var(--guide-x, 0) var(--guide-y, 0);
+  transition: translate calc(220ms * var(--motion)) ease-out;
+}
+
+.arena-guide[hidden] {
+  display: none;
+}
+
+.arena-guide__step {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.arena-guide__step[hidden] {
+  display: none;
+}
+
+.arena-guide__text {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-body);
+}
+
+.arena-guide__next {
+  justify-self: start;
+}
+
+[data-guide-lit] {
+  --guide-glow: var(--color-accent-hi);
+}
+
+.arena :is(.arena-bar, .arena-slot, .arena-pile, .arena-dock__end)[data-guide-lit] {
+  outline: 3px solid var(--guide-glow);
+  outline-offset: 3px;
+  animation: arena-guide-glow calc(1200ms * var(--motion)) ease-in-out infinite;
+}
+
+.arena .arena-chip[data-guide-lit] {
+  outline: 3px solid var(--guide-glow);
+  outline-offset: -3px;
+  animation: arena-guide-glow calc(1200ms * var(--motion)) ease-in-out infinite;
+}
+
+.arena-hand__card[data-guide-lit] .arena-card {
+  outline: 3px solid var(--guide-glow);
+  outline-offset: 2px;
+  animation: arena-guide-glow calc(1200ms * var(--motion)) ease-in-out infinite;
+}
+
+.arena[data-guide-act] .arena-hand__fan .arena-hand__card:not([data-guide-lit]) .arena-card {
+  filter: saturate(0.45) brightness(0.6);
+}
+
+.arena[data-guide-act] .arena-hand__fan .arena-hand__card:not([data-guide-lit]) .arena-card__cost {
+  animation: none;
+}
+
+@keyframes arena-guide-glow {
+  50% {
+    outline-color: var(--color-accent);
+  }
+}

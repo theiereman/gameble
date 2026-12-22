@@ -1,0 +1,50 @@
+require "test_helper"
+require_relative "../support/steam_sign_in"
+
+class DuelGuidesControllerTest < ActionDispatch::IntegrationTest
+  include SteamSignIn
+
+  setup do
+    @lea = accounts_players(:player)
+    sign_in(@lea)
+  end
+
+  def started
+    post duel_guide_path(locale: :en)
+    Game::DuelSeat.find_by!(player_id: @lea.id).duel
+  end
+
+  def place(duel, cards)
+    Game::PlaceCards.new.call(player: @lea, token: duel.token, turn: duel.reload.awaited_turn, cards:).value!
+    Game::PlaceBotCards.new.call(token: duel.token, turn: duel.awaited_turn).value!
+  end
+
+  test "a player without a deck starts the guided duel, whose board carries the turn's explanations in order" do
+    duel = started
+    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    follow_redirect!
+
+    assert_select "[style]", 0
+    assert_equal %w[read play end], css_select(".arena-guide__step").map { it["data-act"] }
+    assert_select ".arena-guide__step[data-card='0'][data-slot='2']", /Play Squad on the open slot/
+    assert_html_fixture("guided_board", "#duel-board")
+  end
+
+  test "a player who left the script plays on without explanations" do
+    duel = started
+    place(duel, [])
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select "#duel-board"
+    assert_select "#arena-guide", 0
+  end
+
+  test "the guided duel's result leads to the player's decks, not to another practice" do
+    duel = started
+    duel.update_columns(state: "finished", ending: "points", result: "challenger", ended_at: Time.current)
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select ".arena-result a[href=?]", arena_decks_path(locale: :en)
+    assert_select ".arena-result form", 0
+  end
+end

@@ -3,7 +3,7 @@
   controller: "duel-arena", duel_arena_token_value: board.token, duel_arena_turn_value: board.last_turn_number.to_i, duel_arena_energy_value: board.energy.to_i, duel_arena_most_value: board.most_placements,
   duel_arena_open_value: board.accepting_cards?, duel_arena_placed_text_value: t("duels.arena.announce.placed", title: "%{title}", slot: "%{slot}"),
   duel_arena_removed_text_value: t("duels.arena.announce.removed", title: "%{title}"), duel_arena_expensive_text_value: t("duels.arena.announce.too_expensive"),
-  duel_arena_bottom_sheet_outlet: "#arena-detail-sheet", duel_arena_end_turn_prompt_outlet: "#arena-sheets", action: "keydown@window->duel-arena#escape"
+  duel_arena_bottom_sheet_outlet: "#arena-detail-sheet", duel_arena_end_turn_prompt_outlet: "#arena-sheets", duel_arena_duel_guide_outlet: "#arena-guide", action: "keydown@window->duel-arena#escape"
 } do %>
   <% if board.practice && !board.finished? %>
     <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
@@ -45,5 +45,6 @@
   <% if board.finished? %>
     <%= render "duels/arena/result", board: %>
   <% end %>
+  <% if board.guide.any? %><%= render "duels/arena/guide", board: %><% end %>
   <p class="visually-hidden" role="status" data-duel-arena-target="announce"></p>
 <% end %>

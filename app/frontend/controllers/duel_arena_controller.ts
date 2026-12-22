@@ -11,48 +11,20 @@ import {
   unplace,
   type Plan,
 } from "../lib/duel_arena"
+import { DEALT, DRAWN, keepPlaybackMarks, playOnce } from "../lib/duel_arena_arrivals"
 import { CardDrag, glide } from "../lib/duel_arena_drag"
 import { barState, TurnStage, type BarState } from "../lib/duel_arena_stage"
 import { cloneContent } from "../lib/templates"
 
 type EndTurnPrompt = { allows(): Promise<boolean>; withdraw(): void }
 
+type Guide = { allows(card: number, slot: number): boolean; allowsEnd(): boolean; follow(): void }
+
 type DetailSheet = { element: HTMLElement; bodyTarget: HTMLElement; open(opener: HTMLElement): void }
 
 type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; startedAt?: number; length?: number }
 
 const seenTurns = new Map<string, SeenTurn>()
-
-const DRAWN = "arena-hand__card--drawn"
-const DEALT = "arena-hand__card--dealt"
-const ARRIVALS = [DRAWN, DEALT]
-const PLAYBACK_MARKS = ["arena-slot--unlocked", ...ARRIVALS]
-
-// A card's arrival plays once: left on, it would play again whenever the card moves to a slot.
-function playOnce(card: HTMLElement, arrival: string): void {
-  leaveFromPile(card)
-  card.classList.add(arrival)
-  const played = (event: AnimationEvent) => {
-    if (event.target !== card) return
-    card.classList.remove(arrival)
-    card.removeEventListener("animationend", played)
-  }
-  card.addEventListener("animationend", played)
-}
-
-// A card drawn or dealt sets off from the player's own pile.
-function leaveFromPile(card: HTMLElement): void {
-  const pile = card.closest(".arena")?.querySelector(".arena-pile--mine .arena-pile__summary")?.getBoundingClientRect()
-  if (!pile) return
-  const at = card.getBoundingClientRect()
-  card.style.setProperty("--from-x", `${pile.left + pile.width / 2 - (at.left + at.width / 2)}px`)
-  card.style.setProperty("--from-y", `${pile.top + pile.height / 2 - (at.top + at.height / 2)}px`)
-}
-
-function placeOf(element: HTMLElement): string {
-  const { index, side, slot } = element.dataset
-  return index ? `.arena-hand__card[data-index="${index}"]` : `.arena-slot[data-side="${side}"][data-slot="${slot}"]`
-}
 
 export default class extends Controller<HTMLElement> {
   static targets = [
@@ -68,7 +40,7 @@ export default class extends Controller<HTMLElement> {
     "fan",
   ]
 
-  static outlets = ["bottom-sheet", "end-turn-prompt"]
+  static outlets = ["bottom-sheet", "end-turn-prompt", "duel-guide"]
 
   static values = {
     token: String,
@@ -95,6 +67,8 @@ export default class extends Controller<HTMLElement> {
   declare readonly hasBottomSheetOutlet: boolean
   declare readonly endTurnPromptOutlet: EndTurnPrompt
   declare readonly hasEndTurnPromptOutlet: boolean
+  declare readonly duelGuideOutlet: Guide
+  declare readonly hasDuelGuideOutlet: boolean
   declare readonly announceTarget: HTMLElement
   declare readonly fanTarget: HTMLElement
   declare readonly hasFanTarget: boolean
@@ -121,6 +95,10 @@ export default class extends Controller<HTMLElement> {
     document.removeEventListener("turbo:before-stream-render", this.morphBoard)
     this.drag?.cancel()
     this.stage?.finish()
+  }
+
+  duelGuideOutletConnected(guide: Guide): void {
+    guide.follow()
   }
 
   private start(): void {
@@ -164,7 +142,7 @@ export default class extends Controller<HTMLElement> {
   private morphInto(next: Element): void {
     const turn = this.turnValue
     const held = new Set(this.handCardTargets.map((card) => card.dataset.index))
-    const restoreMarks = this.keepPlaybackMarks()
+    const restoreMarks = keepPlaybackMarks(this.element)
     this.drag?.cancel()
     window.Turbo.morphElements(this.element, next)
     if (this.turnValue !== turn) {
@@ -177,25 +155,6 @@ export default class extends Controller<HTMLElement> {
     this.paint()
     this.element.classList.add("arena--replayed")
     restoreMarks()
-  }
-
-  // The marks a playback leaves (slots it unlocked, cards it drew or dealt) outlive a morph of the same turn, and an
-  // arrival still moving carries on from where it was.
-  private keepPlaybackMarks(): () => void {
-    const kept = PLAYBACK_MARKS.flatMap((mark) =>
-      [...this.element.querySelectorAll<HTMLElement>(`.${mark}`)].map((element) => ({
-        mark,
-        at: placeOf(element),
-        played: element.getAnimations?.()[0]?.currentTime ?? null,
-      })),
-    )
-    return () =>
-      kept.forEach(({ mark, at, played }) => {
-        const element = this.element.querySelector<HTMLElement>(at)
-        if (!element || !ARRIVALS.includes(mark)) return element?.classList.add(mark)
-        playOnce(element, mark)
-        if (played !== null) element.getAnimations?.().forEach((animation) => (animation.currentTime = played))
-      })
   }
 
   selectCard(event: Event): void {
@@ -224,8 +183,8 @@ export default class extends Controller<HTMLElement> {
   }
 
   endTurn(): void {
-    if (!this.openValue) return
-    if (!this.canStillPlay || !this.hasEndTurnPromptOutlet) return this.sendTurn()
+    if (!this.openValue || (this.guide && !this.guide.allowsEnd())) return
+    if (this.guide || !this.canStillPlay || !this.hasEndTurnPromptOutlet) return this.sendTurn()
     const turn = this.turnValue
     void this.endTurnPromptOutlet.allows().then((allowed) => {
       if (allowed && this.openValue && this.turnValue === turn) this.sendTurn()
@@ -270,7 +229,9 @@ export default class extends Controller<HTMLElement> {
 
   private replay(seen: SeenTurn, from: BarState | undefined, elapsed: number): void {
     this.stage = new TurnStage(this.element, from)
+    void this.stage.done.then(() => this.guide?.follow())
     Object.assign(seen, { from, startedAt: Date.now() - elapsed, length: this.stage.play(elapsed) })
+    this.guide?.follow()
   }
 
   private aim(point: { x: number; y: number }): void {
@@ -303,7 +264,7 @@ export default class extends Controller<HTMLElement> {
   private put(card: HTMLButtonElement, slot: HTMLElement): void {
     const pick = { index: this.indexOf(card), slot: this.slotNumber(slot), cost: Number(card.dataset.cost) }
     const refused = refusal(this.plan, pick, this.openSlots())
-    if (refused) {
+    if (refused || this.guide?.allows(pick.index, pick.slot) === false) {
       if (refused === "too_expensive") this.say(this.expensiveTextValue)
       this.choose(null)
       card.animate?.([{ translate: "0" }, { translate: "-6px" }, { translate: "6px" }, { translate: "0" }], 260)
@@ -316,6 +277,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private takeBack(card: HTMLButtonElement): void {
+    if (this.guide) return this.choose(null)
     this.plan = unplace(this.plan, this.indexOf(card))
     if (this.hasFanTarget) this.fanTarget.append(card)
     this.say(this.sentence(this.removedTextValue, card))
@@ -345,6 +307,7 @@ export default class extends Controller<HTMLElement> {
       slot.classList.toggle("arena-slot--aimed", !!this.selected && slot.dataset.open === "true" && !taken)
     }
     this.paintEndButton()
+    this.guide?.follow()
     if (this.hasFanTarget)
       this.fanTarget.dataset.count = String(this.fanTarget.querySelectorAll(".arena-hand__card").length)
   }
@@ -353,6 +316,10 @@ export default class extends Controller<HTMLElement> {
     if (!this.hasEndButtonTarget) return
     this.endButtonTarget.classList.toggle("button--beta", this.canStillPlay)
     this.endButtonTarget.classList.toggle("button--primary", !this.canStillPlay)
+  }
+
+  private get guide(): Guide | null {
+    return this.hasDuelGuideOutlet ? this.duelGuideOutlet : null
   }
 
   private get canStillPlay(): boolean {

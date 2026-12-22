@@ -16,11 +16,13 @@
         <b class="arena-result__rating-now"><%= change.after %></b>
         <span class="arena-result__rating-change arena-result__rating-change--<%= change.amount.negative? ? "down" : "up" %>"><%= board.signed(change.amount) %></span>
       </p>
-    <% elsif board.practice %>
+    <% elsif board.practice && !board.guided %>
       <p class="lanes-result__note"><%= t("duels.lanes.result.practice") %></p>
     <% end %>
     <div class="lanes-result__actions">
-      <% if board.practice %>
+      <% if board.guided %>
+        <%= render ButtonComponent.new(href: arena_decks_path) do %><%= t("duels.arena.result.compose") %><% end %>
+      <% elsif board.practice %>
         <%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.arena.result.again") %><% end %>
       <% end %>
       <%= render ButtonComponent.new(variant: :secondary, href: duels_path) do %><%= t("duels.arena.result.back") %><% end %>

@@ -30,10 +30,16 @@ module Game
       return Success([]) if duel.placed?(DuelClock::BOT_ROLE, turn)
 
       step awaiting(duel, turn)
-      return Success(ArenaPlanner.new(board: duel.revealed_board, role: DuelClock::BOT_ROLE).placements.map(&:to_h)) if duel.arena?
+      return Success(arena_placements(duel).map(&:to_h)) if duel.arena?
 
       seat = duel.seats.find { it.role == DuelClock::BOT_ROLE.to_s }
       Success(LanesPlanner.for(DuelView.for(duel, seat)).placements.map(&:to_h))
+    end
+
+    def arena_placements(duel)
+      board = duel.revealed_board
+      scripted = GuidedDuel.bot_placements(board) if duel.guided?
+      scripted || ArenaPlanner.new(board:, role: DuelClock::BOT_ROLE).placements
     end
   end
 end
