@@ -26,7 +26,7 @@ class WarChallengesControllerTest < ActionDispatch::IntegrationTest
   test "an opposing row offers DÉFIER, the squad's own rows do not" do
     get war_path(locale: :en)
 
-    assert_select ".war__roster--theirs .war-roster__table a.button[href=?]", duels_path(locale: :en, friend: @rival.token), text: "CHALLENGE"
+    assert_select ".war__roster--theirs .war-roster__table a.button[href=?][data-turbo-prefetch=false]", duels_path(locale: :en, friend: @rival.token), text: "CHALLENGE"
     assert_select ".war__roster--ours .war-roster__challenge", 0
   end
 

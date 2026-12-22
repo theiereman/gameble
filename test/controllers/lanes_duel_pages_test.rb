@@ -475,7 +475,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(@lea, duel)
     path = duels_path(locale: :en, friend: @hugo.token, days: 1)
-    assert_select ".lanes-result__rematch a[aria-label='Rematch Hugo'][href=?]", path
+    assert_select ".lanes-result__rematch a[aria-label='Rematch Hugo'][href=?][data-turbo-prefetch=false]", path
 
     get path
     follow_redirect!
