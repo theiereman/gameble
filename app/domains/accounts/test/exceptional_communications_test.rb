@@ -132,6 +132,14 @@ class Accounts::ExceptionalCommunicationsTest < ActiveSupport::TestCase
     assert_equal "Second", shown(DAY + 6.hours).text
   end
 
+  test "a staff communication shows before a generated one, whichever started last" do
+    create(text_en: "Staff", starts_on: "2026-12-20", ends_on: "2026-12-21")
+    create(text_en: "Generated", starts_on: "2026-12-21").value!.update_columns(generated: true)
+
+    assert_equal "Staff", shown(DAY + 1.day + 6.hours).text
+    assert_equal "Generated", shown(DAY + 2.days + 6.hours).text
+  end
+
   test "a communication never published or withdrawn never shows" do
     draft = create(published: false, starts_on: "2026-12-20").value!
     assert_not exceptional?(DAY + 6.hours)
