@@ -90,7 +90,7 @@ en:
       market_html: "Your balance of %{balance} PiCoins is destroyed without refund once your running listings are withdrawn, your bids released and your open buy orders withdrawn."
       note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
-        your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
+        your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
         your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
@@ -201,9 +201,9 @@ en:
       room_for_improvement: Finish a week in last place on the Flukeometer
       sustained_growth: End 3 weeks in a row with luck above zero on the Flukeometer
       turnaround_plan: End 3 weeks in a row with luck below zero on the Flukeometer
-      franchise_network: Have 5 of your custom sets copied by other players
-      industry_standard: Have 10 of your custom sets copied by other players
-      licence_granted: Have one of your custom sets copied by another player
+      franchise_network: Have 5 of your custom sets followed by other players
+      industry_standard: Have 10 of your custom sets followed by other players
+      licence_granted: Have one of your custom sets followed by another player
       statement_of_requirements: Create a custom set of 10 games or more
       delivered_on_schedule: Complete a custom set of 10 games or more
       avatar_changed: Choose an avatar
@@ -2190,10 +2190,29 @@ en:
             selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of your absence, as people who are close do."
             tender_question: "One small question, asked fondly: these past days, was it us? Be honest, we have %{serie} of memories to console us."
             unrequested_apology: "About your absence: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
-  custom_set_copies:
-    create:
-      too_few_games: "3 GAMES AT LEAST · Too few games of this set are still in the catalog."
+  player_sets:
+    index:
+      empty: No set found.
+      filters: Filters
+      followed: Followed
+      friends: Friends
+      result:
+        one: "%{count} set"
+        other: "%{count} sets"
+        zero: No sets
+      search_label: Search for a set or a player
+      sort_prefix: 'Sort:'
+      sorts:
+        newest: Newest
+        popular: Popularity
+        progress: Progress
+      sorts_label: Sort the sets
+      title: Players' sets
   custom_sets:
+    followers:
+      one: "%{number} follower"
+      other: "%{number} followers"
+      zero: No followers
     album:
       delete: Delete
       edit: Edit
@@ -3081,7 +3100,7 @@ en:
       already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
-      already_copied: ALREADY COPIED · This set is already one of yours.
+      too_many_followed_sets: 50 FOLLOWED SETS AT MOST · Unfollow a set to follow another.
       name_refused: 'NAME REFUSED · Rename the set to show it on your profile.'
       not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
@@ -3952,6 +3971,7 @@ en:
     button:
       add: Mark as goal
       remove: Goal %{number} · Remove
+      remove_tip: Remove from goals
       remove_label: Goal %{number}, %{set}. Remove from goals
     bought:
       title: "%{ordinal} GOAL BOUGHT"
@@ -3964,7 +3984,7 @@ en:
       link: See my goals
     name: 'Goal %{number}: %{set}'
     orders:
-      button: Place orders · %{count}
+      button: Place orders
       label:
         one: Place orders, %{count} missing card
         other: Place orders, %{count} missing cards
@@ -4326,6 +4346,12 @@ en:
       none: No set found for “%{query}”.
       see_all: See all
       see_all_label: See all, sets in progress
+      followed_sets:
+        all: Players' sets
+        count: "%{sets} / %{max}"
+        empty: No followed set.
+        see_all: See all
+        title: Followed sets
       steam_library:
         kind:
           one: Steam · %{games} catalog game
@@ -5696,7 +5722,7 @@ en:
           audience measurement trackers.'
         deletion: When you delete your account, your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address, which is deleted there too), your profile name,
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
-          your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your Steam library list, your goals, your achievements, your
+          your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your Steam library list, your goals, your achievements, your
           card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
           your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, the Direction messages you saw, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns
@@ -5837,7 +5863,7 @@ en:
           steam: Steam (Valve) handles sign-in and provides your profile name and, once
             a day while the sync is on, the games of your Steam library;
         stored:
-          activity: 'your game activity: card collection, showcase, set tiers, custom sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
+          activity: 'your game activity: card collection, showcase, set tiers, custom sets, followed sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
             card back unlocks, active card back and active menu theme, capsules, daily bonuses, weekly
             mission rewards, trades, friendships, invitations, friend code, activity feed
             entries, your reactions to feed entries and latest activity;'
@@ -6272,11 +6298,11 @@ en:
       seat: Director of Strategy
   public_profiles:
     custom_set:
-      author: 'Original author: %{name}'
-      author_html: 'Original author: %{name}'
-      copy: Copy this set
-      hidden_author: anonymous
-      open_copy: See my set
+      by: By %{name}
+      by_html: By %{name}
+      follow: Follow
+      followed: Followed
+      unfollow: Unfollow
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
     card:

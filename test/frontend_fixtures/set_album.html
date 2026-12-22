@@ -4,16 +4,28 @@
       <h1 id="set-album-heading" class="set-album__name" tabindex="-1" data-set-album-target="heading">Mes favoris</h1>
       <span class="set-album__count" aria-hidden="true"><b>1</b>/3</span>
         <div class="set-album__actions">  <div id="set-album-goal" class="goal-control" data-controller="goal-control" data-action="submit-&gt;goal-control#remember">
-    <form class="button-form" method="post" action="/en/library/goals"><button class="button button--secondary button--small goal-button" type="submit">Mark as goal</button><input type="hidden" name="custom_set" value="TOKEN"></form>
+    <form class="button-form" method="post" action="/en/library/goals"><button class="button button--secondary button--small button--icon goal-button" data-tip="Mark as goal" type="submit"><svg class="pixel-icon button__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h11v1h-11zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h11v1h-11zM0 6h1v1h-1zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1z"></path></svg><span class="visually-hidden">Mark as goal</span></button><input type="hidden" name="custom_set" value="TOKEN"></form>
+
   <p class="goal-control__refusal" role="status"></p>
   
 </div>
 
-    <button type="button" class="button button--secondary button--small" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="custom-set-editor">Edit</button>
+    <button type="button" class="button button--secondary button--small set-album__wide-action" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="custom-set-editor">Edit</button>
 
-    <button type="button" class="button button--secondary button--small" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="delete-custom-set">Delete</button>
+    <button type="button" class="button button--secondary button--small set-album__wide-action" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="delete-custom-set">Delete</button>
 
-      <form class="button-form" method="post" action="/en/library/custom-sets/TOKEN/share"><button class="button button--secondary button--small" type="submit">Show on profile</button></form>
+      <form class="button-form" method="post" action="/en/library/custom-sets/TOKEN/share"><button class="button button--secondary button--small set-album__wide-action" type="submit">Show on profile</button></form>
+
+    <div class="friends__more set-album__phone-menu">
+  <button type="button" class="friends__more-button" popovertarget="custom-set-actions" aria-label="More actions">
+    <svg class="pixel-icon friends__more-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 2" width="20" height="4" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h-2zM4 0h2v1h-2zM8 0h2v1h-2zM0 1h2v1h-2zM4 1h2v1h-2zM8 1h2v1h-2z"></path></svg>
+  </button>
+  <div id="custom-set-actions" class="friends__menu" popover="" role="group" aria-label="More actions">
+    <button type="button" class="friends__menu-item friends__menu-item--plain" aria-haspopup="dialog" aria-label="Edit" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="custom-set-editor">Edit</button>
+      <form class="button_to" method="post" action="/en/library/custom-sets/TOKEN/share"><button class="friends__menu-item friends__menu-item--plain" type="submit">Show on profile</button></form>
+    <button type="button" class="friends__menu-item" aria-haspopup="dialog" aria-label="Delete" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="delete-custom-set">Delete</button>
+  </div>
+</div>
 
 </div>
     </div>

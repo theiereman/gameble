@@ -8,20 +8,21 @@
   <%= render "goals/control", aim: @goal_aim, goal: @goal, offer: @goal_slot, refused: flash[:goal_refused].present?,
     complete: @standing.complete? || @standing.total.zero?, orders: @goal_orders %>
   <% if @custom_set.custom? %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "custom-set-editor") do %><%= t("custom_sets.album.edit") %><% end %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "delete-custom-set") do %><%= t("custom_sets.album.delete") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "set-album__wide-action", opens: "custom-set-editor") do %><%= t("custom_sets.album.edit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "set-album__wide-action", opens: "delete-custom-set") do %><%= t("custom_sets.album.delete") %><% end %>
     <% if @custom_set.shared? %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "share-set-sheet", data: { action: "share#copy" }) do %><%= t("custom_sets.album.share") %><% end %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_share_path(token: @custom_set.token), method: :delete) do %><%= t("custom_sets.album.hide") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "set-album__wide-action", opens: "share-set-sheet", data: { action: "share#copy" }) do %><%= t("custom_sets.album.share") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "set-album__wide-action", href: custom_set_share_path(token: @custom_set.token), method: :delete) do %><%= t("custom_sets.album.hide") %><% end %>
     <% else %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_share_path(token: @custom_set.token), method: :post) do %><%= t("custom_sets.album.show") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "set-album__wide-action", href: custom_set_share_path(token: @custom_set.token), method: :post) do %><%= t("custom_sets.album.show") %><% end %>
     <% end %>
+    <%= render "custom_sets/actions_menu", custom_set: @custom_set %>
   <% end %>
 <% end %>
 <% sharing = @custom_set.shared? ? { controller: "share", share_copied_value: t("custom_sets.share_sheet.copied"), share_manual_value: t("custom_sets.share_sheet.manual") } : {} %>
 <%= tag.div data: sharing do %>
   <%= render "library/album", standing: @standing, heading: custom_set_display_name(@custom_set), slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
-    context: { custom_set: @custom_set.token }, actions: actions.presence, goals: goal_marks.without(@goal) %>
+    context: { custom_set: @custom_set.token }, actions: actions.presence, goals: goal_marks.without(@goal), credit: (custom_set_followers(@followers) if @custom_set.shared?) %>
   <%= render "custom_sets/share_sheet", custom_set: @custom_set, standing: @standing if @custom_set.shared? %>
 <% end %>
 <% if @custom_set.custom? %>

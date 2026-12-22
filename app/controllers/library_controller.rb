@@ -9,6 +9,7 @@ class LibraryController < ApplicationController
   helper_method :goal_marks
 
   ALL_CARDS_FAN = 3
+  FOLLOWED_SETS_SHOWN = 4
 
   LatestCompletion = Data.define(:card, :set_name)
 
@@ -25,6 +26,7 @@ class LibraryController < ApplicationController
     load_goals
     @goal_slots = Game::Capacity.limit(current_player, :goal)
     @custom_set_slots = Game::Capacity.limit(current_player, :custom_set)
+    load_followed_sets
     @custom_set_slot = Game::SlotOffer.call(:custom_set, limit: @custom_set_slots, used: @custom_set_tiles.size)
     load_unique_cards
     load_latest_cards
@@ -95,6 +97,11 @@ class LibraryController < ApplicationController
       card = Catalog::CardViews.call([ card_season_id ], locale: I18n.locale)[card_season_id]
       set = Catalog::SetsById.call([ standing.set_id ])[standing.set_id]
       LatestCompletion.new(card:, set_name: SetLabel.for(set)) if card && set
+    end
+
+    def load_followed_sets
+      @followed_set_count = Game::FollowedCustomSets.of(current_player).count
+      @followed_sets = @followed_set_count.zero? ? [] : listed_set_tiles(Game::FollowedCustomSets.call(current_player, limit: FOLLOWED_SETS_SHOWN), season: @season)
     end
 
     def load_unique_cards

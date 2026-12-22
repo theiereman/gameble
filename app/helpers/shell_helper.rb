@@ -13,6 +13,10 @@ module ShellHelper
     trusted_svg.sub("<svg ", "<svg #{tag.attributes(attrs)} ").html_safe
   end
 
+  def icon_button_face(icon, name)
+    safe_join([ pixel_icon(icon, class: "button__icon"), tag.span(name, class: "visually-hidden") ])
+  end
+
   def chevron_icon(**attrs)
     attrs = attrs.merge(class: [ "chevron-icon", attrs[:class] ].compact.join(" "), aria: { hidden: true }, focusable: false)
     ShellHelper::CHEVRON_SOURCE.sub("<svg ", "<svg #{tag.attributes(attrs)} ").html_safe

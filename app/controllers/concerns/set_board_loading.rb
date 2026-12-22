@@ -13,6 +13,8 @@ module SetBoardLoading
     def standing = own_set.to_set_standing
   end
 
+  ListedTile = Data.define(:entry, :tile)
+
   PREVIEW_TILES = 6
   BROWSER_PAGE_SIZE = 24
 
@@ -26,6 +28,11 @@ module SetBoardLoading
     def own_set_tiles(own_sets, owner:, season:)
       showcases = Game::SetShowcases.custom_sets(owner, tokens: own_sets.map(&:token), season:, locale: I18n.locale)
       own_sets.map { OwnSetTile.new(own_set: it, showcase: showcases.fetch(it.token, NO_SHOWCASE)) }
+    end
+
+    def listed_set_tiles(entries, season:)
+      tiles = own_set_tiles(entries.map(&:own_set), owner: current_player, season:)
+      entries.zip(tiles).map { |entry, tile| ListedTile.new(entry:, tile:) }
     end
 
     def load_in_progress_preview(season, owner:, goals:)

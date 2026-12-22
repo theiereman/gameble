@@ -1,0 +1,7 @@
+<%# locals: (listed:, goals:, marked: true) %>
+<% listed.each do |item| %>
+  <% mine = item.entry.owner == current_player %>
+  <li><%= render "library/set_progress_tile", tile: item.tile, goal: set_tile_goal(item.tile, goals),
+    href: mine ? custom_set_path(token: item.entry.own_set.token) : brother_custom_set_path(item.entry.owner.token, item.entry.own_set.token),
+    credit: custom_set_author(item.entry.owner), note: (t("public_profiles.custom_set.followed") if marked && item.entry.followed), followers: item.entry.followers %></li>
+<% end %>

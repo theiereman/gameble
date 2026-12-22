@@ -124,6 +124,23 @@ a.button--link::after {
   box-shadow: var(--focus-ring-gap);
 }
 
+/* Only an icon: its tip says what it does. */
+.button--icon {
+  min-width: var(--space-button-height);
+  padding-inline: var(--space-3);
+}
+
+.button--icon .button__icon {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 719px) {
+  .button--icon {
+    min-width: var(--space-touch-min);
+  }
+}
+
 /* Disabled: greyed, no lift, no press; its reason is written beside it. */
 .button:disabled,
 .button[aria-disabled="true"] {

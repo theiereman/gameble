@@ -314,10 +314,6 @@
     var(--button-inset);
 }
 
-.goal-button > .goal-bookmark {
-  margin-left: -6px;
-}
-
 .goal-control__refusal {
   margin: 0;
   color: var(--color-alert);
@@ -428,18 +424,8 @@
     display: none;
   }
 
-  .set-album__actions:has(.goal-control) {
-    flex-basis: 100%;
-  }
-
   .goal-control {
-    flex-basis: 100%;
-    align-items: stretch;
-  }
-
-  .goal-control .button-form,
-  .goal-control .goal-button {
-    width: 100%;
+    align-items: flex-start;
   }
 
   .goal-control__refusal {

@@ -13,15 +13,23 @@ module CustomSetsHelper
     t("library.entry.custom_sets.kind", count: custom_set.total, games: number_with_delimiter(custom_set.total))
   end
 
-  def custom_set_author_text(author)
-    t("public_profiles.custom_set.author", name: custom_set_author_name(author)) if author
+  def custom_set_menu_opener(text, dialog_id, plain: true, action: nil)
+    opener = dialog_opener_attributes(dialog_id, label: text)
+    opener[:data][:action] = [ opener[:data][:action], action ].compact.join(" ")
+    tag.button(text, type: :button, class: class_names("friends__menu-item", "friends__menu-item--plain": plain), **opener)
   end
 
-  def custom_set_author_line(author)
-    return custom_set_author_text(author) if author.nil? || author == Game::CustomSetAuthors::HIDDEN
+  def custom_set_followers(count)
+    t("custom_sets.followers", count:, number: number_with_delimiter(count))
+  end
 
-    link = link_to(custom_set_author_name(author), brother_path(token: author.token), class: "player-name player-name--linked")
-    t("public_profiles.custom_set.author_html", name: link)
+  def custom_set_author(owner)
+    t("public_profiles.custom_set.by", name: public_profile_title(owner))
+  end
+
+  def custom_set_credit(owner, followers)
+    link = link_to(public_profile_title(owner), brother_path(token: owner.token), class: "player-name player-name--linked")
+    safe_join([ t("public_profiles.custom_set.by_html", name: link), custom_set_followers(followers) ], " · ")
   end
 
   def own_set_kind_line(own_set)
@@ -51,10 +59,6 @@ module CustomSetsHelper
   end
 
   private
-
-  def custom_set_author_name(author)
-    author == Game::CustomSetAuthors::HIDDEN ? t("public_profiles.custom_set.hidden_author") : public_profile_title(author)
-  end
 
   def steam_library_date(time)
     day = time.to_date

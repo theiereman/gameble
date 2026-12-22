@@ -107,8 +107,10 @@ module Game
 
     PROFILES_VIEWED_SQL = "SELECT COUNT(*) FROM game_profile_visits WHERE viewer_id = :player_id".freeze
     PROFILE_VISITS_SQL = "SELECT COUNT(*) FROM game_profile_visits WHERE visited_id = :player_id".freeze
-    CUSTOM_SETS_COPIED_SQL = <<~SQL.squish.freeze
-      SELECT COUNT(DISTINCT original_token) FROM game_custom_sets WHERE original_author_id = :player_id AND player_id <> :player_id
+    CUSTOM_SETS_FOLLOWED_SQL = <<~SQL.squish.freeze
+      SELECT COUNT(DISTINCT game_custom_sets.id) FROM game_custom_sets
+        JOIN game_custom_set_follows ON game_custom_set_follows.custom_set_id = game_custom_sets.id
+       WHERE game_custom_sets.player_id = :player_id
     SQL
     CODE_CONTRIBUTIONS_SQL = "SELECT COUNT(code_contribution_at) FROM game_player_states WHERE player_id = :player_id".freeze
 
@@ -140,7 +142,7 @@ module Game
       code_contributions: CODE_CONTRIBUTIONS_SQL,
       profiles_viewed: PROFILES_VIEWED_SQL,
       profile_visits: PROFILE_VISITS_SQL,
-      custom_sets_copied: CUSTOM_SETS_COPIED_SQL
+      custom_sets_followed: CUSTOM_SETS_FOLLOWED_SQL
     }.merge(DuelAchievementMetrics::SQL).freeze
 
     RUBY_METRICS = %i[most_games_of_a_studio last_places humble_deck_duel_wins].freeze

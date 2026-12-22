@@ -27,6 +27,10 @@ module Game
       sets = sets.where(token: tokens) if tokens
       sets = sets.where(kind:) if kind
       sets = sets.shared if shared_only
+      measured(player, sets)
+    end
+
+    def self.measured(player, sets)
       rows = sets.order(:id).pluck(:id, :token, :name, :kind, :synced_at, :library_private_since, :shared_at)
       return [] if rows.empty?
 

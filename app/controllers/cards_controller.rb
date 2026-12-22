@@ -72,7 +72,7 @@ class CardsController < ApplicationController
     end
 
     def set_url
-      owner = album_owner
+      owner = album_owner unless current_player && params.key?(:custom_set)
       return ->(set) { brother_set_path(owner.token, kind: set.kind, key: set.key) } if owner
 
       ->(set) { library_set_path(kind: set.kind, key: set.key) } if current_player
@@ -104,10 +104,11 @@ class CardsController < ApplicationController
 
       shared = params.key?(:brother)
       owner = shared ? album_owner : current_player
-      custom_set = shared ? Game::SharedCustomSets.find(owner, token) : Game::CustomSetStandings.call(owner, tokens: [ token ]).first
+      viewer = current_player || owner
+      custom_set = shared ? (Game::SharedCustomSets.seen_by(viewer, owner, token) if owner) : Game::CustomSetStandings.call(owner, tokens: [ token ]).first
       return if custom_set.nil?
 
-      editions = Game::HeldGames.editions(owner, card_ids: custom_set.card_ids, season: Catalog::PublishedSeason.call)
+      editions = Game::HeldGames.editions(viewer, card_ids: custom_set.card_ids, season: Catalog::PublishedSeason.call)
       members = custom_set_members(custom_set.card_ids, editions)
       index = members.index { |_card_season_id, card_id| card_id == @detail.card_id }
       return if index.nil?

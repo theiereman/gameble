@@ -10,6 +10,7 @@ module Game
         Handlers::VisibilityChanged => [ Accounts::VisibilityChanged ],
         Handlers::RemovalFollowUps => Handlers::RemovalFollowUps::EVENTS
       },
+      shared_goals: { Handlers::SharedGoals => Handlers::SharedGoals::EVENTS },
       library: { Handlers::SteamLibrarySyncChanged => [ Accounts::SteamLibrarySyncChanged ] },
       season: { Handlers::SeasonPublished => [ Catalog::SeasonPublished ] },
       play: {

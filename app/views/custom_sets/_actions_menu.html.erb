@@ -1,0 +1,16 @@
+<%# locals: (custom_set:) %>
+<div class="friends__more set-album__phone-menu">
+  <button type="button" class="friends__more-button" popovertarget="custom-set-actions" aria-label="<%= t("reports.menu") %>">
+    <%= pixel_icon("more", class: "friends__more-icon") %>
+  </button>
+  <div id="custom-set-actions" class="friends__menu" popover role="group" aria-label="<%= t("reports.menu") %>">
+    <%= custom_set_menu_opener t("custom_sets.album.edit"), "custom-set-editor" %>
+    <% if custom_set.shared? %>
+      <%= custom_set_menu_opener t("custom_sets.album.share"), "share-set-sheet", action: "share#copy" %>
+      <%= button_to t("custom_sets.album.hide"), custom_set_share_path(token: custom_set.token), method: :delete, class: "friends__menu-item friends__menu-item--plain" %>
+    <% else %>
+      <%= button_to t("custom_sets.album.show"), custom_set_share_path(token: custom_set.token), method: :post, class: "friends__menu-item friends__menu-item--plain" %>
+    <% end %>
+    <%= custom_set_menu_opener t("custom_sets.album.delete"), "delete-custom-set", plain: false %>
+  </div>
+</div>

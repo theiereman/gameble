@@ -1,0 +1,23 @@
+<%# locals: (filters:) %>
+<%= form_with url: player_sets_path, method: :get, id: "player-sets-filters", class: "filters", html: { role: "search" }, data: {
+  controller: "collection-filters", turbo_frame: "collection-results",
+  action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
+    "submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded click@document->collection-filters#clear"
+} do %>
+  <div class="filters__search">
+    <label class="visually-hidden" for="collection-search"><%= t("player_sets.index.search_label") %></label>
+    <%= search_field_tag "q", filters.query, id: "collection-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
+      placeholder: t("player_sets.index.search_label"), data: { collection_filters_target: "search" } %>
+  </div>
+  <fieldset class="filter-row" data-collection-filters-target="group" data-group="players">
+    <legend class="visually-hidden"><%= t("player_sets.index.filters") %></legend>
+    <% { friends: filters.friends, followed: filters.followed }.each do |name, chosen| %>
+      <label class="filter-chip">
+        <%= check_box_tag name, "1", chosen, id: nil, class: "filter-chip__box" %>
+        <span class="filter-chip__text"><%= t("player_sets.index.#{name}") %></span>
+      </label>
+    <% end %>
+  </fieldset>
+  <%= link_to t("library.filters.clear"), player_sets_path, class: "filters__clear", data: { turbo_frame: "_top", collection_filters_target: "clear", clears_filters: "all" }, hidden: !filters.any? %>
+  <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
+<% end %>

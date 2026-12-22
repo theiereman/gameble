@@ -27,7 +27,7 @@ module ProfileLoading
       @started_sets = most_complete_set_tiles(standings, owner)
       @goals = Game::GoalNeeds.on_game_sets(owner)
       @shown_set_tiles = own_set_tiles(Game::SharedCustomSets.call(owner), owner:, season: @season)
-      @shown_set_authors = Game::CustomSetAuthors.call(current_player, owner, @shown_set_tiles.map { it.own_set.token })
+      @shown_set_followers = Game::CustomSetFollowers.by_token(@shown_set_tiles.map { it.own_set.token })
     end
 
     def started_standings(owner)

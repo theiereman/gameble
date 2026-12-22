@@ -97,6 +97,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
     assert_select ".set-album__actions #set-album-goal .goal-control__buttons > form.button-form button.goal-button", /Objectif 1 · Retirer/
     assert_select "#set-album-goal .goal-control__buttons > .button-form + a[href=?][aria-label=?]",
       new_market_card_order_path(locale: :fr, slug: "portal", goal: 1, of: 2), "Passer des ordres, 2 cartes manquantes", text: "Passer des ordres · 2"
+    assert_select "#{orders_link}[data-tip=?]", "Passer des ordres, 2 cartes manquantes"
     assert_select "#set-album-heading:not([autofocus])"
   end
 

@@ -2,14 +2,12 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/custom_sets"
-require_relative "../support/market"
 require_relative "../../app/domains/accounts/test/support/player_records"
 
 class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Holdings
   include CustomSets
-  include MarketSettings
   include PlayerRecords
 
   setup do
@@ -23,7 +21,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   def album_path(set_token = @custom_set.token) = brother_custom_set_path(locale: :en, token: @owner.token, set_token:)
 
-  def copy! = post(brother_custom_set_copy_path(locale: :en, token: @owner.token, set_token: @custom_set.token))
+  def follow_path = brother_custom_set_follow_path(locale: :en, token: @owner.token, set_token: @custom_set.token)
 
   def slug(name) = catalog_cards(name).slug
 
@@ -37,6 +35,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to custom_set_path(locale: :en, token: @custom_set.token)
     follow_redirect!
     assert_select "[data-controller=share] button[data-dialog-opener-dialog-value=share-set-sheet]", "Share"
+    assert_equal %w[Edit Share Hide Delete], css_select(".set-album__phone-menu .friends__menu-item").map { it.text.squish }
     assert_select "#share-set-sheet input.share-sheet__url[value$=?]", album_path
     assert_select "#share-set-sheet .share-sheet__note", false
 
@@ -85,9 +84,9 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content=noindex]"
     assert_select "h1#set-album-heading", /Mes favoris/
     assert_equal "1/3", css_select(".set-album__count").sole.text.squish
-    assert_select ".set-album__actions button[disabled]", "Copy this set"
+    assert_select ".set-album__actions button[disabled]", "Follow"
     assert_select ".set-album__actions .friends__more", false
-    assert_select ".collection-slot__new, .goal-control, form[action$='/copy']", false
+    assert_select ".collection-slot__new, .goal-control, form[action$='/follow']", false
     query = "?brother=#{@owner.token}&custom_set=#{@custom_set.token}"
     assert_select ".set-album__grid a.card-link[href=?]", "/en/cards/#{slug(:common_card)}/seasons/1#{query}"
     assert_no_match(/custom_set_\d|data-id=|custom-sets\/#{@custom_set.id}\b/, response.body)
@@ -152,70 +151,94 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "copying opens the copier's own album" do
+  test "following a set from its album keeps the reader there, with the goal and unfollow buttons and the viewer's own cards" do
     show_set!
     sign_in(@friend)
     get album_path
-    assert_select ".set-album__actions form[action=?]", brother_custom_set_copy_path(locale: :en, token: @owner.token, set_token: @custom_set.token)
-
-    copy!
-
-    assert_redirected_to custom_set_path(locale: :en, token: latest_custom_set.token)
-    assert_equal @friend.id, latest_custom_set.player_id
-
-    get album_path
-    assert_select ".set-album__actions form[action$='/copy']", false
-    assert_select ".set-album__actions a[href=?]", custom_set_path(locale: :en, token: latest_custom_set.token), "See my set"
-    copy!
-    assert_redirected_to album_path
-    assert_equal "ALREADY COPIED · This set is already one of yours.", flash[:alert]
-  end
-
-  test "a shown copy names its first author, anonymous once their profile is out of the viewer's sight" do
-    show_set!
-    copied = Game::CopyCustomSet.new.call(player: @friend, token: @custom_set.token).value!
-    Game::ShowCustomSet.new.call(player: @friend, token: copied.token).value!
-    copy_path = brother_custom_set_path(locale: :en, token: @friend.token, set_token: copied.token)
-    name = "Ariadne"
-    @owner.update_columns(persona_name: name)
-
-    get copy_path
-    assert_select ".set-album__credit", "Original author: #{name}"
+    assert_equal "0/3", css_select(".set-album__count").sole.text.squish
+    assert_select ".set-album__credit", /\ABy .+ · No followers\z/
     assert_select ".set-album__credit a[href=?]", brother_path(locale: :en, token: @owner.token)
-    get brother_path(locale: :en, token: @friend.token)
-    assert_select "section[aria-labelledby=profile-custom-sets-heading] .set-tile__kind", /Original author: #{name}/
-    get album_path
-    assert_select ".set-album__credit", false
+    assert_select ".set-album__actions form[action=?] button.button--icon[data-tip=Follow]", follow_path, "Follow"
+    assert_select ".goal-control", false
 
-    [ [ "private", nil ], [ "public", Time.current ] ].each do |visibility, banned_at|
-      force_visibility(@owner, visibility, banned_at:)
-      get copy_path
-      assert_select ".set-album__credit", "Original author: anonymous"
-      assert_select ".set-album__credit a", false
-    end
-  end
-
-  test "with every slot taken, copy leads to the slot purchase and a posted copy is refused" do
-    show_set!
-    open_market!
-    5.times { create_custom_set(@friend, name: "Set #{it}") }
-    sign_in(@friend)
-
-    get album_path
-    assert_select ".set-album__actions a[href=?][data-action='purchase-dialog#open']", new_slot_purchase_path(locale: :en, capacity: "custom-sets", slot: 6)
-    assert_select "#slot-purchase-dialog"
-
-    copy!
+    post follow_path
     assert_redirected_to album_path
-    assert_match(/10 SETS AT MOST/, flash[:alert])
+    follow_redirect!
+    assert_select ".set-album__credit", /1 follower\z/
+    assert_select ".goal-control button.button--icon[data-tip='Mark as goal']", "Mark as goal"
+    assert_select "form[action=?] input[name=_method][value=delete]", follow_path
+    assert_select "button[data-tip=Unfollow]", "Unfollow"
+
+    post library_goals_path(locale: :en), params: { custom_set: @custom_set.token }
+    assert_redirected_to album_path
+    follow_redirect!
+    assert_select ".goal-control--set button[data-tip='Remove from goals']"
+    get library_path(locale: :en)
+    assert_select "#goals a.goal-row[href=?]", album_path
+
+    delete follow_path
+    assert_redirected_to album_path
+    assert_empty Game::GoalNeeds.call(@friend)
   end
 
-  test "a copy of a hidden set answers as a missing page" do
+  test "a hidden set is not followed, and past the limit the refusal is said on the album" do
     sign_in(@friend)
-
-    copy!
-
+    post follow_path
     assert_response :not_found
+
+    show_set!
+    insert_followed_sets(@owner, @friend, 50)
+    post follow_path
+    assert_redirected_to album_path
+    assert_match(/\A50 FOLLOWED SETS AT MOST/, flash[:alert])
+  end
+
+  test "the collection counts the followed sets, shows the latest four and leads to the players' sets" do
+    sign_in(@friend)
+    get library_path(locale: :en)
+    assert_select ".followed-sets .custom-sets__note", "0 / 50"
+    assert_select ".followed-sets a[href=?]", player_sets_path(locale: :en), "Players' sets"
+    assert_select ".followed-sets .set-tile", false
+
+    insert_followed_sets(@owner, @friend, 5)
+    get library_path(locale: :en)
+    assert_select ".followed-sets .custom-sets__note", "5 / 50"
+    assert_select ".followed-sets a.set-tile", 4
+    assert_select ".followed-sets a[href=?]", player_sets_path(locale: :en, followed: 1), "See all"
+  end
+
+  test "the players' sets are searched, filtered and sorted from the address, and page by page" do
+    show_set!
+    sign_in(@friend)
+    insert_followed_sets(@owner, @friend, 25)
+
+    get player_sets_path(locale: :en)
+    assert_select "#player-sets-tiles a.set-tile", 24
+    assert_select "#collection-results-status", "26 sets"
+    get player_sets_path(locale: :en, page: 2), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_select "turbo-stream[action=append][target=player-sets-tiles] a.set-tile", 2
+
+    get player_sets_path(locale: :en, q: "favoris")
+    assert_select "#player-sets-tiles a.set-tile[href=?]", album_path, 1
+    assert_select "#player-sets-tiles .set-tile__kind", /\ABy /
+    get player_sets_path(locale: :en, followed: 1, sort: "newest")
+    assert_select "#collection-results-status", "25 sets"
+    assert_select "input[name=followed][checked]"
+    assert_select "input[type=hidden][name=sort][value=newest]"
+    assert_no_match(/custom_set_\d|custom-sets\/#{@custom_set.id}\b/, response.body)
+
+    get player_sets_path(locale: :en, q: "nothing like it", sort: "bogus")
+    assert_response :success
+    assert_select "#player-sets-tiles", false
+  end
+
+  test "one's own public set is listed too, and opens one's own album" do
+    show_set!
+    sign_in(@owner)
+
+    get player_sets_path(locale: :en)
+
+    assert_select "#player-sets-tiles a.set-tile[href=?]", custom_set_path(locale: :en, token: @custom_set.token)
   end
 
   test "reporting a shown set's name files it for staff, who keep or refuse it from their queue" do

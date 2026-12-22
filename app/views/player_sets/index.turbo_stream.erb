@@ -1,0 +1,5 @@
+<% if @listed.any? %>
+  <%= turbo_stream.append "player-sets-tiles", partial: "player_sets/items", locals: { listed: @listed, goals: @goals } %>
+<% end %>
+<%= turbo_stream.update "collection-results-status", t("library.sets.shown", count: @listed.size, from: @pagy.from, to: @pagy.to, total: @pagy.count) %>
+<%= turbo_stream.replace "collection-pages", partial: "library/pages", locals: { pagy: @pagy, empty: @listed.empty?, label: t("library.sets.pages_label") } %>

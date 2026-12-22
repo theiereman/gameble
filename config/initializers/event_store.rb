@@ -27,6 +27,7 @@ Rails.configuration.to_prepare do
   Game::Market::Subscriptions.subscribe(event_store, :unban)
   # The duels and pots those handlers settled reach their subscribers once the handlers have run, read from the rows they left.
   Game::Subscriptions.subscribe(event_store, :removals)
+  Game::Subscriptions.subscribe(event_store, :shared_goals)
   Game::Market::Subscriptions.subscribe(event_store, :removal)
   event_store.subscribe(RemovalNotices, to: RemovalNotices::EVENTS)
   # A player who turns the Steam library sync off has the set and its games erased within the change.

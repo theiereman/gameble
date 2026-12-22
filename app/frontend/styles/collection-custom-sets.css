@@ -150,22 +150,79 @@
   margin: 0;
 }
 
+@media (min-width: 720px) {
+  .set-album__actions .friends__more-button {
+    height: var(--space-button-height-sm);
+  }
+
+  .set-album__phone-menu {
+    display: none;
+  }
+}
+
+/* On a phone the name has its line, then the icons and the count share the next one. */
 @media (max-width: 719px) {
-  .set-album__actions {
-    display: grid;
+  .set-album__title:has(.set-album__actions) > .set-album__name {
     flex-basis: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .set-album__actions:has(> .friends__more) {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .set-album__actions {
+    order: 1;
   }
 
-  .set-album__actions > .goal-control {
-    grid-column: 1 / -1;
+  .set-album__actions:has(.goal-control__refusal:not(:empty), .goal-control__price) {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
-  .set-album__actions .button-form > .button {
-    width: 100%;
+  .set-album__actions .friends__menu {
+    position-area: block-end span-inline-end;
   }
+
+  .set-album__title:has(.set-album__actions) > .set-album__count {
+    order: 2;
+  }
+
+  .set-album__actions .button-form:has(.set-album__wide-action),
+  .set-album__actions .set-album__wide-action {
+    display: none;
+  }
+}
+
+/* ---- The players' sets: search, filters and sort above the tiles ---- */
+
+.player-sets {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4) var(--space-2);
+}
+
+.player-sets > *,
+.player-sets .filters > *,
+.player-sets #collection-results > :not(.player-sets__sort) {
+  grid-column: 1 / -1;
+}
+
+.player-sets .filters,
+.player-sets #collection-results {
+  display: contents;
+}
+
+.player-sets .filter-row {
+  grid-area: 2 / 1;
+  border: 0;
+}
+
+.player-sets__sort {
+  grid-area: 2 / 2;
+}
+
+.followed-sets__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.followed-sets__links .button {
+  margin: 0;
 }

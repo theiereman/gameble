@@ -4,23 +4,21 @@
 <% content_for :screen_title, owner_name %>
 <% content_for :title, t("public_profiles.set.title", set: @custom_set.name, name: owner_name) %>
 <% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<% follow_path = brother_custom_set_follow_path(@owner.token, @custom_set.token) %>
 <% actions = capture do %>
-  <% if @copyable %>
-    <% if @copy_token %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_path(token: @copy_token)) do %><%= t("public_profiles.custom_set.open_copy") %><% end %>
-    <% elsif @copy_room || @copy_slot.nil? %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_custom_set_copy_path(@owner.token, @custom_set.token), method: :post) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+  <% if @followable %>
+    <% if @followed %>
+      <%= render "goals/control", aim: @goal_aim, goal: @goal, offer: @goal_slot, refused: flash[:goal_refused].present?, complete: @standing.complete?, orders: @goal_orders %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-unfollow", tip: t("public_profiles.custom_set.unfollow"), href: follow_path, method: :delete) %>
     <% else %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: slot_purchase_opener_path(@copy_slot), data: { action: "purchase-dialog#open" }) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+      <%= render ButtonComponent.new(size: :small, icon: "set-follow", tip: t("public_profiles.custom_set.follow"), href: follow_path, method: :post) %>
     <% end %>
     <%= render "reports/menu", menu_id: "custom-set-actions", dialog_id: "custom-set-report-dialog", label: t("reports.custom_set_dialog.title") %>
   <% elsif current_player.nil? %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, disabled: true) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+    <%= render ButtonComponent.new(size: :small, icon: "set-follow", tip: t("public_profiles.custom_set.follow"), disabled: true) %>
   <% end %>
 <% end %>
-<%= tag.div data: { controller: ("purchase-dialog" if @copy_slot) } do %>
-  <%= render "library/album", standing: @standing, heading: t("public_profiles.set.heading", set: @custom_set.name, name: owner_name), slots: @album_slots, pagy: @album_pagy,
-    filters: @album_filters, context: { custom_set: @custom_set.token, brother: @owner.token }, actions: actions.presence, credit: custom_set_author_line(@author) %>
-  <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @copy_slot && !@copy_room %>
-<% end %>
-<%= render "reports/custom_set_dialog", owner: @owner, custom_set: @custom_set if @copyable %>
+<%= render "library/album", standing: @standing, heading: @custom_set.name, slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
+  context: { custom_set: @custom_set.token, brother: @owner.token }, actions: actions.presence, credit: custom_set_credit(@owner, @followers),
+  goals: goal_marks.without(@goal) %>
+<%= render "reports/custom_set_dialog", owner: @owner, custom_set: @custom_set if @followable %>

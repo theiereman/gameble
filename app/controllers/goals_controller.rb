@@ -58,7 +58,8 @@ class GoalsController < ApplicationController
     def album_path
       custom_set = text_param(:custom_set)
       if custom_set&.match?(CUSTOM_SET_TOKEN)
-        custom_set_path(token: custom_set)
+        owner = Game::SharedCustomSets.owner_of(current_player, custom_set) if current_player
+        owner ? brother_custom_set_path(owner.token, custom_set) : custom_set_path(token: custom_set)
       elsif game_set_aimed?
         library_set_path(kind: params[:kind], key: params[:key])
       else

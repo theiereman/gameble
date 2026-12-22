@@ -7,7 +7,10 @@ post "library/custom-sets/:token/share" => "custom_set_shares#create", as: :cust
 delete "library/custom-sets/:token/share" => "custom_set_shares#destroy", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 get "brothers/:token/custom-sets/:set_token" => "public_profiles#custom_set", as: :brother_custom_set,
   constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-post "brothers/:token/custom-sets/:set_token/copy" => "custom_set_copies#create", as: :brother_custom_set_copy,
+post "brothers/:token/custom-sets/:set_token/follow" => "custom_set_follows#create", as: :brother_custom_set_follow,
   constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+delete "brothers/:token/custom-sets/:set_token/follow" => "custom_set_follows#destroy",
+  constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+get "library/players-sets" => "player_sets#index", as: :player_sets
 post "brothers/:token/custom-sets/:set_token/report" => "reports#custom_set", as: :brother_custom_set_report,
   constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

@@ -1,11 +1,11 @@
-<%# locals: (href:, tile:, last_gained: true, autofocus: false, goal: nil, note: nil) %>
+<%# locals: (href:, tile:, last_gained: true, autofocus: false, goal: nil, note: nil, credit: nil, followers: nil) %>
 <% standing = tile.standing %>
 <% showcase = tile.showcase %>
 <% label = set_tile_label(tile, goal:) %>
 <% title = capture do %>
   <span class="set-tile__title">
     <span class="set-tile__name"><%= label.name %></span>
-    <span class="set-tile__kind"><%= [ label.kind, note ].compact.join(" · ") %></span>
+    <span class="set-tile__kind"><%= [ credit || label.kind, note ].compact.join(" · ") %></span>
   </span>
 <% end %>
 <% title = tag.span(goal_bookmark(goal.position, size: :large) + title, class: "set-tile__goal") if goal %>
@@ -36,7 +36,9 @@
         <progress class="set-row__bar" value="<%= [ standing.held, standing.total ].min %>" max="<%= [ standing.total, 1 ].max %>"></progress>
         <%= set_tier_ticks(standing) %>
       </span>
-      <% if (goal_line = set_goal_line(standing)) %>
+      <% if followers %>
+        <span class="set-tile__next"><%= custom_set_followers(followers) %><% if standing.complete? %> · <b><%= t("library.set_tile.complete") %></b><% end %></span>
+      <% elsif (goal_line = set_goal_line(standing)) %>
         <span class="set-tile__next"><%= goal_line %></span>
       <% end %>
     </span>
@@ -67,5 +69,5 @@
     <% end %>
     <span class="button button--primary button--small set-tile__cta"><%= t("library.set_tile.open_album") %><%= chevron_icon %></span>
   </span>
-  <span class="visually-hidden"><%= [ label.sentence, note ].compact.join(", ") %></span>
+  <span class="visually-hidden"><%= [ label.sentence, credit, note, (custom_set_followers(followers) if followers) ].compact.join(", ") %></span>
 <% end %>

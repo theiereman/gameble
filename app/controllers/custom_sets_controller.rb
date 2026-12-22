@@ -18,6 +18,7 @@ class CustomSetsController < ApplicationController
     raise ActiveRecord::RecordNotFound if @custom_set.nil?
 
     @standing = @custom_set.to_set_standing
+    @followers = Game::CustomSetFollowers.count(@custom_set.token) if @custom_set.shared?
     @picks = editor_picks(@custom_set.card_ids) if @custom_set.custom?
     editions = Game::HeldGames.editions(current_player, card_ids: @custom_set.card_ids, season: @season)
     load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: current_player)

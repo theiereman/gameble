@@ -303,13 +303,21 @@
   cursor: pointer;
 }
 
-.friends__menu-item + .friends__menu-item {
+.friends__menu > * + * {
   margin-top: var(--space-2);
+}
+
+.friends__menu-item--plain {
+  color: var(--color-text-bright);
 }
 
 .friends__menu-item:hover {
   background: var(--color-danger-link);
   color: var(--color-on-accent);
+}
+
+.friends__menu-item--plain:hover {
+  background: var(--color-accent);
 }
 
 .friends__menu-item:focus-visible {

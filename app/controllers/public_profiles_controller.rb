@@ -7,6 +7,9 @@ class PublicProfilesController < ApplicationController
   include ProfileLoading
   include FortunePeriod
   include OwnMetricsLoading
+  include GoalControlLoading
+
+  helper_method :goal_marks
 
   before_action :authorize_page
   before_action :load_owner
@@ -37,14 +40,14 @@ class PublicProfilesController < ApplicationController
 
   def custom_set
     @season = Catalog::PublishedSeason.call
-    @custom_set = Game::SharedCustomSets.find(@owner, params[:set_token])
+    @custom_set = Game::SharedCustomSets.seen_by(current_player || @owner, @owner, params[:set_token])
     raise ActiveRecord::RecordNotFound if @season.nil? || @custom_set.nil?
 
-    editions = Game::HeldGames.editions(@owner, card_ids: @custom_set.card_ids, season: @season)
+    editions = Game::HeldGames.editions(current_player || @owner, card_ids: @custom_set.card_ids, season: @season)
     @standing = @custom_set.to_set_standing
-    load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: nil)
-    @author = Game::CustomSetAuthors.call(current_player, @owner, [ @custom_set.token ])[@custom_set.token]
-    load_copy_offer if copyable?
+    load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: current_player)
+    @followers = Game::CustomSetFollowers.count(@custom_set.token)
+    load_follow if followable?
   end
 
   def collection
@@ -81,18 +84,13 @@ class PublicProfilesController < ApplicationController
       render "public_profiles/unavailable", status: :not_found
     end
 
-    def copyable?
-      @copyable = current_player.present? && current_player != @owner && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
+    def followable?
+      @followable = current_player.present? && current_player != @owner && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
     end
 
-    def load_copy_offer
-      @copy_token = Game::CustomSetCopy.token(current_player, @custom_set.token)
-      return if @copy_token
-
-      used = Game::CustomSetStandings.call(current_player, kind: "custom").size
-      limit = Game::Capacity.limit(current_player, :custom_set)
-      @copy_room = used < limit
-      @copy_slot = Game::SlotOffer.call(:custom_set, limit:, used:)
+    def load_follow
+      @followed = Game::FollowedCustomSets.follows?(current_player, @custom_set.token)
+      load_goal_control({ custom_set: @custom_set.token }, targets: goal_marks.targets) if @followed
     end
 
     def load_relation

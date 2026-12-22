@@ -16,6 +16,15 @@ module CustomSets
     library_set
   end
 
+  # Shown sets of one game each, followed: written straight, past the author's slots and the follow limit.
+  def insert_followed_sets(owner, follower, count)
+    count.times do |index|
+      set = Game::CustomSet.create!(player_id: owner.id, name: "Set #{index}", kind: Game::CustomSet::CUSTOM, shared_at: Time.current)
+      Game::CustomSetGame.create!(custom_set_id: set.id, card_id: catalog_cards(:portal).id)
+      Game::CustomSetFollow.create!(player_id: follower.id, custom_set_id: set.id)
+    end
+  end
+
   def library_set_count(player) = Game::CustomSet.steam_library.where(player_id: player.id).count
   def any_library_set? = Game::CustomSet.steam_library.exists?
   def library_set?(player) = Game::CustomSet.steam_library.exists?(player_id: player.id)

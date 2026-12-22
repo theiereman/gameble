@@ -1,4 +1,4 @@
-<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, stage_back: nil, duel_record: nil, duel_feats: nil, name_editable: false, show_metrics: false, metrics: nil, public_metrics: nil, shown_set_tiles: [], shown_set_authors: {}) %>
+<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, stage_back: nil, duel_record: nil, duel_feats: nil, name_editable: false, show_metrics: false, metrics: nil, public_metrics: nil, shown_set_tiles: [], shown_set_followers: {}) %>
 <% owned = current_player.present? && current_player == owner %>
 <section class="profile" aria-labelledby="profile-heading">
   <%= render "public_profiles/summary", owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title:, editing: editing, name_editable: %>
@@ -17,7 +17,7 @@
     <%= render "public_profiles/fortune", owner:, fortune: fortune if fortune %>
     <%= render "public_profiles/achievements", achievements:, editing: editing %>
     <%= render "public_profiles/goals", owner:, goals: goals if goals.any? %>
-    <%= render "public_profiles/custom_sets", owner:, tiles: shown_set_tiles, authors: shown_set_authors if shown_set_tiles.any? %>
+    <%= render "public_profiles/custom_sets", owner:, tiles: shown_set_tiles, followers: shown_set_followers if shown_set_tiles.any? %>
     <%= render "public_profiles/sets", owner:, started_sets:, started_set_count: %>
   <% end %>
 </section>

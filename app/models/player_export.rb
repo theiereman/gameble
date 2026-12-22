@@ -56,6 +56,7 @@ class PlayerExport
       end,
       trades:,
       customSets: custom_sets,
+      followedSets: game.followed_sets.map { { token: it.token, name: it.name, followedAt: time(it.followed_at) } },
       steamLibrary: steam_library,
       goals: game.goals.map do
         { position: it.position, setKind: it.set_kind, setKey: it.set_key, customSet: it.custom_set_token, createdAt: time(it.created_at) }.compact

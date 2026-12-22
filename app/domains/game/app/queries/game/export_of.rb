@@ -21,6 +21,7 @@ module Game
     SquadRow = Data.define(:name, :role, :joined_at, :visibility, :crest)
     SquadInvitationRow = Data.define(:direction, :squad_name, :status, :sent_at, :expires_at)
     CustomSetRow = Data.define(:token, :name, :kind, :created_at, :shared_at, :card_ids)
+    FollowedSetRow = Data.define(:token, :name, :followed_at)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
     GoalRow = Data.define(:position, :set_kind, :set_key, :custom_set_token, :created_at)
     DeckRow = Data.define(:name, :card_season_ids)
@@ -50,7 +51,7 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -84,6 +85,7 @@ module Game
         squad_invitations: squad_invitations(player),
         trades: trades(player, now),
         custom_sets: custom_sets(player),
+        followed_sets: followed_sets(player),
         steam_library: steam_library(player),
         goals: goals(player),
         markers: markers(player),
@@ -227,6 +229,11 @@ module Game
       end
     end
 
+    def self.followed_sets(player)
+      FollowedCustomSets.of(player).joins(:follows).where(game_custom_set_follows: { player_id: player.id }).order("game_custom_set_follows.id")
+        .pluck(:token, :name, "game_custom_set_follows.created_at").map { FollowedSetRow.new(*it) }
+    end
+
     def self.steam_library(player)
       id, token, created_at, synced_at, library_private_since = CustomSet.steam_library.where(player_id: player.id)
         .pick(:id, :token, :created_at, :synced_at, :library_private_since)
@@ -314,6 +321,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :squad_invitations, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :squad_invitations, :set_refs, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_turns, :placements_of
   end
 end

@@ -8,6 +8,7 @@ module Game
     has_secure_token :token, length: 24
 
     has_many :games, class_name: "Game::CustomSetGame", inverse_of: :custom_set
+    has_many :follows, class_name: "Game::CustomSetFollow", inverse_of: :custom_set
 
     enum :kind, { custom: CUSTOM, steam_library: STEAM_LIBRARY }, validate: true
 
