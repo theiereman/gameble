@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -566,7 +566,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_090100) do
     t.datetime "updated_at", null: false
     t.datetime "shared_at"
     t.string "refused_name"
+    t.string "original_token"
+    t.bigint "original_author_id"
     t.index "player_id, lower((name)::text)", name: "index_game_custom_sets_on_player_id_and_lower_name", unique: true, where: "((kind)::text = 'custom'::text)"
+    t.index ["original_author_id"], name: "index_game_custom_sets_on_original_author_id", where: "(original_author_id IS NOT NULL)"
+    t.index ["original_token", "player_id"], name: "index_game_custom_sets_one_copy_per_player", unique: true, where: "(original_token IS NOT NULL)"
     t.index ["player_id"], name: "index_game_custom_sets_on_player_id"
     t.index ["player_id"], name: "index_game_custom_sets_one_library_per_player", unique: true, where: "((kind)::text = 'steam_library'::text)"
     t.index ["token"], name: "index_game_custom_sets_on_token", unique: true
@@ -1910,6 +1914,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_090100) do
   add_foreign_key "game_conversations", "game_trades", column: "trade_id"
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"
   add_foreign_key "game_custom_set_games", "game_custom_sets", column: "custom_set_id", on_delete: :cascade
+  add_foreign_key "game_custom_sets", "accounts_players", column: "original_author_id"
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "game_packs", column: "pack_id"

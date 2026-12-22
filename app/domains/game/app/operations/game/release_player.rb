@@ -49,6 +49,7 @@ module Game
         ShowcaseEntry.where(player_id: player.id).delete_all
         Goal.where(player_id: player.id).delete_all
         CustomSet.where(player_id: player.id).delete_all
+        CustomSet.where(original_author_id: player.id).update_all(original_author_id: nil, updated_at: Time.current)
         Deck.where(player_id: player.id).delete_all
         CapacitySlot.where(player_id: player.id).delete_all
         Holding.where(player_id: player.id).delete_all

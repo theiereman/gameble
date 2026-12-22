@@ -85,6 +85,9 @@ class PublicProfilesController < ApplicationController
     end
 
     def load_copy_offer
+      @copy_token = Game::CustomSetCopy.token(current_player, @custom_set.token)
+      return if @copy_token
+
       used = Game::CustomSetStandings.call(current_player, kind: "custom").size
       limit = Game::Capacity.limit(current_player, :custom_set)
       @copy_room = used < limit

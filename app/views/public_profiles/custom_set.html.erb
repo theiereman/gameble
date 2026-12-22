@@ -6,7 +6,9 @@
 <% content_for :head do %><meta name="robots" content="noindex"><% end %>
 <% actions = capture do %>
   <% if @copyable %>
-    <% if @copy_room || @copy_slot.nil? %>
+    <% if @copy_token %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_path(token: @copy_token)) do %><%= t("public_profiles.custom_set.open_copy") %><% end %>
+    <% elsif @copy_room || @copy_slot.nil? %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_custom_set_copy_path(@owner.token, @custom_set.token), method: :post) do %><%= t("public_profiles.custom_set.copy") %><% end %>
     <% else %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: slot_purchase_opener_path(@copy_slot), data: { action: "purchase-dialog#open" }) do %><%= t("public_profiles.custom_set.copy") %><% end %>

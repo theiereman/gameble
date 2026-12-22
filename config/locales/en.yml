@@ -204,6 +204,9 @@ en:
       room_for_improvement: Finish a week in last place on the Flukeometer
       sustained_growth: End 3 weeks in a row with luck above zero on the Flukeometer
       turnaround_plan: End 3 weeks in a row with luck below zero on the Flukeometer
+      franchise_network: Have 5 of your custom sets copied by other players
+      industry_standard: Have 10 of your custom sets copied by other players
+      licence_granted: Have one of your custom sets copied by another player
       statement_of_requirements: Create a custom set of 10 games or more
       delivered_on_schedule: Complete a custom set of 10 games or more
       avatar_changed: Choose an avatar
@@ -289,6 +292,9 @@ en:
       room_for_improvement: Room for Improvement
       sustained_growth: Sustained Growth
       turnaround_plan: Turnaround Plan
+      franchise_network: Franchise Network
+      industry_standard: Industry Standard
+      licence_granted: Licence Granted
       statement_of_requirements: Statement of Requirements
       delivered_on_schedule: Delivered on Schedule
       avatar_changed: ID Photo
@@ -3133,6 +3139,7 @@ en:
       already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
+      already_copied: ALREADY COPIED · This set is already one of yours.
       name_refused: 'NAME REFUSED · Rename the set to show it on your profile.'
       not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
@@ -6325,6 +6332,7 @@ en:
   public_profiles:
     custom_set:
       copy: Copy this set
+      open_copy: See my set
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
     card:

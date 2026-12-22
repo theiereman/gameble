@@ -52,6 +52,8 @@ context:
 | E8 | Copy, slots full | At the limit | No set created | `:too_many_sets` |
 | E9 | Copy own, hidden or invisible set | Such a token | No set created | `:custom_set_not_found` |
 | E10 | Copy, some games left the catalog | Fewer than 3 remain | Remaining games copied, else refused | `:too_few_games` |
+| E12 | Copy a set already copied (author, 2026-12-22, after the build) | The copier still has their copy | No set created; the album links to the copy instead; possible again once it is deleted | `:already_copied` |
+| E13 | Copy of a copy (author, 2026-12-22, after the build) | A shown copy | The new copy names the first set and its author, who earn the achievements at 1, 5 and 10 sets copied | A player who has the set, its author included: `:already_copied` |
 | E11 | Staff refuses / keeps | Name seen still current | Refused: private, name barred; kept: still shown; reports closed both ways | `:name_changed` if renamed since |
 
 </frozen-after-approval>
@@ -110,7 +112,7 @@ Pass 1 (quick): medium 1, low 4.
 
 - Two nullable columns rather than a visibility enum: the profile's setting already decides who sees, so a set only needs shown or not. `refused_name` holds the barred name, compared without case, so renaming lifts the bar with no extra step.
 - A new pair of staff operations rather than widening `DecideNameFlag`: a squad name has a Claude review state machine that sets do not have.
-- A copy publishes `CustomSetCreated`, so it counts for the achievement on creating a set of 10 games.
+- A copy publishes `CustomSetCopied`, which re-checks the achievements of the copier and of the first author; the copy still counts for the achievement on creating a set of 10 games.
 
 ## Verification
 

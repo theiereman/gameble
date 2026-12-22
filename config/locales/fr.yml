@@ -2495,6 +2495,7 @@ fr:
   public_profiles:
     custom_set:
       copy: "Copier ce set"
+      open_copy: "Voir mon set"
     supporter_badge: "VIP"
     supporter_tooltip: "A fait un don sur Tipeee"
     card:
@@ -4343,6 +4344,9 @@ fr:
       turnaround_plan: "Plan de redressement"
       statement_of_requirements: "Cahier des charges"
       delivered_on_schedule: "Livré dans les délais"
+      licence_granted: "Licence accordée"
+      franchise_network: "Réseau de franchises"
+      industry_standard: "Norme du secteur"
       avatar_changed: "Photo d'identité"
       avatar_rebrand: "Refonte de l'image de marque"
       source_audit: "Audit de conformité"
@@ -4439,6 +4443,9 @@ fr:
       turnaround_plan: "Finir 3 semaines de suite avec une chance en dessous de zéro au Chattomètre"
       statement_of_requirements: "Créer un set perso de 10 jeux ou plus"
       delivered_on_schedule: "Compléter un set perso de 10 jeux ou plus"
+      licence_granted: "Voir un de vos sets perso copié par un autre joueur"
+      franchise_network: "Voir 5 de vos sets perso copiés par d'autres joueurs"
+      industry_standard: "Voir 10 de vos sets perso copiés par d'autres joueurs"
       avatar_changed: "Choisir un avatar"
       avatar_rebrand: "Choisir un avatar 5 fois"
       source_audit: "Ouvrir le code source du jeu sur GitHub"
@@ -7025,6 +7032,7 @@ fr:
       already_paired: "Une de ces escouades a déjà une guerre cette semaine."
       already_published: "Le verdict de la semaine est déjà tombé."
       already_referred: "Ce joueur a déjà un parrain."
+      already_copied: "DÉJÀ COPIÉ · Ce set est déjà dans les vôtres."
       name_refused: "NOM REFUSÉ · Renommez le set pour l'afficher sur votre profil."
       not_a_newcomer: "Seul un nouveau joueur peut être parrainé."
       already_unlocked: "Tout le monde possède déjà ce dos de carte."

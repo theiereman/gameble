@@ -152,6 +152,13 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to custom_set_path(locale: :en, token: latest_custom_set.token)
     assert_equal @friend.id, latest_custom_set.player_id
+
+    get album_path
+    assert_select ".set-album__actions form[action$='/copy']", false
+    assert_select ".set-album__actions a[href=?]", custom_set_path(locale: :en, token: latest_custom_set.token), "See my set"
+    copy!
+    assert_redirected_to album_path
+    assert_equal "ALREADY COPIED · This set is already one of yours.", flash[:alert]
   end
 
   test "with every slot taken, copy leads to the slot purchase and a posted copy is refused" do

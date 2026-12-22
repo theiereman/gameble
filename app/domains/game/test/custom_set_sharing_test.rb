@@ -9,6 +9,7 @@ class Game::CustomSetSharingTest < ActiveSupport::TestCase
   include CapacitySlots
   include PlayerRecords
   include CardSeasons
+  include ActiveJob::TestHelper
 
   setup do
     @owner = accounts_players(:player)
@@ -86,7 +87,7 @@ class Game::CustomSetSharingTest < ActiveSupport::TestCase
 
     assert_equal [ @copier.id, "Name", nil ], [ copied.player_id, copied.name, copied.shared_at ]
     assert_equal custom_set_game_ids(@custom_set), custom_set_game_ids(copied)
-    assert_equal [ copied.id ], Rails.configuration.event_store.read.stream("Game::Player$#{@copier.id}").of_type(Game::CustomSetCreated).to_a.map { it.data[:custom_set_id] }
+    assert_equal [ copied.id ], Rails.configuration.event_store.read.stream("Game::Player$#{@copier.id}").of_type(Game::CustomSetCopied).to_a.map { it.data[:custom_set_id] }
 
     edit(name: "Changed", card_ids: fixture_card_ids.last(3))
     assert_equal [ "Name", fixture_card_ids.first(3) ], [ copied.reload.name, custom_set_game_ids(copied) ]
@@ -95,8 +96,65 @@ class Game::CustomSetSharingTest < ActiveSupport::TestCase
   test "a copy takes the next free number, its name cut to fit" do
     edit(name: "a" * 40)
     show.value!
+    [ "a" * 40, "#{"a" * 36} (2)" ].each { create_custom_set(@copier, name: it) }
 
-    assert_equal [ "a" * 40, "#{"a" * 36} (2)", "#{"a" * 36} (3)" ], Array.new(3) { copy.value!.name }
+    assert_equal "#{"a" * 36} (3)", copy.value!.name
+  end
+
+  test "a set is copied once, renamed or not, until its copy is deleted" do
+    show.value!
+    copied = copy.value!
+    Game::EditCustomSet.new.call(player: @copier, token: copied.token, name: "Mine", card_ids: fixture_card_ids.last(3)).value!
+
+    assert_refused(:already_copied) { copy }
+    assert_equal copied.token, Game::CustomSetCopy.token(@copier, @custom_set.token)
+
+    Game::DeleteCustomSet.new.call(player: @copier, token: copied.token).value!
+    assert copy.success?
+  end
+
+  test "a copy of a copy credits the first author, who has the set already" do
+    show.value!
+    copied = copy.value!
+    show(copied.token, player: @copier).value!
+    third = accounts_players(:administrator)
+
+    second = copy(copied.token, player: third).value!
+
+    assert_equal [ [ @custom_set.token, @owner.id ] ] * 2, [ copied, second ].map { [ it.original_token, it.original_author_id ] }
+    assert_refused(:already_copied) { copy(player: third) }
+    assert_refused(:already_copied) { copy(copied.token, player: @owner) }
+
+    Game::DeleteCustomSet.new.call(player: @owner, token: @custom_set.token).value!
+    assert_equal [ @custom_set.token, @owner.id ], second.reload.then { [ it.original_token, it.original_author_id ] }
+  end
+
+  test "the author of copied sets earns by the number of sets copied, not of copies" do
+    sets = [ @custom_set, *Array.new(4) { create_custom_set(@owner, name: "Set #{it}") } ]
+    sets.each { show(it.token).value! }
+    copied = ->(player) { Game::AchievementProgress.call(player, [ :custom_sets_copied ]).fetch(:custom_sets_copied) }
+
+    2.times { |index| copy(player: [ @copier, accounts_players(:administrator) ][index]).value! }
+    assert_equal [ 1, 0 ], [ copied.call(@owner), copied.call(@copier) ]
+
+    sets.drop(1).each { copy(it.token).value! }
+    assert_equal 5, copied.call(@owner)
+    assert_equal [ 1, 5, 10 ], %i[licence_granted franchise_network industry_standard].map { Game::Achievements.find(it).threshold }
+  end
+
+  test "an author whose account is deleted leaves the copies without their name" do
+    show.value!
+    copied = copy.value!
+
+    Accounts::DeletePlayer.new.call(player: @owner).value!
+
+    assert_equal [ @custom_set.token, nil ], copied.reload.then { [ it.original_token, it.original_author_id ] }
+  end
+
+  test "a copy re-checks the achievements of the copier and of the author" do
+    show.value!
+
+    assert_enqueued_with(job: Game::GrantAchievementsJob, args: [ @owner.id ]) { copy.value! }
   end
 
   test "a copy needs a free slot" do
@@ -134,7 +192,7 @@ class Game::CustomSetSharingTest < ActiveSupport::TestCase
     assert_equal fixture_card_ids.first(4) - [ gone ], custom_set_game_ids(copy.value!)
 
     unpublish_card!(fixture_card_ids.second)
-    assert_refused(:too_few_games) { copy }
+    assert_refused(:too_few_games) { copy(player: accounts_players(:administrator)) }
   end
 
   private
