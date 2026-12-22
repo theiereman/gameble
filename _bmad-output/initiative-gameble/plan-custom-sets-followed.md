@@ -13,7 +13,7 @@ Status: resumed on 2026-12-22, rules confirmed by the author; screen approved an
 - The three sharing achievements go to the author, at 1, 5 and 10 of their sets followed by another player; the follower earns nothing.
 - The list of public sets opens from the Collection, beside the player's own sets, where the followed sets show too.
 - A deleted set or account deletes the follows and the goals on it.
-- An album opened from the list or from the Collection shows the viewer's own cards and progress; today a shared set's album shows its author's.
+- An album opened from the list or from the Collection shows the viewer's own cards and progress; opened from the author's profile, it shows the author's.
 - In an album, "Signaler" sits in the "…" menu beside the buttons.
 
 Screen drawn in `ux-gameble/mockups/custom-sets-public-list.html`, approved by the author on 2026-12-22. The goal and follow buttons carry pixel-art pictograms with a tooltip on every album: a flag and a flag struck through, the four set tiles with a plus or a minus.

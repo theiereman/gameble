@@ -21,6 +21,8 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   def album_path(set_token = @custom_set.token) = brother_custom_set_path(locale: :en, token: @owner.token, set_token:)
 
+  def author_album_path = brother_author_custom_set_path(locale: :en, token: @owner.token, set_token: @custom_set.token)
+
   def follow_path = brother_custom_set_follow_path(locale: :en, token: @owner.token, set_token: @custom_set.token)
 
   def slug(name) = catalog_cards(name).slug
@@ -135,7 +137,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     show_set!
     get brother_path(locale: :en, token: @owner.token)
 
-    assert_select "section[aria-labelledby=profile-custom-sets-heading] a.set-tile[href=?]", album_path
+    assert_select "section[aria-labelledby=profile-custom-sets-heading] a.set-tile[href=?]", author_album_path
   end
 
   test "a card opened from a shown set browses that set and leads back to its album" do
@@ -179,6 +181,26 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     delete follow_path
     assert_redirected_to album_path
     assert_empty Game::GoalNeeds.call(@friend)
+  end
+
+  test "opened from the profile, the album shows its author's cards, through its cards and its follow button" do
+    show_set!
+    sign_in(@friend)
+    get author_album_path
+    assert_equal "1/3", css_select(".set-album__count").sole.text.squish
+    assert_select ".collection-slot__new", false
+    card_path = css_select(".set-album__grid a.card-link").map { it["href"] }.find { it.include?(slug(:common_card)) }
+
+    get card_path
+    assert_select "a[href=?]", author_album_path
+    assert_select "a[href*='custom_set='][href*='cards_of=author']"
+
+    post follow_path, params: { cards_of: "author" }
+    assert_redirected_to author_album_path
+    follow_redirect!
+    assert_equal "1/3", css_select(".set-album__count").sole.text.squish
+    assert_select ".goal-control button[data-tip='Mark as goal']"
+    assert_select "input[name=cards_of][value=author]"
   end
 
   test "a hidden set is not followed, and past the limit the refusal is said on the album" do

@@ -72,7 +72,7 @@ class CardsController < ApplicationController
     end
 
     def set_url
-      owner = album_owner unless current_player && params.key?(:custom_set)
+      owner = album_owner unless current_player && params.key?(:custom_set) && !author_cards?
       return ->(set) { brother_set_path(owner.token, kind: set.kind, key: set.key) } if owner
 
       ->(set) { library_set_path(kind: set.kind, key: set.key) } if current_player
@@ -104,7 +104,7 @@ class CardsController < ApplicationController
 
       shared = params.key?(:brother)
       owner = shared ? album_owner : current_player
-      viewer = current_player || owner
+      viewer = author_cards? ? owner : current_player || owner
       custom_set = shared ? (Game::SharedCustomSets.seen_by(viewer, owner, token) if owner) : Game::CustomSetStandings.call(owner, tokens: [ token ]).first
       return if custom_set.nil?
 
@@ -115,13 +115,15 @@ class CardsController < ApplicationController
 
       brother = owner.token if shared
       back = Back.new(label: t("cards.show.grid"), path: custom_set_album_path(custom_set.token, index, brother:))
-      neighbours(custom_set_shown_ids(members, editions), index, back:) { { custom_set: custom_set.token, brother: }.compact }
+      neighbours(custom_set_shown_ids(members, editions), index, back:) { { custom_set: custom_set.token, brother:, cards_of: ("author" if author_cards?) }.compact }
     end
+
+    def author_cards? = params.key?(:brother) && params[:cards_of] == "author"
 
     def custom_set_album_path(token, index, brother:)
       page = (index / SetAlbumLoading::ALBUM_SIZE) + 1
       page = nil if page == 1
-      brother ? brother_custom_set_path(brother, token, page:) : custom_set_path(token:, page:)
+      brother ? helpers.shared_custom_set_path(brother, token, author_cards: author_cards?, page:) : custom_set_path(token:, page:)
     end
 
     def pack_index(ids, slot)

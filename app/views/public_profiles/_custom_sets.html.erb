@@ -5,7 +5,7 @@
   </div>
   <ul class="profile-sets set-tiles">
     <% tiles.each do |tile| %>
-      <li><%= render "library/set_progress_tile", href: brother_custom_set_path(owner.token, tile.own_set.token), tile:, last_gained: false, followers: followers.fetch(tile.own_set.token, 0) %></li>
+      <li><%= render "library/set_progress_tile", href: brother_author_custom_set_path(owner.token, tile.own_set.token), tile:, last_gained: false, followers: followers.fetch(tile.own_set.token, 0) %></li>
     <% end %>
   </ul>
 </section>

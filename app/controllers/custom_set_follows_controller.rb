@@ -20,5 +20,5 @@ class CustomSetFollowsController < ApplicationController
       redirect_to album_path, status: :see_other
     end
 
-    def album_path = brother_custom_set_path(params[:token], params[:set_token])
+    def album_path = helpers.shared_custom_set_path(params[:token], params[:set_token], author_cards: params[:cards_of] == "author")
 end

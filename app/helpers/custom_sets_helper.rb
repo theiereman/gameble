@@ -19,6 +19,10 @@ module CustomSetsHelper
     tag.button(text, type: :button, class: class_names("friends__menu-item", "friends__menu-item--plain": plain), **opener)
   end
 
+  def shared_custom_set_path(owner_token, token, author_cards:, **query)
+    author_cards ? brother_author_custom_set_path(owner_token, token, **query) : brother_custom_set_path(owner_token, token, **query)
+  end
+
   def custom_set_followers(count)
     t("custom_sets.followers", count:, number: number_with_delimiter(count))
   end

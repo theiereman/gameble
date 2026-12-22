@@ -7,6 +7,9 @@ post "library/custom-sets/:token/share" => "custom_set_shares#create", as: :cust
 delete "library/custom-sets/:token/share" => "custom_set_shares#destroy", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 get "brothers/:token/custom-sets/:set_token" => "public_profiles#custom_set", as: :brother_custom_set,
   constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+# The same album with its author's cards, as their profile opens it.
+get "brothers/:token/custom-sets/:set_token/author" => "public_profiles#custom_set", as: :brother_author_custom_set, defaults: { cards_of: "author" },
+  constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 post "brothers/:token/custom-sets/:set_token/follow" => "custom_set_follows#create", as: :brother_custom_set_follow,
   constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/, set_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 delete "brothers/:token/custom-sets/:set_token/follow" => "custom_set_follows#destroy",

@@ -40,12 +40,12 @@ class PublicProfilesController < ApplicationController
 
   def custom_set
     @season = Catalog::PublishedSeason.call
-    @custom_set = Game::SharedCustomSets.seen_by(current_player || @owner, @owner, params[:set_token])
+    @custom_set = Game::SharedCustomSets.seen_by(card_holder, @owner, params[:set_token])
     raise ActiveRecord::RecordNotFound if @season.nil? || @custom_set.nil?
 
-    editions = Game::HeldGames.editions(current_player || @owner, card_ids: @custom_set.card_ids, season: @season)
+    editions = Game::HeldGames.editions(card_holder, card_ids: @custom_set.card_ids, season: @season)
     @standing = @custom_set.to_set_standing
-    load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: current_player)
+    load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: (current_player if card_holder == current_player))
     @followers = Game::CustomSetFollowers.count(@custom_set.token)
     load_follow if followable?
   end
@@ -84,6 +84,11 @@ class PublicProfilesController < ApplicationController
       render "public_profiles/unavailable", status: :not_found
     end
 
+    def card_holder
+      @author_cards = params[:cards_of] == "author"
+      @author_cards || current_player.nil? ? @owner : current_player
+    end
+
     def followable?
       @followable = current_player.present? && current_player != @owner && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
     end
@@ -91,6 +96,8 @@ class PublicProfilesController < ApplicationController
     def load_follow
       @followed = Game::FollowedCustomSets.follows?(current_player, @custom_set.token)
       load_goal_control({ custom_set: @custom_set.token }, targets: goal_marks.targets) if @followed
+      own_set = @author_cards ? Game::SharedCustomSets.seen_by(current_player, @owner, @custom_set.token) : @custom_set
+      @goal_complete = own_set.to_set_standing.complete?
     end
 
     def load_relation
