@@ -350,11 +350,6 @@
   letter-spacing: -0.1em;
 }
 
-.arena-card--worn .arena-card__stat--defence::before {
-  width: 0.5em;
-  height: 0.5em;
-}
-
 .arena-card--worn .arena-card__left {
   font-size: 0.86em;
 }

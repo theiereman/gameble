@@ -44,24 +44,14 @@
     width: round(0.5em, 1px);
     height: round(0.5em, 1px);
   }
-}
 
-@container (width < 110px) {
   .arena-slot .arena-card--worn .arena-card__left {
-    font-size: 0.76em;
+    font-size: 0.73em;
   }
 
   .arena-slot .arena-card--worn .arena-card__full {
-    font-size: 0.48em;
-  }
-
-  .arena-slot .arena-card--worn .arena-card__stat--defence {
-    padding-right: 0;
-  }
-
-  .arena-slot .arena-card--worn .arena-card__stat--defence::before {
-    width: round(0.44em, 1px);
-    height: round(0.44em, 1px);
+    margin-left: 0.22em;
+    font-size: 0.46em;
   }
 }
 
