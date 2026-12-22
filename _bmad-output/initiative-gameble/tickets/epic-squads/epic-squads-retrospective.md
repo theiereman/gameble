@@ -74,3 +74,7 @@ All proposed; none applied.
 
 - `7ec0d443c` reflects the author's intent; no written approval of the change was found.
 - The run narrowed scope to documented open items and the criteria; it is not a review of the epic's diff.
+
+## Follow-up of 2026-12-22
+
+Fixed: a leader replaces a name staff refused with another, which stays hidden until it is checked; the refused name itself is still turned down.

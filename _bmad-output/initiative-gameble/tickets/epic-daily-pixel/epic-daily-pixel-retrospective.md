@@ -82,3 +82,7 @@ None written; headless runs only propose.
 
 - The approval of 61.1 is read as accepting the departures from R4 and R6.
 - Code findings come from reading the source, not from running it.
+
+## Follow-up of 2026-12-22
+
+Fixed: a capsule left from an earlier day is offered on the hub panel until it is collected.

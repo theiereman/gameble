@@ -73,3 +73,7 @@ Not checked.
 ## Could not verify
 
 No test run here; the two read-marking risks and the live removal of a banned author's message were not observed in a browser; the release rehearsal and full system run of ticket 8 are not recorded.
+
+## Follow-up of 2026-12-22
+
+Fixed: the thread is read once its last message is on screen, and again when the reader returns to a tab where a message arrived.

@@ -72,3 +72,7 @@ Not checked.
 ## Could not verify
 
 No test run here; no production data (whether a war has settled and granted capsules); the seven empty plans leave their review history unknown.
+
+## Follow-up of 2026-12-22
+
+Fixed: the hourly job stops owing a war capsule 14 days after the war was settled.

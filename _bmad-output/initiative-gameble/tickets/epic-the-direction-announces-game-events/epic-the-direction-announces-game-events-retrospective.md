@@ -57,3 +57,7 @@ headless: true
 ## Open questions
 
 - Draft quality and the live API path were not observed; whether a season has been published in production since v1.7.1 is not known here.
+
+## Follow-up of 2026-12-22
+
+Fixed: a staff communication shows before a generated one, whichever started last.
