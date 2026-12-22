@@ -7,7 +7,3 @@ export function isAtBottom(list: Pick<HTMLElement, "scrollHeight" | "scrollTop" 
 export function isSendShortcut(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey">): boolean {
   return event.key === "Enter" && (event.ctrlKey || event.metaKey)
 }
-
-export function isShown(element: Element): boolean {
-  return element.getClientRects().length > 0
-}
