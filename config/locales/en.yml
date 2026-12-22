@@ -6735,9 +6735,9 @@ en:
       squad_war_capsule: A war capsule joins your reserve.
       squad_war_lost: "War lost against %{squad}, %{score}."
       squad_war_lost_tiebreak: "War lost against %{squad}, %{score}, %{tiebreak}."
-      squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
-      squad_war_won: "Victory against %{squad}, %{score}. Management reminds you that merit always pays off in the end."
-      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Management reminds you that merit always pays off in the end."
+      squad_war_started: "Management sets your squad against %{squad} this week."
+      squad_war_won: "Victory against %{squad}, %{score}. Merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
