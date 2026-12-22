@@ -2,9 +2,9 @@
 
 .arena-slot .arena-card__stats {
   top: auto;
-  right: -3cqw;
-  bottom: -2cqw;
-  left: -3cqw;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
   justify-content: space-between;
   align-items: end;
   gap: 0;
@@ -13,8 +13,8 @@
 }
 
 .arena-slot .arena-card__stat {
-  width: 45cqw;
-  height: 45cqw;
+  width: 44cqw;
+  height: 44cqw;
 }
 
 .arena-slot .arena-card--worn .arena-card__stat--defence {
