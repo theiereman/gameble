@@ -1,6 +1,6 @@
 /* ---- A tall screen has room for bigger type, a bigger energy gem and the names centred beside the bar. ---- */
 
-@media (min-height: 541px) and (min-width: 1000px) {
+@media (min-height: 541px) and (min-width: 1280px) {
   .arena {
     --arena-gem: 72px;
     --arena-lane-side: 170px;
