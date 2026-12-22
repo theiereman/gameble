@@ -28,7 +28,7 @@
   }
 
   .arena-card {
-    --arena-frame: 5px;
+    --arena-frame: 7px;
 
     font-size: 14px;
   }
@@ -76,6 +76,10 @@
 
   .arena-card--deck .arena-card__head {
     padding-left: 20px;
+  }
+
+  .arena-slot .arena-card {
+    --arena-frame: clamp(5px, 3.3cqw, 7px);
   }
 
   .arena-slot__arrow {

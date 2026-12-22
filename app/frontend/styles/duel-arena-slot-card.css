@@ -4,11 +4,11 @@
   --plate-inset: max(2px, 2cqw);
 
   margin: 1.5cqw calc(var(--plate-inset) - 3px) var(--plate-inset);
-  font-size: 19cqw;
+  font-size: 16.5cqw;
 }
 
 .arena-slot .arena-card__head {
-  font-size: clamp(8.5px, 7.2cqw, 16px);
+  font-size: clamp(7.5px, 6.5cqw, 14.5px);
 }
 
 .arena-slot .arena-card__name {
@@ -36,11 +36,17 @@
 }
 
 @container (width < 110px) {
+  .arena-slot .arena-card__stats {
+    gap: 0;
+  }
+
   .arena-slot .arena-card__stat::before {
     width: 0.5em;
     height: 0.5em;
   }
+}
 
+@container (width < 76px) {
   .arena-slot .arena-card--worn .arena-card__stat--defence::before {
     display: none;
   }
