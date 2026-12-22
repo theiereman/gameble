@@ -41,8 +41,8 @@
   }
 
   .arena-slot .arena-card__stat::before {
-    width: 0.5em;
-    height: 0.5em;
+    width: round(0.5em, 1px);
+    height: round(0.5em, 1px);
   }
 }
 
@@ -60,8 +60,8 @@
   }
 
   .arena-slot .arena-card--worn .arena-card__stat--defence::before {
-    width: 0.44em;
-    height: 0.44em;
+    width: round(0.44em, 1px);
+    height: round(0.44em, 1px);
   }
 }
 
