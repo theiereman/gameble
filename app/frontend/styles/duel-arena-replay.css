@@ -94,7 +94,7 @@
 
   position: relative;
   z-index: 4;
-  animation: arena-lunge calc(820ms * var(--motion)) linear;
+  animation: arena-lunge calc(1040ms * var(--motion)) linear;
 }
 
 .arena--replay .arena-slot--strike[data-side="theirs"] > .arena-slot__card {

@@ -5,8 +5,8 @@ export type BarState = { lead: number; goal: number }
 
 type Fall = { spot: Spot; at: number; only: string; last: boolean }
 
-const STRIKE_LANDS_MS = 400
-const STRIKE_ENDS_MS = 820
+const STRIKE_LANDS_MS = 500
+const STRIKE_ENDS_MS = 1040
 const LANDING_MS = 460
 const LANDING_SLAMS_MS = 230
 const POWER_ACTS_MS = 500

@@ -101,11 +101,11 @@ describe("the playback of a revealed turn on the board", () => {
     const length = new TurnStage(root, undefined).play()
     const ghost = () => root.querySelector(".arena-slot__fallen")!.classList
 
-    vi.advanceTimersByTime(520 + 800)
+    vi.advanceTimersByTime(520 + 1030)
     expect(ghost()).not.toContain("arena-slot__fallen--gone")
     vi.advanceTimersByTime(30)
     expect(ghost()).toContain("arena-slot__fallen--gone")
-    expect(520 + 830).toBeLessThan(length - 900)
+    expect(520 + 1060).toBeLessThan(length - 1300)
   })
 
   it("lets a card that tired fall as the turn settles", () => {
@@ -114,7 +114,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.querySelector('[data-side="mine"]')!.append(mark("out", {}))
     const length = new TurnStage(root, undefined).play()
 
-    vi.advanceTimersByTime(length - 901)
+    vi.advanceTimersByTime(length - 1301)
     expect(root.querySelector(".arena-slot__fallen")!.classList).not.toContain("arena-slot__fallen--gone")
     vi.advanceTimersByTime(1)
     expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__fallen--gone")
@@ -127,7 +127,7 @@ describe("the playback of a revealed turn on the board", () => {
     new TurnStage(root, undefined).play()
 
     expect(defence()).toBe("5")
-    vi.advanceTimersByTime(520 + 399)
+    vi.advanceTimersByTime(520 + 499)
     expect(defence()).toBe("5")
     vi.advanceTimersByTime(1)
     expect(defence()).toBe("3/5")
@@ -176,7 +176,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
     new TurnStage(root, undefined).play()
 
-    vi.advanceTimersByTime(520 + 400)
+    vi.advanceTimersByTime(520 + 500)
 
     expect(classes("theirs")).toContain("arena-slot--blasted")
     expect(classes("mine")).not.toContain("arena-slot--blasted")
@@ -197,7 +197,7 @@ describe("the playback of a revealed turn on the board", () => {
     const lead = () => root.querySelector(".arena-bar__lead")!.textContent
 
     expect(lead()).toBe("2")
-    vi.advanceTimersByTime(520 + 400)
+    vi.advanceTimersByTime(520 + 500)
     expect(root.querySelector('[data-kind="points"]')!.classList).toContain("arena-mark--flying")
     expect(lead()).toBe("2")
     vi.advanceTimersByTime(560)
@@ -225,8 +225,8 @@ describe("the playback of a revealed turn on the board", () => {
 
   it.each([
     ["a card lands", 230, true, true, "arena-mat--jolted"],
-    ["a strike hits a card", 400, false, true, "arena-mat--jolted"],
-    ["a strike hits an empty slot", 400, false, false, "arena-mat--quaked"],
+    ["a strike hits a card", 500, false, true, "arena-mat--jolted"],
+    ["a strike hits an empty slot", 500, false, false, "arena-mat--quaked"],
   ])("jolts the mat when %s", (_, at, arriving, standing, jolt) => {
     const root = board()
     if (!arriving) root.querySelector("[data-arrived]")!.removeAttribute("data-arrived")

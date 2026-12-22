@@ -9,7 +9,7 @@
 }
 
 .arena--replay .arena-slot > .arena-slot__fallen.arena-slot__fallen--gone > .arena-card {
-  animation: arena-crack calc(320ms * var(--motion)) linear forwards;
+  animation: arena-crack calc(420ms * var(--motion)) linear forwards;
 }
 
 .arena--replay .arena-slot__fallen--gone::after {
@@ -21,7 +21,7 @@
   content: "";
   image-rendering: pixelated;
   pointer-events: none;
-  animation: arena-crack-spread calc(320ms * var(--motion)) steps(3, jump-end) forwards;
+  animation: arena-crack-spread calc(420ms * var(--motion)) steps(3, jump-end) forwards;
 }
 
 .arena--replay .arena-slot__fallen--gone > .arena-shards {
@@ -36,7 +36,7 @@
   position: absolute;
   inset: 0;
   display: block;
-  animation: arena-shatter calc(620ms * var(--motion)) cubic-bezier(0.15, 0.8, 0.4, 1) calc(300ms * var(--motion)) both;
+  animation: arena-shatter calc(820ms * var(--motion)) cubic-bezier(0.15, 0.8, 0.4, 1) calc(400ms * var(--motion)) both;
 }
 
 .arena-shard > .arena-card {
