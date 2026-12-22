@@ -18,6 +18,7 @@ Settled by the author in conversation on 2026-12-22, after v1.7.1 reached produc
 - Release 1.4 UX values (2026-11-14): closed, their copy left with the shooting duel or shipped as is.
 - Release 1.1.0, trade suggestions, Personalization and the four achievement backs: closed, shipped with the answers of 2026-11-01 and 2026-11-02.
 - Shared card link previews with a generated image: closed. Production card pages carry `og:image`; the author closes the question of Steam's terms on store art.
+- A duel launched from a trade does not count in a squad war, as built. The English copy says "Executive Committee" everywhere. How it works names the capsule given after five wrong answers.
 - Epics 54, 55, 56 and 61 to 64 are closed with their retrospectives; epic 60 stays open for 60.12.
 
 ## Settled on 2026-12-08

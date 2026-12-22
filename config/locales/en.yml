@@ -1924,7 +1924,7 @@ en:
         last_of_the_ranking:
           direction:
             case_follow_up: "File update: your Flukeometer of %{chattometre} has been read, reread, then filed. At the very bottom of the pile, for consistency."
-            committee: "The Management Committee met to discuss your rank, %{rang}. It mostly checked that there was no place behind it."
+            committee: "The Executive Committee met to discuss your rank, %{rang}. It mostly checked that there was no place behind it."
             department_reorganisation: "Reorganization of services: the rank of %{rang} now reports to the Future Prospects unit. It has no shortage of them."
             evaluation_grid: "Appraisal grid, under \"room for improvement\": with a rank of %{rang}, you receive the highest possible score."
             house_rules: "Internal regulations require one agent to bring up the rear each week. Your rank of %{rang} is therefore fully compliant."
@@ -1966,7 +1966,7 @@ en:
           direction:
             case_follow_up: "Now that you rank %{rang}, your file moves from the \"to watch\" pile to the \"to watch closely\" pile. It is our highest distinction."
             evaluation_grid: "Your Flukeometer of %{chattometre} runs off the appraisal grid. We have added a box marked \"too much\", which you are free to take as a compliment."
-            job_title_change: "A Flukeometer of %{chattometre} called for a new job title. After deliberation, the Management Committee settled on \"agent\", which already suited you so well."
+            job_title_change: "A Flukeometer of %{chattometre} called for a new job title. After deliberation, the Executive Committee settled on \"agent\", which already suited you so well."
             org_chart: "Your rank, %{rang}, puts you at the top of the org chart. We have printed it upside down so that the Direction stays above you."
             processing_delay: "The congratulations owed to an agent ranked %{rang} are being processed. The usual turnaround ends one week after they expire."
             seminar: "The seminar \"Succeeding with Modesty\" awaits you, ranked %{rang} as you are. The Direction will speak first, and then last."
@@ -5531,7 +5531,7 @@ en:
         pixel: 'The Pixel capsule, won by finding the game of the Daily Pixel, holds
           %{size} cards drawn from the whole published pool. At best it never holds
           a %{common} card:'
-        pixel_floor: 'At worst it has the standard capsule''s odds:'
+        pixel_floor: 'At worst, or after five wrong answers, it has the standard capsule''s odds:'
         pixel_rule: 'Between the two, the odds depend on the moment of the right answer,
           Paris time: they hold at their best until 7:00, fall until 21:00, and fall
           again with each wrong answer.'

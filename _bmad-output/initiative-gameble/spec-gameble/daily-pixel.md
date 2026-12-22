@@ -24,7 +24,7 @@ These are the rules of the daily puzzle, taken from `../forge-daily-pixel/forge-
 ## The reward
 
 - A correct answer gives one **Pixel capsule** of 3 cards, drawn from the whole published pool. It goes to the special reserve (CAP-4), with its own origin name and colour.
-- Five wrong answers give nothing.
+- Five wrong answers give a Pixel capsule at the standard capsule's odds.
 - **A hidden gauge sets the odds.**
   - It stays at the top until 7:00 Paris time, then slides linearly to the floor at 21:00.
   - Each wrong answer lowers it by another quarter of the range, so a correct fifth attempt is always at the floor.
