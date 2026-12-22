@@ -17,7 +17,7 @@
   --fan-y: 0px;
 
   position: absolute;
-  bottom: calc(var(--arena-hand-h) * -0.38);
+  bottom: calc(var(--arena-hand-h) * -0.34);
   left: 50%;
   height: var(--arena-hand-h);
   aspect-ratio: 3 / 4;
@@ -62,7 +62,7 @@
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
   z-index: 20;
-  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.2))
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.16))
     rotate(0deg);
 }
 
@@ -73,7 +73,7 @@
 @media (hover: hover) {
   .arena-hand__fan > .arena-hand__card:hover {
     z-index: 20;
-    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.44))
+    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.4))
       rotate(0deg) scale(1.12);
   }
 }
@@ -358,9 +358,9 @@ body:has(.arena) .announcement {
   .arena {
     --arena-dock: 56px;
     --arena-side: 116px;
-    --arena-lane-side: 50px;
+    --arena-lane-side: clamp(50px, 50vw - 94dvh - 5px, 74px);
     --arena-slot-gap: 7px;
-    --arena-pile-w: 42px;
+    --arena-pile-w: calc(var(--arena-lane-side) - 8px);
     --arena-gem: 32px;
 
     inset: 0;
@@ -427,7 +427,7 @@ body:has(.arena) .announcement {
   }
 
   .arena-hand__fan .arena-card__stats {
-    top: 19%;
+    top: 23%;
     font-size: 12px;
   }
 
@@ -483,7 +483,7 @@ body:has(.arena) .announcement {
   }
 
   .arena-hand__fan .arena-card__stats {
-    top: 14%;
+    top: 18%;
     font-size: 20px;
   }
 }

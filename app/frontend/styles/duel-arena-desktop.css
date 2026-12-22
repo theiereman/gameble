@@ -3,17 +3,15 @@
 @media (min-height: 541px) and (min-width: 1280px) {
   .arena {
     --arena-gem: 72px;
-    --arena-lane-side: 170px;
-    --arena-pile-w: 124px;
+    --arena-lane-side: clamp(170px, 50vw - 94dvh + 90px, 206px);
+    --arena-pile-w: max(clamp(124px, 7.7vw, 148px), min(50vw - 94dvh + 68px, 184px));
     --arena-side: 196px;
 
     font-size: 16px;
   }
 
   .arena-mid__name {
-    width: clamp(96px, 9vw, 150px);
     font-size: 1.9rem;
-    text-align: center;
   }
 
   .arena-bar {
