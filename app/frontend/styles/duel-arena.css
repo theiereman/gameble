@@ -90,7 +90,7 @@ html[data-motion="reduced"] .arena {
   width: clamp(32px, 5.2vw, 44px);
   height: clamp(32px, 5.2vw, 44px);
   padding: var(--space-1);
-  border: 2px solid var(--color-line-soft);
+  border: var(--arena-line, 2px) solid var(--color-line-soft);
   background: var(--color-panel-sunken);
   image-rendering: pixelated;
 }
@@ -204,7 +204,7 @@ html[data-motion="reduced"] .arena {
   position: relative;
   flex: 1;
   height: 34px;
-  border: 2px solid var(--color-line);
+  border: var(--arena-line, 2px) solid var(--color-line);
   background: var(--color-panel-sunken);
 }
 

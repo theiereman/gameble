@@ -129,7 +129,7 @@
 }
 
 .arena-pick__label:has(.arena-pick__box:checked) .arena-card {
-  outline: 3px solid var(--color-lime);
+  outline: calc(var(--arena-line, 2px) + 1px) solid var(--color-lime);
   outline-offset: 1px;
 }
 

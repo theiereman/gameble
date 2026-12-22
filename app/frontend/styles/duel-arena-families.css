@@ -16,7 +16,7 @@
   width: 100%;
   min-height: 28px;
   padding: var(--space-1) var(--space-3);
-  border: 2px solid var(--color-line-soft);
+  border: var(--arena-line, 2px) solid var(--color-line-soft);
   background: var(--color-panel);
   color: var(--arena-mute);
   font: 400 12px / 1.2 var(--font-family-jetbrains-mono);
@@ -66,5 +66,5 @@
 }
 
 .arena-chip--full {
-  box-shadow: inset 0 0 0 2px var(--arena-family);
+  box-shadow: inset 0 0 0 var(--arena-line, 2px) var(--arena-family);
 }

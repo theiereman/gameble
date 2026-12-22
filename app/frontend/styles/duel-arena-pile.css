@@ -53,7 +53,7 @@
   display: none;
   min-width: 24px;
   padding: 0 3px;
-  border: 2px solid var(--color-line);
+  border: var(--arena-line, 2px) solid var(--color-line);
   background: var(--color-panel-sunken);
   font: 400 1rem / 1.1 var(--font-family-vt323);
   text-align: center;
@@ -76,7 +76,7 @@
 .arena-pile--empty .arena-pile__summary {
   display: grid;
   place-items: center;
-  border: 2px dashed color-mix(in srgb, var(--arena-bad) 75%, var(--color-outline));
+  border: var(--arena-line, 2px) dashed color-mix(in srgb, var(--arena-bad) 75%, var(--color-outline));
   background: color-mix(in srgb, var(--arena-bad) 15%, transparent);
   animation: arena-void calc(1.6s * var(--motion) + 1ms) ease-in-out infinite;
 }

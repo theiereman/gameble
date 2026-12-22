@@ -45,7 +45,7 @@
   height: min(100cqh, calc((100cqw - 4 * var(--arena-slot-gap)) / 5 * 4 / 3));
   aspect-ratio: 3 / 4;
   padding: 0;
-  border: 2px dashed var(--color-line-deep);
+  border: var(--arena-line, 2px) dashed var(--color-line-deep);
   background: var(--color-panel-sunken);
   container-type: size;
 }
@@ -127,7 +127,7 @@
 
 .arena-slot--committed .arena-card,
 .arena-slot > .arena-hand__card .arena-card {
-  outline: 3px solid var(--color-lime);
+  outline: calc(var(--arena-line, 2px) + 1px) solid var(--color-lime);
   outline-offset: 1px;
 }
 

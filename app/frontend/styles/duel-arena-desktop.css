@@ -10,6 +10,25 @@
     font-size: 16px;
   }
 
+  .arena,
+  .arena-card {
+    --arena-line: 3px;
+  }
+
+  .arena-card .arena-card__family {
+    border-width: max(2px, calc(var(--arena-badge) * 0.15));
+  }
+
+  .arena-card .arena-card__stat {
+    border-width: max(var(--arena-line), 0.11em);
+  }
+
+  .arena-mat,
+  .arena-player {
+    --panel-border: inset 0 0 0 var(--arena-line) var(--color-line);
+    --corner-brackets-stroke: 5px;
+  }
+
   .arena-mid__name {
     font-size: 1.9rem;
   }
