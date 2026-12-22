@@ -3,7 +3,7 @@ title: 'Refactor sweep of the squads'
 type: refactor
 ticket: '10'
 created: '2026-12-17'
-status: built
+status: done
 baseline_revision: '6b7b59d542fe2266248e1d451875a9860bf82f9c'
 route: full
 route_source: auto

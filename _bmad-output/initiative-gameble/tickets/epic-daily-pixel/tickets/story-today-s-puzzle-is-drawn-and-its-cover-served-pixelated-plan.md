@@ -3,7 +3,7 @@ title: "Today's puzzle is drawn and its cover served pixelated"
 type: 'feature'
 ticket: '2'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: 'ea0df05734dec64642adb66931e3c3097eca9c37'
 route: 'full'
 route_source: 'auto'

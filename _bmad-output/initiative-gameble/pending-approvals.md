@@ -4,6 +4,12 @@ Operations and decisions waiting for the author's go-ahead, kept since 2026-10-0
 
 ## Open
 
+- After v1.7.1 (in production since 2026-12-21), four entries are shipped but wait on the author, and one is still to build:
+  - 55.7: the Direction's lines for a pairing and a victory are in the bell in both languages (d51968932); no approval is recorded, and the entry also asks for them on the war screen.
+  - 56.8: the social release is out. Left: say whether squads carry the BÊTA tag, and confirm that Monday 2026-12-21 paired the eligible squads. Wars start as soon as two squads are eligible, so `FIRST_WAR_MONDAY` no longer exists; the documentation lines are written.
+  - 61.1: Daily Pixel is out; whether Steam's terms allow stored derived art is still open.
+  - 64.6: the English personal messages are out (10cc3a998), written by an agent; the author has not marked them kept. FAMILLE holds 5 to 8 messages in 11 of the 14 situations.
+  - 60.12: the contract release after the lanes duel, not built; the author opens it.
 - The lanes duel, what the documents written on 2026-12-08 set without the author (the proposal `change-lanes-duel/change-lanes-duel.md` itself is settled below):
   - The build is gated by ticket 57.1 (hitl, "The author locks the lanes duel after players have tried the mockup"): every entry of epics 57 to 60 depends on it. It also holds where the lanes work lives (a long-lived branch cut from `develop` is recommended, since an early story turns the rules in force to version 3 while patch releases leave `develop`).
   - Two rule values assumed by the architecture, to settle before the engine story: both seats absent at once is a draw; a live seat that returns gets the later of the stored deadline and its return plus 45 seconds (`EXPERIENCE.md` says the seconds left when it dropped).

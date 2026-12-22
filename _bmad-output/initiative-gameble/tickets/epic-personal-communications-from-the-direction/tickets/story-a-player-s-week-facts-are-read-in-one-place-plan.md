@@ -3,7 +3,7 @@ title: 'A player week facts are read in one place'
 type: feature
 ticket: '1'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: 'f5f0607ff0a32c3bd44cf3cfeb146ae30b2f0792'
 route: full
 route_source: pinned
