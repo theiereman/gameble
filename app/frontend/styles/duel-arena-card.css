@@ -199,8 +199,8 @@
 
 .arena-card__family {
   position: absolute;
-  top: var(--arena-frame);
-  right: var(--arena-frame);
+  top: calc(var(--arena-frame) + 1px);
+  right: calc(var(--arena-frame) + 1px);
   z-index: 1;
   display: grid;
   place-items: center;
