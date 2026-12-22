@@ -2,9 +2,12 @@ export type ArtSize = { width: number; height: number }
 
 const CSS_PIXELS_PER_ART_PIXEL = 2
 
-export function artPixels(cssWidth: number, cssHeight: number, fallback: ArtSize): ArtSize {
-  const width = Math.floor(cssWidth / CSS_PIXELS_PER_ART_PIXEL)
-  const height = Math.floor(cssHeight / CSS_PIXELS_PER_ART_PIXEL)
+const SMALLEST_COARSE_COVER = 100
+
+export function artPixels(cssWidth: number, cssHeight: number, fallback: ArtSize, whole = false): ArtSize {
+  const pixel = whole && cssHeight < SMALLEST_COARSE_COVER ? 1 : CSS_PIXELS_PER_ART_PIXEL
+  const width = Math.floor(cssWidth / pixel)
+  const height = Math.floor(cssHeight / pixel)
   return width > 0 && height > 0 ? { width, height } : fallback
 }
 

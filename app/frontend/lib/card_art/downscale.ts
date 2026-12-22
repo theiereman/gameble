@@ -14,6 +14,16 @@ export type CreateSurface<C extends DrawContext = DrawContext> = (width: number,
 
 export type Size = { width: number; height: number }
 
+/** The largest size a cover, or its sharp band, takes inside a box without losing an edge. */
+export function wholeSize(sourceWidth: number, sourceHeight: number, box: Size, band: Band | null = null): Size {
+  const height = band ? (band.end - band.start) * sourceHeight : sourceHeight
+  const scale = Math.min(box.width / sourceWidth, box.height / height)
+  return {
+    width: Math.max(1, Math.round(sourceWidth * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
+}
+
 export function halvingSizes(regionWidth: number, regionHeight: number, width: number, height: number): Size[] {
   const sizes: Size[] = []
   let currentWidth = regionWidth

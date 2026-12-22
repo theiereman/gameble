@@ -8,6 +8,7 @@ export type RenderArtOptions = {
   paletteWidth?: number
   paletteHeight?: number
   colors?: number
+  whole?: boolean
   signal?: AbortSignal
 }
 
@@ -182,7 +183,15 @@ export function createArtRenderer({
   }
 
   async function render(url: string, canvas: HTMLCanvasElement, options: RenderArtOptions): Promise<RenderResult> {
-    const { width, height, paletteWidth = width, paletteHeight = height, colors = DEFAULT_COLORS, signal } = options
+    const {
+      width,
+      height,
+      paletteWidth = width,
+      paletteHeight = height,
+      colors = DEFAULT_COLORS,
+      whole,
+      signal,
+    } = options
     assertSize("width", width)
     assertSize("height", height)
     assertSize("paletteWidth", paletteWidth)
@@ -190,26 +199,26 @@ export function createArtRenderer({
     assertColors(colors)
     if (signal?.aborted) throw abortError()
 
-    const key = `${url}|${width}x${height}|${colors}|${paletteWidth}x${paletteHeight}`
+    const key = `${url}|${width}x${height}|${colors}|${paletteWidth}x${paletteHeight}|${whole ? "whole" : "crop"}`
     const cached = cache.get(key)
     if (cached) {
       cache.delete(key)
       cache.set(key, cached)
-      draw(canvas, cached, width, height)
+      draw(canvas, cached)
       return "drawn"
     }
 
     const plainly = async (): Promise<RenderResult> => {
-      await plain(url, canvas, { width, height, signal })
+      await plain(url, canvas, { width, height, whole, signal })
       return "plain"
     }
     if (!useWorker()) return plainly()
 
-    const result = await wait(jobFor(key, { url, width, height, paletteWidth, paletteHeight, colors }), signal)
+    const result = await wait(jobFor(key, { url, width, height, paletteWidth, paletteHeight, colors, whole }), signal)
     if (signal?.aborted) throw abortError()
     switch (result.status) {
       case "drawn":
-        draw(canvas, result.bitmap, width, height)
+        draw(canvas, result.bitmap)
         return "drawn"
       case "missing":
         throw new ArtMissingError(url)
@@ -231,11 +240,11 @@ export function createArtRenderer({
   return { render, dispose }
 }
 
-function draw(canvas: HTMLCanvasElement, bitmap: ImageBitmap, width: number, height: number): void {
+function draw(canvas: HTMLCanvasElement, bitmap: ImageBitmap): void {
   const context = canvas.getContext("2d")
   if (!context) throw new Error("No 2D context on the target canvas")
-  canvas.width = width
-  canvas.height = height
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
   context.drawImage(bitmap, 0, 0)
 }
 

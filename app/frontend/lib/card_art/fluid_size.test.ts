@@ -13,6 +13,11 @@ describe("artPixels", () => {
     expect(artPixels(108, 112, SERVER_M)).toEqual({ width: 54, height: 56 })
   })
 
+  it("draws a small whole cover pixel for pixel, so it stays recognisable", () => {
+    expect(artPixels(71, 50, SERVER_M, true)).toEqual({ width: 71, height: 50 })
+    expect(artPixels(208, 200, SERVER_M, true)).toEqual({ width: 104, height: 100 })
+  })
+
   it("rounds a fractional box down", () => {
     expect(artPixels(145.6, 149.9, SERVER_M)).toEqual({ width: 72, height: 74 })
   })

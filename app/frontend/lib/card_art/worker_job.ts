@@ -1,5 +1,5 @@
 import { applyPalette, buildPalette, pixelate, type Color, type Pixels } from "pixelcrush"
-import { downscale } from "./downscale"
+import { downscale, wholeSize } from "./downscale"
 import { findSharpBand, SAMPLE_WIDTH, type Band } from "./letterbox"
 import { isFlatGrey, isTooSmall } from "./placeholder"
 
@@ -10,6 +10,7 @@ export type ArtJob = {
   paletteWidth: number
   paletteHeight: number
   colors: number
+  whole?: boolean
 }
 
 export type JobResult =
@@ -110,13 +111,14 @@ export async function runJob(job: ArtJob, environment: JobEnvironment): Promise<
   try {
     if (isTooSmall(bitmap.width, bitmap.height)) return MISSING
     const band = sharpBand(bitmap, environment)
-    const art = artPixels(bitmap, job.width, job.height, band, environment)
+    const size = job.whole ? wholeSize(bitmap.width, bitmap.height, job, band) : job
+    const art = artPixels(bitmap, size.width, size.height, band, environment)
     if (!art) return UNSUPPORTED
 
     let palette = environment.palettes.get(job.url, job.colors)
     if (!palette) {
       const atPaletteSize =
-        job.paletteWidth === job.width && job.paletteHeight === job.height
+        job.paletteWidth === size.width && job.paletteHeight === size.height
           ? art
           : artPixels(bitmap, job.paletteWidth, job.paletteHeight, band, environment)
       if (!atPaletteSize) return UNSUPPORTED
@@ -125,7 +127,7 @@ export async function runJob(job: ArtJob, environment: JobEnvironment): Promise<
       environment.palettes.set(job.url, job.colors, palette)
     }
 
-    const output = environment.createSurface(job.width, job.height)
+    const output = environment.createSurface(size.width, size.height)
     if (!output) return UNSUPPORTED
     const filtered = applyPalette(art, palette)
     // pixelcrush types the data as a Uint8ClampedArray on any buffer; applyPalette allocates a plain ArrayBuffer.

@@ -149,10 +149,10 @@
 .arena-card__body {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   box-sizing: border-box;
   height: 100%;
-  padding: 3px;
+  padding: 3px 3px 0;
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--arena-family) 30%, var(--color-panel)),
@@ -233,33 +233,10 @@
 .arena-card__art {
   position: relative;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
   margin-top: 2px;
   overflow: hidden;
-}
-
-.arena-card__art::before,
-.arena-card__art::after {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border: 0 solid var(--color-text-max);
-  content: "";
-  pointer-events: none;
-}
-
-.arena-card__art::before {
-  top: 3px;
-  left: 3px;
-  border-top-width: 2px;
-  border-left-width: 2px;
-}
-
-.arena-card__art::after {
-  right: 3px;
-  bottom: 3px;
-  border-right-width: 2px;
-  border-bottom-width: 2px;
 }
 
 .arena-card__canvas {
@@ -288,10 +265,7 @@
 }
 
 .arena-card--deck .arena-card__stats {
-  top: auto;
-  bottom: 12px;
-  font-size: 18px;
-  transform: none;
+  font-size: 17px;
 }
 
 .arena-card--deck .arena-card__power {
@@ -320,52 +294,66 @@
   paint-order: stroke fill;
 }
 
+/* The attack and the defence share the foot of the card, under an art they never cover. */
 .arena-card__stats {
-  position: absolute;
-  top: 50%;
-  right: 2px;
-  left: 2px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-row: 4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 3px -3px 0;
   font: 800 15px / 1 var(--font-family-jetbrains-mono);
   letter-spacing: -0.06em;
   pointer-events: none;
-  transform: translateY(-35%);
 }
 
 .arena-card__stat {
-  display: grid;
-  place-items: center;
-  width: 2.05em;
-  height: 2.1em;
-  padding: 0;
-  background: center / contain no-repeat;
+  --stat-edge: #f0752a;
+  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2013%2013%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M10%200h3v1h-3z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M9%201h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M10%201h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%201h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M8%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M9%202h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M11%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M7%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M8%203h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M10%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M11%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M6%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M7%204h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M9%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M10%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M5%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M6%205h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M8%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M9%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%206h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M4%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M5%206h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M7%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M8%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffd95a%27%20d%3D%27M2%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M3%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M4%207h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M6%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M7%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M2%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffd95a%27%20d%3D%27M3%208h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffb27a%27%20d%3D%27M5%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M6%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M2%209h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffd95a%27%20d%3D%27M4%209h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M6%209h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a2521f%27%20d%3D%27M2%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M3%2010h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23ffd95a%27%20d%3D%27M5%2010h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M7%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a2521f%27%20d%3D%27M1%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M2%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M5%2011h3v1h-3z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%2012h2v1h-2z%27/%3E%3C/svg%3E");
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  box-sizing: border-box;
+  height: 1.35em;
+  border: max(2px, 0.08em) solid var(--stat-edge);
+  background: var(--color-panel-sunken);
   color: var(--color-text-max);
   -webkit-text-stroke: 0.2em var(--color-outline);
   paint-order: stroke fill;
 }
 
-.arena-card__stat--attack {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M14.0%202.0L17.0%204.7L21.1%204.3L21.9%208.2L25.4%2010.3L23.8%2014.0L25.4%2017.7L21.9%2019.8L21.1%2023.7L17.0%2023.3L14.0%2026.0L11.0%2023.3L6.9%2023.7L6.1%2019.8L2.6%2017.7L4.2%2014.0L2.6%2010.3L6.1%208.2L6.9%204.3L11.0%204.7z'%20fill='%23000'%20stroke='%23000'%20stroke-width='3'%20stroke-linejoin='round'/%3E%3Cpath%20d='M14.0%202.0L17.0%204.7L21.1%204.3L21.9%208.2L25.4%2010.3L23.8%2014.0L25.4%2017.7L21.9%2019.8L21.1%2023.7L17.0%2023.3L14.0%2026.0L11.0%2023.3L6.9%2023.7L6.1%2019.8L2.6%2017.7L4.2%2014.0L2.6%2010.3L6.1%208.2L6.9%204.3L11.0%204.7z'%20fill='%23c8430f'%20stroke='%23ffc37a'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+.arena-card__stat::before {
+  flex: none;
+  width: 0.65em;
+  height: 0.65em;
+  background: var(--stat-icon) center / contain no-repeat;
+  content: "";
+  image-rendering: pixelated;
 }
 
 .arena-card__stat--defence {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M14%202.2%2024.6%205.4V14c0%206.4-4.6%2010.2-10.6%2012C8%2024.2%203.4%2020.4%203.4%2014V5.4z'%20fill='%23000'%20stroke='%23000'%20stroke-width='3'%20stroke-linejoin='round'/%3E%3Cpath%20d='M14%202.2%2024.6%205.4V14c0%206.4-4.6%2010.2-10.6%2012C8%2024.2%203.4%2020.4%203.4%2014V5.4z'%20fill='%231c5fb4'%20stroke='%23a9d6ff'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+  --stat-edge: #4a9df0;
+  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2013%2013%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%200h11v1h-11z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%201h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%201h10v1h-10z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M11%201h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%201h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M2%202h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%202h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%202h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M2%203h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%203h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M2%204h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%204h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%204h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M2%205h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%205h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%205h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M0%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M1%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M2%206h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%206h5v1h-5z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M12%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M2%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M3%207h4v1h-4z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%207h4v1h-4z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M11%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M1%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M2%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M3%208h4v1h-4z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%208h4v1h-4z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M11%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M2%209h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M3%209h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M4%209h3v1h-3z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%209h3v1h-3z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M10%209h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M3%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M4%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M5%2010h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%2010h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M9%2010h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M4%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9d6ff%27%20d%3D%27M5%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%233f8fe6%27%20d%3D%27M6%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%231f5fb0%27%20d%3D%27M7%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M8%2011h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%230a0d12%27%20d%3D%27M5%2012h3v1h-3z%27/%3E%3C/svg%3E");
 }
 
 .arena-card--worn .arena-card__stat--defence {
-  padding-bottom: 0.3em;
-  grid-auto-flow: column;
-  align-content: center;
-  align-items: baseline;
-  justify-content: center;
+  gap: 0;
   color: var(--color-danger-text);
-  letter-spacing: -0.06em;
+  letter-spacing: -0.1em;
+}
+
+.arena-card--worn .arena-card__stat--defence::before {
+  margin-right: 0.08em;
+}
+
+.arena-card--worn .arena-card__left {
+  font-size: 0.86em;
 }
 
 .arena-card__full {
   color: var(--color-text-max);
-  font-size: 0.7em;
+  font-size: 0.62em;
 }
 
 .arena-card--boosted .arena-card__stat--attack {
@@ -373,10 +361,8 @@
 }
 
 .arena-card__power {
-  position: absolute;
-  right: 3px;
-  bottom: 22px;
-  left: 3px;
+  grid-row: 3;
+  min-width: 0;
   overflow: hidden;
   background: color-mix(in srgb, var(--color-outline) 80%, transparent);
   color: var(--arena-rarity);

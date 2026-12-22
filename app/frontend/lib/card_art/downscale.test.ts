@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { downscale, halvingSizes, type Surface } from "./downscale"
+import { downscale, halvingSizes, wholeSize, type Surface } from "./downscale"
 import { FakeSurface } from "./test_fakes"
 import { image } from "./test_helpers"
 
@@ -16,6 +16,16 @@ describe("halvingSizes", () => {
   it("keeps a region already within twice the art size in one step, never under the art size", () => {
     expect(halvingSizes(120, 180, 80, 120)).toEqual([{ width: 120, height: 180 }])
     expect(halvingSizes(40, 60, 80, 120)).toEqual([{ width: 80, height: 120 }])
+  })
+})
+
+describe("wholeSize", () => {
+  it.each([
+    ["a tall cover by its height", null, { width: 90, height: 90 }, { width: 60, height: 90 }],
+    ["a tall cover by its width", null, { width: 40, height: 90 }, { width: 40, height: 60 }],
+    ["a wide band by its width", { start: 0.25, end: 0.75 }, { width: 80, height: 90 }, { width: 80, height: 60 }],
+  ])("fits %s", (_, band, box, size) => {
+    expect(wholeSize(600, 900, box, band)).toEqual(size)
   })
 })
 

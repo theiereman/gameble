@@ -1,36 +1,13 @@
-/* ---- A card on the board reads from afar: its attack and defence fill the bottom corners, the art stays bare. ---- */
+/* ---- A card on the board reads from afar: its plates and its title grow with the slot. ---- */
 
 .arena-slot .arena-card__stats {
-  top: auto;
-  right: 1px;
-  bottom: 1px;
-  left: 1px;
-  justify-content: space-between;
-  align-items: end;
-  gap: 0;
-  font-size: 23cqw;
-  transform: none;
-}
-
-.arena-slot .arena-card__stat {
-  width: 44cqw;
-  height: 44cqw;
-}
-
-.arena-slot .arena-card--worn .arena-card__stat--defence {
-  padding-bottom: 0;
-  color: var(--color-danger-text);
-  font-size: 0.86em;
-  letter-spacing: -0.1em;
-}
-
-.arena-slot .arena-card__full {
-  font-size: 0.68em;
+  margin-top: 1.5cqw;
+  font-size: 19cqw;
 }
 
 .arena-slot .arena-card__head {
   padding-right: 13cqw;
-  font-size: clamp(9.5px, 8.4cqw, 19px);
+  font-size: clamp(8.5px, 7.2cqw, 16px);
 }
 
 .arena-slot .arena-card__name {
@@ -38,11 +15,11 @@
 }
 
 .arena-slot .arena-card__name--long {
-  font-size: 0.86em;
+  font-size: 0.9em;
 }
 
 .arena-slot .arena-card__name--longer {
-  font-size: 0.72em;
+  font-size: 0.8em;
 }
 
 .arena-slot .arena-card__family {
@@ -50,21 +27,17 @@
   height: clamp(18px, 17cqw, 38px);
 }
 
-.arena-slot .arena-card__power,
-.arena-slot .arena-card__art::before {
+.arena-slot .arena-card__power {
   display: none;
 }
 
-.arena-slot .arena-card__art::after {
-  inset: 45% 0 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  background: linear-gradient(transparent, var(--art-shade));
-}
-
 @media (height <= 480px) {
-  .arena-row--mine .arena-slot .arena-card__stats {
-    bottom: 5cqw;
+  .arena-slot .arena-card__stat::before {
+    width: 0.5em;
+    height: 0.5em;
+  }
+
+  .arena-slot .arena-card__full {
+    font-size: 0.56em;
   }
 }

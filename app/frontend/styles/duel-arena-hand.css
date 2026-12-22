@@ -17,7 +17,7 @@
   --fan-y: 0px;
 
   position: absolute;
-  bottom: calc(var(--arena-hand-h) * -0.28);
+  bottom: calc(var(--arena-hand-h) * -0.38);
   left: 50%;
   height: var(--arena-hand-h);
   aspect-ratio: 3 / 4;
@@ -47,21 +47,22 @@
 }
 
 .arena-hand__fan .arena-card__stats {
-  top: 19%;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
+  position: absolute;
+  inset: 19% auto auto 2px;
+  z-index: 1;
+  grid-row: auto;
+  grid-template-columns: auto;
+  margin: 0;
   font-size: 17px;
-  transform: none;
 }
 
-.arena-hand__fan .arena-card__power {
-  right: 28%;
+.arena-hand__fan .arena-card__stat {
+  padding-inline: 0.15em;
 }
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
   z-index: 20;
-  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.1))
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.2))
     rotate(0deg);
 }
 
@@ -72,7 +73,7 @@
 @media (hover: hover) {
   .arena-hand__fan > .arena-hand__card:hover {
     z-index: 20;
-    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
+    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.44))
       rotate(0deg) scale(1.12);
   }
 }
@@ -426,7 +427,7 @@ body:has(.arena) .announcement {
   }
 
   .arena-hand__fan .arena-card__stats {
-    top: 21%;
+    top: 19%;
     font-size: 12px;
   }
 
@@ -482,7 +483,7 @@ body:has(.arena) .announcement {
   }
 
   .arena-hand__fan .arena-card__stats {
-    top: 15%;
+    top: 14%;
     font-size: 20px;
   }
 }

@@ -60,10 +60,7 @@
 }
 
 .season-scene__card .arena-card__stats {
-  top: auto;
-  bottom: 4px;
   font-size: 22px;
-  transform: none;
 }
 
 .season-scene__legend {

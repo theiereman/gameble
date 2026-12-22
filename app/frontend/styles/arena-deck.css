@@ -118,7 +118,8 @@
 .arena-pick__label {
   position: relative;
   display: block;
-  aspect-ratio: 0.78;
+  min-height: 0;
+  aspect-ratio: 0.62;
   cursor: var(--cursor-point);
 }
 
