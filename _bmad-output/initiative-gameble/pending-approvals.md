@@ -4,6 +4,7 @@ Operations and decisions waiting for the author's go-ahead, kept since 2026-10-0
 
 ## Open
 
+- 60.12: the contract release after the lanes duel, not built; the author opens it.
 - The lanes duel, what the documents written on 2026-12-08 set without the author (the proposal `change-lanes-duel/change-lanes-duel.md` itself is settled below):
   - The build is gated by ticket 57.1 (hitl, "The author locks the lanes duel after players have tried the mockup"): every entry of epics 57 to 60 depends on it. It also holds where the lanes work lives (a long-lived branch cut from `develop` is recommended, since an early story turns the rules in force to version 3 while patch releases leave `develop`).
   - Two rule values assumed by the architecture, to settle before the engine story: both seats absent at once is a draw; a live seat that returns gets the later of the stored deadline and its return plus 45 seconds (`EXPERIENCE.md` says the seconds left when it dropped).
@@ -26,6 +27,15 @@ Operations and decisions waiting for the author's go-ahead, kept since 2026-10-0
   - Crawler reach of `/share-images/<token>.png`: the image sits outside the locale scope, served signed out with `Cache-Control: public, max-age=31536000, immutable`. Cloudflare must let Discordbot, Twitterbot, WhatsApp and facebookexternalhit fetch it as it lets them fetch the card page. While `SEARCH_INDEXING` is off, `robots.txt` answers `Disallow: /`, which Twitterbot obeys for images too: check an X preview on staging.
   - The render has run only against the development and CI builds of libvips, never inside the Docker image: on staging, open a card page, wait a few seconds, reload, and check the page carries `og:image` and the image shows the card's title in VT323 and a pixelated art. A missing text or palette feature in the image's libvips shows as a Sentry report from `CardShareImageJob` or as unquantised art.
   - The images are stored by Active Storage on the `local` service, under `/rails/storage` (the `gameble_storage` volume): a lost volume with the database kept leaves each stored image's tags pointing at a missing file until the `catalog_share_images` rows are cleared or `CardShareImage::RENDER_VERSION` is bumped, after which each card page enqueues its render again.
+
+## Settled on 2026-12-22
+
+Settled by the author in conversation on 2026-12-22, after v1.7.1 reached production.
+
+- 55.7: the Direction's lines for a pairing and a victory are kept, shortened, in the bell; the war screen gets no such sentence.
+- 56.8: squads carry no BÊTA tag; the first wars were paired.
+- 61.1: Daily Pixel is approved as shipped, its stored derived art included.
+- 64.6: the personal messages are approved as shipped, the English ones and the FAMILLE register included.
 
 ## Settled on 2026-12-08
 

@@ -11,7 +11,7 @@ hitl: false
 risk: low
 severity: P2
 estimate: ""
-tracker_id: "#52"
+tracker_id: ""
 ---
 
 # Back from the settings after a language change restores the previous language

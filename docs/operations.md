@@ -76,6 +76,17 @@ Ban from the back-office, not from the console: setting `banned_at` by hand publ
 
 Every day at 5am `SyncSteamLibrariesJob` (`config/recurring.yml`) enqueues at most `STEAM_LIBRARY_DAILY_SYNCS` (default 5000) Steam library syncs, never-synced sets first, then the least recently synced, on the `steam_library` queue of the import worker.
 
+### Squads, wars and trade threads
+
+Two hourly jobs of `config/recurring.yml` run them, and both can be run again without harm:
+
+- `Game::Squads::WeeklyWarsJob` settles each war five minutes after it ends, grants any war capsule that is missing, and pairs the squads. A week starts on Monday 00:00 UTC and is paired only during its first 24 hours: if the job was down all that Monday, the week has no war. A war or a pairing that fails is reported to Sentry and tried again an hour later.
+- `Game::Squads::SweepJob` expires invitations, removes members who may no longer sit in a squad, erases squad notices and closed invitations after 90 days, and sends the names left unchecked back to Claude, 20 per run.
+
+Every squad name goes to Claude when it is chosen or changed (`Accounts::NameScreener`, same key as the Claude API section). Other players do not see a name until it is checked. Without a key, or while the API fails, new names stay hidden until a later run checks them or staff decide them in the review queue. The limits (members, renames a day, retries) are constants in `Game::Squads`.
+
+Messages of a trade thread are never checked automatically; a player reports one and staff read it in the same queue.
+
 ### Retention
 
 Every day at 4am `Accounts::ApplyRetentionJob` (`config/recurring.yml`) keeps personal data no longer than the privacy notice says, and logs how many accounts, reports and history rows it removed:

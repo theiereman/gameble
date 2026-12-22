@@ -3,7 +3,7 @@ title: 'A template is chosen that the player has not seen for 7 days'
 type: feature
 ticket: '4'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: 'a3182ebd7d8635bd391b18d78bc70b687e2758d1'
 route: full
 route_source: pinned

@@ -3,7 +3,7 @@ title: 'The hub panel in three states'
 type: 'feature'
 ticket: '8'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: 'acc4d1d6db8d7e0bddd6e79525973d1cc2c36eb3'
 route: 'full'
 route_source: 'auto'

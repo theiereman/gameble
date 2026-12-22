@@ -18,7 +18,7 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
     duel = active_duel
     duel.assign_attributes(state: "finished", result:, ended_at:, challenger_score: scores.first, opponent_score: scores.last,
       rules_version:, mode:)
-    duel.assign_attributes(challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life") if rules_version == 2
+    duel.assign_attributes(ending: "life") if rules_version == 2
     duel.ending = ending || "points" if rules_version == LANES
     duel.save!
     { "challenger" => challenger, "opponent" => opponent }.each do |role, player|

@@ -700,13 +700,27 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a finished shooting duel keeps its own result" do
-    duel = end_by_absence(duel_of(:shooting))
+  test "a finished version-2 duel, live or deferred, reads its verdict, opponent, ending and date and nothing of its shots" do
+    [ false, true ].each do |deferred|
+      duel = finish_shooting(duel_of(:shooting, deferred:), ending: "ko")
+
+      visit_as(@lea, duel_path(token: duel.token, locale: :en))
+
+      assert_select "#duel-result[data-outcome=win] .duel-result__verdict", I18n.t("duels.board.verdict.win", locale: :en)
+      assert_select "#duel-result .duel-result__versus", /Hugo/
+      assert_select "#duel-result .duel-result__margin", "K.O.!"
+      assert_select "#duel-result time[datetime=?]", duel.ended_at.utc.iso8601
+      assert_select ".lanes-result, #duel-result .card", false
+    end
+  end
+
+  test "a finished version-2 duel opens with the deleted player's name once the opponent is gone" do
+    duel = finish_shooting(duel_of(:shooting), result: "opponent", ending: "removed")
+    duel.seats.find_by!(role: "opponent").update_columns(player_id: nil)
 
     visit_as(@lea, duel_path(token: duel.token, locale: :en))
 
-    assert_select "#duel-result"
-    assert_select ".lanes-result", 0
+    assert_select "#duel-result[data-outcome=loss] .duel-result__versus", /#{I18n.t("player_name.anonymous", locale: :en)}/
   end
 
   test "a challenged lanes duel opens on its challenge for each seat" do

@@ -3,7 +3,7 @@ title: 'Staff can dismiss a generated draft'
 type: feature
 ticket: 4
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: '36ed366706f5879f91e0eb66e6f83c2b533ca3de'
 route: full
 route_source: pinned

@@ -51,7 +51,7 @@ module Game
 
     def self.duel_seats(player, now)
       resuming = DuelInProgress.call(player)
-      lines = DuelSeat.joins(:duel).joins(NOTICE_JOIN).includes(duel: :seats).select("game_duel_seats.*", "game_duel_notices.kind AS notice_kind", "game_duel_notices.noticed_at")
+      lines = DuelSeat.joins(:duel).joins(NOTICE_JOIN).includes(duel: :seats).select(:id, :duel_id, :role, :player_id, "game_duel_notices.kind AS notice_kind", "game_duel_notices.noticed_at")
         .where(player_id: player.id).where(FINISHED_OR_NOTICED, now - FINISHED_FOR, now - FINISHED_FOR).order(Arel.sql("COALESCE(game_duel_notices.noticed_at, game_duels.ended_at) DESC")).limit(PER_KIND)
       [ *resuming, *lines ]
     end

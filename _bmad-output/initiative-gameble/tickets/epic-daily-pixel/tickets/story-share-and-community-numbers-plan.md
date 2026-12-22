@@ -3,7 +3,7 @@ title: 'Share and community numbers'
 type: 'feature'
 ticket: '7'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: '5da2bb69c239eba25a6da0cbdaab1a64c999cffd'
 route: 'full'
 route_source: 'auto'

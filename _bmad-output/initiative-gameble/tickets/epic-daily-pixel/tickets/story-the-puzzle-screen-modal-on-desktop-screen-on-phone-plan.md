@@ -3,7 +3,7 @@ title: 'The puzzle screen: modal on desktop, screen on phone'
 type: 'feature'
 ticket: '6'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: 'c2454b015445b097ee4d95e9adeaeebb910f62b8'
 route: 'full'
 route_source: 'auto'

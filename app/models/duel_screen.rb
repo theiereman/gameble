@@ -14,7 +14,7 @@ class DuelScreen
     @duel = duel
     @seat = seat
     @locale = locale
-    @view = Game::DuelView.for(duel, seat)
+    @view = Game::RoundsSeatView.call(duel, seat)
   end
 
   def finished? = view.state == :finished

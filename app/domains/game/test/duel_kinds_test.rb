@@ -19,14 +19,13 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
   def seats(duel) = duel.seats.reload.sort_by(&:role)
 
   test "a seat's view follows the duel's kind and never holds a draw order" do
-    views = { rounds: Game::VersionOneDuelView, shooting: Game::DuelView, lanes: Game::LanesDuelView }
-    KINDS.each do |kind|
+    { rounds: Game::VersionOneDuelView, lanes: Game::LanesDuelView }.each do |kind, view_class|
       duel = duel_of(kind)
       assert_equal kind, duel.kind
       seats(duel).each do |seat|
-        view = Game::DuelView.for(Game::Duel.find(duel.id), seat, locale: :en)
-        assert_instance_of views.fetch(kind), view, kind
-        assert_no_draw_order(view.to_h.to_json, duel) unless kind == :rounds
+        next assert_instance_of view_class, view_class.for(Game::Duel.find(duel.id), seat) if kind == :rounds
+
+        assert_no_draw_order(view_class.for(Game::Duel.find(duel.id), seat, locale: :en).to_h.to_json, duel)
       end
       end_duel(duel)
     end
@@ -34,11 +33,11 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
 
   test "a lanes challenge shows the other deck to each seat, and a board once the duel starts" do
     duel = challenge_of(:lanes)
-    assert_equal [ 0, 8 ], seats(duel).map { Game::DuelView.for(duel, it, locale: :en).theirs.size }
+    assert_equal [ 0, 8 ], seats(duel).map { Game::ChallengeView.for(duel, it, locale: :en).theirs.size }
 
     started = Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
 
-    seats(started).each { assert_instance_of Game::LanesDuelView, Game::DuelView.for(started, it, locale: :en) }
+    seats(started).each { assert_empty Game::ChallengeView.for(started, it, locale: :en).theirs }
   end
 
   test "a live lanes challenge waits on both players" do
@@ -80,21 +79,18 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     assert_equal 1, export.ongoing_duels.size
   end
 
-  { shooting: false, lanes: true }.each do |kind, lanes|
-    test "a trade's #{kind} duel reads its days by kind and says whether it is a lanes duel" do
-      mine = catalog_card_seasons(:portal_one).id
-      theirs = catalog_card_seasons(:rare_card_one).id
-      hold(@lea, mine, 5)
-      hold(@hugo, theirs, 5)
-      go_offline(@lea)
-      trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs => 1 }, request: { mine => 1 }).value!
-      duel = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 3).value!
-      as_shooting(duel) if kind == :shooting
+  test "a trade's lanes duel reads its days and says it is a lanes duel" do
+    mine = catalog_card_seasons(:portal_one).id
+    theirs = catalog_card_seasons(:rare_card_one).id
+    hold(@lea, mine, 5)
+    hold(@hugo, theirs, 5)
+    go_offline(@lea)
+    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs => 1 }, request: { mine => 1 }).value!
+    Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 3).value!
 
-      row = Game::TradeDuels.for(@hugo, [ trade ]).fetch(trade.id)
+    row = Game::TradeDuels.for(@hugo, [ trade ]).fetch(trade.id)
 
-      assert_equal [ lanes, 3, "challenged" ], [ row.lanes?, row.days_per_move, row.state ]
-    end
+    assert_equal [ true, 3, "challenged" ], [ row.lanes?, row.days_per_move, row.state ]
   end
 
   test "the presence, reminder and bot paths run on each kind without error and leave a lanes duel alone" do

@@ -3,7 +3,7 @@ title: 'The leader draws the crest'
 type: feature
 ticket: 5
 created: '2026-12-17'
-status: built
+status: done
 baseline_revision: 'aff55052339eacc807bf6d19d7332d2c95b817de'
 route: full
 route_source: auto

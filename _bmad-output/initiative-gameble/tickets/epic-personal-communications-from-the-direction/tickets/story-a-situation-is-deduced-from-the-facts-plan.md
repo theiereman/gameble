@@ -3,7 +3,7 @@ title: 'A situation is deduced from the facts'
 type: feature
 ticket: '2'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: 'd49ae245320130a6037e587850af32aabfd0d7d9'
 route: full
 route_source: pinned

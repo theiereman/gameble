@@ -37,14 +37,13 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     hugo = deck_of(@hugo, 8)
     duel = challenge.value!
 
-    assert_equal [ "challenged", 3, "live", nil, nil, 60.seconds.from_now ],
-      [ duel.state, duel.rules_version, duel.mode, duel.turn_days, duel.shot_days, duel.move_deadline_at ]
+    assert_equal [ "challenged", 3, "live", nil, 60.seconds.from_now ],
+      [ duel.state, duel.rules_version, duel.mode, duel.turn_days, duel.move_deadline_at ]
     assert_empty duel.challenger_draw_order.to_a
     started = accept(duel).value!
 
-    assert_equal [ "active", 12, 8, 0, 45.seconds.from_now, nil, nil ],
-      [ started.state, started.snapshot(:challenger).size, started.snapshot(:opponent).size, started.revealed_turns, started.move_deadline_at,
-        started.shooter, started.challenger_life ]
+    assert_equal [ "active", 12, 8, 0, 45.seconds.from_now ],
+      [ started.state, started.snapshot(:challenger).size, started.snapshot(:opponent).size, started.revealed_turns, started.move_deadline_at ]
     assert_permutations started
     assert_equal [ mine.token, hugo.token ], [ seat(started, :challenger).deck_token, seat(started, :opponent).deck_token ]
     assert_equal "seated", seat(started, :opponent).status
@@ -56,7 +55,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     deck_of(@hugo, 10)
     duel = challenge(days: 2).value!
 
-    assert_equal [ 2, nil, 48.hours.from_now ], [ duel.turn_days, duel.shot_days, duel.move_deadline_at ]
+    assert_equal [ 2, 48.hours.from_now ], [ duel.turn_days, duel.move_deadline_at ]
     travel 1.hour
     started = accept(duel).value!
 
@@ -125,6 +124,6 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     give_duel_values(Game::DeckCard.where(deck_id: dear.id).select(:card_season_id), attack: 5, defence: 3)
     duel = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 1).value!
 
-    assert_equal [ 1, nil, "challenged" ], [ duel.turn_days, duel.shot_days, duel.state ]
+    assert_equal [ 1, "challenged" ], [ duel.turn_days, duel.state ]
   end
 end

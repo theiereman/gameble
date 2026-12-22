@@ -187,8 +187,6 @@ ignore_unused:
   - "duels.lanes.result.versus.*"
   - "duels.record.*"
   - "duels.shooting.ending.*"
-  - "duels.shooting.figure.{hit,miss}_word"
-  - "duels.shooting.result.tally.*"
   - "feedbacks.features.*"
   - "feeds.show.filters.*"
   - "feeds.show.set_reached.*_html"

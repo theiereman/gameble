@@ -28,9 +28,6 @@ en:
     duel_your_turn:
       body: "Your turn against %{name} is waiting."
       title: "Your turn"
-    duel_your_shot:
-      body: "%{name} has shot. It is your turn."
-      title: "Your turn"
     invitation_sent:
       body: "%{name} wants to be your friend."
       title: Friend request
@@ -95,7 +92,7 @@ en:
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
-        your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
+        your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled. If you lead a squad, its leadership passes to the member who joined first, or the squad dissolves if you are its last member.'
       submit: Delete for good
@@ -463,7 +460,6 @@ en:
           mean_score: Over the duels ended on points.
           mean_gap: Over the duels ended on points.
           empty_turns: A seat that placed nothing and confirmed nothing on a revealed turn.
-          long_shots: A shot under 30 % to land.
         columns:
           absence_losses: "Lost by absence"
           bot_wins: "Won by the player"
@@ -472,12 +468,9 @@ en:
           finished: "Duels finished"
           first_shooter_wins: "First shooter wins"
           ko: "Ended by a KO"
-          long_shots: "Long shots landed"
           mean_gap: "Mean gap"
           mean_score: "Mean score"
           own_riposte_ko: "Ended by the loser's own riposte"
-          passed_turns: "Passed turns per duel"
-          shots_per_duel: "Shots per duel"
           staked: "Staked"
         heading: "How duels play"
         live:
@@ -485,7 +478,6 @@ en:
           empty: "No duel against a player has finished under these rules."
           heading: "Duels against players"
           regulars: "Players with %{duels} finished duels against players: %{players}."
-        long_shots_value: "%{landed} of %{total}"
         pairs:
           heading: "Capsules per friend pair"
           summary: "%{pairs} pairs have played; %{capsules} duel capsules were granted, at most %{most} to one pair."
@@ -2925,59 +2917,9 @@ en:
         life: Out of cards, decided on life
         own_riposte_ko: K.O. on riposte
         removed: Opponent removed from the game
-      exposed: Exposed
-      exposed_target: the exposed side
-      figure:
-        chance: "%{percent}%"
-        hit_word: Hit
-        loss: "%{name} −%{amount}"
-        miss_word: Miss
-        no_loss: "%{name} 0"
-      final_lives: "Final life: %{mine} – %{theirs}"
-      journal:
-        exposed_short: HP
-        pass: "%{name} passes"
-        shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
-      life: "%{life} HP"
-      outcome:
-        hit: "Hit! −%{damage}"
-        hit_destroyed: Hit, card destroyed
-        miss: Miss
-        miss_riposte: "Miss · riposte −%{riposte}"
       practice_counts_nothing: "Practice: counts for nothing."
-      practice_tag: Practice
       result:
-        after_shot: After the shot
-        best: Best shot
-        chart_spoken: "Life over the shots: you from %{mine_start} to %{mine_end}, %{name} from %{theirs_start} to %{theirs_end}."
-        final_lives: Final life
-        kicker: End of the duel
-        legend:
-          mine: Your HP
-          theirs: "%{name}'s HP"
-        lives_after: "HP after the shot: you %{mine}, %{name} %{theirs}."
         replay: PLAY AGAIN
-        riposte: riposte
-        shooter: Shooter
-        start: Start
-        target: target
-        tally:
-          average_chance: Average chance
-          damage: HP taken off
-          heading: The duel in numbers
-          hits: Hits
-          hits_share: "%{percent}% of shots"
-          hits_value: "%{hits} / %{shots}"
-          per_shot: per shot
-          riposte:
-            zero: none on riposte
-            one: "including %{count} on riposte"
-            other: "including %{count} on riposte"
-          spoken: "%{label}: you %{mine}, %{name} %{theirs}"
-        thread:
-          one: "The duel shot by shot · %{count} shot"
-          other: "The duel shot by shot · %{count} shots"
-      you: You
     show:
       title: Duels
     tutorial:
@@ -3152,7 +3094,6 @@ en:
       not_contributor: "You did not take part in this week's goal."
       not_deferred: "This duel is not waiting for a turn."
       not_open_version_one: "This duel is not an open duel of the first rules."
-      not_open_version_two: "This duel is not an open duel of the shooting rules."
       not_reached: "You have not reached this achievement yet."
       nothing_to_forfeit: "This account holds no PiCoins to forfeit."
       order_not_due: "This order has not expired yet."
@@ -6766,7 +6707,6 @@ en:
       duel_reminder: "Two hours left to play your turn against %{name}."
       duel_resume: "Your duel against %{name} awaits your return."
       duel_your_turn: "It is your turn against %{name}."
-      duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
       squad_invitation: "%{name} invites you to join %{squad}."
@@ -6777,9 +6717,9 @@ en:
       squad_war_capsule: A war capsule joins your reserve.
       squad_war_lost: "War lost against %{squad}, %{score}."
       squad_war_lost_tiebreak: "War lost against %{squad}, %{score}, %{tiebreak}."
-      squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
-      squad_war_won: "Victory against %{squad}, %{score}. Management reminds you that merit always pays off in the end."
-      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Management reminds you that merit always pays off in the end."
+      squad_war_started: "Management sets your squad against %{squad} this week."
+      squad_war_won: "Victory against %{squad}, %{score}. Merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -7336,10 +7276,8 @@ en:
       draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
       draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
       called_off: 'The bet is off: nobody loses a card.'
-      final_lives: 'Final lives: you %{mine}, %{name} %{theirs}'
       final_scores: 'Final scores: you %{mine}, %{name} %{theirs}'
       final_score_caption: Final scores
-      left_html: "%{time} left to shoot"
       play_left_html: "%{time} left to play"
       lanes_turn:
         yours: 'Turn %{number}: your turn'
@@ -7350,7 +7288,6 @@ en:
       minutes_left:
         one: "%{count} min"
         other: "%{count} min"
-      lives: 'Lives: you %{mine}, %{name} %{theirs}'
       scores: 'Scores: you %{mine}, %{name} %{theirs}'
       score_caption: Scores
       offer_html:
@@ -7363,8 +7300,6 @@ en:
         won: Victory
       against_html: against %{name}
       you: You
-      life_caption: Lives
-      final_life_caption: Final lives
       pace_html: Deferred duel · %{days} per turn
       deck_fact_html: "Your deck: %{deck}"
       versus_mark: VS
@@ -7377,12 +7312,9 @@ en:
         lost: "%{name} wins the bet: your cards join their collection, and they keep their own."
         won: 'You win the bet: %{name}''s cards join your collection and you keep your own.'
       sheet_title: Propose a duel to %{name}
-      shot: Shot %{number}
-      their_turn: "%{name}'s turn"
       waiting_html: Waiting for %{name}'s answer. If they accept, the deferred duel starts and the trade settles at its end.
       withdraw_note: "%{name}'s offer comes back as it was: you can accept it, counter it or decline it."
       your_deck_html: You will play with your deck %{deck}.
-      your_turn: Your turn
     declined:
       text: Your answer was sent to %{name}.
       title: Trade declined

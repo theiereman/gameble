@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -836,9 +836,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100100) do
     t.index ["trade_id"], name: "index_game_duels_on_trade_id", where: "(trade_id IS NOT NULL)"
     t.check_constraint "(state::text = 'challenged'::text OR state::text = 'accepted'::text OR state::text = 'active'::text) = (ended_at IS NULL)", name: "game_duels_ended_check"
     t.check_constraint "(state::text = 'finished'::text) = (result IS NOT NULL)", name: "game_duels_finished_check"
-    t.check_constraint "NOT rules_version = 1 OR challenger_life IS NULL AND opponent_life IS NULL AND shooter IS NULL AND ending IS NULL AND shot_days IS NULL", name: "game_duels_version_1_check"
+    t.check_constraint "NOT rules_version = 1 OR ending IS NULL", name: "game_duels_version_1_ending_check"
     t.check_constraint "NOT rules_version = 1 OR state::text = 'cancelled'::text OR (state::text = 'active'::text OR state::text = 'finished'::text) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND opponent_cards IS NOT NULL AND challenger_draw_order IS NOT NULL AND opponent_draw_order IS NOT NULL)", name: "game_duels_started_v1_check"
-    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (state::text <> 'active'::text AND state::text <> 'finished'::text OR challenger_life IS NOT NULL AND opponent_life IS NOT NULL) AND (state::text <> 'active'::text OR shooter IS NOT NULL) AND (ending IS NULL OR ending::text = 'ko'::text OR ending::text = 'own_riposte_ko'::text OR ending::text = 'life'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND (shooter IS NULL OR shooter::text = 'challenger'::text OR shooter::text = 'opponent'::text) AND (mode::text = 'deferred'::text) = (shot_days IS NOT NULL) AND (shot_days IS NULL OR shot_days >= 1 AND shot_days <= 3) AND forfeited_by IS NULL", name: "game_duels_version_2_shape_check"
+    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (ending IS NULL OR ending::text = 'ko'::text OR ending::text = 'own_riposte_ko'::text OR ending::text = 'life'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND forfeited_by IS NULL", name: "game_duels_version_2_row_check"
     t.check_constraint "NOT rules_version = 2 OR state::text = 'cancelled'::text OR (state::text = 'active'::text OR state::text = 'finished'::text) = (started_at IS NOT NULL AND first_caller IS NOT NULL)", name: "game_duels_started_v2_check"
     t.check_constraint "bot_archetype IS NULL OR bot_archetype::text = 'coverage'::text OR bot_archetype::text = 'popularity'::text OR bot_archetype::text = 'rating'::text OR bot_archetype::text = 'release'::text OR bot_archetype::text = 'discovery'::text OR bot_archetype::text = 'circulation'::text OR bot_archetype::text = 'two_stats'::text OR bot_archetype::text = 'trumps'::text OR bot_archetype::text = 'random'::text", name: "game_duels_bot_archetype_check"
     t.check_constraint "capsule IS NULL OR state::text = 'finished'::text", name: "game_duels_capsule_finished_check"

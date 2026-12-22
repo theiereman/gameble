@@ -11,7 +11,7 @@ hitl: false
 risk: low
 severity: P3
 estimate: ""
-tracker_id: "#77"
+tracker_id: ""
 ---
 
 # The adventure theme only for games no other theme claims

@@ -91,7 +91,7 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
   test "the result line names the opponent, the score and the capsule only for a winner still on the roster" do
     2.times { finish_war_duel(@ours.first, @theirs.first) }
     Game::SquadWarMember.where(player_id: @ours.last.id).update_all(left_at: @monday + 2.days)
-    settle.value!
+    travel_to(@after_grace) { settle.value! }
     now = @after_grace
 
     line = ->(player) { Game::BellItems.call(player, now:).squads.sole }

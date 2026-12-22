@@ -31,7 +31,7 @@ module Game
 
       step awaiting(duel, turn)
       seat = duel.seats.find { it.role == DuelClock::BOT_ROLE.to_s }
-      Success(LanesPlanner.for(DuelView.for(duel, seat)).placements.map(&:to_h))
+      Success(LanesPlanner.for(LanesDuelView.for(duel, seat)).placements.map(&:to_h))
     end
   end
 end
