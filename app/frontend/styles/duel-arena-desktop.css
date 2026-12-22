@@ -27,11 +27,6 @@
     --plate-inset: clamp(1px, round(1cqw, 1px), 2px);
 
     gap: var(--plate-inset);
-    font-size: max(14cqw, min(16.5cqw, 17px));
-  }
-
-  .arena-slot .arena-card__stat {
-    height: 22cqw;
   }
 
   .arena-mat,
