@@ -148,4 +148,12 @@ class Game::Squads::GrantWarCapsuleTest < ActiveSupport::TestCase
     end
     assert_enqueued_with(job: Game::Squads::GrantWarCapsuleJob, args: [ @war.token, @winner.id ])
   end
+
+  test "a capsule still owed two weeks after the war was settled is given up" do
+    @war.update!(settled_at: @monday + 8.days)
+
+    assert_no_enqueued_jobs only: Game::Squads::GrantWarCapsuleJob do
+      Game::Squads::WeeklyWarsJob.perform_now(now: @monday + 22.days + 1.hour)
+    end
+  end
 end
