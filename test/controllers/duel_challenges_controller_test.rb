@@ -38,7 +38,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
   test "a friend's challenge button opens the sheet on them, live when they are online and deferred otherwise" do
     sign_in(@lea)
     get friends_path(locale: :en)
-    assert_select ".friends__friend a[href=?]", duels_path(friend: @hugo.token, locale: :en), "Challenge"
+    assert_select ".friends__friend a[href=?][data-turbo-prefetch=false]", duels_path(friend: @hugo.token, locale: :en), "Challenge"
 
     { 1.hour.from_now => "live", 1.minute.ago => "deferred" }.each do |expires_at, mode|
       Accounts::Presence.where(player_id: @hugo.id).delete_all

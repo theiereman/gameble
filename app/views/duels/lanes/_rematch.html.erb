@@ -9,6 +9,6 @@
     <%= render ButtonComponent.new(aria_disabled: true, aria_label: spoken, describedby: "lanes-rematch-busy").with_content(label) %>
     <p id="lanes-rematch-busy" class="lanes-result__note"><%= t("duels.lanes.result.busy") %></p>
   <% else %>
-    <%= render ButtonComponent.new(href: duels_path(locale: I18n.locale, friend: result.friend.token, days: result.rematch_days), aria_label: spoken).with_content(label) %>
+    <%= render ButtonComponent.new(href: duels_path(locale: I18n.locale, friend: result.friend.token, days: result.rematch_days), data: { turbo_prefetch: false }, aria_label: spoken).with_content(label) %>
   <% end %>
 </div>

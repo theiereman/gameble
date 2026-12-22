@@ -22,7 +22,7 @@
             aria_label: t(".trade_with", name:)) do %><%= t(".trade") %><% end %>
     <% end %>
     <% if Game::ProfileAccess.open_to_friends?(player) %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: duels_path(friend: player.token),
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: duels_path(friend: player.token), data: { turbo_prefetch: false },
             aria_label: t(".challenge_name", name:)) do %><%= t(".challenge") %><% end %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_collection_path(token: player.token),
             aria_label: t(".collection_of", name:)) do %><%= t(".collection") %><% end %>
