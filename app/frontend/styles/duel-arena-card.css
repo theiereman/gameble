@@ -318,7 +318,7 @@
   gap: 0.1em;
   box-sizing: border-box;
   height: 1.35em;
-  padding-top: 0.05em;
+  padding: 0.05em 0.1em 0;
   border: max(2px, 0.08em) solid var(--stat-edge);
   background: var(--color-panel-sunken);
   color: var(--color-text-max);
@@ -328,9 +328,15 @@
   flex: none;
   width: 0.65em;
   height: 0.65em;
+  margin-right: auto;
   background: var(--stat-icon) center / contain no-repeat;
   content: "";
   image-rendering: pixelated;
+}
+
+.arena-card__stat::after {
+  margin-left: auto;
+  content: "";
 }
 
 .arena-card__stat--defence {
@@ -347,7 +353,6 @@
 .arena-card--worn .arena-card__stat--defence::before {
   width: 0.5em;
   height: 0.5em;
-  margin-right: 0.08em;
 }
 
 .arena-card--worn .arena-card__left {

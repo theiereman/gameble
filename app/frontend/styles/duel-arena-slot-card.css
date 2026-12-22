@@ -47,7 +47,8 @@
 }
 
 @container (width < 76px) {
-  .arena-slot .arena-card--worn .arena-card__stat--defence::before {
+  .arena-slot .arena-card--worn .arena-card__stat--defence::before,
+  .arena-slot .arena-card--worn .arena-card__stat--defence::after {
     display: none;
   }
 }
