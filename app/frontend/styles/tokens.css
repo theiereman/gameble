@@ -74,6 +74,7 @@
   --color-on-alert: #1d0f03;
   --color-danger-bg: #3a1a12;
   --color-danger-text: #ffb39a;
+  --color-danger-link: var(--color-live-red-hi);
   --color-disabled-bg: #18212a;
   --color-disabled-text: #56636f;
   --color-star: #c7d5e0;

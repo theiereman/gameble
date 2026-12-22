@@ -4828,6 +4828,7 @@ fr:
       reason: "Nom de set inapproprié"
       note: "L'équipe de modération examinera ce nom. Le joueur ne verra pas qui l'a signalé."
       submit: "ENVOYER LE SIGNALEMENT"
+    menu: "Autres actions"
     open: "SIGNALER"
     reasons:
       inappropriate_name: "Pseudo inapproprié"

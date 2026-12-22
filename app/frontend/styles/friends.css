@@ -295,7 +295,7 @@
   border: 0;
   background: var(--color-panel);
   box-shadow: var(--control-border);
-  color: var(--color-alert);
+  color: var(--color-danger-link);
   font: var(--font-menu);
   letter-spacing: var(--tracking-menu);
   text-align: left;
@@ -308,7 +308,7 @@
 }
 
 .friends__menu-item:hover {
-  background: var(--color-alert);
+  background: var(--color-danger-link);
   color: var(--color-on-accent);
 }
 

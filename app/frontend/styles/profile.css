@@ -124,11 +124,6 @@
 
 .profile-band__meta .button--link {
   min-height: 24px;
-  color: var(--color-alert);
-}
-
-.profile-band__meta .button--link:disabled {
-  color: var(--color-disabled-text);
 }
 
 /* A visitor's ÉCHANGE: greyed, under the name. */

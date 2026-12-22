@@ -96,6 +96,10 @@
   text-underline-offset: 6px;
 }
 
+.button--danger-link {
+  color: var(--color-danger-link);
+}
+
 a.button--link::after {
   content: "";
   flex: none;

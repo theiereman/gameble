@@ -1,7 +1,8 @@
 # class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
-  VARIANTS = %i[primary secondary quiet danger beta link ready].freeze
+  VARIANTS = %i[primary secondary quiet danger beta link danger_link ready].freeze
   SIZES = %i[default small].freeze
+  LOOKS = { danger_link: "button--link button--danger-link" }.freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
     size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, formmethod: nil, formnovalidate: false, form: nil, turbo_frame: nil,
@@ -56,7 +57,7 @@ class ButtonComponent < ViewComponent::Base
 
   private
     def classes
-      [ "button", "button--#{@variant}", ("button--small" if @size == :small), @placement ].compact.join(" ")
+      [ "button", LOOKS.fetch(@variant, "button--#{@variant}"), ("button--small" if @size == :small), @placement ].compact.join(" ")
     end
 
     def label

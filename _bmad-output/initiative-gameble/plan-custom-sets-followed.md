@@ -1,6 +1,6 @@
 # Custom sets: follow instead of copy (to resume)
 
-Status: paused by the author on 2026-12-22, nothing of this note is built.
+Status: resumed on 2026-12-22, rules confirmed by the author; screen approved, build started.
 
 ## Where the branch stands
 
@@ -12,13 +12,15 @@ Built and tested: a custom set shown on the profile, its share link, name report
 - A followed set does not count for achievements.
 - A public set shows its number of followers.
 - A screen lists the public sets, the workshop idea: the most popular first, their author credited. It is to be designed first.
-
-## Proposed, not confirmed
-
 - Following is free and takes no custom set slot, up to 50 sets followed.
 - A set hidden, or whose author's profile is out of sight, leaves its followers' screens and drops their goal on it; the follow comes back when it is shown again, the goal does not.
+- The three sharing achievements go to the author, at 1, 5 and 10 of their sets followed by another player; the follower earns nothing.
+- The list of public sets opens from the Collection, beside the player's own sets, where the followed sets show too.
 - A deleted set or account deletes the follows and the goals on it.
-- "Does not count" is read as the follower's own achievements; the author keeps the three, at 1, 5 and 10 of their sets followed by another player. To confirm.
+- An album opened from the list or from the Collection shows the viewer's own cards and progress; today a shared set's album shows its author's.
+- In an album, "Signaler" sits in the "…" menu beside the buttons.
+
+Screen drawn in `ux-gameble/mockups/custom-sets-public-list.html`, approved by the author on 2026-12-22. The goal and follow buttons will carry pictograms instead of text, on every album; the author picks them, redrawn in pixel art.
 
 ## What it touches
 

@@ -13,10 +13,9 @@
     <% else %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: slot_purchase_opener_path(@copy_slot), data: { action: "purchase-dialog#open" }) do %><%= t("public_profiles.custom_set.copy") %><% end %>
     <% end %>
-    <%= render ButtonComponent.new(variant: :link, size: :small, opens: "custom-set-report-dialog") do %><%= t("reports.open") %><% end %>
+    <%= render "reports/menu", menu_id: "custom-set-actions", dialog_id: "custom-set-report-dialog", label: t("reports.custom_set_dialog.title") %>
   <% elsif current_player.nil? %>
     <%= render ButtonComponent.new(variant: :secondary, size: :small, disabled: true) do %><%= t("public_profiles.custom_set.copy") %><% end %>
-    <%= render ButtonComponent.new(variant: :link, size: :small, disabled: true) do %><%= t("reports.open") %><% end %>
   <% end %>
 <% end %>
 <%= tag.div data: { controller: ("purchase-dialog" if @copy_slot) } do %>

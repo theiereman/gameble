@@ -103,6 +103,9 @@ class ButtonComponentTest < ViewComponent::TestCase
 
     render_inline(ButtonComponent.new(variant: :link, href: "/en/feed")) { "See all" }
     assert_selector "a.button.button--link[href='/en/feed']", text: "See all"
+
+    render_inline(ButtonComponent.new(variant: :danger_link, opens: "report-dialog")) { "Report" }
+    assert_selector "button.button.button--link.button--danger-link", text: "Report"
   end
 
   test "a small button" do

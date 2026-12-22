@@ -86,11 +86,21 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1#set-album-heading", /Mes favoris/
     assert_equal "1/3", css_select(".set-album__count").sole.text.squish
     assert_select ".set-album__actions button[disabled]", "Copy this set"
-    assert_select ".set-album__actions button[disabled]", "REPORT"
+    assert_select ".set-album__actions .friends__more", false
     assert_select ".collection-slot__new, .goal-control, form[action$='/copy']", false
     query = "?brother=#{@owner.token}&custom_set=#{@custom_set.token}"
     assert_select ".set-album__grid a.card-link[href=?]", "/en/cards/#{slug(:common_card)}/seasons/1#{query}"
     assert_no_match(/custom_set_\d|data-id=|custom-sets\/#{@custom_set.id}\b/, response.body)
+  end
+
+  test "a signed-in visitor reports the set's name from the more-actions menu" do
+    show_set!
+    sign_in(@friend)
+
+    get album_path
+
+    assert_select ".set-album__actions .friends__menu button[data-dialog-opener-dialog-value=custom-set-report-dialog]", "REPORT"
+    assert_select "dialog#custom-set-report-dialog"
   end
 
   test "a private, library or unknown set answers as a missing page" do

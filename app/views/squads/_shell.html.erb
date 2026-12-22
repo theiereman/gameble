@@ -61,7 +61,7 @@
   <% end %>
   <% if current_player && Game::Squads::NameForReport.call(current_player, squad.token).success? && squad.leader_id != current_player.id %>
     <p class="squad__report">
-      <%= render ButtonComponent.new(variant: :link, size: :small, opens: "squad-report-dialog") do %><%= t("reports.open") %><% end %>
+      <%= render ButtonComponent.new(variant: :danger_link, size: :small, opens: "squad-report-dialog") do %><%= t("reports.open") %><% end %>
     </p>
     <%= render "reports/squad_dialog", squad: %>
   <% end %>

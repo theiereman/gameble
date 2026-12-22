@@ -30,9 +30,9 @@
           <span class="profile-band__banned"><%= t("public_profiles.show.banned") %></span>
         <% end %>
         <% if current_player.nil? %>
-          <%= render ButtonComponent.new(variant: :link, size: :small, disabled: true) do %><%= t("reports.open") %><% end %>
+          <%= render ButtonComponent.new(variant: :danger_link, size: :small, disabled: true) do %><%= t("reports.open") %><% end %>
         <% elsif current_player != owner %>
-          <%= render ButtonComponent.new(variant: :link, size: :small, opens: "report-dialog") do %><%= t("reports.open") %><% end %>
+          <%= render ButtonComponent.new(variant: :danger_link, size: :small, opens: "report-dialog") do %><%= t("reports.open") %><% end %>
         <% end %>
       </p>
     </div>

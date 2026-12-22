@@ -141,9 +141,31 @@
 .set-album__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
 
+.set-album__actions .button,
 .set-album__actions .button-form {
   margin: 0;
+}
+
+@media (max-width: 719px) {
+  .set-album__actions {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .set-album__actions:has(> .friends__more) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .set-album__actions > .goal-control {
+    grid-column: 1 / -1;
+  }
+
+  .set-album__actions .button-form > .button {
+    width: 100%;
+  }
 }
