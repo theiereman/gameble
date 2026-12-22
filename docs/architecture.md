@@ -27,7 +27,7 @@ app/domains/<name>/test/   domain tests; integration and web layer tests are in 
 
 ## Domains
 
-Domain code lives in four [packwerk](https://github.com/Shopify/packwerk)
+Domain code lives in five [packwerk](https://github.com/Shopify/packwerk)
 packages under `app/domains/` (declared by `packs.yml`). Each has a
 `package.yml`, and `bundle exec packwerk check` fails on a dependency the
 diagram does not allow.
@@ -37,7 +37,8 @@ diagram does not allow.
 | `accounts` | players, roles, moderation, reports, data export, retention | `lib` |
 | `catalog` | cards, seasons, sets and tiers, themes, the public roadmap | `lib` |
 | `steam` | the Steam client, sign-in identity, the staged import of the catalog | `lib`, `catalog` |
-| `game` | packs, holdings, bank, showcase, trades, friends, goals, achievements, the activity feed | `lib`, `accounts`, `catalog` |
+| `game` | packs, holdings, bank, showcase, trades and their message threads, friends, squads and their wars, goals, achievements, the activity feed | `lib`, `accounts`, `catalog` |
+| `market` | sales, auctions, buy orders, the archives' shop, tied accounts | `lib`, `game`, `catalog`, `accounts` |
 
 No domain depends on the web layer (controllers, views, components, `app/models`).
 `lib/` holds what every domain may inherit: `ApplicationRecord`
