@@ -2264,6 +2264,7 @@ en:
       capsule_ready: Capsule ready
       capsule_where: "in your special capsules"
       capsule_consolation: "Consolation capsule"
+      capsule_earlier: "Capsule from an earlier day"
       capsule_won: "Pixel capsule won"
       cover_alt: "Today's cover, sharpness %{step} of %{count}"
       next_puzzle: Next puzzle
@@ -3104,7 +3105,7 @@ en:
       invalid_squad_visibility: A squad is either public or private.
       squad_name_taken: Another squad already has that name.
       squad_rename_limit: A squad can be renamed 3 times a day.
-      squad_name_hidden: Staff hid this squad's name. It cannot be renamed.
+      squad_name_hidden: Staff refused this name. Choose another.
       name_changed: The squad was renamed since you looked at it.
       name_not_reviewable: This name is not waiting for a decision.
       staff_required: Only the moderation team can do that.
