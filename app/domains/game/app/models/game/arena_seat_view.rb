@@ -7,9 +7,9 @@ module Game
     Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
     Family = Data.define(:family, :count, :tier, :tiers, :values)
     Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
-    Event = Data.define(:side, :slot, :kind, :amount, :face, :cause)
+    Event = Data.define(:side, :slot, :kind, :amount, :face, :cause, :by)
     Arrival = Data.define(:side, :slot)
-    LastTurn = Data.define(:number, :events, :gains, :arrivals)
+    LastTurn = Data.define(:number, :events, :gains, :arrivals, :stands)
     Committed = Data.define(:face, :slot)
 
     GuideStep = Data.define(:step, :card, :beside, :foe) do
@@ -98,11 +98,11 @@ module Game
       seen = ->(of) { of == role ? :mine : :theirs }
       events = turn.events.map do |event|
         Event.new(side: seen.call(event.role), slot: event.slot, kind: event.kind, amount: event.amount, face: event_face(event, face),
-          cause: event.cause)
+          cause: event.cause, by: event.by)
       end
       arrivals = turn.placements.flat_map { |of, placed| (placed || []).map { Arrival.new(side: seen.call(of), slot: it.slot) } }
       LastTurn.new(number: turn.number, events:, gains: { mine: turn.gains.fetch(role), theirs: turn.gains.fetch(DuelRules.arena.other(role)) },
-        arrivals:)
+        arrivals:, stands: { mine: turn.stands.of(role), theirs: turn.stands.of(DuelRules.arena.other(role)) })
     end
 
     def self.event_face(event, face)

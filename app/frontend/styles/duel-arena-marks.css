@@ -20,7 +20,8 @@
   color: var(--color-danger-text);
 }
 
-.arena-mark--points {
+.arena-mark--points,
+.arena-mark--bonus {
   color: var(--color-lime);
 }
 

@@ -9,7 +9,7 @@
     <%= arena_art(face, place) %>
     <span class="arena-card__stats">
       <span class="arena-card__stat arena-card__stat--attack"><%= attack %></span>
-      <span class="arena-card__stat arena-card__stat--defence"><%= defence %><% if defence < full %><span class="arena-card__full">/<%= full %></span><% end %></span>
+      <span class="arena-card__stat arena-card__stat--defence"><span class="arena-card__left"><%= defence %></span><% if defence < full || place == :slot %><%= tag.span "/#{full}", class: "arena-card__full", hidden: defence >= full %><% end %></span>
     </span>
     <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
   </span>

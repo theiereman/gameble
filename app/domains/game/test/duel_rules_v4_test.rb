@@ -26,6 +26,11 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
 
   def kinds(board, role) = board.turns.last.events.select { it.role == role }.map(&:kind)
 
+  def assert_every_point_noted(turn)
+    noted = turn.events.select { %i[points bonus power upkeep].include?(it.kind) }
+    rules::ROLES.each { |role| assert_equal turn.gains.fetch(role), noted.select { it.role == role }.sum(&:amount) }
+  end
+
   test "each side starts with four cards in hand and the rest in its deck" do
     board = start
 
@@ -170,6 +175,27 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal [ 2, 2 ], [ upkeep.slot, upkeep.amount ]
   end
 
+  test "each strike is noted as its own hit, with the points that went past the defence on its striker" do
+    board = skip_turns(start(challenger: deck(card(2, 9), card(3, 9)), opponent: deck(card(0, 4))), 2)
+    board = play(board, challenger: at([ 0, 0 ], [ 1, 1 ]), opponent: at([ 0, 1 ]))
+    events = board.turns.last.events
+
+    assert_equal [ [ 0, 2 ], [ 1, 3 ] ], events.select { it.kind == :hit }.map { [ it.by, it.amount ] }
+    assert_equal [ [ 1, 1 ] ], events.select { it.kind == :points }.map { [ it.slot, it.amount ] }
+    assert_equal 1, events.find { it.kind == :out }.by
+  end
+
+  test "a card's stand is what it showed before the strikes, and says what each power changed" do
+    puppeteer = card(0, 3, rarity: :epic, power: :puppeteer)
+    board = skip_turns(start(challenger: deck(puppeteer, card(0, 4)), opponent: deck(card(1, 9))), 1)
+    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ]), opponent: at([ 0, 2 ]))
+    stand = board.turns.last.stands.of(:challenger)[2]
+
+    assert_equal [ 0, 4, 4 ], [ stand.attack, stand.defence, stand.full ]
+    assert_equal [ { cause: 0, attack: 0, defence: 2, full: 2 } ], stand.shifts.map(&:to_h)
+    assert_equal({ attack: 0, defence: 5, full: 6 }, rules.standing(board, :challenger)[2])
+  end
+
   test "powers summon, revive, strike twice, fill the board and return to hand" do
     powered = ->(power, attack: 2, defence: 2) { card(attack, defence, rarity: :epic, power:) }
     cases = {
@@ -210,6 +236,7 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
       placements = rules::ROLES.index_with { Game::ArenaPlanner.new(board:, role: it, random:).placements }
       placements.each { |role, placed| assert_nil rules.refusal(board, role, placed) }
       board = rules.reveal(board, **placements)
+      assert_every_point_noted(board.turns.last)
     end
 
     assert_includes rules::ENDINGS, board.ending

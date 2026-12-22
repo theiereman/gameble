@@ -33,10 +33,11 @@ module Game
       end
 
       Placement = Data.define(:card, :slot)
-      Event = Data.define(:role, :slot, :kind, :amount, :card, :cause) do
-        def initialize(role:, slot:, kind:, amount:, card:, cause: nil) = super
+      # cause: the power behind the event, by its place in the turn's events; by: the slot of the card whose strike dealt it.
+      Event = Data.define(:role, :slot, :kind, :amount, :card, :cause, :by) do
+        def initialize(role:, slot:, kind:, amount:, card:, cause: nil, by: nil) = super
       end
-      Turn = Data.define(:number, :placements, :events, :gains)
+      Turn = Data.define(:number, :placements, :events, :gains, :stands)
 
       Board = Data.define(:mode, :cards, :sides, :empty_turns, :turns, :ending, :result) do
         def revealed_turns = turns.size
@@ -110,7 +111,8 @@ module Game
         placements = { challenger: challenger&.dup, opponent: opponent&.dup }
         resolution = Resolution.new(board, placements.transform_values { it || [] })
         resolution.run
-        turn = Turn.new(number: board.turn, placements:, events: resolution.events, gains: resolution.gains)
+        turn = Turn.new(number: board.turn, placements:, events: resolution.events, gains: resolution.gains,
+          stands: resolution.stands)
         conclude(board.with(sides: resolution.sides, empty_turns: absences(board, placements), turns: board.turns + [ turn ]))
       end
 

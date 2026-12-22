@@ -1,6 +1,9 @@
-import { beats, duration, lastStrike, type Beat, type Power, type Side, type Spot } from "./duel_arena_replay"
+import { CardFigures } from "./duel_arena_figures"
+import { beats, duration, foe, lastStrike, type Beat, type Power, type Side, type Spot } from "./duel_arena_replay"
 
 export type BarState = { lead: number; goal: number }
+
+type Fall = { spot: Spot; at: number; only: string; last: boolean }
 
 const STRIKE_LANDS_MS = 400
 const STRIKE_ENDS_MS = 820
@@ -10,6 +13,8 @@ const POWER_ACTS_MS = 500
 const POINTS_FLY_MS = 560
 const POWER_ENDS_MS = 1150
 const UNCAUSED = ":not([data-cause])"
+const SCORED = ':is([data-kind="points"], [data-kind="bonus"])'
+const FLASH_ENDS_MS = 700
 const BAR_STEPS = 20
 
 export function barState(root: HTMLElement): BarState | undefined {
@@ -25,7 +30,9 @@ export function fillStep(bar: BarState): number {
 // Plays the last revealed turn on the freshly rendered board, one beat at a time; a tap on the board skips to the end.
 export class TurnStage {
   private timers: number[] = []
+  private readonly flashes = new Map<HTMLElement, Map<string, number>>()
   private readonly after: BarState | undefined
+  private readonly figures: CardFigures
   private finished = false
   private shown: BarState | undefined
   private release: () => void = () => {}
@@ -36,6 +43,7 @@ export class TurnStage {
     private readonly before: BarState | undefined,
   ) {
     this.after = barState(root)
+    this.figures = new CardFigures(root)
   }
 
   play(elapsed = 0): number {
@@ -43,10 +51,10 @@ export class TurnStage {
     this.paintBar(this.before)
     this.root.addEventListener("pointerdown", () => this.finish(), { once: true })
     const queue = beats(this.spots('[data-arrived][data-side="theirs"]'), this.fighters(), this.powers())
-    const falls = this.spots(":has(> .arena-slot__fallen)").map((spot) => ({ spot, at: this.fallsAt(queue, spot) }))
+    const falls = this.falls(queue)
     let at = 0
     queue.forEach((beat, index) => {
-      const falling = falls.filter((fall) => fall.at === index).map((fall) => this.slot(fall.spot))
+      const falling = falls.filter((fall) => fall.at === index)
       if (at < elapsed) this.skip(beat, falling)
       else this.later(at - elapsed, () => this.show(beat, falling))
       at += duration(beat)
@@ -60,6 +68,7 @@ export class TurnStage {
     this.finished = true
     this.timers.forEach((timer) => window.clearTimeout(timer))
     this.paintBar(this.after)
+    this.figures.endAll()
     this.root
       .querySelectorAll(".arena-slot[data-opening]")
       .forEach((slot) => slot.classList.add("arena-slot--unlocked"))
@@ -72,23 +81,32 @@ export class TurnStage {
   }
 
   // A board rendered again mid-playback takes the beats already played as done, without playing them twice.
-  private skip(beat: Beat, falling: (HTMLElement | null)[]): void {
+  private skip(beat: Beat, falling: Fall[]): void {
     const done = (slot: Element | null | undefined) => slot?.classList.add("arena-slot--landed", "arena-slot--still")
     if (beat.kind === "arrive") done(this.slot(beat.spot))
-    if (beat.kind === "power") this.caused(beat.cause, "summon").forEach(done)
-    if (beat.kind === "power" || beat.kind === "strike") falling.forEach(done)
-    if (beat.kind === "settle") this.root.querySelectorAll(".arena-slot:has(> .arena-slot__fallen)").forEach(done)
+    if (beat.kind === "power") {
+      this.caused(beat.cause, "summon").forEach(done)
+      this.figures.shift(beat.cause)
+      this.scorePower(beat)
+    }
+    if (beat.kind === "strike") {
+      this.dealt(beat.strikers).forEach(({ slot, mark }) => this.figures.hit(slot, Number(mark.dataset.amount)))
+      this.move(this.worth(this.scored(beat.strikers)))
+    }
+    falling.filter((fall) => fall.last).forEach((fall) => done(this.slot(fall.spot)))
   }
 
-  private fall(slots: (Element | null)[]): void {
-    for (const slot of slots) {
-      slot?.querySelector(".arena-slot__fallen")?.classList.add("arena-slot__fallen--gone")
-      this.reveal(slot, "out")
-      this.reveal(slot, "revive")
+  private fall(falling: Fall[]): void {
+    for (const { spot, only, last } of falling) {
+      const slot = this.slot(spot)
+      if (last) slot?.querySelector(".arena-slot__fallen")?.classList.add("arena-slot__fallen--gone")
+      this.reveal(slot, "out", only)
+      this.reveal(slot, "revive", only)
+      if (slot && only === UNCAUSED) this.figures.end(slot)
     }
   }
 
-  private show(beat: Beat, falling: (HTMLElement | null)[]): void {
+  private show(beat: Beat, falling: Fall[]): void {
     if (beat.kind === "arrive") this.land(this.slot(beat.spot))
     if (beat.kind === "power") this.empower(beat, falling)
     if (beat.kind === "strike") {
@@ -101,29 +119,31 @@ export class TurnStage {
         this.fall(falling)
       })
       this.later(STRIKE_LANDS_MS, () => {
-        this.sendPoints(beat.strikers)
+        this.sendPoints(this.scored(beat.strikers))
         this.jolt(beat.struck.some((spot) => !this.slot(spot)?.querySelector(":scope > .arena-slot__card")))
         for (const spot of beat.struck) {
           const slot = this.slot(spot)
-          if (slot?.querySelector(`[data-kind="hit"]${UNCAUSED}`)) this.strike(slot)
           if (slot && !slot.querySelector(":scope > .arena-slot__card")) this.flash(slot, "arena-slot--blasted")
-          this.reveal(slot, "hit", UNCAUSED)
         }
+        this.dealt(beat.strikers).forEach(({ slot, mark }) => this.hurt(slot, mark))
       })
     }
     if (beat.kind === "settle") {
-      this.fall([...this.root.querySelectorAll(".arena-slot:has(> .arena-slot__fallen)")])
+      this.root
+        .querySelectorAll<HTMLElement>(`.arena-slot > .arena-mark[data-kind="hit"]:not([data-by])${UNCAUSED}`)
+        .forEach((mark) => this.hurt(mark.parentElement!, mark))
+      this.fall(falling)
+      this.figures.endAll()
       this.reveal(this.root, "fatigue")
-      this.paintBar(this.after)
+      this.sendPoints([...this.root.querySelectorAll<HTMLElement>(`.arena-mark[data-kind="bonus"]${UNCAUSED}`)])
+      this.later(POINTS_FLY_MS, () => this.paintBar(this.after))
     }
   }
 
   // A power: its card flares under its name, then what it does lands (summons, hits, boosts, cards drawn, points).
-  private empower(beat: Extract<Beat, { kind: "power" }>, falling: (HTMLElement | null)[]): void {
+  private empower(beat: Extract<Beat, { kind: "power" }>, falling: Fall[]): void {
     const source = this.slot(beat.spot)
-    const own = source?.querySelector<HTMLElement>(
-      `.arena-mark[data-cause="${beat.cause}"]:is([data-kind="power"], [data-kind="upkeep"])`,
-    )
+    const own = this.powerMark(beat)
     source?.classList.add("arena-slot--powering")
     own?.classList.add("arena-mark--shown")
     this.later(POWER_ACTS_MS, () => {
@@ -135,12 +155,42 @@ export class TurnStage {
       this.root
         .querySelectorAll(`.arena-mark[data-cause="${beat.cause}"]:not([data-kind="power"], [data-kind="upkeep"])`)
         .forEach((mark) => mark.classList.add("arena-mark--shown"))
-      if (own) this.move(Number(own.dataset.amount ?? 0) * (beat.spot.side === "mine" ? 1 : -1))
+      this.figures.shift(beat.cause)
+      this.scorePower(beat)
     })
     this.later(POWER_ENDS_MS, () => {
       source?.classList.remove("arena-slot--powering")
       this.fall(falling)
     })
+  }
+
+  private powerMark(beat: Extract<Beat, { kind: "power" }>): HTMLElement | null | undefined {
+    return this.slot(beat.spot)?.querySelector<HTMLElement>(
+      `.arena-mark[data-cause="${beat.cause}"]:is([data-kind="power"], [data-kind="upkeep"])`,
+    )
+  }
+
+  private scorePower(beat: Extract<Beat, { kind: "power" }>): void {
+    const own = this.powerMark(beat)
+    const bonuses = this.root.querySelectorAll<HTMLElement>(`.arena-mark[data-cause="${beat.cause}"]${SCORED}`)
+    this.move(this.worth([...(own ? [own] : []), ...bonuses]))
+  }
+
+  private hurt(slot: HTMLElement, mark: HTMLElement): void {
+    this.strike(slot)
+    mark.classList.add("arena-mark--shown")
+    this.figures.hit(slot, Number(mark.dataset.amount))
+  }
+
+  // The hits a strike deals, the one it aimed and the ones it splashed.
+  private dealt(strikers: Spot[]): { slot: HTMLElement; mark: HTMLElement }[] {
+    return strikers.flatMap((striker) =>
+      [
+        ...this.root.querySelectorAll<HTMLElement>(
+          `.arena-slot[data-side="${foe(striker.side)}"] > .arena-mark[data-kind="hit"][data-by="${striker.slot}"]`,
+        ),
+      ].map((mark) => ({ slot: mark.parentElement!, mark })),
+    )
   }
 
   private strike(slot: HTMLElement): void {
@@ -154,10 +204,18 @@ export class TurnStage {
     this.flash(mat, hard ? "arena-mat--quaked" : "arena-mat--jolted")
   }
 
-  private flash(slot: HTMLElement, look: string): void {
-    slot.classList.remove(look)
-    void slot.offsetWidth
-    slot.classList.add(look)
+  // A look left on would keep its animation over the next one: a boosted card would not lunge, a struck one not shatter.
+  private flash(element: HTMLElement, look: string): void {
+    const looks = this.flashes.get(element) ?? new Map<string, number>()
+    this.flashes.set(element, looks)
+    window.clearTimeout(looks.get(look))
+    element.classList.remove(look)
+    void element.offsetWidth
+    element.classList.add(look)
+    looks.set(
+      look,
+      this.later(FLASH_ENDS_MS, () => element.classList.remove(look)),
+    )
   }
 
   private caused(cause: number, kind: string): HTMLElement[] {
@@ -177,11 +235,27 @@ export class TurnStage {
     })
   }
 
-  // A card a power killed falls with that power; one a strike killed, after the last strike it takes part in.
-  private fallsAt(queue: Beat[], spot: Spot): number {
-    const cause = this.slot(spot)?.querySelector<HTMLElement>('.arena-mark[data-kind="out"][data-cause]')?.dataset.cause
-    if (cause === undefined) return lastStrike(queue, spot)
-    return queue.findIndex((beat) => beat.kind === "power" && beat.cause === Number(cause))
+  // A card a power killed falls with that power; one a strike killed, once it has struck and taken its last blow; one
+  // that tired or lost what held it up, as the turn settles.
+  private falls(queue: Beat[]): Fall[] {
+    return this.spots(':has(> .arena-mark[data-kind="out"])').flatMap((spot) => {
+      const outs = this.outs(this.slot(spot)!)
+      return outs.map((mark, index) => {
+        const { cause, by } = mark.dataset
+        return {
+          spot,
+          at: this.fallsAt(queue, spot, cause, by),
+          only: cause === undefined ? UNCAUSED : `[data-cause="${cause}"]`,
+          last: index === outs.length - 1,
+        }
+      })
+    })
+  }
+
+  private fallsAt(queue: Beat[], spot: Spot, cause?: string, by?: string): number {
+    if (cause !== undefined) return queue.findIndex((beat) => beat.kind === "power" && beat.cause === Number(cause))
+    if (by === undefined) return queue.length - 1
+    return lastStrike(queue, spot, { side: foe(spot.side), slot: Number(by) })
   }
 
   private land(slot: HTMLElement | null): void {
@@ -209,13 +283,10 @@ export class TurnStage {
     this.shown = state
   }
 
-  // A strike's points move the bar as they land; whatever else the turn scored lands with the settle.
-  // A strike that hits an empty slot sends its points flying into the bar, which moves as they land.
-  private sendPoints(strikers: Spot[]): void {
+  // Points fly from the card that scored them into the bar, which moves as they land.
+  private sendPoints(marks: HTMLElement[]): void {
     const bar = this.root.querySelector(".arena-bar")?.getBoundingClientRect()
-    for (const spot of strikers) {
-      const mark = this.slot(spot)?.querySelector<HTMLElement>(`.arena-mark[data-kind="points"]${UNCAUSED}`)
-      if (!mark) continue
+    for (const mark of marks) {
       const from = mark.getBoundingClientRect()
       if (bar) {
         mark.style.setProperty("--fly-x", `${bar.left + bar.width / 2 - (from.left + from.width / 2)}px`)
@@ -223,16 +294,20 @@ export class TurnStage {
       }
       mark.classList.add("arena-mark--shown", "arena-mark--flying")
     }
-    this.later(POINTS_FLY_MS, () => this.score(strikers))
+    this.later(POINTS_FLY_MS, () => this.move(this.worth(marks)))
   }
 
-  private score(strikers: Spot[]): void {
-    if (!this.shown) return
-    const points = strikers.reduce((sum, spot) => {
-      const mark = this.slot(spot)?.querySelector<HTMLElement>(`.arena-mark[data-kind="points"]${UNCAUSED}`)
-      return sum + Number(mark?.dataset.amount ?? 0) * (spot.side === "mine" ? 1 : -1)
+  private scored(strikers: Spot[]): HTMLElement[] {
+    return strikers.flatMap((spot) => [
+      ...(this.slot(spot)?.querySelectorAll<HTMLElement>(`.arena-mark[data-kind="points"]${UNCAUSED}`) ?? []),
+    ])
+  }
+
+  private worth(marks: HTMLElement[]): number {
+    return marks.reduce((sum, mark) => {
+      const mine = mark.closest<HTMLElement>(".arena-slot")?.dataset.side === "mine"
+      return sum + Number(mark.dataset.amount ?? 0) * (mine ? 1 : -1)
     }, 0)
-    this.move(points)
   }
 
   private move(points: number): void {
@@ -253,13 +328,21 @@ export class TurnStage {
     }))
   }
 
+  // Every card in play strikes, except one a power killed before the strikes.
   private fighters(): Spot[] {
-    return this.spots(':not(.arena-slot--committed):not(:has(.arena-mark[data-kind="out"][data-cause]))').filter(
-      (spot) => [...(this.slot(spot)?.children ?? [])].some((child) => child.classList.contains("arena-slot__card")),
-    )
+    return this.spots(":not(.arena-slot--committed):has(> .arena-slot__card)").filter((spot) => {
+      const slot = this.slot(spot)!
+      return !slot.querySelector(":scope > .arena-slot__fallen") || this.outs(slot).at(-1)?.dataset.cause === undefined
+    })
   }
 
-  private later(ms: number, run: () => void): void {
-    this.timers.push(window.setTimeout(run, ms))
+  private outs(slot: HTMLElement): HTMLElement[] {
+    return [...slot.querySelectorAll<HTMLElement>('.arena-mark[data-kind="out"]')]
+  }
+
+  private later(ms: number, run: () => void): number {
+    const timer = window.setTimeout(run, ms)
+    this.timers.push(timer)
+    return timer
   }
 }

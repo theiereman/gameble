@@ -8,7 +8,7 @@
   position: relative;
 }
 
-.arena--replay .arena-slot__fallen--gone > .arena-card {
+.arena--replay .arena-slot > .arena-slot__fallen.arena-slot__fallen--gone > .arena-card {
   animation: arena-crack calc(320ms * var(--motion)) linear forwards;
 }
 

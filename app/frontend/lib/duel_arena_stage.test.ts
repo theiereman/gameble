@@ -13,6 +13,32 @@ const board = () => {
   return document.querySelector<HTMLElement>(".arena")!
 }
 
+const mark = (kind: string, data: Record<string, number>) =>
+  serverTemplate(
+    `<span class="arena-mark" data-kind="${kind}" ${Object.entries(data)
+      .map(([name, value]) => `data-${name}="${value}"`)
+      .join(" ")}></span>`,
+  ).content
+
+const stand = (figures: object) =>
+  JSON.stringify({ attack: 1, defence: 5, full: 5, base: 1, shifts: [], end: null, ...figures })
+
+const numbered = (side: string, figures: object) => {
+  const slot = document.querySelector<HTMLElement>(`.arena-slot[data-side="${side}"]`)!
+  slot.dataset.stand = stand(figures)
+  slot
+    .querySelector(".arena-slot__card")!
+    .append(
+      serverTemplate(
+        '<span class="arena-card"><span class="arena-card__stat--attack"></span><span class="arena-card__left"></span><span class="arena-card__full" hidden></span></span>',
+      ).content,
+    )
+  return () => {
+    const full = slot.querySelector(".arena-card__full")!
+    return slot.querySelector(".arena-card__left")!.textContent + (full.hasAttribute("hidden") ? "" : full.textContent)
+  }
+}
+
 const classes = (side: string) => document.querySelector(`.arena-slot[data-side="${side}"]`)!.classList
 
 describe("the playback of a revealed turn on the board", () => {
@@ -71,6 +97,7 @@ describe("the playback of a revealed turn on the board", () => {
   it("lets a card killed in a strike fall right after it, before the end of the turn", () => {
     const root = board()
     root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
+    root.querySelector('[data-side="mine"]')!.append(mark("out", { by: 2 }))
     const length = new TurnStage(root, undefined).play()
     const ghost = () => root.querySelector(".arena-slot__fallen")!.classList
 
@@ -79,6 +106,69 @@ describe("the playback of a revealed turn on the board", () => {
     vi.advanceTimersByTime(30)
     expect(ghost()).toContain("arena-slot__fallen--gone")
     expect(520 + 830).toBeLessThan(length - 900)
+  })
+
+  it("lets a card that tired fall as the turn settles", () => {
+    const root = board()
+    root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
+    root.querySelector('[data-side="mine"]')!.append(mark("out", {}))
+    const length = new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(length - 901)
+    expect(root.querySelector(".arena-slot__fallen")!.classList).not.toContain("arena-slot__fallen--gone")
+    vi.advanceTimersByTime(1)
+    expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__fallen--gone")
+  })
+
+  it("shows a card at the defence it arrived with, then takes each hit off as it lands", () => {
+    const root = board()
+    const defence = numbered("theirs", { end: { attack: 1, defence: 3, full: 5 } })
+    root.querySelector('[data-side="theirs"]')!.append(mark("hit", { by: 2, amount: 2 }))
+    new TurnStage(root, undefined).play()
+
+    expect(defence()).toBe("5")
+    vi.advanceTimersByTime(520 + 399)
+    expect(defence()).toBe("5")
+    vi.advanceTimersByTime(1)
+    expect(defence()).toBe("3/5")
+  })
+
+  it("shifts a card's numbers with the power that changes them, and ends on the board's own", () => {
+    const root = board()
+    const defence = numbered("mine", {
+      shifts: [{ cause: 3, attack: 0, defence: 2, full: 2 }],
+      end: { attack: 1, defence: 6, full: 7 },
+    })
+    root.querySelector('[data-side="mine"]')!.append(mark("power", { cause: 3, amount: 0 }))
+    const length = new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520 + 500)
+    expect(defence()).toBe("7")
+    vi.advanceTimersByTime(length)
+    expect(defence()).toBe("6/7")
+  })
+
+  it("clears a boost before the card strikes, so its lunge plays", () => {
+    const root = board()
+    root
+      .querySelector('[data-side="mine"]')!
+      .append(mark("power", { cause: 3, amount: 0 }), mark("boost", { cause: 3 }))
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520 + 500)
+    expect(classes("mine")).toContain("arena-slot--boosted")
+    vi.advanceTimersByTime(1000)
+    expect(classes("mine")).toContain("arena-slot--strike")
+    expect(classes("mine")).not.toContain("arena-slot--boosted")
+  })
+
+  it("lets a card a power killed and brought back strike with the others", () => {
+    const root = board()
+    root.querySelector('[data-side="mine"]')!.append(mark("out", { cause: 3 }), mark("revive", { cause: 3 }))
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520)
+    expect(classes("mine")).toContain("arena-slot--strike")
   })
 
   it("blasts a struck slot only when no card stands in it", () => {
@@ -121,11 +211,8 @@ describe("the playback of a revealed turn on the board", () => {
 
   it("plays a power: its card flares, then the units it summons land and the cards it hurts shake", () => {
     const root = board()
-    const mark = (kind: string, cause: number) =>
-      serverTemplate(`<span class="arena-mark" data-kind="${kind}" data-cause="${cause}" data-amount="0"></span>`)
-        .content
-    root.querySelector('[data-side="mine"]')!.append(mark("power", 3))
-    root.querySelector('[data-side="theirs"]')!.append(mark("hit", 3))
+    root.querySelector('[data-side="mine"]')!.append(mark("power", { cause: 3, amount: 0 }))
+    root.querySelector('[data-side="theirs"]')!.append(mark("hit", { cause: 3, amount: 0 }))
     new TurnStage(root, undefined).play()
 
     vi.advanceTimersByTime(520 + 10)

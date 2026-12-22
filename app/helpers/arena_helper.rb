@@ -67,7 +67,7 @@ module ArenaHelper
   def arena_mark_text(event)
     case event.kind
     when :hit then "−#{event.amount}"
-    when :points then "+#{event.amount}"
+    when :points, :bonus then "+#{event.amount}"
     when :draw then t("duels.arena.marks.drawn", count: event.amount)
     when :power, :upkeep then [ arena_power_name(event.face), ("+#{event.amount}" if event.amount.to_i.positive?) ].compact.join(" ")
     else { revive: "↺", summon: "✚", boost: "▲" }.fetch(event.kind, "")

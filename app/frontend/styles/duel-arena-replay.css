@@ -414,9 +414,14 @@
   }
 }
 
-/* ---- A strike's points fly from the striker into the bar. ---- */
+/* ---- The points a card scores fly from it into the bar. ---- */
 
-.arena--replay .arena-mark--points.arena-mark--flying {
+.arena--replay .arena-mark--points,
+.arena--replay .arena-mark--bonus {
+  top: 4%;
+}
+
+.arena--replay .arena-mark.arena-mark--flying {
   z-index: 9;
   animation: arena-points-fly calc(600ms * var(--motion)) cubic-bezier(0.5, 0, 0.8, 0.6) forwards;
 }

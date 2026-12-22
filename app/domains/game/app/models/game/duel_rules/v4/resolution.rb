@@ -4,7 +4,9 @@ module Game
       # One revealed turn, worked on copies of the board's sides: the placed cards arrive, their powers fire (legendaries first),
       # every card strikes the slot facing it, damage lands at once, and both sides draw or tire.
       class Resolution
-        attr_reader :sides, :events, :gains
+        Blow = Data.define(:slot, :by, :amount)
+
+        attr_reader :sides, :events, :gains, :stands
 
         def initialize(board, placements)
           @board = board
@@ -13,6 +15,8 @@ module Game
           @placements = placements
           @events = []
           @gains = ROLES.index_with { 0 }
+          @struck_points = ROLES.index_with { Hash.new(0) }
+          @stands = Stands.new
         end
 
         def copied(value)
@@ -25,11 +29,13 @@ module Game
 
         def run
           arrivals = place
+          @stands.note(self)
           play_powers(arrivals)
-          damage = strikes(counts_now)
+          blows = strikes(counts_now)
           score_plans(counts_now)
           turn_powers
-          land(damage, counts_now)
+          land(blows, counts_now)
+          note_struck_points
           settle
           ROLES.each { @sides[it][:score] += @gains[it] }
           ROLES.each { draw_or_tire(it) }
@@ -119,8 +125,8 @@ module Game
           { card:, token:, worn: 0, since: @turn, attack_bonus:, defence_bonus: 0, revived: 0 }
         end
 
-        def note(role, slot, kind, amount, unit)
-          @events << Event.new(role:, slot:, kind:, amount:, card: unit[:token] || unit[:card])
+        def note(role, slot, kind, amount, unit, by: nil)
+          @events << Event.new(role:, slot:, kind:, amount:, card: unit[:token] || unit[:card], by:)
         end
 
         def place
@@ -157,6 +163,7 @@ module Game
           boosted(before).each { |(of, at_slot, boosted_unit)| note(of, at_slot, :boost, nil, boosted_unit) }
           caused = @events.slice!(at..).map { it.with(cause: at) }
           @events.push(Event.new(role:, slot:, kind:, amount: @gains[role] - gained, card: unit[:card], cause: at), *caused)
+          @stands.note(self, cause: at)
         end
 
         def boosts
@@ -174,38 +181,56 @@ module Game
         end
 
         def strikes(counts)
-          damage = ROLES.index_with { SLOTS.map { 0 } }
+          blows = ROLES.index_with { [] }
           SLOTS.each do |slot|
             ROLES.each do |role|
               unit = slots(role)[slot]
               next unless unit
 
-              strike(role, slot, unit, counts, damage)
+              strike(role, slot, unit, counts, blows)
             end
           end
-          damage
+          blows
         end
 
-        def strike(role, slot, unit, counts, damage)
+        def strike(role, slot, unit, counts, blows)
           foe = V4.other(role)
           aim = V4.target(slot)
-          blow = attack(role, unit, counts.fetch(role)) * (Powers.strikes_twice?(card_of(role, unit).power) ? 2 : 1)
+          amount = attack(role, unit, counts.fetch(role)) * (Powers.strikes_twice?(card_of(role, unit).power) ? 2 : 1)
           if slots(foe)[aim]
-            damage[foe][aim] += blow
+            blows[foe] << Blow.new(slot: aim, by: slot, amount:)
           else
-            gain(role, blow)
-            note(role, slot, :points, blow, unit)
+            score_strike(role, slot, amount)
           end
           splash = card_of(role, unit).family == :arcade ? Families.bonus(:arcade, counts.fetch(role)) : 0
           [ aim - 1, aim + 1 ].each do |near|
-            damage[foe][near] += splash if splash.positive? && SLOTS.cover?(near) && !V4.edge?(near) && slots(foe)[near]
+            blows[foe] << Blow.new(slot: near, by: slot, amount: splash) if splash.positive? && SLOTS.cover?(near) && !V4.edge?(near) && slots(foe)[near]
           end
         end
 
         def score_plans(counts)
           ROLES.each do |role|
-            gain(role, Families.bonus(:strategy, counts.fetch(role)) * units_of(role, :strategy).size)
+            planned = Families.bonus(:strategy, counts.fetch(role))
+            next unless planned.positive?
+
+            units_of(role, :strategy).each { |unit| score_bonus(role, slots(role).index { it.equal?(unit) }, planned, unit) }
           end
+        end
+
+        def score_strike(role, slot, points)
+          gain(role, points)
+          @struck_points[role][slot] += points
+        end
+
+        def note_struck_points
+          @struck_points.each do |role, points|
+            points.each { |slot, amount| @events << Event.new(role:, slot:, kind: :points, amount:, card: nil) }
+          end
+        end
+
+        def score_bonus(role, slot, points, unit)
+          gain(role, points)
+          note(role, slot, :bonus, points, unit)
         end
 
         def turn_powers
@@ -219,18 +244,27 @@ module Game
           end
         end
 
-        def land(damage, counts)
+        def land(blows, counts)
           ROLES.each do |role|
             SLOTS.each do |slot|
               unit = slots(role)[slot]
-              blow = damage.fetch(role)[slot]
-              next if unit.nil? || blow.zero?
-
-              overflow = blow - [ defence_left(role, unit, counts.fetch(role)), 0 ].max
-              gain(V4.other(role), overflow) if overflow.positive?
-              hurt(role, slot, blow, counts.fetch(role))
+              taken = blows.fetch(role).select { it.slot == slot && it.amount.positive? }
+              take(role, slot, unit, taken, counts.fetch(role)) if unit && taken.any?
             end
           end
+        end
+
+        # Damage lands at once: every blow is dealt before the card may fall, and what goes past its defence scores for the striker.
+        def take(role, slot, unit, taken, counts)
+          left = [ defence_left(role, unit, counts), 0 ].max
+          taken.each do |blow|
+            overflow = blow.amount - left
+            score_strike(V4.other(role), blow.by, overflow) if overflow.positive?
+            left = [ left - blow.amount, 0 ].max
+            unit[:worn] += blow.amount
+            note(role, slot, :hit, blow.amount, unit, by: blow.by)
+          end
+          fall(role, slot, counts, by: taken.last.by) unless defence_left(role, unit, counts).positive?
         end
 
         def settle
@@ -243,16 +277,16 @@ module Game
           end
         end
 
-        def fall(role, slot, counts)
+        def fall(role, slot, counts, by: nil)
           unit = slots(role)[slot]
           card = card_of(role, unit)
           slots(role)[slot] = nil
-          note(role, slot, :out, nil, unit)
+          note(role, slot, :out, nil, unit, by:)
           return revive(role, slot, unit) if Powers.revives?(card.power) && unit[:revived].zero?
           return back_to_hand(role, unit, card) if Powers.returns_to_hand?(card.power) && returnable?(role, unit)
           return if card.token? || card.family != :survival
 
-          back_under_deck(role, unit, Families.bonus(:survival, counts))
+          back_under_deck(role, slot, unit, Families.bonus(:survival, counts))
         end
 
         def revive(role, slot, unit)
@@ -268,10 +302,10 @@ module Game
           side(role)[:boosts][unit[:card]] = side(role)[:boosts].fetch(unit[:card], 0) + Powers.return_boost(card.power)
         end
 
-        def back_under_deck(role, unit, points)
+        def back_under_deck(role, slot, unit, points)
           return if points.zero? || side(role)[:recycled].include?(unit[:card])
 
-          gain(role, points)
+          score_bonus(role, slot, points, unit)
           side(role)[:recycled] << unit[:card]
           side(role)[:deck] << unit[:card]
         end
@@ -293,6 +327,7 @@ module Game
             next unless unit
 
             unit[:worn] += tired
+            note(role, slot, :hit, tired, unit)
             next if defence_left(role, unit, now).positive?
 
             slots(role)[slot] = nil
