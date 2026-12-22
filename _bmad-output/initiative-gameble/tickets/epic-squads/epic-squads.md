@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Squads of five inside the Brotherhood"
 parent: initiative-gameble
+status: done
 covers: ["CAP-55", "CAP-8", "CAP-10", "CAP-11", "CAP-14", "CAP-15", "CAP-13"]
 after: []
 assignee: ""

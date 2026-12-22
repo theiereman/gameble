@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Daily Pixel"
 parent: initiative-gameble
+status: done
 covers: [CAP-60, CAP-4, CAP-16, CAP-14]
 after: []
 assignee: ""

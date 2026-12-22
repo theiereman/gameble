@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The Direction announces game events"
 parent: initiative-gameble
+status: done
 covers: []
 after: []
 assignee: ""
