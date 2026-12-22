@@ -2494,6 +2494,9 @@ fr:
       seat: Direction de la Stratégie
   public_profiles:
     custom_set:
+      author: "Auteur d'origine : %{name}"
+      author_html: "Auteur d'origine : %{name}"
+      hidden_author: "anonyme"
       copy: "Copier ce set"
       open_copy: "Voir mon set"
     supporter_badge: "VIP"

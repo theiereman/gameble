@@ -161,6 +161,30 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "ALREADY COPIED · This set is already one of yours.", flash[:alert]
   end
 
+  test "a shown copy names its first author, anonymous once their profile is out of the viewer's sight" do
+    show_set!
+    copied = Game::CopyCustomSet.new.call(player: @friend, token: @custom_set.token).value!
+    Game::ShowCustomSet.new.call(player: @friend, token: copied.token).value!
+    copy_path = brother_custom_set_path(locale: :en, token: @friend.token, set_token: copied.token)
+    name = "Ariadne"
+    @owner.update_columns(persona_name: name)
+
+    get copy_path
+    assert_select ".set-album__credit", "Original author: #{name}"
+    assert_select ".set-album__credit a[href=?]", brother_path(locale: :en, token: @owner.token)
+    get brother_path(locale: :en, token: @friend.token)
+    assert_select "section[aria-labelledby=profile-custom-sets-heading] .set-tile__kind", /Original author: #{name}/
+    get album_path
+    assert_select ".set-album__credit", false
+
+    [ [ "private", nil ], [ "public", Time.current ] ].each do |visibility, banned_at|
+      force_visibility(@owner, visibility, banned_at:)
+      get copy_path
+      assert_select ".set-album__credit", "Original author: anonymous"
+      assert_select ".set-album__credit a", false
+    end
+  end
+
   test "with every slot taken, copy leads to the slot purchase and a posted copy is refused" do
     show_set!
     open_market!

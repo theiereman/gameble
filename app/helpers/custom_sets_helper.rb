@@ -13,6 +13,17 @@ module CustomSetsHelper
     t("library.entry.custom_sets.kind", count: custom_set.total, games: number_with_delimiter(custom_set.total))
   end
 
+  def custom_set_author_text(author)
+    t("public_profiles.custom_set.author", name: custom_set_author_name(author)) if author
+  end
+
+  def custom_set_author_line(author)
+    return custom_set_author_text(author) if author.nil? || author == Game::CustomSetAuthors::HIDDEN
+
+    link = link_to(custom_set_author_name(author), brother_path(token: author.token), class: "player-name player-name--linked")
+    t("public_profiles.custom_set.author_html", name: link)
+  end
+
   def own_set_kind_line(own_set)
     own_set.custom? ? custom_set_kind_line(own_set) : steam_library_kind_line(own_set)
   end
@@ -40,6 +51,10 @@ module CustomSetsHelper
   end
 
   private
+
+  def custom_set_author_name(author)
+    author == Game::CustomSetAuthors::HIDDEN ? t("public_profiles.custom_set.hidden_author") : public_profile_title(author)
+  end
 
   def steam_library_date(time)
     day = time.to_date

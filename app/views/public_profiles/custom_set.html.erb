@@ -21,7 +21,7 @@
 <% end %>
 <%= tag.div data: { controller: ("purchase-dialog" if @copy_slot) } do %>
   <%= render "library/album", standing: @standing, heading: t("public_profiles.set.heading", set: @custom_set.name, name: owner_name), slots: @album_slots, pagy: @album_pagy,
-    filters: @album_filters, context: { custom_set: @custom_set.token, brother: @owner.token }, actions: actions.presence %>
+    filters: @album_filters, context: { custom_set: @custom_set.token, brother: @owner.token }, actions: actions.presence, credit: custom_set_author_line(@author) %>
   <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @copy_slot && !@copy_room %>
 <% end %>
 <%= render "reports/custom_set_dialog", owner: @owner, custom_set: @custom_set if @copyable %>

@@ -43,6 +43,7 @@ class PublicProfilesController < ApplicationController
     editions = Game::HeldGames.editions(@owner, card_ids: @custom_set.card_ids, season: @season)
     @standing = @custom_set.to_set_standing
     load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: nil)
+    @author = Game::CustomSetAuthors.call(current_player, @owner, [ @custom_set.token ])[@custom_set.token]
     load_copy_offer if copyable?
   end
 

@@ -1,11 +1,11 @@
-<%# locals: (owner:, tiles:) %>
+<%# locals: (owner:, tiles:, authors:) %>
 <section class="profile-section" aria-labelledby="profile-custom-sets-heading">
   <div class="profile-section__head">
     <h2 id="profile-custom-sets-heading" class="profile-section__title kicker"><%= t("public_profiles.show.custom_sets.title") %></h2>
   </div>
   <ul class="profile-sets set-tiles">
     <% tiles.each do |tile| %>
-      <li><%= render "library/set_progress_tile", href: brother_custom_set_path(owner.token, tile.own_set.token), tile:, last_gained: false %></li>
+      <li><%= render "library/set_progress_tile", href: brother_custom_set_path(owner.token, tile.own_set.token), tile:, last_gained: false, note: custom_set_author_text(authors[tile.own_set.token]) %></li>
     <% end %>
   </ul>
 </section>

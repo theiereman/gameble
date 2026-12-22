@@ -6331,7 +6331,10 @@ en:
       seat: Director of Strategy
   public_profiles:
     custom_set:
+      author: 'Original author: %{name}'
+      author_html: 'Original author: %{name}'
       copy: Copy this set
+      hidden_author: anonymous
       open_copy: See my set
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
