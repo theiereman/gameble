@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1416,9 +1416,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_150100) do
     t.string "active_card_back"
     t.integer "allocation_received_season"
     t.integer "allocation_seen_season"
-    t.string "active_title_kind"
-    t.string "active_title_key"
-    t.string "active_title_rank"
     t.integer "active_card_back_season"
     t.string "active_avatar"
     t.string "exchanges_tab"
@@ -1435,7 +1432,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_150100) do
     t.string "title_display", default: "post", null: false
     t.datetime "services_rebalanced_at"
     t.index ["player_id"], name: "index_game_player_states_on_player_id", unique: true
-    t.check_constraint "(active_title_kind IS NULL) = (active_title_key IS NULL) AND (active_title_key IS NULL) = (active_title_rank IS NULL)", name: "game_player_states_active_title_whole_check"
     t.check_constraint "exchanges_tab::text = 'friends'::text OR exchanges_tab::text = 'market'::text", name: "game_player_states_exchanges_tab_check"
     t.check_constraint "title_display::text = 'post'::text OR title_display::text = 'none'::text OR title_display::text = 'staff'::text", name: "game_player_states_title_display_check"
     t.check_constraint "worn_service::text = 'archives'::text OR worn_service::text = 'bourse'::text OR worn_service::text = 'exchanges'::text OR worn_service::text = 'exploration'::text OR worn_service::text = 'strategy'::text", name: "game_player_states_worn_service_check"

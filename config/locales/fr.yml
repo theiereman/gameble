@@ -537,7 +537,7 @@ fr:
         title: "Testeurs de la bêta"
     legal:
       title: "Mentions légales et confidentialité"
-      updated: "Dernière mise à jour : 7 décembre 2026"
+      updated: "Dernière mise à jour : 22 décembre 2026"
       publisher:
         title: "Éditeur et hébergeur"
         publisher: "Éditeur"
@@ -619,7 +619,7 @@ fr:
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
-          access: "accès : depuis les paramètres, avec « Exporter » dans « Mes données », qui télécharge une copie de vos données dans un fichier réutilisable, vos modes de connexion et la liste de votre bibliothèque Steam, ainsi que vos données du marché : votre portefeuille, vos mouvements de PiCoins, vos annonces, vos enchères avec vos propres maximums, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés et vos parties terminées du Daily Pixel compris ;"
+          access: "accès : depuis les paramètres, avec « Exporter » dans « Mes données », qui télécharge une copie de vos données dans un fichier réutilisable, vos modes de connexion et la liste de votre bibliothèque Steam, ainsi que vos données du marché : votre portefeuille, vos mouvements de PiCoins, vos annonces, vos enchères avec vos propres maximums, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, vos parties terminées du Daily Pixel et vos relevés de service (grades, rangs, sièges et promotions) compris ;"
           rectification_html: "rectification : un nom de profil Steam est relu à chaque connexion Steam ; pour le reste, écrivez à %{contact} ;"
           erasure: "suppression : depuis les paramètres, avec « Supprimer mon compte » ;"
           objection_html: "opposition : rendez votre profil privé dans les paramètres, désactivez « Synchroniser mes jeux Steam » pour que Gameble ne lise plus votre bibliothèque Steam, ou écrivez à %{contact} ;"
