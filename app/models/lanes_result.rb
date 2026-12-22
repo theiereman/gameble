@@ -30,7 +30,7 @@ class LanesResult
 
   def won? = outcome == :win
 
-  def days_per_turn = (@duel.days_per_move if @duel.deferred?)
+  def days_per_turn = (@duel.turn_days if @duel.deferred?)
 
   def days_lasted = [ ((@duel.ended_at - @duel.started_at) / 1.day).ceil, 1 ].max
 
@@ -81,7 +81,7 @@ class LanesResult
     @friend = opponent && !opponent.bot? ? sheet.friends.find { it.id == opponent.id } : nil
   end
 
-  def rematch_days = @duel.deferred? ? @duel.days_per_move : LIVE_REMATCH_DEFERRED_DAYS
+  def rematch_days = @duel.deferred? ? @duel.turn_days : LIVE_REMATCH_DEFERRED_DAYS
 
   private
     attr_reader :view

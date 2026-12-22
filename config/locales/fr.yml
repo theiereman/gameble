@@ -29,9 +29,6 @@ fr:
     duel_your_turn:
       body: "Votre tour contre %{name} vous attend."
       title: "À vous de jouer"
-    duel_your_shot:
-      body: "%{name} a tiré. C'est à vous de jouer."
-      title: "À vous de jouer"
     invitation_sent:
       body: "%{name} veut devenir votre ami."
       title: "Demande d'ami"
@@ -234,7 +231,6 @@ fr:
       duel_resume: "Votre duel contre %{name} attend votre retour."
       duel_received: "%{name} vous défie en duel différé."
       duel_your_turn: "C'est à vous de jouer contre %{name}."
-      duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
       duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
       duel_ended: "Duel contre %{name} terminé : %{outcome}."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."
@@ -941,7 +937,6 @@ fr:
           mean_score: Sur les duels terminés aux points.
           mean_gap: Sur les duels terminés aux points.
           empty_turns: Un joueur qui n'a rien posé ni confirmé à un tour révélé.
-          long_shots: Un tir à moins de 30 % de chances de toucher.
         columns:
           absence_losses: "Perdus par absence"
           bot_wins: "Gagnés par le joueur"
@@ -950,12 +945,9 @@ fr:
           finished: "Duels terminés"
           first_shooter_wins: "Victoires du premier tireur"
           ko: "Finis par un KO"
-          long_shots: "Tirs longs réussis"
           mean_gap: "Écart moyen"
           mean_score: "Score moyen"
           own_riposte_ko: "Finis par la propre riposte du perdant"
-          passed_turns: "Tours passés par duel"
-          shots_per_duel: "Tirs par duel"
           staked: "Avec mise"
         heading: "Comment se jouent les duels"
         live:
@@ -963,7 +955,6 @@ fr:
           empty: "Aucun duel contre un joueur n'est terminé sous ces règles."
           heading: "Duels contre des joueurs"
           regulars: "Joueurs avec %{duels} duels terminés contre des joueurs : %{players}."
-        long_shots_value: "%{landed} sur %{total}"
         pairs:
           heading: "Capsules par paire d'amis"
           summary: "%{pairs} paires ont joué ; %{capsules} capsules de duel ont été accordées, au plus %{most} à une même paire."
@@ -4728,9 +4719,6 @@ fr:
         other: "Duel différé · %{count} jours par tour"
       draw_rule: "Égalité : l'échange reste ouvert"
       running: "Duel en cours contre %{name}"
-      your_turn: "À vous de jouer"
-      their_turn: "Au tour de %{name}"
-      left_html: "Il reste %{time} pour tirer"
       play_left_html: "Encore %{time} pour jouer"
       lanes_turn:
         yours: 'Tour %{number} : à vous de jouer'
@@ -4743,8 +4731,6 @@ fr:
         zero: "%{count} min"
         one: "%{count} min"
         other: "%{count} min"
-      shot: "Tir %{number}"
-      lives: "PV : vous %{mine}, %{name} %{theirs}"
       scores: 'Points : vous %{mine}, %{name} %{theirs}'
       score_caption: Points
       over: "Fin du duel"
@@ -4755,12 +4741,9 @@ fr:
         draw: "Égalité"
       against_html: "contre %{name}"
       you: "Vous"
-      life_caption: "PV"
-      final_life_caption: "PV finaux"
       pace_html: "Duel différé · %{days} par tour"
       deck_fact_html: "Votre deck : %{deck}"
       versus_mark: "VS"
-      final_lives: "PV finaux : vous %{mine}, %{name} %{theirs}"
       final_scores: 'Points à la fin : vous %{mine}, %{name} %{theirs}'
       final_score_caption: Points à la fin
       draw_yours: "Le pari est annulé : personne ne perd de carte. L'offre de %{name} est de nouveau ouverte, à vous de répondre."
@@ -4813,7 +4796,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos jauges de seum, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -6488,60 +6471,9 @@ fr:
         life: "Plus de cartes, décidé aux PV"
         own_riposte_ko: "K.-O. sur riposte"
         removed: "Adversaire retiré du jeu"
-      exposed: "À découvert"
-      exposed_target: "le côté à découvert"
-      figure:
-        chance: "%{percent} %"
-        hit_word: "Touché"
-        loss: "%{name} −%{amount}"
-        miss_word: "Raté"
-        no_loss: "%{name} 0"
-      final_lives: "PV finaux : %{mine} – %{theirs}"
-      journal:
-        exposed_short: "PV"
-        pass: "%{name} passe"
-        shot: "%{name} : %{card} sur %{target}, %{percent} % : %{outcome}"
-      life: "%{life} PV"
-      outcome:
-        hit: "Touché ! −%{damage}"
-        hit_destroyed: "Touché, carte détruite"
-        miss: "Raté"
-        miss_riposte: "Raté · riposte −%{riposte}"
       practice_counts_nothing: "Entraînement : ne compte pour rien."
-      practice_tag: "Entraînement"
       result:
-        after_shot: "Après le tir"
-        best: "Plus beau coup"
-        chart_spoken: "Les PV au fil des tirs : vous de %{mine_start} à %{mine_end}, %{name} de %{theirs_start} à %{theirs_end}."
-        final_lives: "PV finaux"
-        kicker: "Fin du duel"
-        legend:
-          mine: "Vos PV"
-          theirs: "PV de %{name}"
-        lives_after: "PV après le tir : vous %{mine}, %{name} %{theirs}."
         replay: "REJOUER"
-        riposte: "riposte"
-        shooter: "Tireur"
-        start: "Départ"
-        target: "cible"
-        tally:
-          average_chance: "Chance moyenne"
-          damage: "PV retirés"
-          heading: "Le duel en chiffres"
-          hits: "Touchés"
-          hits_share: "%{percent} % des tirs"
-          hits_value: "%{hits} / %{shots}"
-          per_shot: "par tir"
-          riposte:
-            zero: "aucun en riposte"
-            one: "dont %{count} en riposte"
-            other: "dont %{count} en riposte"
-          spoken: "%{label} : vous %{mine}, %{name} %{theirs}"
-        thread:
-          zero: "Le fil du duel · %{count} tir"
-          one: "Le fil du duel · %{count} tir"
-          other: "Le fil du duel · %{count} tirs"
-      you: "Vous"
     online:
       challenge: "DÉFIER"
       challenge_spoken: "Défier %{name}"
@@ -7008,7 +6940,6 @@ fr:
       not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
       not_deferred: "Ce duel n'attend aucun tour."
       not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
-      not_open_version_two: "Ce duel n'est pas un duel de tir encore ouvert."
       not_reached: "Vous n'avez pas encore atteint ce succès."
       nothing_to_forfeit: "Ce compte ne détient aucun PiCoin à abandonner."
       order_not_due: "Cet ordre n'a pas encore expiré."

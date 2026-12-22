@@ -8,20 +8,18 @@ module BackOffice
     include HiddenBackOffice
     include SteamSignIn
 
-    def finished_duel(ending:, result:, mode: "live", capsule: nil, rules_version: 2, shots: [], staked: false)
+    def finished_duel(ending:, result:, mode: "live", capsule: nil, rules_version: 2, staked: false)
       duel = Game::Duel.create!(state: "finished", result:, ending:, ended_at: Time.current, started_at: 1.hour.ago, first_caller: "challenger",
-        rules_version:, mode:, capsule:, challenger_life: 3, opponent_life: 3, shooter: "challenger")
+        rules_version:, mode:, capsule:)
       players = [ accounts_players(:player), accounts_players(:moderator) ]
       players.zip(%w[challenger opponent]).each { |player, role| Game::DuelSeat.create!(duel:, role:, player_id: player.id, status: "left") }
-      shots.each.with_index(1) { |shot, number| duel.shots.create!(number:, shooter: "challenger", challenger_life_after: 3, opponent_life_after: 3, **shot) }
       duel.stakes.create!(side: "challenger", card_season_id: Catalog::CardSeason.pick(:id), quantity: 1) if staked
       duel
     end
 
     def play_duels
-      finished_duel(ending: "ko", result: "challenger", capsule: "granted", staked: true,
-        shots: [ { passed: true }, { card_index: 0, target_index: 1, attack: 2, defence: 8, roll: 10, hit: true, damage: 1, riposte: 0 } ])
-      finished_duel(ending: "own_riposte_ko", result: "opponent", shots: [ { card_index: 0, target_index: 1, attack: 5, defence: 5, roll: 90, hit: false, damage: 0, riposte: 1 } ])
+      finished_duel(ending: "ko", result: "challenger", capsule: "granted", staked: true)
+      finished_duel(ending: "own_riposte_ko", result: "opponent")
       finished_duel(ending: "absence", result: "challenger", capsule: "already_won_today")
       finished_duel(ending: "ko", result: "challenger", mode: "practice")
     end
@@ -100,7 +98,7 @@ module BackOffice
       assert_select "[data-duel-regulars]", text: "Players with 5 finished duels against players: 1."
     end
 
-    test "a moderator reads each shot figure of the shooting rules, practice apart, without a write" do
+    test "a moderator reads each figure of the shooting rules from the duel rows, practice apart, without a write" do
       play_duels
       sign_in(accounts_players(:moderator))
 
@@ -110,10 +108,10 @@ module BackOffice
       assert_empty written
       assert_select "[style]", false
       assert_select "[data-duel-regulars]", false
-      assert_equal [ "3", "1.0", "33%", "33%", "67%", "0%", "0.3", "33%", "33%", "1 of 1" ],
-        %w[finished shots_per_duel ko own_riposte_ko first_shooter_wins draws passed_turns absence_losses staked long_shots]
+      assert_equal [ "3", "33%", "33%", "67%", "0%", "33%", "33%" ],
+        %w[finished ko own_riposte_ko first_shooter_wins draws absence_losses staked]
           .flat_map { figure("[data-duel-figures=live]", it) }
-      assert_equal [ "1", "0.0", "100%" ], %w[finished shots_per_duel ko].flat_map { figure("[data-duel-figures=practice]", it) }
+      assert_equal [ "1", "100%" ], %w[finished ko].flat_map { figure("[data-duel-figures=practice]", it) }
       assert_select "[data-duel-pairs]", text: "1 pairs have played; 1 duel capsules were granted, at most 1 to one pair."
     end
 

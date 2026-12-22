@@ -150,4 +150,18 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-side--friend .trade-card__new", "New"
     assert_select ".trade-side--own .trade-card__new", 0
   end
+
+  test "a finished version-2 trade duel reads its verdict and settlement, with no tally" do
+    duel = proposed
+    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: 0).value!
+    Game::LoseByRemoval.new.call(player: @hugo)
+    duel.update_columns(rules_version: 2, turn_days: nil, first_caller: "challenger")
+    sign_in(@lea)
+
+    get trade_path(token: @trade.token, locale: :en)
+
+    assert_select ".trade-duel__turn", /\AVictory\s+against Hugo/
+    assert_select ".trade-duel__text", /You win the bet/
+    assert_select ".trade-duel__score, .trade-duel__lives", false
+  end
 end

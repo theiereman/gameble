@@ -45,8 +45,8 @@ class Game::ReachableFriendsTest < ActiveSupport::TestCase
     invited.update!(status: "left")
     assert_equal [ @hugo ], reachable
 
-    Game::DuelSeat.create!(duel: Game::Duel.create!(mode: "practice", state: "active", rules_version: 2, shooter: "challenger", started_at: Time.current,
-      first_caller: "challenger", challenger_life: 22, opponent_life: 21), role: "challenger", player_id: @hugo.id, status: "seated", mode: "practice")
+    Game::DuelSeat.create!(duel: Game::Duel.create!(mode: "practice", state: "active", rules_version: 2, started_at: Time.current,
+      first_caller: "challenger"), role: "challenger", player_id: @hugo.id, status: "seated", mode: "practice")
     assert_equal [ @hugo ], reachable
   end
 end

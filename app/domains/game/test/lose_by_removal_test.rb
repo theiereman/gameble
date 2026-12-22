@@ -1,10 +1,8 @@
 require "test_helper"
-require_relative "support/shooting_duels"
 require "support/live_duels"
 
 class Game::LoseByRemovalTest < ActiveSupport::TestCase
   include LiveDuels
-  include ShootingDuels
 
   setup do
     @lea = accounts_players(:player)
@@ -69,14 +67,6 @@ class Game::LoseByRemovalTest < ActiveSupport::TestCase
 
     assert_equal [ nil, @hugo.id ], duel.seats.order(:role).pluck(:player_id)
     assert_equal "removed", duel.reload.ending
-  end
-
-  test "an open version-2 duel is cancelled with no result" do
-    duel = as_shooting(seated_duel(state: "active", mode: "live"))
-
-    assert Game::ReleasePlayer.new.call(player: @lea).success?
-
-    assert_equal [ "cancelled", nil ], duel.reload.then { [ it.state, it.result ] }
   end
 
   test "banning a player through the handler ends their duel" do

@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../../support/live_duels"
 require_relative "../../../app/domains/game/test/support/shooting_duels"
 
-# The data export lists a finished shooting duel with every shot and stake, the opponent unnamed.
+# The data export lists a finished version-2 duel with its row and stakes, the opponent unnamed.
 class Game::ExportOfShootingDuelsTest < ActiveSupport::TestCase
   include LiveDuels
   include ShootingDuels
@@ -17,26 +17,23 @@ class Game::ExportOfShootingDuelsTest < ActiveSupport::TestCase
     Accounts::Presence.where(player_id: @hugo.id).delete_all
     challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!
     accepted = Game::AcceptChallenge.new.call(player: @hugo, token: challenge.token, move_number: challenge.move_number).value!
-    @duel = record_shot(as_shooting(accepted))
+    @duel = finish_shooting(as_shooting(accepted))
   end
 
   def export(player) = PlayerExport.new(Accounts::Player.find(player.id), locale: :en).to_h
 
-  test "a finished duel lists every shot from the player's side and the stakes, the opponent unnamed" do
+  test "a finished duel lists its row and its stakes from the player's side, with no shot and the opponent unnamed" do
     @duel.stakes.create!(side: "challenger", card_season_id: Catalog::CardSeason.pick(:id), quantity: 1)
-    @duel.update!(state: "finished", result: "challenger", ending: "ko", ended_at: Time.current)
 
     mine = export(@lea)
     theirs = export(@hugo)
     duel = mine[:duels].sole
 
     assert_equal [], mine[:ongoingDuels]
-    assert_equal [ 2, "deferred", "ko" ], duel.values_at(:rulesVersion, :mode, :ending)
-    assert_equal [ true ], duel[:shots].map { it[:byYou] }
-    assert_equal %i[number byYou passed card target attack defence seum roll hit damage riposte yourLife opponentLife], duel[:shots].first.keys
+    assert_equal [ 2, "deferred", "ko", "win" ], duel.values_at(:rulesVersion, :mode, :ending, :result)
+    assert_not duel.key?(:shots)
     assert_equal [ true ], duel[:stakes].map { it[:byYou] }
     assert_equal [ false ], theirs[:duels].sole[:stakes].map { it[:byYou] }
-    assert_equal [ false ], theirs[:duels].sole[:shots].map { it[:byYou] }
     [ "Hugo", @hugo.token, @duel.token ].each { assert_not_includes mine.to_json, it }
   end
 end

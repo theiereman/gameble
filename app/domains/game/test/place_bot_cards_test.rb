@@ -39,7 +39,7 @@ class Game::PlaceBotCardsTest < ActiveSupport::TestCase
 
   def bot_view
     current = duel
-    Game::DuelView.for(current, current.seats.find { it.role == "opponent" })
+    Game::LanesDuelView.for(current, current.seats.find { it.role == "opponent" })
   end
 
   def bot_placements = Game::LanesPlanner.for(bot_view, random: Random.new(1)).placements

@@ -32,7 +32,10 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
 
   def seat(duel, role) = Game::DuelSeat.find_by!(duel_id: duel.id, role: role.to_s)
 
-  def view(duel, role, locale: nil) = Game::DuelView.for(Game::Duel.find(duel.id), seat(duel, role), locale:)
+  def view(duel, role, locale: nil)
+    current = Game::Duel.find(duel.id)
+    (current.started? ? Game::LanesDuelView : Game::ChallengeView).for(current, seat(duel, role), locale:)
+  end
 
   def commit(duel, role, *cards)
     duel.reload
@@ -287,7 +290,6 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
     elsewhere = Game::Duel.create!(state: "challenged")
     stranger = Game::DuelSeat.create!(duel: elsewhere, role: "challenger", player_id: @lea.id, status: "left")
 
-    assert_raises(ArgumentError) { Game::DuelView.for(duel, stranger) }
     assert_raises(ArgumentError) { Game::LanesDuelView.for(duel, stranger) }
   end
 

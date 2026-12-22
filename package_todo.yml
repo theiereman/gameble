@@ -175,12 +175,6 @@ app/domains/game:
     - privacy
     files:
     - test/support/alt_signal_seeds.rb
-  "::Game::DuelView":
-    violations:
-    - privacy
-    files:
-    - app/models/duel_challenge.rb
-    - app/models/duel_screen.rb
   "::Game::EffectiveDeck":
     violations:
     - privacy
