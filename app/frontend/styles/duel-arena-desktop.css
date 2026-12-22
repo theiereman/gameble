@@ -33,15 +33,9 @@
     font-size: 14px;
   }
 
-  .arena-hand__fan .arena-card__family {
-    top: -10px;
-    right: -10px;
-    width: 42px;
-    height: 42px;
-    border-width: 3px;
-  }
-
   .arena-hand__fan .arena-card {
+    --arena-badge: 32px;
+
     font-size: 17px;
   }
 

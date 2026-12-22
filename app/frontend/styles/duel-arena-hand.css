@@ -35,15 +35,8 @@
 }
 
 .arena-hand__fan .arena-card__head {
-  padding: 0 16px 0 18px;
+  padding: 0 var(--arena-badge) 0 18px;
   font-size: clamp(8px, calc(var(--arena-hand-h) * 0.085), 11px);
-}
-
-.arena-hand__fan .arena-card__family {
-  top: -6px;
-  right: -6px;
-  width: 24px;
-  height: 24px;
 }
 
 .arena-hand__fan .arena-card__stats {
@@ -408,6 +401,10 @@ body:has(.arena) .announcement {
 
   .arena-card__name {
     font-size: 9.5px;
+  }
+
+  .arena-hand__fan .arena-card {
+    --arena-badge: 16px;
   }
 
   .arena-hand__fan .arena-card__head {

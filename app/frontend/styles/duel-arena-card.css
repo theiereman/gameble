@@ -128,7 +128,7 @@
 .arena-slot--committed .arena-card,
 .arena-slot > .arena-hand__card .arena-card {
   outline: 3px solid var(--color-lime);
-  outline-offset: 4px;
+  outline-offset: 1px;
 }
 
 /* ---- The card: its title on top, its art, its attack and defence badges, its cost gem in the hand. ---- */
@@ -136,6 +136,7 @@
 .arena-card {
   --arena-rarity: var(--color-rarity-commune);
   --arena-frame: 3px;
+  --arena-badge: 20px;
   --arena-ground: color-mix(in srgb, var(--arena-family) 30%, var(--color-panel-sunken));
   --arena-band: color-mix(in srgb, var(--arena-family) 55%, var(--color-outline));
 
@@ -191,20 +192,20 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  padding-right: 18px;
+  padding-right: var(--arena-badge);
   background: var(--arena-band);
   box-shadow: 0 0 0 3px var(--arena-band);
 }
 
 .arena-card__family {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: var(--arena-frame);
+  right: var(--arena-frame);
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: var(--arena-badge);
+  height: var(--arena-badge);
   border: 2px solid var(--arena-family);
   background: var(--color-panel-sunken);
   box-shadow: 0 0 0 1px var(--color-outline);
@@ -343,6 +344,8 @@
 }
 
 .arena-card--worn .arena-card__stat--defence::before {
+  width: 0.5em;
+  height: 0.5em;
   margin-right: 0.08em;
 }
 
@@ -352,7 +355,7 @@
 
 .arena-card__full {
   color: var(--color-text-max);
-  font-size: 0.62em;
+  font-size: 0.54em;
 }
 
 .arena-card--boosted .arena-card__stat--attack {

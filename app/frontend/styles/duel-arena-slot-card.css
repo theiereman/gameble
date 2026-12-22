@@ -8,7 +8,6 @@
 }
 
 .arena-slot .arena-card__head {
-  padding-right: 13cqw;
   font-size: clamp(8.5px, 7.2cqw, 16px);
 }
 
@@ -24,9 +23,8 @@
   font-size: 0.8em;
 }
 
-.arena-slot .arena-card__family {
-  width: clamp(18px, 17cqw, 38px);
-  height: clamp(18px, 17cqw, 38px);
+.arena-slot .arena-card {
+  --arena-badge: clamp(16px, 14.5cqw, 32px);
 }
 
 .arena-slot .arena-card__power {
@@ -37,13 +35,13 @@
   font-size: 40cqw;
 }
 
-@container (width < 90px) {
+@container (width < 110px) {
   .arena-slot .arena-card__stat::before {
     width: 0.5em;
     height: 0.5em;
   }
 
-  .arena-slot .arena-card__full {
-    font-size: 0.56em;
+  .arena-slot .arena-card--worn .arena-card__stat--defence::before {
+    display: none;
   }
 }
