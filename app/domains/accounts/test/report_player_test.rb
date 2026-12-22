@@ -71,6 +71,20 @@ class Accounts::ReportPlayerTest < ActiveSupport::TestCase
     assert report(reporter: accounts_players(:administrator)).success?
   end
 
+  test "a custom set or squad name reported again reopens only once it has been renamed" do
+    %w[custom_set_name squad_name].each do |subject_kind|
+      file = ->(text) do
+        Accounts::ReportPlayer.new.call(reporter: @reporter, reported: @reported, reason: "inappropriate_name",
+          subject_kind:, subject_token: "1" * 24, subject_text: text).value!
+      end
+      first = file.call("Old")
+      first.update_columns(handled_at: Time.current)
+
+      assert_not_nil file.call("Old").handled_at, subject_kind
+      assert_equal [ first.id, "New", nil ], file.call("New").then { [ it.id, it.subject_text, it.handled_at ] }, subject_kind
+    end
+  end
+
   test "the database refuses a reason the enum does not know" do
     report
     assert_raises(ActiveRecord::StatementInvalid) { Accounts::Report.first.update_column(:reason, "spam") }

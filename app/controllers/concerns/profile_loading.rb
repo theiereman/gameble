@@ -26,6 +26,7 @@ module ProfileLoading
       @started_set_count = standings.size
       @started_sets = most_complete_set_tiles(standings, owner)
       @goals = Game::GoalNeeds.on_game_sets(owner)
+      @shown_set_tiles = own_set_tiles(Game::SharedCustomSets.call(owner), owner:, season: @season)
     end
 
     def started_standings(owner)

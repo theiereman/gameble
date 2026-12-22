@@ -20,7 +20,7 @@ module Game
     Invitations = Data.define(:received, :sent)
     SquadRow = Data.define(:name, :role, :joined_at, :visibility, :crest)
     SquadInvitationRow = Data.define(:direction, :squad_name, :status, :sent_at, :expires_at)
-    CustomSetRow = Data.define(:token, :name, :kind, :created_at, :card_ids)
+    CustomSetRow = Data.define(:token, :name, :kind, :created_at, :shared_at, :card_ids)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
     GoalRow = Data.define(:position, :set_kind, :set_key, :custom_set_token, :created_at)
     DeckRow = Data.define(:name, :card_season_ids)
@@ -223,10 +223,10 @@ module Game
     end
 
     def self.custom_sets(player)
-      rows = CustomSet.custom.where(player_id: player.id).order(:id).pluck(:id, :token, :name, :kind, :created_at)
+      rows = CustomSet.custom.where(player_id: player.id).order(:id).pluck(:id, :token, :name, :kind, :created_at, :shared_at)
       games = CustomSetCardIds.call(rows.map(&:first))
-      rows.map do |id, token, name, kind, created_at|
-        CustomSetRow.new(token:, name:, kind:, created_at:, card_ids: games.fetch(id, []))
+      rows.map do |id, token, name, kind, created_at, shared_at|
+        CustomSetRow.new(token:, name:, kind:, created_at:, shared_at:, card_ids: games.fetch(id, []))
       end
     end
 

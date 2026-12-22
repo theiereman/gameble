@@ -10,10 +10,20 @@
   <% if @custom_set.custom? %>
     <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "custom-set-editor") do %><%= t("custom_sets.album.edit") %><% end %>
     <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "delete-custom-set") do %><%= t("custom_sets.album.delete") %><% end %>
+    <% if @custom_set.shared? %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "share-set-sheet", data: { action: "share#copy" }) do %><%= t("custom_sets.album.share") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_share_path(token: @custom_set.token), method: :delete) do %><%= t("custom_sets.album.hide") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: custom_set_share_path(token: @custom_set.token), method: :post) do %><%= t("custom_sets.album.show") %><% end %>
+    <% end %>
   <% end %>
 <% end %>
-<%= render "library/album", standing: @standing, heading: custom_set_display_name(@custom_set), slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
-  context: { custom_set: @custom_set.token }, actions: actions.presence, goals: goal_marks.without(@goal) %>
+<% sharing = @custom_set.shared? ? { controller: "share", share_copied_value: t("custom_sets.share_sheet.copied"), share_manual_value: t("custom_sets.share_sheet.manual") } : {} %>
+<%= tag.div data: sharing do %>
+  <%= render "library/album", standing: @standing, heading: custom_set_display_name(@custom_set), slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
+    context: { custom_set: @custom_set.token }, actions: actions.presence, goals: goal_marks.without(@goal) %>
+  <%= render "custom_sets/share_sheet", custom_set: @custom_set, standing: @standing if @custom_set.shared? %>
+<% end %>
 <% if @custom_set.custom? %>
   <%= render "custom_sets/editor", custom_set: @custom_set, picks: @picks %>
   <%= render "custom_sets/delete_dialog", custom_set: @custom_set %>

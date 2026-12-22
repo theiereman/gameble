@@ -244,7 +244,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - A player creates, renames, edits and deletes custom sets: 3 to 50 games of the catalog each, owned or not, 5 per player for free and up to 10 with slots bought with PiCoins (CAP-49); the one player who held 6 keeps the sixth for free.
     - A custom set shows owned / total distinct cards and opens as an album with an empty slot naming each missing game; a copy counts whatever edition it was minted in.
     - It has no tiers: it shows owned / total and a gauge up to complete, and earns no reward: no title, back, celebration, feed line or seasonal allocation. The Steam library set has no tiers either (author, 2026-10-30).
-    - Only its author sees a custom set or its name (author, 2026-10-30).
+    - A custom set is private until its author shows it (author, 2026-12-22, replacing 2026-10-30). A shown set appears on the author's profile, has a link to its album with the author's progress, follows the profile's visibility, and another player can copy it into a private set of their own that takes one of their slots and never follows the original. Its name can be reported; staff keep or refuse it, and a refused name makes the set private until it changes. The Steam library set is never shown.
     - A player with a Steam identity has one Steam library set, created automatically, with no action of theirs (author, 2026-10-30): the catalog games they own on Steam, with no size cap, synced with their library once a day. It is a special set, apart from the custom sets and their limit: it cannot be an active goal (CAP-28) and never feeds trade suggestions (CAP-11). It grants no card. When Steam does not share the library (game details not public), the screen says so (author, 2026-10-30).
 - **CAP-28**
   - **intent:** A player picks a few sets to aim at, and the game keeps their progress and missing cards in front of them.
@@ -559,7 +559,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - Promoting the market to a main tab as a volume lever; the DUELS tab keeps the fifth tab (author, 2026-12-01).
 - Capsules for PiCoins (past-season capsules are later, `later-roadmap.md`).
 - Seekers' names on a wanted card.
-- Custom sets seen by other players, and a Brotherhood sets page to publish and adopt them (later, `later-roadmap.md`).
+- A custom set followed by several players together, goals on custom sets shown on a profile, and a Brotherhood sets page to publish and adopt them (later, `later-roadmap.md`).
 
 ## Success signal
 

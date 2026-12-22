@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -214,7 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_and_reported_profile", unique: true, where: "((subject_kind)::text = 'profile'::text)"
     t.index ["reporter_id", "subject_kind", "subject_token"], name: "index_accounts_reports_on_reporter_and_subject", unique: true, where: "(subject_token IS NOT NULL)"
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
-    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text", name: "accounts_reports_subject_kind_check"
+    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text OR subject_kind::text = 'custom_set_name'::text", name: "accounts_reports_subject_kind_check"
   end
 
   create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
@@ -564,6 +564,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.datetime "library_private_since"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "shared_at"
+    t.string "refused_name"
     t.index "player_id, lower((name)::text)", name: "index_game_custom_sets_on_player_id_and_lower_name", unique: true, where: "((kind)::text = 'custom'::text)"
     t.index ["player_id"], name: "index_game_custom_sets_on_player_id"
     t.index ["player_id"], name: "index_game_custom_sets_one_library_per_player", unique: true, where: "((kind)::text = 'steam_library'::text)"
@@ -571,6 +573,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.check_constraint "kind::text <> 'custom'::text OR name IS NOT NULL AND char_length(name::text) >= 1 AND char_length(name::text) <= 40", name: "game_custom_sets_name_check"
     t.check_constraint "kind::text <> 'custom'::text OR synced_at IS NULL AND library_private_since IS NULL", name: "game_custom_sets_sync_check"
     t.check_constraint "kind::text = 'custom'::text OR kind::text = 'steam_library'::text", name: "game_custom_sets_kind_check"
+    t.check_constraint "kind::text = 'custom'::text OR shared_at IS NULL AND refused_name IS NULL", name: "game_custom_sets_sharing_check"
   end
 
   create_table "game_daily_bonus_claims", force: :cascade do |t|

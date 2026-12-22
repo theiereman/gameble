@@ -1,5 +1,5 @@
 module Accounts
-  # The reports awaiting staff, one row per subject: a profile, a squad name or a message.
+  # The reports awaiting staff, one row per subject: a profile, a squad name, a custom set name or a message.
   module PendingReports
     Row = Data.define(:player, :subject_kind, :subject_token, :subject_text, :counts, :total, :latest_at) do
       def profile? = subject_kind == "profile"

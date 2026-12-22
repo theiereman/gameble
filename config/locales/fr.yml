@@ -589,7 +589,7 @@ fr:
           security: "sécuriser le site et corriger les erreurs (journaux du serveur, limitation des abus, suivi d'erreurs, Cloudflare) : intérêt légitime à assurer la sécurité et le bon fonctionnement du service (art. 6.1.f) ;"
           requests: "répondre à vos messages et à vos demandes sur vos données : obligation légale (art. 6.1.c)."
           no_automation: "Aucune décision vous concernant n'est prise de façon uniquement automatisée : un nom d'escouade que la vérification juge suspect est seulement masqué aux autres joueurs, et le chef d'escouade continue de le voir, jusqu'à ce qu'un modérateur le confirme ou le rétablisse."
-        visibility: "Votre profil est public par défaut : votre nom de profil, votre collection et vos entrées du fil d'activité sont visibles de tous, y compris des visiteurs non connectés. Vous pouvez le réserver à vos amis ou le rendre privé dans les paramètres. Les modérateurs de Gameble peuvent consulter tout profil, quel que soit son réglage."
+        visibility: "Votre profil est public par défaut : votre nom de profil, votre collection et vos entrées du fil d'activité sont visibles de tous, y compris des visiteurs non connectés. Vous pouvez le réserver à vos amis ou le rendre privé dans les paramètres. Un set personnalisé que vous affichez sur votre profil suit ce même réglage, et les autres joueurs peuvent le copier. Les modérateurs de Gameble peuvent consulter tout profil, quel que soit son réglage."
         market_visibility: "Sur le marché, votre nom de profil figure sur vos annonces, dans l'historique des enchères où vous misez et dans les entrées du fil qui annoncent vos ventes, visibles de tous, y compris des visiteurs non connectés, quel que soit le réglage de votre profil. Vos maximums, eux, ne sont jamais montrés aux autres joueurs."
         cookies: "Gameble n'utilise que des cookies strictement nécessaires, exemptés de consentement : celui de la session, qui protège les formulaires et vous garde connecté pendant 30 jours après votre dernière visite, ou jusqu'à la déconnexion, celui qui retient votre choix d'animations réduites, pendant un an, et, si vous n'êtes pas connecté, celui qui retient l'annonce que vous avez fermée, pendant un an. Cloudflare peut y ajouter un cookie de sécurité qui filtre les robots. Le stockage de votre navigateur garde aussi vos brouillons d'échange et l'état de l'interface, sur votre appareil seulement. Aucun traceur publicitaire ni de mesure d'audience."
         nothing_else: "Pas de mesure d'audience, pas de publicité, pas d'argent réel. Vos données ne sont ni vendues ni cédées."
@@ -1407,6 +1407,7 @@ fr:
         caption: "Joueurs signalés, le signalement le plus récent en premier"
         player: "Joueur"
         subject: "Signalé"
+        subject_custom_set_name: "Nom de set : %{text}"
         subject_profile: "Profil"
         subject_squad_name: "Nom d'escouade : %{text}"
         total: "Total"
@@ -1861,14 +1862,15 @@ fr:
         to_order_label: "Passer un ordre sur %{card}, objectif %{number} : %{set}"
       in_progress: "En cours"
       custom_sets:
-        count: "Visibles par vous seul · %{sets} / %{max}"
-        count_full: "Visibles par vous seul · %{sets} / %{max} · retirez un set pour en créer un autre"
+        count: "%{sets} / %{max}"
+        count_full: "%{sets} / %{max} · retirez un set pour en créer un autre"
         kind:
           zero: "Set perso · %{games} jeu"
           one: "Set perso · %{games} jeu"
           other: "Set perso · %{games} jeux"
         new: "Nouveau set"
         new_rule: "%{min} à %{max} jeux · %{sets} sets au plus"
+        on_profile: "Sur le profil"
         title: "Mes sets"
         unfold:
           zero: "et aucun autre set · Tout voir"
@@ -2491,6 +2493,8 @@ fr:
       '5': Responsable de la Stratégie
       seat: Direction de la Stratégie
   public_profiles:
+    custom_set:
+      copy: "Copier ce set"
     supporter_badge: "VIP"
     supporter_tooltip: "A fait un don sur Tipeee"
     card:
@@ -2499,6 +2503,8 @@ fr:
     title: "%{name}"
     fallback_title: "Joueur %{code}"
     show:
+      custom_sets:
+        title: "Sets personnalisés"
       no_season: "Aucune saison de cartes n'est publiée pour l'instant."
       # French keeps the singular for 0, which the plural rule here does not.
       distinct_cards:
@@ -4824,6 +4830,11 @@ fr:
       wrong_word: "Tapez %{word} pour confirmer la suppression. Rien n'a été effacé."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   reports:
+    custom_set_dialog:
+      title: "Signaler ce nom de set"
+      reason: "Nom de set inapproprié"
+      note: "L'équipe de modération examinera ce nom. Le joueur ne verra pas qui l'a signalé."
+      submit: "ENVOYER LE SIGNALEMENT"
     open: "SIGNALER"
     reasons:
       inappropriate_name: "Pseudo inapproprié"
@@ -4837,6 +4848,7 @@ fr:
       note: "L'équipe de modération examinera ce profil. Le joueur ne verra pas qui l'a signalé."
       submit: "ENVOYER LE SIGNALEMENT"
     create:
+      custom_set_sent: "Merci. L'équipe de modération examinera ce nom. Le joueur ne verra pas qui l'a signalé."
       sent: "Merci. L'équipe de modération examinera ce profil. Le joueur ne verra pas qui l'a signalé."
       squad_sent: "Merci. L'équipe de modération examinera ce nom. Le chef d'escouade ne verra pas qui l'a signalé."
       message_sent: "Merci. L'équipe de modération examinera ce message. %{name} ne verra pas qui l'a signalé."
@@ -5041,6 +5053,7 @@ fr:
     keep: "GARDER LE NOM"
     kinds:
       accounts_tied: "Comptes liés"
+      custom_set_reported: "Nom de set signalé"
       message_reported: "Message signalé"
       profile_reported: "Profil signalé"
       squad_flagged: "Nom d'escouade signalé par Claude"
@@ -5618,10 +5631,16 @@ fr:
         rank:
           one: "%{ordinal} sur %{total}"
           other: "%{ordinal} sur %{total}"
+  custom_set_copies:
+    create:
+      too_few_games: "3 JEUX AU MOINS · Trop peu de jeux de ce set sont encore au catalogue."
   custom_sets:
     album:
       delete: "Supprimer"
       edit: "Modifier"
+      hide: "Masquer"
+      share: "Partager"
+      show: "Afficher sur le profil"
     delete_dialog:
       title: "Supprimer « %{name} » ?"
       text: "Le set disparaît de vos sets, avec son objectif s'il en est un. Vos cartes restent dans votre collection."
@@ -5668,6 +5687,15 @@ fr:
         picked: "Sélectionnés · %{count}"
     library:
       name: "Ma bibliothèque Steam"
+    share_sheet:
+      title: "Partager le set"
+      url: "Lien du set"
+      copy: "Copier"
+      copied: "Lien copié."
+      manual: "Copiez le lien à la main : il est sélectionné."
+      friends_only: "Seuls vos amis peuvent ouvrir ce lien."
+      private: "Votre profil est privé : vous seul pouvez ouvrir ce lien."
+      close: "Fermer"
     throttled: "Trop de modifications de vos sets en une minute. Réessayez dans un instant."
   daily_bonuses:
     create:
@@ -6997,6 +7025,7 @@ fr:
       already_paired: "Une de ces escouades a déjà une guerre cette semaine."
       already_published: "Le verdict de la semaine est déjà tombé."
       already_referred: "Ce joueur a déjà un parrain."
+      name_refused: "NOM REFUSÉ · Renommez le set pour l'afficher sur votre profil."
       not_a_newcomer: "Seul un nouveau joueur peut être parrainé."
       already_unlocked: "Tout le monde possède déjà ce dos de carte."
       goal_not_reached: "La Confrérie n'a pas atteint l'objectif de la semaine."

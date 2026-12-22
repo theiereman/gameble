@@ -5,7 +5,6 @@
   <div class="custom-sets__head">
     <h2 id="custom-sets-title" class="set-entry__title kicker"><%= t("library.entry.custom_sets.title") %></h2>
     <p class="custom-sets__note">
-      <%= pixel_icon("lock", class: "custom-sets__lock") %>
       <% if room || offer %>
         <%= t("library.entry.custom_sets.count", sets: tiles.size, max: slots) %>
       <% else %>
@@ -16,7 +15,8 @@
   </div>
   <ul class="set-tiles custom-sets__tiles" data-set-fold-target="list">
     <% tiles.each do |tile| %>
-      <li><%= render "library/set_progress_tile", href: set_tile_path(tile), tile:, goal: set_tile_goal(tile, goals) %></li>
+      <li><%= render "library/set_progress_tile", href: set_tile_path(tile), tile:, goal: set_tile_goal(tile, goals),
+        note: (t("library.entry.custom_sets.on_profile") if tile.own_set.shared?) %></li>
     <% end %>
     <% if room || offer %>
       <li class="custom-sets__add">

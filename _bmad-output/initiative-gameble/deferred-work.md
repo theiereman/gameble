@@ -375,3 +375,7 @@
 - source_plan: `_bmad-output/initiative-gameble/tickets/epic-squads/tickets/story-the-leader-draws-the-crest-plan.md`
   summary: The shared leave confirmation (`#confirm-dialog`, used by `LeaveGuard` in the crest and deck editors) reads "Confirmer / Annuler" and opens on its close button, where the copy deck asks "QUITTER / RESTER" with focus on RESTER.
   evidence: `askConfirmation(message)` in app/frontend/lib/confirm_dialog.ts takes only a message and calls `showModal()` without focusing a button; EXPERIENCE.md Copy deck, Blason, and Accessibility "Destructive confirmations".
+
+- source_plan: `_bmad-output/initiative-gameble/plan-custom-sets-shown-on-the-profile.md`
+  summary: Staff can keep or refuse a reported name that is their own, for a custom set or a squad.
+  evidence: `Game::CustomSetNameDecision` and `Game::Squads::DecideNameFlag` only check that the actor is staff, while `Accounts::DismissReports` refuses one's own reports and those of a higher rank.

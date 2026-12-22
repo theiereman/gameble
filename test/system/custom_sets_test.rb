@@ -39,7 +39,7 @@ class CustomSetsTest < ApplicationSystemTestCase
     visit library_path(locale: :en)
 
     within("section.custom-sets") do
-      assert_text "Visible to you only · 0 / 5"
+      assert_text "0 / 5"
       find("button.new-set-tile", text: /new set\s+3 to 50 games · 5 sets at most/i).click
     end
     within(editor) do
@@ -72,7 +72,7 @@ class CustomSetsTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
     assert_current_path library_path(locale: :en)
     within("section.custom-sets") do
-      assert_text "Visible to you only · 1 / 5"
+      assert_text "1 / 5"
       assert_selector "li:first-child > a.set-tile .set-tile__face--recto .set-tile__head", text: /Mes favoris\s+custom set · 3 games\s+1\/3/i
       assert_selector "li:last-child > button.new-set-tile"
     end

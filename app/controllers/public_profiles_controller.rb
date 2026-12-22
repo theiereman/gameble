@@ -3,6 +3,7 @@ class PublicProfilesController < ApplicationController
   include CollectionGridLoading
   include SetBoardLoading
   include SetAlbumLoading
+  include CustomSetFaces
   include ProfileLoading
   include FortunePeriod
   include OwnMetricsLoading
@@ -32,6 +33,17 @@ class PublicProfilesController < ApplicationController
 
   def set
     load_set_album(Catalog::PublishedSeason.call, owner: @owner, own: false)
+  end
+
+  def custom_set
+    @season = Catalog::PublishedSeason.call
+    @custom_set = Game::SharedCustomSets.find(@owner, params[:set_token])
+    raise ActiveRecord::RecordNotFound if @season.nil? || @custom_set.nil?
+
+    editions = Game::HeldGames.editions(@owner, card_ids: @custom_set.card_ids, season: @season)
+    @standing = @custom_set.to_set_standing
+    load_album_slots(custom_set_members(@custom_set.card_ids, editions), editions, viewing_owner: nil)
+    load_copy_offer if copyable?
   end
 
   def collection
@@ -66,6 +78,17 @@ class PublicProfilesController < ApplicationController
       return if Game::ProfileAccess.visible?(current_player, @owner)
 
       render "public_profiles/unavailable", status: :not_found
+    end
+
+    def copyable?
+      @copyable = current_player.present? && current_player != @owner && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
+    end
+
+    def load_copy_offer
+      used = Game::CustomSetStandings.call(current_player, kind: "custom").size
+      limit = Game::Capacity.limit(current_player, :custom_set)
+      @copy_room = used < limit
+      @copy_slot = Game::SlotOffer.call(:custom_set, limit:, used:)
     end
 
     def load_relation

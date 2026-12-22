@@ -201,7 +201,7 @@ class PlayerExport
     def custom_sets
       game.custom_sets.map do |custom_set|
         { token: custom_set.token, name: custom_set.name, kind: custom_set.kind, createdAt: time(custom_set.created_at),
-          games: set_games(custom_set.card_ids) }
+          sharedAt: time(custom_set.shared_at), games: set_games(custom_set.card_ids) }
       end
     end
 

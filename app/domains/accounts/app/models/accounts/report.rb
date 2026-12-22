@@ -7,7 +7,7 @@ module Accounts
     belongs_to :reporter, class_name: "Accounts::Player"
     belongs_to :reported, class_name: "Accounts::Player"
 
-    SUBJECT_KINDS = %w[profile squad_name trade_message].freeze
+    SUBJECT_KINDS = %w[profile squad_name trade_message custom_set_name].freeze
     TEXT_LENGTH = 1000
 
     validates :subject_kind, inclusion: { in: SUBJECT_KINDS }

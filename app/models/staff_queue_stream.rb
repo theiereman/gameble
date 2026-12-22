@@ -4,6 +4,7 @@ module StaffQueueStream
     Accounts::PlayerReported, Accounts::ReportsDismissed, Accounts::PlayerBanned, Accounts::VisibilityChanged, Accounts::PlayerDeleted, Accounts::PlayerUnbanned, Accounts::RoleChanged,
     Game::SquadRenamed, Game::SquadNameReviewed, Game::SquadNameConfirmed, Game::SquadNameDismissed,
     Game::SquadLeft, Game::SquadMemberRemoved,
+    Game::CustomSetNameKept, Game::CustomSetNameRefused, Game::CustomSetDeleted,
     Game::Market::UndecidedTiesChanged, Game::Market::TieReviewed, Game::Market::TieReopened
   ].freeze
 

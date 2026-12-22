@@ -1155,6 +1155,7 @@ en:
         latest_at: Latest report
         player: Player
         subject: Reported
+        subject_custom_set_name: 'Set name: %{text}'
         subject_profile: Profile
         subject_squad_name: 'Squad name: %{text}'
         total: Total
@@ -2191,10 +2192,16 @@ en:
             selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of your absence, as people who are close do."
             tender_question: "One small question, asked fondly: these past days, was it us? Be honest, we have %{serie} of memories to console us."
             unrequested_apology: "About your absence: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
+  custom_set_copies:
+    create:
+      too_few_games: "3 GAMES AT LEAST · Too few games of this set are still in the catalog."
   custom_sets:
     album:
       delete: Delete
       edit: Edit
+      hide: Hide
+      share: Share
+      show: Show on profile
     delete_dialog:
       cancel: Cancel
       close: Close
@@ -2241,6 +2248,15 @@ en:
       unowned: "%{title}, not owned"
     library:
       name: My Steam library
+    share_sheet:
+      close: Close
+      copied: Link copied.
+      copy: Copy
+      friends_only: Only your friends can open this link.
+      manual: 'Copy the link by hand: it is selected.'
+      private: 'Your profile is private: only you can open this link.'
+      title: Share the set
+      url: Link to the set
     throttled: Too many changes to your sets in a minute. Try again in a moment.
   daily_bonuses:
     create:
@@ -3117,6 +3133,7 @@ en:
       already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
+      name_refused: 'NAME REFUSED · Rename the set to show it on your profile.'
       not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
       goal_not_reached: "The Brotherhood has not reached this week's goal."
@@ -4309,14 +4326,15 @@ en:
           other: "completed sets"
           zero: "completed sets"
       custom_sets:
-        count: Visible to you only · %{sets} / %{max}
-        count_full: Visible to you only · %{sets} / %{max} · remove a set to create another
+        count: "%{sets} / %{max}"
+        count_full: "%{sets} / %{max} · remove a set to create another"
         kind:
           one: Custom set · %{games} game
           other: Custom set · %{games} games
           zero: Custom set · %{games} games
         new: New set
         new_rule: "%{min} to %{max} games · %{sets} sets at most"
+        on_profile: On your profile
         title: My sets
         unfold:
           one: and 1 more set · See all
@@ -5905,8 +5923,9 @@ en:
         visibility: 'Your profile is public by default: your profile name, your collection
           and your activity feed entries are visible to everyone, including visitors
           who are not signed in. You can restrict it to your friends or make it private
-          in the settings. Gameble''s moderators can view any profile, whatever its
-          setting.'
+          in the settings. A custom set you show on your profile follows the same setting,
+          and other players can copy it. Gameble''s moderators can view any profile,
+          whatever its setting.'
       publisher:
         contact: Contact
         host: Host
@@ -6304,6 +6323,8 @@ en:
       '5': Head of Strategy
       seat: Director of Strategy
   public_profiles:
+    custom_set:
+      copy: Copy this set
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
     card:
@@ -6325,6 +6346,8 @@ en:
       add_friend: ADD FRIEND
       add_friend_label: Add %{name} as a friend
       banned: 'Banned player: only staff can see this profile'
+      custom_sets:
+        title: Custom sets
       distinct_cards:
         one: "%{count} card collected"
         other: "%{count} cards collected"
@@ -6398,6 +6421,8 @@ en:
         other: "%{count} players"
   reports:
     create:
+      custom_set_sent: Thank you. The moderation team will review this name. The
+        player will not see who reported it.
       message_sent: Thank you. The moderation team will review this message. %{name}
         will not see who reported it.
       sent: Thank you. The moderation team will review this profile. The player will
@@ -6405,6 +6430,12 @@ en:
       squad_sent: Thank you. The moderation team will review this name. The squad's
         leader will not see who reported it.
       throttled: Too many attempts in a minute. Try again in a moment.
+    custom_set_dialog:
+      note: The moderation team will review this name. The player will not see who
+        reported it.
+      reason: Inappropriate set name
+      submit: SEND THE REPORT
+      title: Report this set name
     dialog:
       close: Close
       legend: Why are you reporting this profile?
@@ -7087,6 +7118,7 @@ en:
     keep: KEEP THE NAME
     kinds:
       accounts_tied: Tied accounts
+      custom_set_reported: Set name reported
       message_reported: Message reported
       profile_reported: Profile reported
       squad_flagged: Squad name flagged by Claude

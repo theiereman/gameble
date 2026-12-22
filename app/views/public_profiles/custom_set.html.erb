@@ -1,0 +1,25 @@
+<% owner_name = public_profile_title(@owner) %>
+<% content_for :back_button, true %>
+<% content_for :phone_back do %><%= phone_back_link owner_name, brother_path(token: @owner.token) %><% end %>
+<% content_for :screen_title, owner_name %>
+<% content_for :title, t("public_profiles.set.title", set: @custom_set.name, name: owner_name) %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<% actions = capture do %>
+  <% if @copyable %>
+    <% if @copy_room || @copy_slot.nil? %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_custom_set_copy_path(@owner.token, @custom_set.token), method: :post) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: slot_purchase_opener_path(@copy_slot), data: { action: "purchase-dialog#open" }) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+    <% end %>
+    <%= render ButtonComponent.new(variant: :link, size: :small, opens: "custom-set-report-dialog") do %><%= t("reports.open") %><% end %>
+  <% elsif current_player.nil? %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, disabled: true) do %><%= t("public_profiles.custom_set.copy") %><% end %>
+    <%= render ButtonComponent.new(variant: :link, size: :small, disabled: true) do %><%= t("reports.open") %><% end %>
+  <% end %>
+<% end %>
+<%= tag.div data: { controller: ("purchase-dialog" if @copy_slot) } do %>
+  <%= render "library/album", standing: @standing, heading: t("public_profiles.set.heading", set: @custom_set.name, name: owner_name), slots: @album_slots, pagy: @album_pagy,
+    filters: @album_filters, context: { custom_set: @custom_set.token, brother: @owner.token }, actions: actions.presence %>
+  <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @copy_slot && !@copy_room %>
+<% end %>
+<%= render "reports/custom_set_dialog", owner: @owner, custom_set: @custom_set if @copyable %>

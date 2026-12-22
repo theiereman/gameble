@@ -38,6 +38,10 @@ module Game
       taken.exists? ? Failure(:name_taken) : Success()
     end
 
+    def room_left(player)
+      CustomSet.custom.where(player_id: player.id).count < Capacity.limit(player, :custom_set) ? Success() : Failure(:too_many_sets)
+    end
+
     def locked_custom_set(player, token)
       custom_set = CustomSet.custom.where(player_id: player.id).lock.find_by(token: token.to_s) if token.is_a?(String)
       custom_set ? Success(custom_set) : Failure(:custom_set_not_found)

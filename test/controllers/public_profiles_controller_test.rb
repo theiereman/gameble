@@ -770,8 +770,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     # the owner's worn title; the owner's avatar; the owner's fortune;
     # the owner's best cards on the stage and their faces; the back the owner
     # wears; whether the owner is a supporter; the owner's duel record and feats;
-    # the owner's service standings for the metrics panel; the owner's squad crest.
-    assert_request_queries(29) { get brother_path(locale: :en, token: @owner.token) }
+    # the owner's service standings for the metrics panel; the owner's squad crest; the sets the owner shows.
+    assert_request_queries(30) { get brother_path(locale: :en, token: @owner.token) }
     assert_response :success
     assert_select ".profile-stage__slot .profile-stage__back img[src*='back-standard-xl']", minimum: 1
     assert_select ".profile-stage [data-stage-flip-target=button][aria-pressed=false]", text: "Turn the cards over"
@@ -780,7 +780,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     hold_started_sets(season)
     open_packs(season, 3)
     %w[first_epic first_trade boosters_10 first_repost].each { unlock(it, 1.hour.ago) }
-    assert_request_queries(29) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(30) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-sets .set-tile", 5
     assert_select ".profile-achievements .achievement", 4
 
@@ -790,19 +790,19 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     # flagged names, open reports and undecided ties, the tab bar's trades and invitations waiting,
     # the viewer's friendship and invitations with the owner, and the viewer's
     # avatar beside the owner's.
-    assert_request_queries(48) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(49) { get brother_path(locale: :en, token: @owner.token) }
 
     # The chosen cards' views, however many.
     held = held_card_season_ids(@owner, limit: Game::ChosenShowcase::SIZE)
     held.each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
-    assert_request_queries(47) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(48) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-stage .card", held.size
     assert_response :success
 
     # The owner's edit link and drag hooks cost nothing more; their own indicators
     # read the grades, the standings, the published season and the seats.
     sign_in(@owner)
-    assert_request_queries(40) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(41) { get brother_path(locale: :en, token: @owner.token) }
     assert_select "[data-stage-order-target=slot]", held.size
   end
 

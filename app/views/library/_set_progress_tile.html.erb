@@ -1,11 +1,11 @@
-<%# locals: (href:, tile:, last_gained: true, autofocus: false, goal: nil) %>
+<%# locals: (href:, tile:, last_gained: true, autofocus: false, goal: nil, note: nil) %>
 <% standing = tile.standing %>
 <% showcase = tile.showcase %>
 <% label = set_tile_label(tile, goal:) %>
 <% title = capture do %>
   <span class="set-tile__title">
     <span class="set-tile__name"><%= label.name %></span>
-    <span class="set-tile__kind"><%= label.kind %></span>
+    <span class="set-tile__kind"><%= [ label.kind, note ].compact.join(" · ") %></span>
   </span>
 <% end %>
 <% title = tag.span(goal_bookmark(goal.position, size: :large) + title, class: "set-tile__goal") if goal %>
@@ -67,5 +67,5 @@
     <% end %>
     <span class="button button--primary button--small set-tile__cta"><%= t("library.set_tile.open_album") %><%= chevron_icon %></span>
   </span>
-  <span class="visually-hidden"><%= label.sentence %></span>
+  <span class="visually-hidden"><%= [ label.sentence, note ].compact.join(", ") %></span>
 <% end %>
