@@ -150,3 +150,20 @@ Headless run; every choice made without the user:
 - Process facts marked "reported" come from the orchestrator's brief for this run (2026-12-02) and could not be tied to a file in the tree; the findings P1-P4 keep them apart from plan-sourced facts.
 - The `bmad-review` skill was not invoked; the lenses were re-run by hand on a narrowed scope (see Diff-scope lenses). L1 and L2 are by reading and grep, not executed.
 - Each action item above is a proposal; the owners are suggestions. No ticket was created, no plan or story edited, no status changed.
+
+## Follow-up of 2026-12-22
+
+The epic is in production since v1.5.0. Each action item, checked against the code of that day:
+
+1. Done: AD-64 and AD-65 say what is built (first run, thresholds of at least 1, cohort of 20, vacant seats as rows, weekly pioneers, members a viewer may not see).
+2. Done earlier: a released pioneer keeps the week's row without a player.
+3. Moot: the first grading ran in production; no later release repeats it.
+4. Done: `DropTheSetTitlesColumns` drops `active_title_*`. The version-2 duel question is moot, the shooting duel left the code.
+5. Not done: the 47.8 plan still lacks its `settled:` line; it changes nothing.
+6. Done earlier: `annonce_controller.ts` drops its timer and its state on disconnect.
+7. Done: the recap's Committee section has a controller test, the bundled native path configurations are compared with the served ones, and the profile and the star were looked at in a browser at 390 px.
+8. Open: the two AGENTS.md edits, for the author.
+9. Open: whether nightly rewrites are exempt from the one-event rule, for the author.
+10. and 11. Process notes, kept here.
+
+The service records are in the data export, and the legal page now names them. The Direction's feed entries still carry no pixel mark, and the author has not reviewed the English lines.

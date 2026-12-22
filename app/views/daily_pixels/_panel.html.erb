@@ -55,5 +55,11 @@
       <h2 id="daily-pixel-panel-title" class="hub-section-title"><%= t("daily_pixels.show.title") %></h2>
       <p class="daily-pixel-panel__state daily-pixel-panel__state--coming"><%= daily_pixel_coming_line %></p>
     <% end %>
+    <% if Game::DailyPixel::EarlierCapsule.waiting?(current_player, now:) %>
+      <div class="daily-pixel-panel__capsule daily-pixel-panel__capsule--earlier">
+        <span class="daily-pixel-panel__capsule-name"><%= t("daily_pixels.hub.capsule_earlier") %></span>
+        <%= render ButtonComponent.new(variant: :primary, size: :small, href: daily_pixel_capsule_path, method: :post, turbo_frame: "_top", class: "daily-pixel-panel__collect") do %><%= t("daily_pixels.show.capsule_collect") %><% end %>
+      </div>
+    <% end %>
   <% end %>
 </section>

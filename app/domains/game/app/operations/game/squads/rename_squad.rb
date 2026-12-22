@@ -10,8 +10,8 @@ module Game
 
         transaction do
           squad = step led_squad(player)
-          step name_not_confirmed(squad)
           key = NameKey.of(name)
+          step not_the_refused_name(squad, key)
           step free_name(squad, key)
           step within_daily_limit(squad)
           step rename(squad, name, key)
@@ -22,7 +22,9 @@ module Game
 
       private
 
-      def name_not_confirmed(squad) = squad.name_review == "confirmed" ? Failure(:squad_name_hidden) : Success()
+      def not_the_refused_name(squad, key)
+        squad.name_review == "confirmed" && squad.name_key == key ? Failure(:squad_name_hidden) : Success()
+      end
 
       def free_name(squad, key) = Squad.live.where(name_key: key).where.not(id: squad.id).exists? ? Failure(:squad_name_taken) : Success()
 

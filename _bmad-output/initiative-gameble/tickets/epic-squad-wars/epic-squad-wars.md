@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Squads fight a weekly war"
 parent: initiative-gameble
+status: done
 covers: ["CAP-56", "CAP-41", "CAP-52", "CAP-53", "CAP-4", "CAP-16", "CAP-13", "CAP-14"]
 after: []
 assignee: ""

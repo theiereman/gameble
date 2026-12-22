@@ -487,7 +487,7 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - One puzzle a day, the same for every player, starts at the daily reset with no hand intervention: a Légendaire or Épique of the published season, never a game of the Adult theme, with no game repeated until the pool is used up.
     - Only the Paris clock sharpens the cover, from 7:00 to 21:00, the same for everyone; a player has five attempts, each a card picked from an autocomplete over the whole published catalog, and progress survives a reload.
-    - A correct answer gives one Pixel capsule of 3 cards in the special reserve (CAP-4); its odds go from the top (no Commune, about 3 % Légendaire) to standard capsule odds as the clock runs from 7:00 to 21:00 and fall by a further quarter of that range at each wrong answer; five wrong answers give nothing.
+    - A correct answer gives one Pixel capsule of 3 cards in the special reserve (CAP-4); its odds go from the top (no Commune, about 3 % Légendaire) to standard capsule odds as the clock runs from 7:00 to 21:00 and fall by a further quarter of that range at each wrong answer; five wrong answers give one at the standard capsule's odds.
     - The page never receives the cover's address, appid or card id before the player's game ends: the server serves only the current pixelated step.
     - The hub panel, the modal (desktop) or screen (phone), the share text without spoiler and the community numbers behave as in `daily-pixel.md`, in French and English.
 
