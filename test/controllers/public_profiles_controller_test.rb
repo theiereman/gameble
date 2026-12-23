@@ -94,9 +94,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content=noindex]"
     assert_select "header.profile-band.panel--brackets svg.profile-band__avatar[aria-hidden=true]"
     assert_select ".profile-band__since", "Member since March 2026"
-    assert_select ".profile-band__meta button.button--link.button--small[type=button][disabled]", "REPORT"
-    assert_select ".profile-band__identity > button.button--secondary.button--small[type=button][disabled][aria-label=?]", "Trade with Gabe the Brave",
-      text: "TRADE"
+    assert_select ".profile-band__actions button.button--danger.button--icon[type=button][disabled]", "Report"
+    assert_select ".profile-band__actions button.button--secondary.button--icon[type=button][disabled][aria-label=?]", "Trade with Gabe the Brave", text: "TRADE"
     assert_select ".profile-band [aria-haspopup], .profile-band a", false
     assert_equal [ [ "Cards", "11/#{card_total(season)}" ], [ "Complete sets", "1" ], [ "Achievements", "5/#{offered_achievement_count}" ] ], keys
 

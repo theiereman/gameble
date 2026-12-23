@@ -267,20 +267,8 @@ export class BoosterController extends Controller<HTMLElement> {
     this.apply((s) => zoomStepped(s, step))
   }
 
-  seeZoomed(event: Event): void {
-    const zoom = this.state?.zoom ?? null
-    if (zoom === null) return
-    event.preventDefault()
-    this.gameplay?.cardExit.leaveFor(zoom)
-  }
-
-  repostZoomed(): void {
-    const zoom = this.state?.zoom ?? null
-    if (zoom === null) return
-    const showing = this.hasBoosterZoomOutlet ? this.boosterZoomOutlet.showing : null
-    void this.gameplay?.cardExit.repost(zoom).then((message) => {
-      if (this.hasBoosterZoomOutlet) this.boosterZoomOutlet.showStatus(message, showing)
-    })
+  leaveZoomed(): void {
+    this.gameplay?.cardExit.rememberHand()
   }
 
   closeZoom(): void {
@@ -351,7 +339,6 @@ export class BoosterController extends Controller<HTMLElement> {
       stage: this.stageHost,
       strings: this.stringsValue,
       delimiter: this.delimiterValue,
-      cardUrl: this.cardUrlValue,
       repostUrl: this.repostUrlValue,
       market: marketFrom(this.hasMarketTarget ? this.marketTarget.dataset : null),
       state: () => this.state,

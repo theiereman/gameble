@@ -146,7 +146,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .set-album__actions .button,
@@ -154,8 +154,29 @@
   margin: 0;
 }
 
+/* Under the keys, on lines of their own: a goal's price, or why it was refused. */
+.set-album__actions.keypad :is(.goal-control, .goal-control__buttons) {
+  display: contents;
+}
+
+.set-album__actions.keypad :is(.goal-control__price, .goal-control__refusal:not(:empty)) {
+  order: 1;
+  width: 0;
+  min-width: 100%;
+}
+
 @media (min-width: 720px) {
-  .set-album__actions .friends__more-button {
+  .set-album__title:has(> .keypad :is(.goal-control__price, .goal-control__refusal:not(:empty))) {
+    align-items: flex-start;
+  }
+
+  .set-album__actions.keypad :is(.goal-control__price, .goal-control__refusal:not(:empty)) {
+    display: flex;
+    justify-content: flex-end;
+    white-space: pre;
+  }
+
+  .set-album__actions:not(.keypad) .friends__more-button {
     height: var(--space-button-height-sm);
   }
 
@@ -170,11 +191,37 @@
     flex-basis: 100%;
   }
 
+  /* A keypad takes the whole line under the name and the count. */
+  .set-album__title:has(> .keypad) > .set-album__name {
+    flex: 1 1 0;
+  }
+
+  .set-album__title > .keypad {
+    flex-basis: 100%;
+    order: 3;
+    margin-top: var(--space-3);
+  }
+
+  .set-album__title > .keypad .button-form,
+  .set-album__title > .keypad .button--icon,
+  .set-album__title > .keypad .friends__more {
+    flex: 1 1 var(--key-size);
+    min-width: 0;
+  }
+
+  .set-album__title > .keypad .friends__more-button {
+    width: 100%;
+  }
+
+  .set-album__title > .keypad :is(.goal-control__price, .goal-control__refusal) {
+    text-align: left;
+  }
+
   .set-album__actions {
     order: 1;
   }
 
-  .set-album__actions:has(.goal-control__refusal:not(:empty), .goal-control__price) {
+  .set-album__actions:not(.keypad):has(.goal-control__refusal:not(:empty), .goal-control__price) {
     flex: 1 1 0;
     min-width: 0;
   }

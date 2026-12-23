@@ -187,12 +187,12 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     get library_set_path(locale: :en, kind: "theme", key: "horror")
     get css_select(".set-album__grid > li")[2].at_css("a.card-link")["href"]
 
-    assert_select ".card-detail__showcase form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button", "Add S1 to showcase"
+    assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Add S1 to showcase"
 
     Game::AddToShowcase.new.call(player:, card_season_id: earlier).value!
     get card_season_path(locale: :en, slug: slug(members[2]), number: season.number)
 
-    assert_select ".card-detail__showcase form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button", "Remove S1 from showcase"
+    assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Remove S1 from showcase"
   end
 
   test "a game held in two editions shows the best one and counts the copies of both" do

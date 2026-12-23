@@ -78,32 +78,6 @@
   min-height: 0;
 }
 
-/* A stored card's zoom: the card alone over a near-opaque scrim, its name and rarity read by assistive
-   technology only, its actions on one even grid. */
-:root[data-native-app] .booster-zoom::backdrop {
-  background: rgb(4 7 10 / 97%);
-}
-
-:root[data-native-app] :is(.booster-zoom__title, .booster-zoom__line) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-:root[data-native-app] .booster-zoom__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-  margin-top: var(--space-5);
-}
-
-:root[data-native-app] .booster-zoom__actions > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
 /* A trade's actions close its board, scrolled to like the rest of it rather than pinned over the cards. */
 @media (max-width: 719px) {
   :root[data-native-app] .trade-board__actions {
@@ -166,8 +140,9 @@
   top: calc(var(--topbar-height) + var(--space-3));
 }
 
-:root[data-native-bar] .booster-zoom {
-  padding-top: calc(var(--topbar-height) + var(--space-5));
+:root[data-native-bar] .card-window-dialog {
+  max-height: calc(100dvh - var(--topbar-height) - 40px);
+  margin-top: calc(var(--topbar-height) + 20px);
 }
 
 @media (max-width: 719px) {

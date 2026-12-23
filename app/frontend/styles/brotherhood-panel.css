@@ -37,11 +37,6 @@
   gap: var(--space-3);
 }
 
-.brotherhood-panel__org {
-  padding-top: var(--space-4);
-  border-top: var(--space-unit) solid var(--color-line-soft);
-}
-
 .brotherhood-panel__label {
   margin: 0;
   color: var(--color-muted);
@@ -49,8 +44,7 @@
   letter-spacing: var(--tracking-label);
 }
 
-.brotherhood-panel__latest,
-.brotherhood-panel__place {
+.brotherhood-panel__latest {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -58,14 +52,10 @@
   font: var(--font-body-small);
 }
 
-.brotherhood-panel__thumb,
-.brotherhood-panel__avatar {
+.brotherhood-panel__thumb {
   flex: none;
   width: 32px;
   height: 32px;
-}
-
-.brotherhood-panel__thumb {
   object-fit: cover;
   image-rendering: pixelated;
 }
@@ -91,12 +81,7 @@
   color: var(--color-muted);
 }
 
-.brotherhood-panel__race-gauge .gauge__segment--lit {
-  background: var(--color-gold);
-}
-
-.brotherhood-panel__age,
-.brotherhood-panel__rank {
+.brotherhood-panel__age {
   flex: none;
   align-self: flex-start;
   margin-left: auto;
@@ -107,8 +92,4 @@
   margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
-}
-
-.brotherhood-panel__rank {
-  color: var(--color-gold);
 }

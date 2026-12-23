@@ -89,7 +89,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     in_set = "?custom_set=#{custom_set.token}"
     assert_equal [ [ :missing, "/en/cards/#{slug(:portal)}/seasons/2#{in_set}" ], [ :owned, "/en/cards/#{slug(:common_card)}/seasons/1#{in_set}" ],
       [ :missing, "/en/cards/#{slug(:rare_card)}/seasons/2#{in_set}" ] ], slots
-    assert_select ".set-album__title .set-album__actions" do
+    assert_select ".set-album__title .set-album__actions.keypad" do
       assert_select "button.button[type=button][aria-haspopup=dialog][data-dialog-opener-dialog-value=custom-set-editor]", "Edit"
       assert_select "button.button[type=button][aria-haspopup=dialog][data-dialog-opener-dialog-value=delete-custom-set]", "Delete"
     end

@@ -205,8 +205,8 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert check.at_css(".booster-celebration__icon-wrap.booster-celebration__check svg.pixel-icon.booster-celebration__icon")
 
     # The zoom's arrows.
-    assert_select "#{ROOT} dialog.booster-zoom .booster-zoom__nav svg.pixel-icon.booster-zoom__nav-icon[aria-hidden=true]", 2
-    assert_equal [ "Previous card", "Next card" ], css_select("#{ROOT} .booster-zoom__nav").map { it["aria-label"] }
+    assert_select "#{ROOT} dialog.booster-zoom .card-detail__nav svg.pixel-icon.card-detail__nav-icon[aria-hidden=true]", 2
+    assert_equal [ "Previous card", "Next card" ], css_select("#{ROOT} .booster-zoom .card-detail__nav").map { it["aria-label"] }
 
     # No database id.
     assert_empty id_attributes
@@ -336,7 +336,6 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     canister = Nokogiri::HTML5.fragment(css_select("#{ROOT} template[data-booster-canister-target=canister]").sole.inner_html)
     assert_equal "Open the capsule, grand catalogue, 5 cards", canister.at_css("button.booster-canister")["aria-label"]
     assert_nil canister.at_css(".booster-canister__line--season")
-    assert_select "#{ROOT} .booster-zoom__repost", 0
     assert_select ".booster__fallback form[action='/en/packs'] button", "Open the capsule"
     assert_select ".booster__fallback a", 0
   end

@@ -19,8 +19,8 @@
               <li class="friends__row friends__invitation">
                 <span class="friends__who"><%= t(".invites_you", name: friend_name(invitation.player)) %></span>
                 <span class="friends__actions">
-                  <%= render ButtonComponent.new(href: accept_invitation_path(token: invitation.token), method: :post, size: :small) do %><%= t(".accept") %><% end %>
-                  <%= render ButtonComponent.new(variant: :secondary, href: ignore_invitation_path(token: invitation.token), method: :post, size: :small) do %><%= t(".ignore") %><% end %>
+                  <%= render ButtonComponent.new(href: accept_invitation_path(token: invitation.token), method: :post, size: :small, icon: "accept", tip: t(".accept")) %>
+                  <%= render ButtonComponent.new(variant: :danger, href: ignore_invitation_path(token: invitation.token), method: :post, size: :small, icon: "close", tip: t(".ignore")) %>
                 </span>
               </li>
             <% end %>
@@ -30,7 +30,7 @@
                 <span class="friends__who"><%= t(".sent_to", name: invited) %></span>
                 <span class="friends__actions">
                   <span class="friends__chip"><%= t(".pending") %></span>
-                  <%= render ButtonComponent.new(variant: :secondary, href: cancel_invitation_path(token: invitation.token), method: :post, size: :small, aria_label: t(".cancel_invitation_to", name: invited)) do %><%= t(".cancel") %><% end %>
+                  <%= render ButtonComponent.new(variant: :secondary, href: cancel_invitation_path(token: invitation.token), method: :post, size: :small, icon: "close", tip: t(".cancel"), aria_label: t(".cancel_invitation_to", name: invited)) %>
                 </span>
               </li>
             <% end %>

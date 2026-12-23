@@ -9,22 +9,22 @@
     complete: @standing.complete? || @standing.total.zero?, orders: @goal_orders %>
   <% if @custom_set.custom? %>
     <% if @custom_set.shared? %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-share", tip: t("custom_sets.album.share"), opens: "share-set-sheet", data: { action: "share#copy" }) %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "share", tip: t("custom_sets.album.share"), opens: "share-set-sheet", data: { action: "share#copy" }) %>
     <% else %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-publish", tip: t("custom_sets.album.show"), href: custom_set_share_path(token: @custom_set.token), method: :post) %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "publish", tip: t("custom_sets.album.show"), href: custom_set_share_path(token: @custom_set.token), method: :post) %>
     <% end %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-edit", tip: t("custom_sets.album.edit"), class: "set-album__wide-action", opens: "custom-set-editor") %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "edit", tip: t("custom_sets.album.edit"), class: "set-album__wide-action", opens: "custom-set-editor") %>
     <% if @custom_set.shared? %>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-private", tip: t("custom_sets.album.hide"), class: "set-album__wide-action", href: custom_set_share_path(token: @custom_set.token), method: :delete) %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "private", tip: t("custom_sets.album.hide"), class: "set-album__wide-action", href: custom_set_share_path(token: @custom_set.token), method: :delete) %>
     <% end %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "set-delete", tip: t("custom_sets.album.delete"), class: "set-album__wide-action", opens: "delete-custom-set") %>
+    <%= render ButtonComponent.new(variant: :danger, size: :small, icon: "delete", tip: t("custom_sets.album.delete"), class: "set-album__wide-action", opens: "delete-custom-set") %>
     <%= render "custom_sets/actions_menu", custom_set: @custom_set %>
   <% end %>
 <% end %>
 <% sharing = @custom_set.shared? ? { controller: "share", share_copied_value: t("custom_sets.share_sheet.copied"), share_manual_value: t("custom_sets.share_sheet.manual") } : {} %>
 <%= tag.div data: sharing do %>
   <%= render "library/album", standing: @standing, heading: custom_set_display_name(@custom_set), slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
-    context: { custom_set: @custom_set.token }, actions: actions.presence, goals: goal_marks.without(@goal), credit: (published_set_credit(@followers) if @custom_set.shared?) %>
+    context: { custom_set: @custom_set.token }, actions: actions.presence, keypad: @custom_set.custom?, goals: goal_marks.without(@goal), credit: (published_set_credit(@followers) if @custom_set.shared?) %>
   <%= render "custom_sets/share_sheet", custom_set: @custom_set, standing: @standing if @custom_set.shared? %>
 <% end %>
 <% if @custom_set.custom? %>

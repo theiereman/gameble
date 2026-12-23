@@ -268,6 +268,13 @@ class ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { ButtonComponent.new(class: "panel__action button") }
   end
 
+  test "a touch size keeps an icon button large at every width, and only an icon button has it" do
+    render_inline(ButtonComponent.new(icon: "send", tip: "Send", size: :touch))
+
+    assert_selector "button.button--icon.button--touch[data-tip=Send] .action-icon[aria-hidden=true] svg", count: 2
+    assert_raises(ArgumentError) { ButtonComponent.new(size: :touch) }
+  end
+
   test "a form button takes a class for its form" do
     render_inline(ButtonComponent.new(href: "/session", method: :delete, form_class: "welcome__form")) { "Leave" }
 

@@ -1,42 +1,33 @@
 import { Controller } from "@hotwired/stimulus"
 import type { Rarity } from "../lib/card_types"
-import { BANNER_TIERS, opensElsewhere, type Fragments } from "../lib/screen"
+import { BANNER_TIERS, opensElsewhere } from "../lib/screen"
 import { swipeStep } from "../lib/swipe"
 
 export type ZoomView = Readonly<{
   index: number
   tier: Rarity
   title: string
-  line: string
-  href: string
-  facts: string | null
-  repostName: string
+  number: string
+  facts: string
   previous: boolean
   next: boolean
 }>
 
+type Face = (index: number) => DocumentFragment | null
 type Gesture = { id: number; x: number; y: number; tilted: boolean }
 
 export default class BoosterZoomController extends Controller<HTMLDialogElement> {
-  static targets = ["previous", "next", "rays", "face", "title", "icon", "line", "facts", "see", "repost", "status"]
+  static targets = ["previous", "next", "rays", "face", "title", "number", "facts"]
 
   declare readonly previousTarget: HTMLButtonElement
   declare readonly nextTarget: HTMLButtonElement
   declare readonly raysTarget: HTMLElement
   declare readonly faceTarget: HTMLElement
   declare readonly titleTarget: HTMLElement
-  declare readonly iconTarget: HTMLElement
-  declare readonly lineTarget: HTMLElement
-  declare readonly hasFactsTarget: boolean
+  declare readonly numberTarget: HTMLElement
   declare readonly factsTarget: HTMLElement
-  declare readonly seeTarget: HTMLAnchorElement
-  declare readonly hasRepostTarget: boolean
-  declare readonly repostTarget: HTMLButtonElement
-  declare readonly hasStatusTarget: boolean
-  declare readonly statusTarget: HTMLElement
 
   private shown: ZoomView | null = null
-  private showingNow: object | null = null
   private quiet = false
   private gesture: Gesture | null = null
 
@@ -44,34 +35,24 @@ export default class BoosterZoomController extends Controller<HTMLDialogElement>
     this.hide()
   }
 
-  render(view: ZoomView | null, fragments: Fragments): void {
+  render(view: ZoomView | null, face: Face): void {
     if (view === null) {
       this.hide()
       return
     }
     const before = this.shown
     const opening = before === null
-    if (opening || before?.index !== view.index) this.fill(view, fragments)
+    if (opening || before?.index !== view.index) this.fill(view, face)
     this.previousTarget.disabled = !view.previous
     this.nextTarget.disabled = !view.next
     this.shown = view
 
     if (opening) {
-      this.showingNow = {}
-      if (this.hasStatusTarget) this.statusTarget.textContent = ""
       if (typeof this.element.showModal === "function" && !this.element.open) this.element.showModal()
-      this.seeTarget.focus()
+      this.titleTarget.focus()
     } else if (before?.previous !== view.previous || before?.next !== view.next) {
       this.keepFocusInside()
     }
-  }
-
-  get showing(): object | null {
-    return this.showingNow
-  }
-
-  showStatus(message: string, showing: object | null): void {
-    if (this.hasStatusTarget && showing !== null && showing === this.showingNow) this.statusTarget.textContent = message
   }
 
   previous(): void {
@@ -82,19 +63,18 @@ export default class BoosterZoomController extends Controller<HTMLDialogElement>
     this.dispatch("step", { detail: { step: 1 } })
   }
 
-  see(event: MouseEvent): void {
-    if (opensElsewhere(event)) return
-    const asked = this.dispatch("see")
-    if (asked.defaultPrevented) event.preventDefault()
+  leave(event: MouseEvent): void {
+    const link = event.target instanceof Element ? event.target.closest("a[href]:not([target=_blank])") : null
+    if (link && !opensElsewhere(event)) this.dispatch("leave")
   }
 
-  repost(): void {
-    this.dispatch("repost")
+  factsArrived(event: Event): void {
+    if (event.target === this.factsTarget) this.factsTarget.inert = false
   }
 
   factsMissing(event: Event): void {
     event.preventDefault()
-    this.showFacts(null)
+    this.factsTarget.replaceChildren()
   }
 
   scrim(event: MouseEvent): void {
@@ -107,7 +87,6 @@ export default class BoosterZoomController extends Controller<HTMLDialogElement>
 
   closed(): void {
     this.shown = null
-    this.showingNow = null
     if (this.quiet) {
       this.quiet = false
       return
@@ -140,43 +119,28 @@ export default class BoosterZoomController extends Controller<HTMLDialogElement>
 
   private hide(): void {
     this.shown = null
-    this.showingNow = null
     if (!this.element.open) return
     this.quiet = true
     this.element.close()
   }
 
-  private fill({ index, tier, title, line, href, facts, repostName }: ZoomView, fragments: Fragments): void {
-    this.element.dataset.tier = tier
+  private fill({ index, tier, title, number, facts }: ZoomView, face: Face): void {
     const rays = BANNER_TIERS.includes(tier)
     this.raysTarget.hidden = !rays
     this.raysTarget.className = rays
-      ? `card-rays card-rays--${tier} card-rays--large booster-zoom__rays`
-      : "card-rays card-rays--large booster-zoom__rays"
-    this.faceTarget.replaceChildren(fragments.face(index) ?? "")
+      ? `card-rays card-rays--${tier} booster-zoom__rays`
+      : "card-rays booster-zoom__rays"
+    this.faceTarget.replaceChildren(face(index) ?? "")
     this.titleTarget.textContent = title
-    this.iconTarget.replaceChildren(fragments.icon(tier) ?? "")
-    this.lineTarget.textContent = line
-    this.seeTarget.href = href
-    this.showFacts(facts)
-    if (this.hasRepostTarget) this.repostTarget.setAttribute("aria-label", repostName)
-  }
-
-  private showFacts(facts: string | null): void {
-    if (!this.hasFactsTarget) return
-    this.factsTarget.hidden = facts === null
-    if (facts === null) {
-      this.factsTarget.removeAttribute("src")
-      this.factsTarget.replaceChildren()
-    } else {
-      this.factsTarget.setAttribute("src", facts)
-    }
+    this.numberTarget.textContent = number
+    this.factsTarget.inert = true
+    this.factsTarget.setAttribute("src", facts)
   }
 
   private keepFocusInside(): void {
     const focused = document.activeElement
     if (!this.element.open) return
     if (!this.element.contains(focused) || (focused instanceof HTMLButtonElement && focused.disabled))
-      this.seeTarget.focus()
+      this.titleTarget.focus()
   }
 }

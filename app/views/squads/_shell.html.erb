@@ -34,8 +34,8 @@
     </div>
     <% if !member && @invitation && !squad.full? %>
       <div class="squad__join squad__answer">
-        <%= render ButtonComponent.new(size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "accept" }, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>
-        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "ignore" }) do %><%= t("squads.invitation.ignore") %><% end %>
+        <%= render ButtonComponent.new(size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "accept" }, icon: "accept", tip: t("squads.join.button"), aria_label: t("squads.join.named", name: squad_name(squad))) %>
+        <%= render ButtonComponent.new(variant: :danger, size: :small, href: squad_invitation_answer_path(token: squad.token), method: :post, params: { answer: "ignore" }, icon: "close", tip: t("squads.invitation.ignore")) %>
       </div>
     <% elsif !member && SquadPolicy.new(current_player, squad).join? %>
       <div class="squad__join">

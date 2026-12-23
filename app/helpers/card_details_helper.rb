@@ -19,6 +19,12 @@ module CardDetailsHelper
     public_url_for(share_image_path(token:, locale: nil))
   end
 
+  def hub_card_window_id(card) = "hub-card-window-#{card.id}-#{card.season_number}"
+
+  def card_share_data
+    { controller: "share", share_copied_value: t("card_details.share.copied"), share_manual_value: t("card_details.share.manual") }
+  end
+
   def card_detail_store_url(url)
     return url unless I18n.locale.to_s == "fr"
 

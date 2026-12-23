@@ -1,0 +1,13 @@
+<%# locals: (view:, showcase:) %>
+<% path = card_showcase_path(slug: view.id, number: showcase.season_number) %>
+<% season = showcase.season_number %>
+<% case showcase.action %>
+<% when :add %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: path, method: :post, turbo_frame: "card-facts", icon: "showcase", class: "card-detail__showcase",
+        tip: showcase.another_edition ? t("showcases.add_edition", season:) : t("showcases.add")) %>
+<% when :remove %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: path, method: :delete, turbo_frame: "card-facts", icon: "showcase", class: "card-detail__showcase card-detail__showcase--in keypad__key--on",
+        tip: showcase.another_edition ? t("showcases.remove_edition", season:) : t("showcases.remove")) %>
+<% when :full %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, disabled: true, icon: "showcase", class: "card-detail__showcase", tip: t("showcases.add")) %>
+<% end %>

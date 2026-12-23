@@ -97,10 +97,12 @@
   background: var(--color-line-soft);
 }
 
+/* The field and its send button share one line, at the same height; the field grows with its text, then scrolls. */
 .trade-thread__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3) var(--space-4);
 }
 
 .trade-thread__input {
@@ -112,7 +114,13 @@
   background: var(--color-input);
   color: var(--color-text-bright);
   font: var(--font-body);
-  resize: vertical;
+  resize: none;
+}
+
+.trade-thread__form .trade-thread__input {
+  box-sizing: border-box;
+  max-height: calc(5lh + 2 * (var(--space-3) + var(--space-unit)));
+  field-sizing: content;
 }
 
 .trade-thread__input:focus-visible {
@@ -125,13 +133,10 @@
 }
 
 .trade-thread__error {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--color-alert);
   font: var(--font-body-small);
-}
-
-.trade-thread__send {
-  align-self: flex-end;
 }
 
 .trade-thread__input--unsent {

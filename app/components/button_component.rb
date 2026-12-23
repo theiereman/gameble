@@ -1,7 +1,7 @@
 # class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
   VARIANTS = %i[primary secondary quiet danger beta link danger_link ready].freeze
-  SIZES = %i[default small].freeze
+  SIZES = %i[default small touch].freeze
   LOOKS = { danger_link: "button--link button--danger-link" }.freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
@@ -11,6 +11,7 @@ class ButtonComponent < ViewComponent::Base
     raise ArgumentError, "unknown button variant: #{variant.inspect}" unless VARIANTS.include?(variant)
     raise ArgumentError, "unknown button size: #{size.inspect}" unless SIZES.include?(size)
     raise ArgumentError, "a tip names a button that shows only its icon" if tip && icon.nil?
+    raise ArgumentError, "only a button that shows only its icon keeps its touch size on a wide screen" if size == :touch && tip.nil?
     raise ArgumentError, "a form button needs an href" if method && href.nil?
     raise ArgumentError, "only a form button can ask for confirmation" if confirm && method.nil?
     raise ArgumentError, "a dialog opener is a plain button" if opens && (href || disabled)
@@ -59,7 +60,7 @@ class ButtonComponent < ViewComponent::Base
 
   private
     def classes
-      [ "button", LOOKS.fetch(@variant, "button--#{@variant}"), ("button--small" if @size == :small), ("button--icon" if @tip), @placement ].compact.join(" ")
+      [ "button", LOOKS.fetch(@variant, "button--#{@variant}"), ("button--#{@size}" unless @size == :default), ("button--icon" if @tip), @placement ].compact.join(" ")
     end
 
     def label

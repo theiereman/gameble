@@ -102,7 +102,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
 
     get album_path
 
-    assert_select ".set-album__actions .friends__menu button[data-dialog-opener-dialog-value=custom-set-report-dialog]", "REPORT"
+    assert_select ".set-album__actions .friends__menu button[data-dialog-opener-dialog-value=custom-set-report-dialog]", "Report"
     assert_select "dialog#custom-set-report-dialog"
   end
 
@@ -163,6 +163,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".set-album__credit", /\ABy .+ · No followers\z/
     assert_select ".set-album__credit a[href=?]", brother_path(locale: :en, token: @owner.token)
     assert_select ".set-album__actions form[action=?] button.button--icon[data-tip=Follow]", follow_path, "Follow"
+    assert_select ".set-album__actions.keypad", 0
     assert_select ".goal-control", false
 
     post follow_path
@@ -172,6 +173,7 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".goal-control button.button--icon[data-tip='Mark as goal']", "Mark as goal"
     assert_select "form[action=?] input[name=_method][value=delete]", follow_path
     assert_select "button[data-tip=Unfollow]", "Unfollow"
+    assert_select ".set-album__actions.keypad", 1
 
     post library_goals_path(locale: :en), params: { custom_set: @custom_set.token }
     assert_redirected_to album_path

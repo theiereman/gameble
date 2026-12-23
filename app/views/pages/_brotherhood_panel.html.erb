@@ -1,4 +1,4 @@
-<%# locals: (inventory:, members:, post:) %>
+<%# locals: (inventory:, members:) %>
 <% found = inventory.found_count %>
 <% total = inventory.total %>
 <% latest = inventory.latest_discovery %>
@@ -34,33 +34,4 @@
       <p class="brotherhood-panel__empty"><%= t("pages.home.brotherhood.empty") %></p>
     <% end %>
   </div>
-  <% if post %>
-    <% race = post.race if post.race&.state == :running %>
-    <% mine = race&.entries&.find(&:me) %>
-    <div class="brotherhood-panel__entry brotherhood-panel__org">
-      <div class="brotherhood-panel__entry-head">
-        <h3 class="brotherhood-panel__label"><%= t("pages.home.brotherhood.current_post") %></h3>
-        <% if race %>
-          <% leader = race.entries.first %>
-          <span class="brotherhood-panel__count" aria-hidden="true"><%= number_with_delimiter(mine.figure) %> / <%= number_with_delimiter(leader.figure) %></span>
-          <span class="visually-hidden"><%= t("pages.home.brotherhood.race_spoken", figure: race_amount(race.service, mine.figure), leader: race_amount(race.service, leader.figure)) %></span>
-        <% end %>
-      </div>
-      <% if race %>
-        <%= render GaugeComponent.new(lit: GaugeComponent.lit(mine.figure, leader.figure), class: "brotherhood-panel__race-gauge") %>
-      <% end %>
-      <p class="brotherhood-panel__place">
-        <%= player_avatar(current_player, class_name: "brotherhood-panel__avatar") %>
-        <span class="brotherhood-panel__lines">
-          <span class="brotherhood-panel__main brotherhood-panel__post">
-            <%= post.title ? t("pages.home.brotherhood.post", post: profile_title_text(post.title), service: t("service_stars.services.#{post.service}")) : t("grand_inventories.org_chart.place.no_post") %>
-          </span>
-          <% if race %>
-            <span class="brotherhood-panel__sub brotherhood-panel__race"><%= org_race_line(race) %></span>
-          <% end %>
-        </span>
-        <% if race %><span class="brotherhood-panel__rank"><%= org_race_rank(race) %></span><% end %>
-      </p>
-    </div>
-  <% end %>
 <% end %>

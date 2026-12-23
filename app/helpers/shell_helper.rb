@@ -13,8 +13,13 @@ module ShellHelper
     trusted_svg.sub("<svg ", "<svg #{tag.attributes(attrs)} ").html_safe
   end
 
+  def action_icon(name)
+    sizes = %w[small large].map { |size| pixel_icon("action-#{name}-#{size}", class: "action-icon__#{size}") }
+    tag.span(safe_join(sizes), class: "action-icon", aria: { hidden: true })
+  end
+
   def icon_button_face(icon, name)
-    safe_join([ pixel_icon(icon, class: "button__icon"), tag.span(name, class: "visually-hidden") ])
+    safe_join([ action_icon(icon), tag.span(name, class: "visually-hidden") ])
   end
 
   def chevron_icon(**attrs)

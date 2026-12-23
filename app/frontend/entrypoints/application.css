@@ -70,6 +70,7 @@
 @import "../styles/season-allocation.css";
 @import "../styles/settings-summary.css";
 @import "../styles/friends.css";
+@import "../styles/friends-row.css";
 @import "../styles/friends-invite.css";
 @import "../styles/trades.css";
 @import "../styles/trades-rail.css";
@@ -152,7 +153,8 @@
 @import "../styles/roadmap-editor.css";
 @import "../styles/sign-in.css";
 @import "../styles/card-detail.css";
-@import "../styles/card-detail-actions.css";
+@import "../styles/card-window.css";
+@import "../styles/keypad.css";
 @import "../styles/card-detail-stepping.css";
 @import "../styles/card-detail-public.css";
 @import "../styles/deck-editor.css";
@@ -207,7 +209,6 @@
 @import "../styles/booster-layouts-tray.css";
 @import "../styles/booster-stage.css";
 @import "../styles/booster-phone-fit.css";
-@import "../styles/booster-zoom-wide.css";
 @import "../styles/booster-daily.css";
 
 /* Read by screen readers, not shown. */

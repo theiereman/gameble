@@ -1,95 +1,21 @@
 /* ---- The phone sub-view ---- */
 
 @media (max-width: 719px) {
-  .card-detail__panel {
-    padding: var(--space-5) var(--space-4);
-  }
-
-  .card-detail__number {
-    display: none;
-  }
-
   .card-detail__position {
     display: block;
   }
 
-  /* Scroll padding covers the pinned actions too, so a focused set link
-     or share field is never hidden behind them. */
-  html:has(.card-detail__actions) {
+  /* A focused link is never hidden behind the pinned foot. */
+  html:has(.card-detail .card-window__foot) {
     scroll-padding-bottom: calc(
-      var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--card-detail-actions-height)
+      var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-touch-min) + 2 * var(--space-5)
     );
   }
 
-  html:has(.card-detail__holder-actions) {
-    scroll-padding-bottom: calc(
-      var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--card-detail-actions-height) +
-        var(--space-button-height-phone) + var(--space-4)
-    );
-  }
-
-  html:has(.card-detail__showcase-full) {
-    scroll-padding-bottom: calc(
-      var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--card-detail-actions-height) +
-        var(--space-button-height-phone) + var(--space-4) + 2 * 1.125rem + var(--space-3)
-    );
-  }
-
-  /* Pinned above the tab bar while the panel scrolls under them, wide enough
-     to cover the panel's brackets, which hang outside it. */
-  .card-detail__actions {
+  .card-detail .card-window__foot {
     position: sticky;
     bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-height: var(--card-detail-actions-height);
-    margin-inline: var(--corner-brackets-offset);
-    padding: var(--space-4) calc(-1 * var(--corner-brackets-offset));
-    background: var(--color-ground);
-    box-shadow: 0 calc(-1 * var(--space-unit)) 0 0 var(--color-line);
-  }
-
-  .card-detail__actions {
-    gap: var(--space-4);
-  }
-
-  .card-detail__action-group {
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  /* The pinned bar keeps its height: the group titles stay for screen readers only. */
-  .card-detail__action-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .card-detail__holder-actions {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-
-  .card-detail__showcase-full {
-    grid-column: 1 / -1;
-  }
-
-  .card-detail__card-links > .button {
-    flex: 1 1 auto;
-  }
-
-  .card-detail__showcase > * {
-    flex: 1 1 auto;
-  }
-
-  .card-detail__actions .button-form .button {
-    width: 100%;
   }
 }
 

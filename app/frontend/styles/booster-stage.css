@@ -157,9 +157,13 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.booster-card__action-icon {
-  width: 16px;
-  height: auto;
+/* The badge keeps its small icon at every width. */
+.booster-card__action .action-icon .action-icon__small {
+  display: block;
+}
+
+.booster-card__action .action-icon .action-icon__large {
+  display: none;
 }
 
 .booster-card:not([data-revealed]) .booster-card__action {

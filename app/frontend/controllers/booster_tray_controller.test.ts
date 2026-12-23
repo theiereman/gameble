@@ -10,12 +10,11 @@ const announcements = () =>
 
 async function storedHand() {
   onPhone()
-  const mounted = await mountBooster({ "POST /en/packs": { status: 204 } })
+  await mountBooster({ "POST /en/packs": { status: 204 } })
   activateCanister()
   await settle()
   document.querySelector<HTMLButtonElement>("[data-booster-actions-target=revealAll]")?.click()
   await settle(60000)
-  return mounted
 }
 
 describe("the booster tray on a phone, on the server markup", () => {
@@ -34,7 +33,7 @@ describe("the booster tray on a phone, on the server markup", () => {
   })
 
   it("opens the card zoom from a filled slot, steps through the tray, and gives the focus back to the slot on Escape", async () => {
-    const { turbo } = await storedHand()
+    await storedHand()
     expect(slots()[1].getAttribute("aria-label")).toMatch(/^Portal .*Epic\. Enlarge\.$/)
 
     slots()[0].click()
@@ -42,23 +41,17 @@ describe("the booster tray on a phone, on the server markup", () => {
     expect(zoom().open).toBe(true)
     expect(zoom().getAttribute("aria-labelledby")).toBe("booster-zoom-title")
     expect(title()).toBe("Tin Soldier")
-    expect(zoom().querySelector(".booster-zoom__nav--previous")).toHaveProperty("disabled", true)
+    expect(zoom().querySelector(".card-detail__nav--previous")).toHaveProperty("disabled", true)
     for (const next of ["Portal", "Tin Soldier", "Portal", "Portal"]) {
-      zoom().querySelector<HTMLElement>(".booster-zoom__nav--next")!.click()
+      zoom().querySelector<HTMLElement>(".card-detail__nav--next")!.click()
       await settle(10)
       expect(title()).toBe(next)
     }
-    expect(zoom().querySelector(".booster-zoom__nav--next")).toHaveProperty("disabled", true)
+    expect(zoom().querySelector(".card-detail__nav--next")).toHaveProperty("disabled", true)
 
     zoom().close()
     await settle(10)
     expect(zoom().open).toBe(false)
     expect(document.activeElement).toBe(document.querySelector(".booster-tray__item:nth-child(5) .booster-tray__slot"))
-
-    slots()[1].click()
-    await settle(10)
-    zoom().querySelector<HTMLElement>(".booster-zoom__see")!.click()
-    await settle(10)
-    expect(turbo.visit).toHaveBeenCalledWith("/en/cards/portal?pack=TOKEN&slot=2")
   })
 })

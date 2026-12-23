@@ -191,7 +191,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
 
     get card_path(locale: :fr, slug: "portal")
 
-    assert_equal [ "1", "2" ], css_select(".card-detail__card .card.card--l > .card__goals > .goal-bookmark.goal-bookmark--large").map(&:text)
+    assert_equal [ "1", "2" ], css_select(".card-detail__card .card.card--xl > .card__goals > .goal-bookmark.goal-bookmark--large").map(&:text)
     row = css_select(".card-detail__fact:has(> dt:contains('Sets')) + .card-detail__fact.card-detail__fact--goals").sole
     assert_equal "Objectifs", row.at_css("dt").text
     links = row.css("dd > ul.card-detail__goals > li > a.card-detail__goal")
@@ -218,7 +218,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
 
     get card_season_path(locale: :en, slug: "portal", number: 1, grid: { goals: [ "theme:roguelike" ] })
 
-    assert_select ".card-detail__position", /· 2 \/ 2 ·/
+    assert_select ".card-detail__position", /\A2 \/ 2 ·/
   end
 
   test "an opening's cards carry their goal words and their faces the bookmarks; the restored capsule and the pack's page too" do

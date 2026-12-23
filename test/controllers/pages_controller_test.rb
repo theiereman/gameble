@@ -65,7 +65,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 56
+  PLAYER_HUB_QUERIES = 55
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -113,7 +113,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase__rarity span", "#{epic_name(:fr)} · Réflexion · S1 · #4"
   end
 
-  test "a showcased card traded away gives way to the previous one held, still with Repost, and the hub writes nothing" do
+  test "a showcased card traded away gives way to the previous one held, and the hub writes nothing" do
     hold(@player, catalog_card_seasons(:portal_one).id, gained_at: 2.hours.ago)
     legendary = catalog_card_seasons(:legendary_card_one).id
     hold(@player, legendary, gained_at: 1.hour.ago)
@@ -121,14 +121,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :en)
     assert_select ".hub-showcase h2", "Golden Crown"
-    assert_select ".hub-showcase form button", "Repost"
 
     trade_away_only_copy(legendary)
     assert_empty written_statements { get home_path(locale: :en) }
 
     assert_response :success
     assert_select ".hub-showcase h2", "Portal"
-    assert_select ".hub-showcase form[action='/en/cards/portal/seasons/1/repost'] button", "Repost"
+    assert_select ".hub-showcase a.hub-showcase__card[href='/en/cards/portal/seasons/1']"
   end
 
   test "the hub's menu is captured for the browser tests" do
@@ -257,8 +256,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select "h2.hub-showcase__name", "Portal"
       assert_select ".hub-showcase__rarity.hub-showcase__rarity--4 svg.pixel-icon"
       assert_select ".hub-showcase__rarity span", "#{epic_name(:fr)} · S1 · #4"
-      assert_select "a.button.button--secondary[href='/fr/cards/portal/seasons/1']", "Voir la fiche"
-      assert_select "form.button-form[method=post][action='/fr/cards/portal/seasons/1/repost'] button.button--secondary", "Reposter"
+      assert_select "a.hub-showcase__card[href='/fr/cards/portal/seasons/1'][aria-haspopup=dialog][data-dialog-opener-dialog-value=hub-card-window-portal-1] .card"
+      assert_select ".button", false
+    end
+    assert_select "dialog#hub-card-window-portal-1.card-window-dialog .card-window" do
+      assert_select ".card-detail__number", "S1 · #4"
+      assert_select "h2", "Portal"
+      assert_select ".card-window__close", 1
+      assert_select "turbo-frame#card-facts[loading=lazy][src='/fr/cards/portal/seasons/1']", ""
     end
 
     # The daily panel, its button the view's one primary.
@@ -290,7 +295,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase:not(.hub-showcase--empty)" do
       assert_select ".hub-showcase__kicker", "Dernière obtention"
       assert_select "h2.hub-showcase__name", "Portal"
-      assert_select "a.button.button--secondary[href='/fr/cards/portal/seasons/1']", "Voir la fiche"
+      assert_select "a.hub-showcase__card[href='/fr/cards/portal/seasons/1']"
     end
   end
 
@@ -663,7 +668,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # (none here, so no players or cards), the Flukeometer panel's standing and
     # neighbours, the market settings in force, the Daily Pixel panel's capsule left from an earlier day,
     # the Pont's war panel (the squad lookup, then the open squads, none here), and La Confrérie panel (two counts, the latest discovery, its card, its pioneer and whether they are a supporter,
-    # the week's figures, uncached in tests, and the player's worn post, none here, so no seat race).
+    # and the week's figures, uncached in tests).
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
 

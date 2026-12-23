@@ -5,13 +5,13 @@
   data-controller="<%= class_names("goal-control", "purchase-dialog": offered) %>" data-action="submit->goal-control#remember"<% if bought %> data-goal-control-bought-value="true"<% end %>>
   <% if goal %>
     <div class="goal-control__buttons">
-      <%= button_to library_goals_path, method: :delete, params: aim, class: "button button--small button--icon goal-button", form_class: "button-form", data: { tip: t("goals.button.remove_tip") },
+      <%= button_to library_goals_path, method: :delete, params: aim, class: "button button--small button--icon goal-button keypad__key--on", form_class: "button-form", data: { tip: t("goals.button.remove_tip") },
         aria: { label: t("goals.button.remove_label", number: goal.position, set: goal_set_name(goal)) } do %>
         <%= goal_bookmark(goal.position) %><span class="visually-hidden"><%= t("goals.button.remove", number: goal.position) %></span>
       <% end %>
       <% if orders.any? %>
-        <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "cart", class: "goal-control__orders", data: { tip: t("goals.orders.label", count: orders.size) }, href: new_market_card_order_path(slug: orders.first.id, goal: goal.position, of: orders.size),
-          aria_label: t("goals.orders.label", count: orders.size)) do %><%= orders.size %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "goal-control__orders keypad__key", data: { tip: t("goals.orders.label", count: orders.size) }, href: new_market_card_order_path(slug: orders.first.id, goal: goal.position, of: orders.size),
+          aria_label: t("goals.orders.label", count: orders.size)) do %><%= action_icon("order") %><%= orders.size %><% end %>
       <% end %>
     </div>
   <% elsif offered %>

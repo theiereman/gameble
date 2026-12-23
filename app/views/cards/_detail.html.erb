@@ -1,247 +1,44 @@
-<% share_url = local_assigns.fetch(:share_url, nil) %>
-<% set_url = detail.current_season ? local_assigns.fetch(:set_url, nil) : nil %>
-<% browse = local_assigns.fetch(:browse, nil) %>
-<% signed_in = local_assigns.fetch(:signed_in, false) %>
-<% editions = local_assigns.fetch(:editions, []) %>
-<% showcase = local_assigns.fetch(:showcase, nil) %>
-<% pioneer = local_assigns.fetch(:pioneer, nil) %>
-<% goals = local_assigns.fetch(:goals, []) %>
-<% entrustment = local_assigns.fetch(:entrustment, nil) %>
-<% wanted = local_assigns.fetch(:wanted, nil) || [] %>
-<% price = local_assigns.fetch(:price, nil) %>
-<% edition_prices = local_assigns.fetch(:edition_prices, {}) %>
-<% trade_holders = local_assigns.fetch(:trade_holders, nil) || [] %>
-<% orderable = local_assigns.fetch(:orderable, false) %>
-<% listable = editions.any? { |rarity, _season, _copies| Game::Market::SoldRarities.rarity?(rarity) } %>
-<% goal_numbers = goals.map(&:position) %>
-<% repostable = share_url && editions.any? { |_, season_number, _| season_number == detail.view.season_number } %>
+<%# locals: (detail:, share_url: nil, set_url: nil, browse: nil, signed_in: false, editions: [], showcase: nil, pioneer: nil, goals: [], entrustment: nil, wanted: nil, price: nil, edition_prices: {}, trade_holders: nil, orderable: false, copies: nil, reserved: nil, edition_sales: nil, edition_sales_src: nil) %>
 <% view = detail.view %>
-<% owned = !signed_in || copies.present? %>
 <% strings = CardStrings.new %>
-<% tier = Catalog::Rarity::TIERS.invert.fetch(view.rarity.to_sym) %>
-<% controllers = [ "sub-view", ("share" if share_url) ].compact.join(" ") %>
-<% data = { controller: controllers, sub_view_title_value: card_preview_title(view) } %>
+<% owned = !signed_in || copies.present? %>
+<% data = { controller: "sub-view", sub_view_title_value: card_preview_title(view) } %>
 <% data[:sub_view_back_value] = browse.back.path if browse&.back %>
-<% data.merge!(share_copied_value: t("card_details.share.copied"), share_manual_value: t("card_details.share.manual")) if share_url %>
 <%= tag.article class: "card-detail", aria: { labelledby: "card-detail-heading" }, data: do %>
-  <%= render PanelComponent.new(brackets: true, class: "card-detail__panel") do %>
-    <header class="card-detail__header">
-      <p class="card-detail__kicker kicker"><%= t("card_details.kicker") %></p>
-      <p class="card-detail__number"><%= view.number_label %></p>
-    </header>
-    <div class="card-detail__layout">
-      <div class="card-detail__columns">
-        <div class="card-detail__stage" data-sub-view-target="stage"
-          data-action="pointerdown->sub-view#press pointermove->sub-view#drag pointerup->sub-view#release pointercancel->sub-view#cancel">
-          <% if browse %>
-            <%= render "cards/detail_nav", path: browse.previous, side: :previous %>
-          <% end %>
-          <div class="card-detail__card">
-            <% if owned && card_top_rarity?(view.rarity) %>
-              <div class="card-float">
-                <%= card_rays(view.rarity) %>
-                <%= render CardComponent.new(card: view, size: :l, goals: goal_numbers, loader: true) %>
-              </div>
-            <% else %>
-              <%= render CardComponent.new(card: view, size: :l, owned:, goals: goal_numbers, loader: true) %>
-            <% end %>
-            <span class="card-detail__shadow" aria-hidden="true"></span>
-          </div>
-          <% if browse %>
-            <%= render "cards/detail_nav", path: browse.next, side: :next %>
+  <%= render CardWindowComponent.new(title: view.title, number: view.number_label, heading: :h1, heading_id: "card-detail-heading", heading_options: { data: { sub_view_target: "heading" } }) do |window| %>
+    <% window.with_stage do %>
+      <div class="card-detail__stage" data-sub-view-target="stage"
+        data-action="pointerdown->sub-view#press pointermove->sub-view#drag pointerup->sub-view#release pointercancel->sub-view#cancel">
+        <% if browse %>
+          <%= render "cards/detail_nav", path: browse.previous, side: :previous %>
+        <% end %>
+        <div class="card-detail__card">
+          <%= tag.div class: ("card-float" if owned && card_top_rarity?(view.rarity)) do %>
+            <%= card_rays(view.rarity) if owned %>
+            <%= render CardComponent.new(card: view, size: :xl, owned:, goals: goals.map(&:position), loader: true) %>
           <% end %>
         </div>
-
-        <div class="card-detail__info">
-          <h1 id="card-detail-heading" class="card-detail__title" tabindex="-1" data-sub-view-target="heading"><%= view.title %></h1>
-          <% if browse %>
-            <% position = [ view.number_label, t("card_details.position", position: browse.position, total: browse.total) ] %>
-            <% position << t("card_details.swipe") if browse.total > 1 %>
-            <p class="card-detail__position"><%= position.join(" · ") %></p>
-          <% end %>
-          <%= turbo_frame_tag "card-facts", class: "card-detail__facts-frame", target: "_top" do %>
-            <% if detail.short_description %>
-              <p class="card-detail__description"><%= detail.short_description %></p>
-            <% end %>
-            <dl class="card-detail__facts">
-              <% if detail.publisher %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.publisher") %></dt>
-                  <dd><%= detail.publisher %></dd>
-                </div>
-              <% end %>
-              <div class="card-detail__fact">
-                <dt><%= t("card_details.facts.rarity") %></dt>
-                <dd class="card-detail__rarity card-detail__rarity--<%= view.rarity %>">
-                  <%= pixel_icon("rarity-#{tier}", class: "card-detail__rarity-icon") %>
-                  <%= strings.rarity_name(view.rarity) %>
-                </dd>
-              </div>
-              <% if view.genre %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.genre") %></dt>
-                  <dd><%= SetLabel.genre(view.genre) %></dd>
-                </div>
-              <% end %>
-              <div class="card-detail__fact">
-                <dt><%= t("card_details.facts.year") %></dt>
-                <dd><%= view.year %></dd>
-              </div>
-              <div class="card-detail__fact">
-                <dt><%= t("card_details.facts.season") %></dt>
-                <dd><%= t("card_details.season_number", number: view.season_number) %></dd>
-              </div>
-              <% if price %>
-                <div class="card-detail__fact card-detail__fact--price">
-                  <dt><%= t("card_details.facts.average_price", number: view.season_number) %></dt>
-                  <dd>
-                    <%= render AveragePriceComponent.new(price:) %>
-                    <% if (basis = average_price_basis(price)) %>
-                      <span class="average-price__basis"><%= basis %></span>
-                    <% end %>
-                  </dd>
-                </div>
-              <% end %>
-              <% if pioneer %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.pioneer") %></dt>
-                  <dd class="card-detail__pioneer">
-                    <%= render PlayerNameComponent.new(player: pioneer.player, viewer: current_player) %>
-                    <span class="card-detail__pioneer-date"><%= card_detail_pioneer_date(pioneer.discovered_on) %></span>
-                  </dd>
-                </div>
-              <% end %>
-              <% if detail.sets.any? %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.sets") %></dt>
-                  <dd>
-                    <ul class="card-detail__sets">
-                      <% detail.sets.each do |set| %>
-                        <li><%= set_url ? link_to(SetLabel.for(set), set_url.call(set)) : SetLabel.for(set) %></li>
-                      <% end %>
-                    </ul>
-                  </dd>
-                </div>
-              <% end %>
-              <% if goals.any? %>
-                <div class="card-detail__fact card-detail__fact--goals">
-                  <dt><%= t("card_details.facts.goals") %></dt>
-                  <dd>
-                    <ul class="card-detail__goals">
-                      <% goals.each do |goal| %>
-                        <li><%= link_to goal_album_path(goal), class: "card-detail__goal goal-tone--#{goal.position}", aria: { label: goal_name(goal) } do %><%= goal_bookmark(goal.position, size: :small) %><%= goal_set_name(goal) %><% end %></li>
-                      <% end %>
-                    </ul>
-                  </dd>
-                </div>
-              <% end %>
-              <% if signed_in %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.copies") %></dt>
-                  <dd class="card-detail__copies"><%= copies ? card_detail_copies(copies, local_assigns[:reserved]) : t("card_details.no_copies") %></dd>
-                </div>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.editions") %></dt>
-                  <% if editions.any? %>
-                    <% lines = card_detail_edition_entries(editions, strings, edition_prices) %>
-                    <% shown, folded = lines.first(3), lines.drop(3) %>
-                    <dd>
-                      <ul class="card-detail__editions">
-                        <% shown.each do |line| %>
-                          <li><%= render "cards/edition_line", line: %></li>
-                        <% end %>
-                      </ul>
-                      <% if folded.any? %>
-                        <details class="card-detail__editions-fold">
-                          <summary class="card-detail__editions-more"><%= edition_prices.any? ? t("card_details.more_editions", count: folded.size) : t("card_details.editions_more", count: folded.size) %></summary>
-                          <ul class="card-detail__editions">
-                            <% folded.each do |line| %>
-                              <li><%= render "cards/edition_line", line: %></li>
-                            <% end %>
-                          </ul>
-                        </details>
-                      <% end %>
-                    </dd>
-                  <% else %>
-                    <dd><%= t("card_details.no_editions") %></dd>
-                  <% end %>
-                </div>
-              <% end %>
-              <% if detail.reviews %>
-                <div class="card-detail__fact">
-                  <dt><%= t("card_details.facts.steam_reviews") %></dt>
-                  <dd><%= card_detail_reviews(detail.reviews) %></dd>
-                </div>
-              <% end %>
-            </dl>
-            <%= render "cards/edition_sales", chart: local_assigns[:edition_sales], src: local_assigns[:edition_sales_src] %>
-          <% end %>
-        </div>
+        <% if browse %>
+          <%= render "cards/detail_nav", path: browse.next, side: :next %>
+        <% end %>
       </div>
-    </div>
+    <% end %>
+    <% if browse && browse.total > 1 %>
+      <% window.with_position do %>
+        <p class="card-detail__position"><%= t("card_details.position", position: browse.position, total: browse.total) %> · <%= t("card_details.swipe") %></p>
+      <% end %>
+    <% end %>
+    <%= turbo_frame_tag "card-facts", class: "card-window__facts", target: "_top" do %>
+      <%= tag.div class: "card-window__share", data: (card_share_data if share_url) do %>
+        <div class="card-window__details">
+          <%= render "cards/facts", detail:, set_url:, signed_in:, editions:, pioneer:, goals:, price:, edition_prices:, copies:, reserved:, edition_sales:, edition_sales_src: %>
+        </div>
+        <%= render "cards/actions", detail:, share_url:, signed_in:, editions:, showcase:, entrustment:, wanted: wanted || [], orderable: %>
+        <%= render("cards/share_sheet", view:, share_url:, strings:) if share_url %>
+      <% end %>
+    <% end %>
   <% end %>
-  <% if trade_holders.any? %>
+  <% if trade_holders.present? %>
     <%= render "cards/trade_section", holders: trade_holders, view:, strings:, secondary: orderable %>
-  <% end %>
-  <div class="card-detail__actions">
-    <% if repostable || showcase %>
-      <%= render "cards/action_group", key: :collection do %>
-      <div class="card-detail__holder-actions">
-        <% if repostable %>
-          <%= render ButtonComponent.new(href: card_repost_path(slug: view.id, number: view.season_number), method: :post) do %><%= t("reposts.button") %><% end %>
-        <% end %>
-        <% if showcase %>
-          <div class="card-detail__showcase">
-            <% showcase_path = card_showcase_path(slug: view.id, number: showcase.season_number) %>
-            <% case showcase.action %>
-            <% when :add %>
-              <%= render ButtonComponent.new(variant: :secondary, href: showcase_path, method: :post) do %><%= showcase.another_edition ? t("showcases.add_edition", season: showcase.season_number) : t("showcases.add") %><% end %>
-            <% when :remove %>
-              <%= render ButtonComponent.new(variant: :secondary, href: showcase_path, method: :delete) do %><%= showcase.another_edition ? t("showcases.remove_edition", season: showcase.season_number) : t("showcases.remove") %><% end %>
-            <% when :full %>
-              <%= render ButtonComponent.new(variant: :secondary, disabled: true) do %><%= t("showcases.add") %><% end %>
-            <% end %>
-          </div>
-          <% if showcase.action == :full %>
-            <p class="card-detail__showcase-full">
-              <%= t("showcases.full") %>
-              <%= link_to t("showcases.open"), edit_showcase_path, class: "card-detail__showcase-open", data: { turbo_prefetch: false } %>
-            </p>
-          <% end %>
-        <% end %>
-      </div>
-      <% end %>
-    <% end %>
-    <% if entrustment || orderable %>
-      <%= render "cards/action_group", key: :market do %>
-      <div class="card-detail__market">
-        <% if orderable %>
-          <%= render ButtonComponent.new(href: (new_market_card_order_path(slug: view.id, from: "card") if signed_in), disabled: !signed_in) do %><%= t("card_details.order.button") %><% end %>
-        <% elsif entrustment.free.zero? %>
-          <%= render ButtonComponent.new(variant: :secondary, disabled: true) do %><%= t("card_details.entrust.button") %><% end %>
-          <% if listable %><%= render ButtonComponent.new(variant: :secondary, disabled: true) do %><%= t("card_details.list.button") %><% end %><% end %>
-          <p class="card-detail__market-note"><%= t("card_details.entrust.reserved", count: entrustment.reserved) %></p>
-        <% else %>
-          <% if wanted.any? %><%= render "cards/wanted_line", copies: wanted, card_season_id: detail.card_season_id %><% end %>
-          <%= render ButtonComponent.new(variant: :secondary, href: new_market_card_entrustment_path(slug: view.id)) do %><%= t("card_details.entrust.button") %><% end %>
-          <% if listable %><%= render ButtonComponent.new(variant: :secondary, href: new_market_card_sale_path(slug: view.id)) do %><%= t("card_details.list.button") %><% end %><% end %>
-        <% end %>
-      </div>
-      <% end %>
-    <% end %>
-    <%= render "cards/action_group", key: :links do %>
-    <div class="card-detail__card-links">
-      <% if share_url %>
-        <button type="button" class="button button--secondary card-detail__share-button" aria-haspopup="dialog"
-          data-controller="dialog-opener" data-dialog-opener-dialog-value="share-sheet"
-          data-action="dialog-opener#open share#copy"><%= t("card_details.share.button") %></button>
-      <% end %>
-      <%= external_link_to t("card_details.store"), card_detail_store_url(detail.store_url), button: true,
-        class: "button button--secondary card-detail__store" %>
-    </div>
-    <% end %>
-  </div>
-  <% if share_url %>
-    <%= render "cards/share_sheet", view:, share_url:, strings: %>
   <% end %>
 <% end %>

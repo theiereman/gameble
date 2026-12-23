@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { openDialog } from "../lib/dialog"
+import { opensElsewhere } from "../lib/screen"
 
 export default class extends Controller<HTMLElement> {
   static values = { dialog: String }
@@ -8,7 +9,7 @@ export default class extends Controller<HTMLElement> {
 
   open(event: Event): void {
     const dialog = document.getElementById(this.dialogValue)
-    if (!(dialog instanceof HTMLDialogElement)) return
+    if (!(dialog instanceof HTMLDialogElement) || (this.element.matches("a[href]") && opensElsewhere(event))) return
     event.preventDefault()
     openDialog(dialog, this.focusReturnTarget())
   }

@@ -17,7 +17,7 @@
         <label class="share-sheet__label" for="share-set-sheet-url"><%= t(".url") %></label>
         <div class="share-sheet__row">
           <input type="text" id="share-set-sheet-url" class="share-sheet__url" value="<%= public_url_for(brother_custom_set_path(current_player.token, custom_set.token)) %>" readonly data-share-target="url">
-          <%= render ButtonComponent.new(variant: :secondary, size: :small, autofocus: true, data: { action: "share#copy" }) do %><%= t(".copy") %><% end %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, autofocus: true, icon: "copy", tip: t(".copy"), data: { action: "share#copy" }) %>
         </div>
       </div>
       <p class="share-sheet__status" role="status" data-share-target="status"></p>

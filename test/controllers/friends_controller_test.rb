@@ -47,6 +47,8 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".friends__trade a.button.button--secondary[href=?][aria-label='Échange avec Sam']", new_trade_path(locale: :fr, friend: sam.token), "Échange"
       assert_select ".friends__trade a.button.button--secondary[href=?][aria-label='Voir la collection de Sam']", brother_collection_path(locale: :fr, token: sam.token), "Collection"
       assert_select ".button--primary", 0, "the row has no filled button"
+      assert_select "> .friends__trade.keypad > :last-child.friends__more"
+      assert_select ".friends__closed", 0
       assert_select "button", text: "Voir le profil", count: 0
       assert_select "a[href=?]", brother_path(locale: :fr, token: sam.token), 0
     end
@@ -279,14 +281,14 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
 
     get friends_path(locale: :fr)
 
-    assert_select ".friends__friend .friends__trade + .friends__more button[data-dialog-opener-dialog-value=?]", "remove-friend-#{sam.token}", "Retirer"
+    assert_select ".friends__friend .friends__trade.keypad > .friends__more button[data-dialog-opener-dialog-value=?]", "remove-friend-#{sam.token}", "Retirer"
 
     sam.update!(visibility: "public")
     @player.update!(visibility: "private")
     get friends_path(locale: :fr)
-    assert_select ".friends__friend .friends__trade .trades-closed", /Votre profil est privé/
+    assert_select ".friends__friend > .friends__closed .trades-closed", /Votre profil est privé/
     assert_select ".friends__friend .friends__trade a[href=?]", brother_collection_path(locale: :fr, token: sam.token)
-    assert_select ".friends__friend .friends__trade + .friends__more button[data-dialog-opener-dialog-value=?]", "remove-friend-#{sam.token}", "Retirer"
+    assert_select ".friends__friend .friends__trade.keypad > .friends__more button[data-dialog-opener-dialog-value=?]", "remove-friend-#{sam.token}", "Retirer"
   end
 
   test "only a private friend's more-actions menu offers the report, whose dialog sends back to Amis" do

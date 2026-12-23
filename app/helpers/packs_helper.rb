@@ -62,7 +62,7 @@ module PacksHelper
   end
 
   def pack_card_fields(card, goals: [], first_copy: false)
-    { slug: card.id, season: card.season_number, tier: card.rarity, coverUrl: card.image_url, title: card.title, year: card.year,
+    { slug: card.id, season: card.season_number, tier: card.rarity, coverUrl: card.image_url, title: card.title, number: card.number_label, year: card.year,
       label: pack_card_label(card), goals: goal_card_words(goals), firstCopy: first_copy }
   end
 

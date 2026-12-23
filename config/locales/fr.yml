@@ -447,7 +447,6 @@ fr:
         source_code: "GitHub"
       showcase:
         kicker: "Dernière obtention"
-        see_card: "Voir la fiche"
         empty:
           title: "Ouvrez votre première capsule"
           text: "Votre plus belle carte s'affichera ici."
@@ -494,9 +493,6 @@ fr:
         latest: "Dernière découverte :"
         by_html: "par %{player}"
         empty: "Aucune carte découverte pour l'instant."
-        current_post: "Poste actuel"
-        post: "%{post} · %{service}"
-        race_spoken: "Vous : %{figure}, le 1er : %{leader}"
       welcome:
         title: "Bienvenue sur Gameble"
         founders: "Autrefois bannis de la Terre, les jeux vidéo ont été sauvés grâce aux efforts de nos illustres fondateurs."
@@ -2635,13 +2631,7 @@ fr:
     strip_title: "Saison %{number} · %{name}"
     tray: "Cartes rangées"
     tray_label: "Carte"
-    see_card: "Voir la fiche"
-    close: "Fermer"
     continue: "Continuer"
-    zoom_tip: "Maintenez la carte pour l'incliner"
-    zoom_previous: "Carte précédente"
-    zoom_next: "Carte suivante"
-    repost: "Reposter"
     repost_tip: "Reposter dans le fil"
     entrust_tip: "Confier à la Confrérie"
     sell_tip: "Mettre en vente sur le marché"
@@ -2687,7 +2677,6 @@ fr:
       tray_count: "%{n} / %{total}"
       tray_slot: "%{card}, %{rarity}. Agrandir."
       tray_slot_goals: "%{card}, %{rarity}, %{goals}. Agrandir."
-      zoom_line: "%{rarity} · %{year}"
       repost_card: "Reposter %{card}"
       entrust_card: "Confier %{card} à la Confrérie"
       sell_card: "Mettre %{card} en vente sur le marché"
@@ -4834,7 +4823,7 @@ fr:
       note: "L'équipe de modération examinera ce nom. Le joueur ne verra pas qui l'a signalé."
       submit: "ENVOYER LE SIGNALEMENT"
     menu: "Autres actions"
-    open: "SIGNALER"
+    open: "Signaler"
     reasons:
       inappropriate_name: "Pseudo inapproprié"
       cheating: "Triche ou abus"
@@ -6623,10 +6612,6 @@ fr:
       line_no_order: "%{seekers} · aucun ordre d'achat"
     order:
       button: "Passer un ordre"
-    actions:
-      collection: "Collection"
-      links: "Liens"
-      market: "Marché"
     open: "%{title}, %{year}, %{rarity}, saison %{season}"
     open_not_owned: "%{title}, %{year}, %{rarity}, saison %{season}, non possédée"
     kicker: "Fiche de la carte"
@@ -6669,6 +6654,7 @@ fr:
       zero: "%{percent} positifs · %{reviews} avis"
       one: "%{percent} positifs · %{reviews} avis"
       other: "%{percent} positifs · %{reviews} avis"
+    close: "Fermer"
     copies:
       zero: "%{count} exemplaire"
       one: "%{count} exemplaire"
@@ -6703,6 +6689,7 @@ fr:
         other: "%{count} exemplaires"
       intro: "Ces amis ont un exemplaire libre. L'échange s'ouvre avec cette carte déjà demandée : vous pouvez ajouter ou changer des cartes avant de l'envoyer."
       propose: "Proposer"
+      propose_to: "Proposer un échange à %{name}"
       show_more:
         zero: "Afficher %{count} ami de plus"
         one: "Afficher %{count} ami de plus"

@@ -9,6 +9,7 @@ export type OpeningCard = {
   tier: Rarity
   coverUrl: string
   title: string
+  number: string
   year: number | null
   label: string
   goals: string
@@ -127,6 +128,7 @@ function isCard(value: unknown): value is OpeningCard {
     Number.isInteger(value.season) &&
     RARITIES.includes(value.tier as Rarity) &&
     typeof value.title === "string" &&
+    typeof value.number === "string" &&
     typeof value.label === "string" &&
     typeof value.goals === "string" &&
     typeof value.firstCopy === "boolean" &&

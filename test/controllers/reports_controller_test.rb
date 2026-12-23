@@ -25,8 +25,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :fr, token: @owner.token)
 
     assert_response :success
-    assert_select ".profile-band button[aria-haspopup=dialog][data-dialog-opener-dialog-value=report-dialog]", "SIGNALER"
-    assert_select ".profile-band__meta button", 1
+    assert_select ".profile-band button[aria-haspopup=dialog][data-dialog-opener-dialog-value=report-dialog]", "Signaler"
     assert_select ".profile-band button", 2
     assert_select "dialog#report-dialog form[action=?][method=post]", report_path_of(@owner, locale: :fr)
     assert_equal [ "Pseudo inapproprié", "Triche ou abus", "Harcèlement", "Autre" ],
@@ -41,8 +40,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".profile-band button[disabled]:not([aria-haspopup])", 2
-    assert_select ".profile-band__meta button[disabled]", "SIGNALER"
-    assert_select ".profile-band__identity > button[disabled][aria-label^='Échange avec ']", "ÉCHANGE"
+    assert_select ".profile-band__actions button[disabled]", "Signaler"
+    assert_select ".profile-band__actions button[disabled][aria-label^='Échange avec ']", "ÉCHANGE"
     assert_select "#report-dialog", false
   end
 

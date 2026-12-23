@@ -54,7 +54,6 @@ export type BoosterStrings = {
   trayCount: string
   traySlot: string
   traySlotGoals: string
-  zoomLine: string
 }
 
 export type BoosterOutlets = Readonly<{

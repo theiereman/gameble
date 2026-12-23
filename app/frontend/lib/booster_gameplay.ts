@@ -12,7 +12,6 @@ export type GameplayConfig = Readonly<{
   stage: BoosterStageHost
   strings: BoosterStrings
   delimiter: string
-  cardUrl: string
   repostUrl: string
   market: BoosterMarket
   state: () => BoosterState | undefined
@@ -32,7 +31,6 @@ export function gameplayFor({
   stage,
   strings,
   delimiter,
-  cardUrl,
   repostUrl,
   market,
   state,
@@ -48,7 +46,6 @@ export function gameplayFor({
   const cardStore = new CardStore({ ...stage, whenIdle })
   const cardExit = new CardExit({
     state,
-    cardUrl,
     repostUrl,
     reposted: strings.reposted,
     repostFailed: strings.repostFailed,

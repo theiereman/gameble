@@ -13,21 +13,22 @@
     <% end %>
   </span>
   <%= render "friends/presence", presence: friend %>
-  <div class="friends__trade">
-    <% if (refusal = trades_refusal(player)) %>
-      <%= trades_closed_line(refusal, player) %>
-    <% else %>
+  <% if (refusal = trades_refusal(player)) %>
+    <div class="friends__closed"><%= trades_closed_line(refusal, player) %></div>
+  <% end %>
+  <div class="friends__trade keypad">
+    <% unless refusal %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small,
-            href: new_trade_path(friend: player.token),
-            aria_label: t(".trade_with", name:)) do %><%= t(".trade") %><% end %>
+            href: new_trade_path(friend: player.token), icon: "trade", tip: t(".trade"),
+            aria_label: t(".trade_with", name:)) %>
     <% end %>
     <% if Game::ProfileAccess.open_to_friends?(player) %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: duels_path(friend: player.token), data: { turbo_prefetch: false },
-            aria_label: t(".challenge_name", name:)) do %><%= t(".challenge") %><% end %>
+            icon: "duel", tip: t(".challenge"), aria_label: t(".challenge_name", name:)) %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_collection_path(token: player.token),
-            aria_label: t(".collection_of", name:)) do %><%= t(".collection") %><% end %>
+            icon: "collection", tip: t(".collection"), aria_label: t(".collection_of", name:)) %>
     <% end %>
+    <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: (remove_friend_dialog_id(player.token) if removable),
+          report_dialog_id: (friend_report_dialog_id(player.token) unless Game::ProfileAccess.open_to_friends?(player)) %>
   </div>
-  <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: (remove_friend_dialog_id(player.token) if removable),
-        report_dialog_id: (friend_report_dialog_id(player.token) unless Game::ProfileAccess.open_to_friends?(player)) %>
 </li>

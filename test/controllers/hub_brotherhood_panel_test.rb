@@ -42,7 +42,7 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     assert_select ".hub__aside > section.brotherhood-panel:first-child ~ #community-goal"
     assert_select "section.panel.brotherhood-panel.hub-linked[aria-labelledby=brotherhood-panel-title]" do
       assert_select "h2#brotherhood-panel-title.hub-section-title a.hub-linked__link[href=?]", grand_inventory_path(locale: :fr), "La Confrérie"
-      assert_equal [ "Inventaire", "Poste actuel" ], css_select(".brotherhood-panel__entry h3.brotherhood-panel__label").map(&:text)
+      assert_equal [ "Inventaire" ], css_select(".brotherhood-panel__entry h3.brotherhood-panel__label").map(&:text)
       assert_select ".brotherhood-panel__count[aria-hidden=true]", "#{found} / #{total}"
       assert_select ".visually-hidden", I18n.t("pages.home.brotherhood.spoken", count: found, found:, total:, locale: :fr)
       assert_select ".gauge[aria-hidden=true] .gauge__segment--lit", GaugeComponent.lit(found, total)
@@ -109,65 +109,6 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     grant_supporter(explorer)
     show_hub
     assert_select ".brotherhood-panel__by .player-name-group span.player-name + .supporter-badge--compact", "VIP"
-  end
-
-  def wear_archives_post(player, grade:, sets:)
-    wear_post(player, service: "archives", grade:)
-    complete_sets(player, sets, reached_at: 1.day.ago)
-  end
-
-  test "a graded player in the seat race reads their post, its service and the gap to the first" do
-    wear_archives_post(accounts_players(:administrator), grade: 3, sets: 5)
-    wear_archives_post(@player, grade: 3, sets: 2)
-
-    show_hub
-
-    assert_select ".brotherhood-panel__org" do
-      assert_select ".brotherhood-panel__avatar"
-      assert_select ".brotherhood-panel__post", "Archiviste · Archives"
-      assert_select ".brotherhood-panel__race", "à 3 sets complétés du 1er"
-      assert_select ".brotherhood-panel__count", "2 / 5"
-      assert_select ".brotherhood-panel__race-gauge .gauge__segment--lit", GaugeComponent.lit(2, 5)
-      assert_select ".brotherhood-panel__rank", "2e"
-      assert_select "a", false
-    end
-  end
-
-  test "the leader of the seat race reads their lead over the second" do
-    wear_archives_post(accounts_players(:administrator), grade: 3, sets: 2)
-    wear_archives_post(@player, grade: 3, sets: 5)
-
-    show_hub
-
-    assert_select ".brotherhood-panel__race", "3 sets complétés d'avance sur le 2e"
-    assert_select ".brotherhood-panel__org .brotherhood-panel__count", "5 / 5"
-    assert_select ".brotherhood-panel__race-gauge .gauge__segment--lit", GaugeComponent::SEGMENTS
-    assert_select ".brotherhood-panel__rank", "1er"
-  end
-
-  test "a seat holder reads the seat's title" do
-    wear_archives_post(@player, grade: 3, sets: 2)
-    seat!("archives", 1, @player)
-
-    show_hub
-
-    assert_select ".brotherhood-panel__post", "Direction des Archives · Archives"
-  end
-
-  test "a player without a grade reads Sans poste and no gap" do
-    show_hub
-
-    assert_select ".brotherhood-panel__post", "Sans poste"
-    assert_select ".brotherhood-panel__race, .brotherhood-panel__race-gauge, .brotherhood-panel__rank, .brotherhood-panel__org .brotherhood-panel__count", false
-  end
-
-  test "a player below grade 3 reads their post and no gap" do
-    wear_archives_post(@player, grade: 2, sets: 1)
-
-    show_hub
-
-    assert_select ".brotherhood-panel__post", "Archiviste junior · Archives"
-    assert_select ".brotherhood-panel__race, .brotherhood-panel__race-gauge, .brotherhood-panel__rank", false
   end
 
   test "the head counts the active members, with no trend after a week at zero" do

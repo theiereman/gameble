@@ -68,6 +68,7 @@
 
 .invite-panel__form {
   display: flex;
+  align-items: center;
   gap: var(--space-3);
 }
 

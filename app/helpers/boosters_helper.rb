@@ -7,7 +7,7 @@ module BoostersHelper
     "booster-canister" => { open: :open },
     "booster-stage" => { activate: :activateCard, repost: :repostCard, market: :moveToMarket, undo: :undoMarketMove, press: :pressCard, release: :releaseCard },
     "booster-tray" => { zoom: :openZoom },
-    "booster-zoom" => { step: :stepZoom, see: :seeZoomed, repost: :repostZoomed, close: :closeZoom },
+    "booster-zoom" => { step: :stepZoom, leave: :leaveZoomed, close: :closeZoom },
     "booster-celebration" => { leave: :leaveForAlbum, step: :stepCelebration, dismiss: :dismissCelebration }
   }.freeze
 

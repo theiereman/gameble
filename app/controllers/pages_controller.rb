@@ -32,7 +32,6 @@ class PagesController < ApplicationController
     @fortune_panel = Game::FortunePanel.call(current_player)
     @grand_inventory = Game::GrandInventory.new(seasons: :all)
     @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
-    @post = Game::OrgChart.post(current_player)
     @war_panel = Game::Squads::WarBoard.panel_for(current_player)
     @squads_to_join = Game::Squads::SquadsToJoin.open_to(current_player, limit: SQUADS_TO_JOIN) if @war_panel.squad.nil?
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance

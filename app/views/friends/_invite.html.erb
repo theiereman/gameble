@@ -42,7 +42,7 @@
       <%= form.text_field :code, class: "friends__input invite-panel__code-field", maxlength: 9, autocomplete: "off", autocapitalize: "characters",
             spellcheck: false, placeholder: "ABCD-1234", aria: { describedby: "invite-message" },
             data: { controller: "friend-code-field", action: "input->friend-code-field#format" } %>
-      <%= render ButtonComponent.new(type: :submit, size: :small) do %><%= t(".add") %><% end %>
+      <%= render ButtonComponent.new(type: :submit, size: :small, icon: "add", tip: t(".add")) %>
     <% end %>
     <p id="invite-message" role="status" class="<%= class_names("friends__message invite-panel__message", "friends__message--error": flash[:invite_error], "friends__message--sent": flash[:invite_done]) %>"><%= flash[:invite_error] || flash[:invite_done] %></p>
   </section>

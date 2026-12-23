@@ -1,0 +1,153 @@
+/* A row of three actions or more: keys of one membrane, side by side with no gap.
+   A key sinks at once under the press, then springs back; its neighbours give a little. */
+.keypad {
+  --key-size: 40px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key) {
+  --key-face: var(--color-line);
+  --key-light: color-mix(in srgb, var(--key-face), #fff 24%);
+  --key-glow: color-mix(in srgb, var(--key-face), #fff 9%);
+  --key-shade: color-mix(in srgb, var(--key-face), #000 38%);
+  --key-sunk: color-mix(in srgb, var(--key-face), #000 28%);
+  --key-icon: var(--color-text-bright);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--key-size);
+  min-width: 0;
+  height: var(--key-size);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  vertical-align: top;
+  background: var(--key-face);
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    inset 2px 2px 0 var(--key-edge, var(--key-light)),
+    inset 4px 4px 0 var(--key-glow),
+    inset -4px -4px 0 var(--key-shade);
+  color: var(--key-icon);
+  transform: none;
+  transition: box-shadow 200ms steps(4);
+  touch-action: manipulation;
+}
+
+.keypad .keypad__key {
+  gap: var(--space-3);
+  width: auto;
+  padding: 0 12px;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key) > * {
+  transition: translate 260ms linear(0, 0.7 25%, 1.5 50%, 0.8 75%, 1);
+}
+
+.keypad .button--primary {
+  --key-face: var(--color-primary);
+  --key-icon: var(--color-on-lime);
+}
+
+.keypad .button--danger {
+  --key-face: var(--color-danger-bg);
+  --key-icon: var(--color-danger-text);
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):hover {
+  background: var(--key-glow);
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):focus-visible {
+  z-index: 1;
+}
+
+/* The neighbours of the pressed key, on either side. */
+.keypad :active + :not(.keypad__group),
+.keypad :has(+ :active):not(.keypad__group),
+.keypad__group:has(> :last-child:active) + .keypad__group > :first-child,
+.keypad__group:has(+ .keypad__group > :first-child:active) > :last-child {
+  --key-edge: var(--color-line);
+}
+
+/* Pressed, or held down for as long as what it does is on. */
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active,
+.keypad .keypad__key--on.button {
+  background: var(--key-sunk);
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    inset 2px 2px 0 var(--color-outline),
+    inset 4px 4px 0 var(--key-shade),
+    inset -4px -4px 0 var(--key-sunk);
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active,
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active > * {
+  transition-duration: 0s;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active > *,
+.keypad .keypad__key--on > * {
+  translate: 2px 2px;
+}
+
+.keypad .button:disabled {
+  --key-face: var(--color-disabled-bg);
+  --key-icon: var(--color-disabled-text);
+
+  background: var(--key-face);
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+.keypad .button:disabled > * {
+  translate: none;
+}
+
+.keypad__group {
+  display: contents;
+}
+
+.keypad .button-form {
+  display: flex;
+  margin: 0;
+}
+
+/* Over the whole width: the keys widen, they never drift apart. */
+.keypad--wide :is(.button-form, .friends__more) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.keypad--wide :is(.button--icon, .friends__more-button) {
+  flex: 1 1 0;
+  width: 100%;
+}
+
+.keypad--wide .keypad__key {
+  flex: 1.8 1 0;
+}
+
+@media (max-width: 719px) {
+  .keypad {
+    --key-size: var(--space-touch-min);
+  }
+
+  .keypad--wide .keypad__key {
+    flex-grow: 1;
+    gap: 0;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .keypad :is(.button--icon, .friends__more-button, .keypad__key),
+  html:not([data-motion="full"]) .keypad :is(.button--icon, .friends__more-button, .keypad__key) > * {
+    transition: none;
+  }
+}

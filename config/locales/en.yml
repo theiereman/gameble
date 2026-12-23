@@ -830,7 +830,7 @@ en:
           alert_picoins_per_player: "The health page compares it with the PiCoins in circulation per active player. Over it, an alert offers to raise the Rare stamp by half and its minimum price to match. Lowering it alerts sooner; blank switches the alert off."
           alert_top_share_basis_points: "The health page compares it with the share of the circulating PiCoins held by the richest player. Over it, an alert offers to raise the Legendary stamp by half and its minimum price to match. Lowering it alerts sooner; blank switches the alert off."
           archive_list_size: "How many editions the Archives put on sale each week: the most wanted first, then Rares, then Uncommons and Commons, drawn on Monday and fixed for the week. A longer list offers more ways to spend PiCoins; a shorter one makes each edition scarcer. A change redraws the current week's list."
-          archive_price: "The rarity's reference price while it has fewer than five auction sales in 90 days; past that, the median of those sales replaces it. The Archives sell at this reference times a coefficient that moves each Monday, never under five times the entrustment pay, and their own auctions open at twice it. Blank uses the default reference."
+          archive_price: "The rarity's reference price while it has fewer than five auction sales in 90 days; past that, the median of those sales replaces it. The Archives sell at this reference times a coefficient that moves each Monday, never under five times the entrustment pay, and their own auctions open at it. Blank uses the default reference."
           average_sale_count: "How many of an edition's latest sales make up its average price, the highest and lowest left out from three sales on. It is the price players see for the edition on its card, in their collection, on listings and in trades. More sales give a steadier average that follows the market slower; fewer make it react faster."
           average_window_days: "How far back a sale still counts in an edition's average price, its sales chart and each rarity's daily average on the health page. A longer window keeps rare editions priced; a shorter one forgets old prices sooner."
           commission_basis_points: "The share of the sale price taken from the seller when an auction closes or a buy order is served; those PiCoins are destroyed. It also raises the no-loss floor under every minimum price. Raising it destroys more PiCoins and pays sellers less."
@@ -1356,7 +1356,6 @@ en:
       reward: GOAL
       war: WAR CAPSULE
     card_label: "%{title} — %{details}"
-    close: Close
     continue: Continue
     daily:
       collect: Collect
@@ -1382,7 +1381,6 @@ en:
       empty_special: No special capsule yet
       empty_standard: No standard capsule yet
       label: Capsule reserves
-    repost: Repost
     repost_tip: Repost to the feed
     entrust_tip: Entrust to the Brotherhood
     sell_tip: Sell on the market
@@ -1392,7 +1390,6 @@ en:
     reserve_full: Reserve full
     result: Capsule result
     reveal_all: Reveal all
-    see_card: See the card
     skip: Skip
     strings:
       announce_card: 'Card %{position}: %{card}. %{rarity}.'
@@ -1485,14 +1482,10 @@ en:
       tray_count: "%{n} / %{total}"
       tray_slot: "%{card}, %{rarity}. Enlarge."
       tray_slot_goals: "%{card}, %{rarity}, %{goals}. Enlarge."
-      zoom_line: "%{rarity} · %{year}"
     strip_title: Season %{number} · %{name}
     title: Grand catalogue
     tray: Stored cards
     tray_label: Card
-    zoom_next: Next card
-    zoom_previous: Previous card
-    zoom_tip: Hold the card to tilt it
   boosters:
     show:
       title: Capsule opening
@@ -1546,10 +1539,7 @@ en:
       line_no_order: "%{seekers} · no buy order"
     order:
       button: Place an order
-    actions:
-      collection: Collection
-      links: Links
-      market: Market
+    close: Close
     copies:
       one: "%{count} copy"
       other: "%{count} copies"
@@ -1634,6 +1624,7 @@ en:
         other: "%{count} copies"
       intro: These friends have a free copy. The trade opens with this card already asked for, and you can add or change cards before you send it.
       propose: Propose
+      propose_to: Propose a trade to %{name}
       show_more:
         one: Show %{count} more friend
         other: Show %{count} more friends
@@ -4597,7 +4588,7 @@ en:
           items:
           - "Every Monday the Brotherhood puts up a list of %{size} cards players entrusted to it, the same for everyone: the most wanted first, then Rares, Uncommons and Commons."
           - "Each player buys a card of the list once a week, and at most %{purchases} cards a week."
-          - "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from twice their reference. A card nobody buys goes back to the Archives."
+          - "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from their reference. A card nobody buys goes back to the Archives."
     copy_filters:
       wanted: "WANTED BY OTHERS · %{count}"
       wanted_label:
@@ -5356,9 +5347,6 @@ en:
           one: "%{number} member"
           other: "%{number} members"
           zero: "%{number} members"
-        current_post: Current post
-        post: "%{post} · %{service}"
-        race_spoken: "You: %{figure}, the leader: %{leader}"
         spoken:
           one: "%{found} card discovered out of %{total}"
           other: "%{found} cards discovered out of %{total}"
@@ -5462,7 +5450,6 @@ en:
           text: Your finest card will show here.
           title: Open your first capsule
         kicker: Latest acquisition
-        see_card: View the card
       welcome:
         close: Close
         collection: All that remains is for you to build your collection.
@@ -5686,11 +5673,11 @@ en:
         rule: "A card is wanted when it is missing from another player's goals or a buy order targets it. You see how many players want it, never who."
         title: "Wanted cards"
       shop:
-        auctions: "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from twice their reference. Their price is destroyed too; a card nobody buys goes back to the Archives."
+        auctions: "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from their reference. Their price is destroyed too; a card nobody buys goes back to the Archives."
         destroyed: "The PiCoins spent at the shop are destroyed, which keeps the PiCoins in circulation in balance."
         list: "Every Monday at 00:00 UTC the Brotherhood puts up a list of %{size} cards players entrusted to it, the same for everyone: up to %{wanted} of the most wanted cards, then up to %{rares} Rares, then Uncommons and Commons."
         once: "Each player buys a card of the list once a week, and at most %{purchases} cards a week. A card leaves the list when its last copy is sold."
-        price: "A card keeps its price all week: a coefficient times the median auction price of its rarity over %{days} days (from %{sales} sales). Each Monday the coefficient moves by %{step}% at most so that the market and the shop destroy %{target}% of the PiCoins minted, between %{min} and %{max}."
+        price: "A card keeps its price all week: a coefficient times the median auction price of its rarity over %{days} days (from %{sales} sales). Each Monday the coefficient drops by %{step}% if under %{low}% of the previous week's list found a buyer, and rises by %{step}% if over %{high}% did, between %{min} and %{max}."
         title: "The Brotherhood's shop"
       orders:
         auction: "An auction opened at or below the orders turns each into a bid at its price; the best leads, the others are refunded. An order under the starting price stays open."
@@ -6429,7 +6416,7 @@ en:
       submit: SEND THE REPORT
       title: Report this message
     menu: More actions
-    open: REPORT
+    open: Report
     reasons:
       cheating: Cheating or abuse
       harassment: Harassment

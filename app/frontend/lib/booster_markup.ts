@@ -65,6 +65,7 @@ export function cardFrom(data: Dataset): OpeningCard {
     tier: tierOf(data.tier),
     coverUrl: data.coverUrl ?? "",
     title: data.title ?? "",
+    number: data.number ?? "",
     year: data.year ? whole(data.year) : null,
     label: data.label ?? data.title ?? "",
     goals: data.goals ?? "",

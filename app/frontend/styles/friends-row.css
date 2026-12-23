@@ -1,0 +1,126 @@
+/* ---- A friend's row: the name, the presence, the keys ---- */
+
+.friends__friend {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-panel);
+  box-shadow: var(--panel-border);
+}
+
+.friends__closed {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+/* The name over the presence, the keys centred in front of both. */
+@container friends-main (width < 560px) {
+  .friends__squad .friends__roster {
+    margin-inline: calc(-1 * var(--space-4));
+  }
+
+  .friends__friend {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .friends__friend > .friends__who-row {
+    align-self: end;
+  }
+
+  /* The name sits on the presence; its touch area reaches up to the row's edge. */
+  .friends__friend .friends__name {
+    position: relative;
+    min-height: 0;
+  }
+
+  .friends__friend .friends__name::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-5)) 0 calc(-1 * var(--space-3));
+  }
+
+  .friends__friend > .friends__presence {
+    grid-area: 2 / 1;
+    align-self: start;
+    font: var(--font-body-small);
+    white-space: nowrap;
+  }
+
+  .friends__friend > .friends__trade {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .friends__friend > .friends__closed {
+    grid-row: 3;
+  }
+}
+
+@container friends-main (width >= 560px) {
+  .friends__roster {
+    display: grid;
+    grid-template-columns: minmax(12ch, 1fr) fit-content(14rem) auto;
+  }
+
+  .friends__friend {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .friends__friend > .friends__trade {
+    justify-self: end;
+  }
+}
+
+.friends__who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.friends__name {
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--space-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-max);
+  font: var(--font-menu);
+  letter-spacing: var(--tracking-menu);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.friends__name:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.friends__squad-line {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.friends__squad-name {
+  min-width: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.friends__squad-name:hover,
+.friends__squad-name:focus-visible {
+  text-decoration: underline;
+}

@@ -21,7 +21,7 @@
     <%= render "pages/service_note", message: @direction_communication, folded: @note_folded, personal: @personal_message if @direction_communication %>
   </div>
   <div class="hub__aside">
-    <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
+    <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members %>
     <%= render "wars/panel", panel: @war_panel, squads_to_join: @squads_to_join || [] %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>

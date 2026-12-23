@@ -323,15 +323,13 @@ export class BoosterRenderer {
             index: zoom,
             tier: card.tier,
             title: card.title,
-            line: t(this.strings.zoomLine, { rarity: this.host.rarityNames()[card.tier], year: card.year ?? "" }),
-            href: cardHref(this.host.cardUrl, card.slug, answer.pack.token, zoom),
-            facts: state.layout === "phone" ? null : cardHref(this.host.cardUrl, card.slug, answer.pack.token, zoom),
-            repostName: t(this.strings.repostCard, { card: card.title }),
+            number: card.number,
+            facts: cardHref(this.host.cardUrl, card.slug, answer.pack.token, zoom),
             previous: view.zoomPrevious,
             next: view.zoomNext,
           }
         : null,
-      { face: (index) => this.host.faceFragment(index, "xl"), icon: this.host.icon },
+      (index) => this.host.faceFragment(index, "xl"),
     )
   }
 }

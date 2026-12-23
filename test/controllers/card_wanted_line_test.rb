@@ -32,7 +32,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     insert_wanted!(players.map { { player_id: it.id, card_id: @portal.card_id, reason: "goal", rarities: nil } })
   end
 
-  test "the line counts the seekers and names the best order, above the market buttons" do
+  test "the line counts the seekers and names the best order, above the actions" do
     buyer = accounts_players(:administrator)
     fund!(buyer, 300)
     order!(buyer, @portal, 300)
@@ -42,7 +42,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
 
     get card_path(locale: :fr, slug: "portal")
 
-    assert_select ".card-detail__market > .card-detail__wanted:first-child" do
+    assert_select ".card-window__notes > .card-detail__wanted" do
       assert_select ".wanted-badge", "DEMANDÉE"
       assert_select ".card-detail__wanted-line", /2 joueurs la veulent · meilleur ordre\s+300/
       assert_select ".card-detail__wanted-order .picoin-amount__figure", "300"

@@ -1,0 +1,17 @@
+<%= render PanelComponent.new(class: "card-window") do %>
+  <header class="card-window__bar">
+    <p class="card-detail__kicker kicker"><%= t("card_details.kicker") %></p>
+    <%= tag.p @number, class: "card-detail__number", **@number_options %>
+    <% if @closes %>
+      <button type="button" class="card-window__close" aria-label="<%= t("card_details.close") %>" data-action="<%= @closes %>"><%= helpers.action_icon("close") %></button>
+    <% end %>
+  </header>
+  <div class="card-window__main">
+    <%= stage %>
+    <div class="card-detail__info">
+      <%= content_tag @heading, @title, id: @heading_id, class: "card-detail__title", tabindex: -1, **@heading_options %>
+      <%= position %>
+      <%= content %>
+    </div>
+  </div>
+<% end %>

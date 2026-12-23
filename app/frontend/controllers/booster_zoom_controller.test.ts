@@ -4,6 +4,8 @@ import { card, cleanBoosterScreen, openBooster, reveal, settle } from "../test/b
 
 const zoom = () => document.querySelector<HTMLDialogElement>("dialog.booster-zoom")!
 const title = () => zoom().querySelector("h2")?.textContent
+const facts = () => zoom().querySelector<HTMLElement>("turbo-frame#card-facts")!
+const packInAddress = () => new URL(location.href).searchParams.get("pack")
 const click = (selector: string) => document.querySelector<HTMLElement>(selector)!.click()
 
 async function enlarge(position: number) {
@@ -23,13 +25,15 @@ describe("the booster card zoom on the server markup", () => {
 
     expect(zoom().open).toBe(true)
     expect(title()).toBe("Tin Soldier")
-    expect(zoom().querySelector(".booster-zoom__line")?.textContent).toMatch(/common/i)
-    expect(zoom().querySelector(".booster-zoom__nav--previous")).toHaveProperty("disabled", true)
-    click(".booster-zoom__nav--next")
+    expect(zoom().querySelector(".card-detail__number")?.textContent).toBe("S1 · #1")
+    expect(facts().getAttribute("src")).toBe("/en/cards/tin-soldier?pack=TOKEN&slot=1")
+    expect(facts().inert).toBe(true)
+    expect(zoom().querySelector(".card-detail__nav--previous")).toHaveProperty("disabled", true)
+    click(".card-detail__nav--next")
     await settle(10)
     expect(title()).toBe("Portal")
-    expect(zoom().querySelector(".booster-zoom__nav--next")).toHaveProperty("disabled", true)
-    expect(zoom().querySelector(".booster-zoom__nav--previous")).toHaveProperty("disabled", false)
+    expect(zoom().querySelector(".card-detail__nav--next")).toHaveProperty("disabled", true)
+    expect(zoom().querySelector(".card-detail__nav--previous")).toHaveProperty("disabled", false)
   })
 
   it("does not open on a card still face down", async () => {
@@ -41,8 +45,8 @@ describe("the booster card zoom on the server markup", () => {
     expect(zoom().open).toBe(false)
   })
 
-  it("closes with the focus back on the card it came from, and See the card leads to its page", async () => {
-    const { turbo } = await openBooster()
+  it("closes with the focus back on the card it came from, and a link of its facts keeps the hand for the way back", async () => {
+    await openBooster()
     await reveal(2)
     await enlarge(2)
 
@@ -53,10 +57,13 @@ describe("the booster card zoom on the server markup", () => {
     expect(document.activeElement).toBe(document.querySelector(`${card(2)} .booster-card__hit`))
 
     await enlarge(2)
-    const see = zoom().querySelector<HTMLAnchorElement>(".booster-zoom__see")!
-    expect(see.getAttribute("href")).toBe("/en/cards/portal?pack=TOKEN&slot=2")
-    see.click()
+    const link = document.createElement("a")
+    link.href = "/en/library/studio/valve"
+    link.addEventListener("click", (event) => event.preventDefault())
+    facts().append(link)
+    expect(packInAddress()).toBeNull()
+    link.click()
     await settle(10)
-    expect(turbo.visit).toHaveBeenCalledWith("/en/cards/portal?pack=TOKEN&slot=2")
+    expect(packInAddress()).toBe("TOKEN")
   })
 })

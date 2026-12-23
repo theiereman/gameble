@@ -9,7 +9,7 @@
       <% end %>
       <span class="set-album__count" aria-hidden="true"><b><%= number_with_delimiter(standing.held) %></b>/<%= number_with_delimiter(standing.total) %></span>
       <% if local_assigns[:actions] %>
-        <div class="set-album__actions"><%= actions %></div>
+        <div class="<%= class_names("set-album__actions", "keypad": local_assigns[:keypad]) %>"><%= actions %></div>
       <% end %>
     </div>
     <% if local_assigns[:credit] %>

@@ -2,17 +2,17 @@ module Game
   module Market
     # The Archives' prices, one per rarity for a whole week from Monday 00:00 UTC: a coefficient times the rarity's reference. The reference is
     # the median auction sale of the rarity over 90 days, its top and bottom tenth left out, from five sales; under five, the back-office
-    # reference, else a default. Each Monday the coefficient moves toward the share of minted PiCoins the market should destroy, a fifth at most.
+    # reference, else a default. Each Monday the coefficient drops a fifth when little of last week's list sold, and rises a fifth when much did.
     module ArchivePrices
       REFERENCES = { common: 35, uncommon: 100, rare: 150, epic: 1_650, legendary: 4_000 }.freeze
       REFERENCE_DAYS = 90
       MINIMUM_SALES = 5
       TRIMMED = Rational(1, 10)
-      SET_POINT = Rational(3, 5)
-      STARTING_COEFFICIENT = 6
-      COEFFICIENTS = 2..10
+      STARTING_COEFFICIENT = 2
+      COEFFICIENTS = 1..10
+      STEADY_SHARES = Rational(1, 4)..Rational(1, 2)
+      FIRST_JUDGED_WEEK = Time.utc(2026, 12, 28)
       WEEKLY_STEP = Rational(1, 5)
-      RATIO_WEEKS = 4
       ENTRUSTMENT_FLOOR = 5
 
       def self.week_start(now = Time.current) = now.utc.beginning_of_week
@@ -46,33 +46,38 @@ module Game
 
       def self.floor(settings, rarity) = ENTRUSTMENT_FLOOR * settings.entrustment(rarity)
 
-      # Starts once the Archives first sold a card; the weeks before keep the starting coefficient.
+      # Starts once the Archives first sold a card; a week priced before the rule existed says nothing of these prices.
       def self.coefficient(week)
         first = ArchiveWithdrawal.minimum(:created_at) or return STARTING_COEFFICIENT
         coefficient = Rational(STARTING_COEFFICIENT)
-        monday = week_start(first) + 1.week
-        while monday <= week
-          coefficient = step(coefficient, destroyed_share(monday))
-          monday += 1.week
+        judged = [ week_start(first), FIRST_JUDGED_WEEK ].max
+        while judged < week
+          coefficient = step(coefficient, sold_share(judged))
+          judged += 1.week
         end
         coefficient
       end
 
       def self.step(coefficient, share)
-        return coefficient unless share
-
-        factor = share.zero? ? 1 + WEEKLY_STEP : (SET_POINT / share).clamp(1 - WEEKLY_STEP, 1 + WEEKLY_STEP)
+        factor = if share < STEADY_SHARES.begin then 1 - WEEKLY_STEP
+        elsif share > STEADY_SHARES.end then 1 + WEEKLY_STEP
+        else 1
+        end
         (coefficient * factor).clamp(COEFFICIENTS.begin, COEFFICIENTS.end)
       end
 
-      # Destroyed over minted PiCoins in the four weeks before a Monday, nil when nothing was minted.
-      def self.destroyed_share(monday)
-        entries = LedgerEntry.where(created_at: (monday - RATIO_WEEKS.weeks)...monday)
-        minted = entries.where(kind: "mint").sum(:available_delta)
-        Rational(-entries.where(kind: LedgerEntry::DESTROYED_KINDS).sum(:available_delta), minted) if minted.positive?
+      # The share of the week's list that found at least one buyer.
+      def self.sold_share(week)
+        sold = ArchiveWithdrawal.where(created_at: week...(week + 1.week)).distinct.count(:card_season_id)
+        Rational(sold, list_size(week))
       end
 
-      private_class_method :reference, :floor, :coefficient, :step, :destroyed_share
+      def self.list_size(week)
+        versions = Settings.order(:id)
+        (versions.where(created_at: ...(week + 1.week)).last || versions.first).archive_list_size
+      end
+
+      private_class_method :reference, :floor, :coefficient, :step, :sold_share, :list_size
     end
   end
 end

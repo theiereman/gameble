@@ -1,50 +1,17 @@
 /*
- * A card's detail, "FICHE DE LA CARTE", up to 720px wide, centred: a
- * bracketed panel holding its header (kicker, number at top right), then
- * the stage (the card at card-l over a ground shadow) and the information
- * (title, position line, description, fact rows); under the panel,
- * outside its background, the actions. Two columns, stage and
- * information, when the panel is wide enough (a container query, so a
- * narrow right-hand panel stacks them too); one column otherwise.
- *
- * ◀ ▶ beside the card, 44 × 64, at every width. Under 720px (the phone
- * sub-view): the position line shown and the header's number hidden (the
- * line carries it), the actions pinned above the tab bar. A step between cards
- * (sub_view_controller.ts) slides the card out toward the step and the
- * next one in with a slight turn, in a View Transition; under reduced
- * motion nothing moves (styles/shell.css drops every View Transition
- * animation, and the controller starts none).
+ * A card's page: its window (card-window.css), then the trades that could bring it. Under 720px, the
+ * phone sub-view, the position line shows. A step between cards (sub_view_controller.ts) slides the card
+ * out toward the step and the next one in, in a View Transition.
  *
  * Also the links leading to a card's detail from a face or an empty slot.
  */
-
-:root {
-  /* The phone's pinned actions: a phone button and its padding (read by
-     the page's scroll padding too). */
-  --card-detail-actions-height: calc(var(--space-button-height-phone) + 2 * var(--space-4));
-}
 
 .card-detail {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: var(--space-breakpoint-two-columns);
+  max-width: 942px;
   margin: 0 auto;
-}
-
-.card-detail__panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-/* ---- Header: the kicker, the number at top right ---- */
-
-.card-detail__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
 }
 
 .card-detail__kicker,
@@ -60,32 +27,12 @@
   white-space: nowrap;
 }
 
-/* ---- Columns: stage | information when wide, stacked when narrow ---- */
-
-.card-detail__layout {
-  container-type: inline-size;
-}
-
-.card-detail__columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-7);
-}
-
-@container (min-width: 520px) {
-  .card-detail__columns {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-/* ---- Stage: ◀, the card over its ground shadow, ▶ ---- */
+/* ---- Stage: ◀, the card, ▶ ---- */
 
 .card-detail__stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: min(340px, 100%);
   gap: var(--space-2);
 
   /* A horizontal swipe steps (sub_view_controller.ts); a vertical drag
@@ -97,16 +44,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
-}
-
-/* A flat dark bar under the card. */
-.card-detail__shadow {
-  display: block;
-  width: 168px;
-  height: 8px;
-  background: var(--color-outline);
-  opacity: 0.7;
 }
 
 /* ◀ and ▶, at every width: a link, or a disabled button at an end of
@@ -170,7 +107,7 @@
   overflow-wrap: anywhere;
 }
 
-/* "S1 · #4 215 · 3 / 13 · glissez pour parcourir": the phone's. */
+/* "3 / 13 · glissez pour parcourir": the phone's. */
 .card-detail__position {
   display: none;
   margin: 0;
@@ -178,12 +115,6 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-/* The booster's card zoom loads these facts on its own; on the page they
-   lay out as the column's own children. */
-.card-detail__facts-frame {
-  display: contents;
 }
 
 .card-detail__description {
@@ -223,6 +154,10 @@
   color: var(--color-text-bright);
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+.card-detail__fact:has(> .card-detail__rarity) {
+  align-items: center;
 }
 
 /* The rarity: its icon and its name in its colour (never interactive). */
