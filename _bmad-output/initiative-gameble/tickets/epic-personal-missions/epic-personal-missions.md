@@ -100,7 +100,7 @@ Players find a reason to come back each day and to try every part of the game. T
 - Decision (2026-12-23, author): daily missions follow the weekly rules on tied accounts and on duels played to their end.
 - Decision (2026-12-23, author): no mission twice on one day, trades first among the social missions, the Daily Pixel mission done when the player's game ends, squadmates as friends and repeated opponents counted, 14 days from the change, one name and look for both capsules.
 - Decision (2026-12-23, author): the five stories ship in one release, so no finished mission is lost before story 5 keeps it.
-- Assumption: "active players" in E65-REQ-20 are the members the game already counts as active, a daily capsule collected in the last 30 days.
+- Decision (2026-12-23, author): "active players" in E65-REQ-20 are the members the game already counts as active, a daily capsule collected in the last 30 days, read at the end of the period.
 - Assumption: E65-REQ-22 follows the daily capsule, which is refused while no season is published.
 - Decision (2026-12-23, author): the split into five stories and their order are approved. The quota comes first, so "mission" never names two things; stories 2 to 5 then form one lane on the hub panel.
 - Decision (2026-12-23, author): DESIGN.md and EXPERIENCE.md are up to date for the missions; the quota's reward notice is titled "Quota atteint", and the profile's luck detail counts the daily and weekly mission capsules on two lines.
