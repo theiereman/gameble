@@ -60,16 +60,11 @@ function played(powers: Power[], upkeep: boolean): Beat[] {
     .map(({ cause, spot }) => ({ kind: "power", cause, spot }))
 }
 
-// A card that falls this turn leaves right after the last strike it takes part in or is killed by (a splash from the
-// next column comes later), so it never strikes once gone.
-export function lastStrike(queue: Beat[], spot: Spot, killer?: Spot): number {
-  const same = (one: Spot | undefined) => (other: Spot) => other.side === one?.side && other.slot === one.slot
-  const touches = queue.map(
+export function strikeOf(queue: Beat[], striker: Spot): number {
+  return queue.findIndex(
     (beat) =>
-      beat.kind === "strike" &&
-      ([...beat.strikers, ...beat.struck].some(same(spot)) || beat.strikers.some(same(killer))),
+      beat.kind === "strike" && beat.strikers.some((spot) => spot.side === striker.side && spot.slot === striker.slot),
   )
-  return touches.lastIndexOf(true)
 }
 
 export function duration(beat: Beat): number {

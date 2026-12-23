@@ -182,6 +182,67 @@ describe("the playback of a revealed turn on the board", () => {
     expect(classes("mine")).not.toContain("arena-slot--blasted")
   })
 
+  describe("when the edge kills a card before its own column strikes", () => {
+    const edgeKill = () => {
+      document.body.replaceChildren(
+        serverTemplate(
+          `<div class="arena">${slot("mine", 0)}${slot("mine", 1)}${slot("theirs", 1)}
+           <div class="arena-bar" aria-valuenow="8" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div></div>`,
+        ).content,
+      )
+      const root = document.querySelector<HTMLElement>(".arena")!
+      const killed = root.querySelector<HTMLElement>('[data-side="theirs"]')!
+      killed.querySelector(".arena-slot__card")!.classList.add("arena-slot__fallen")
+      killed.append(mark("hit", { by: 0, amount: 6 }), mark("overflow", { by: 0, amount: 2 }), mark("out", { by: 0 }))
+      root.querySelector('[data-side="mine"][data-slot="1"]')!.append(mark("points", { amount: 6 }))
+      return root
+    }
+
+    it("shatters it at once, and lets the card facing it strike an empty slot", () => {
+      const root = edgeKill()
+      new TurnStage(root, undefined).play()
+
+      vi.advanceTimersByTime(1040)
+      expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__fallen--gone")
+      vi.advanceTimersByTime(1440 + 880 - 1040)
+      expect(classes("theirs")).not.toContain("arena-slot--strike")
+      expect(root.querySelector('[data-side="mine"][data-slot="1"]')!.classList).toContain("arena-slot--strike")
+      vi.advanceTimersByTime(500)
+      expect(classes("theirs")).toContain("arena-slot--blasted")
+    })
+
+    it("sends the damage past its life from it into the striker's side of the bar, before the next strike", () => {
+      const root = edgeKill()
+      new TurnStage(root, { lead: 0, goal: 100 }).play()
+      const lead = () => root.querySelector(".arena-bar__lead")!.textContent
+      const excess = root.querySelector('[data-kind="overflow"]')!.classList
+
+      vi.advanceTimersByTime(500 + 419)
+      expect(excess).not.toContain("arena-mark--flying")
+      vi.advanceTimersByTime(1)
+      expect(excess).toContain("arena-mark--flying")
+      expect(root.querySelector('[data-kind="hit"]')!.classList).not.toContain("arena-mark--shown")
+      expect(lead()).toBe("")
+      vi.advanceTimersByTime(1050)
+      expect(lead()).toBe("2")
+      expect(root.querySelector('[data-side="mine"][data-slot="1"]')!.classList).not.toContain("arena-slot--strike")
+    })
+  })
+
+  it("gives a card a strike killed its full life back as it revives", () => {
+    const root = board()
+    const defence = numbered("mine", { end: { attack: 1, defence: 4, full: 5 } })
+    root
+      .querySelector('[data-side="mine"]')!
+      .append(mark("hit", { by: 2, amount: 6 }), mark("out", { by: 2 }), mark("revive", {}))
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(520 + 500)
+    expect(defence()).toBe("0/5")
+    vi.advanceTimersByTime(540)
+    expect(defence()).toBe("5")
+  })
+
   it("sends each strike's points flying into the bar, which moves as they land, then lands on the final lead", () => {
     const root = board()
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()

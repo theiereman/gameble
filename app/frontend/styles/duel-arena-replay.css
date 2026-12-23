@@ -441,8 +441,12 @@
     transform: scale(1.1);
   }
 
+  92% {
+    opacity: 0.5;
+  }
+
   100% {
-    opacity: 0.3;
+    opacity: 0;
     transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(0.4);
   }
 }

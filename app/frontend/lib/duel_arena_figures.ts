@@ -32,13 +32,18 @@ export class CardFigures {
     if (known) this.show(slot, known.stand, { ...known.now, defence: known.now.defence - amount })
   }
 
-  end(slot: HTMLElement): void {
-    const stand = this.shown.get(slot)?.stand
-    if (stand?.end) this.show(slot, stand, stand.end)
+  heal(slot: HTMLElement): void {
+    const known = this.shown.get(slot)
+    if (known) this.show(slot, known.stand, { ...known.now, defence: known.now.full })
   }
 
   endAll(): void {
     this.shown.forEach((_, slot) => this.end(slot))
+  }
+
+  private end(slot: HTMLElement): void {
+    const stand = this.shown.get(slot)?.stand
+    if (stand?.end) this.show(slot, stand, stand.end)
   }
 
   private show(slot: HTMLElement, stand: Stand, { attack, defence, full }: Figures): void {

@@ -2,9 +2,9 @@ module Game
   class DuelRules
     module V4
       # One revealed turn, worked on copies of the board's sides: the placed cards arrive, their powers fire (legendaries first),
-      # every card strikes the slot facing it, damage lands at once, and both sides draw or tire.
+      # the columns strike from left to right, each one's damage landing before the next, and both sides draw or tire.
       class Resolution
-        Blow = Data.define(:slot, :by, :amount)
+        Blow = Data.define(:role, :slot, :by, :amount)
 
         attr_reader :sides, :events, :gains, :stands
 
@@ -15,7 +15,6 @@ module Game
           @placements = placements
           @events = []
           @gains = ROLES.index_with { 0 }
-          @struck_points = ROLES.index_with { Hash.new(0) }
           @stands = Stands.new
         end
 
@@ -31,11 +30,10 @@ module Game
           arrivals = place
           @stands.note(self)
           play_powers(arrivals)
-          blows = strikes(counts_now)
           score_plans(counts_now)
+          strike_by_column
+          @stands.follow_strikes(self)
           turn_powers
-          land(blows, counts_now)
-          note_struck_points
           settle
           ROLES.each { @sides[it][:score] += @gains[it] }
           ROLES.each { draw_or_tire(it) }
@@ -158,6 +156,7 @@ module Game
           before = boosts
           at = @events.size
           yield
+          settle
           drawn = side(role)[:hand].size - held
           @events << Event.new(role:, slot:, kind: :draw, amount: drawn, card: unit[:card]) if drawn.positive?
           boosted(before).each { |(of, at_slot, boosted_unit)| note(of, at_slot, :boost, nil, boosted_unit) }
@@ -180,32 +179,49 @@ module Game
           end
         end
 
-        def strikes(counts)
-          blows = ROLES.index_with { [] }
+        # Every card strikes with the numbers it showed when the strikes began, unless an earlier column felled it; the cards
+        # facing each other in a column strike at once.
+        def strike_by_column
+          counts = counts_now
+          shown = ROLES.index_with { |role| SLOTS.map { standing(role, it) } }
           SLOTS.each do |slot|
-            ROLES.each do |role|
-              unit = slots(role)[slot]
-              next unless unit
-
-              strike(role, slot, unit, counts, blows)
-            end
+            blows = ROLES.select { slots(it)[slot] }.flat_map { blows_of(it, slot, shown.fetch(it)[slot][:attack], counts.fetch(it)) }
+            blows.select { it.amount.positive? }.each { land(it, shown, counts) }
           end
-          blows
         end
 
-        def strike(role, slot, unit, counts, blows)
+        def blows_of(role, slot, attack, counts)
+          card = card_of(role, slots(role)[slot])
           foe = V4.other(role)
           aim = V4.target(slot)
-          amount = attack(role, unit, counts.fetch(role)) * (Powers.strikes_twice?(card_of(role, unit).power) ? 2 : 1)
-          if slots(foe)[aim]
-            blows[foe] << Blow.new(slot: aim, by: slot, amount:)
-          else
-            score_strike(role, slot, amount)
-          end
-          splash = card_of(role, unit).family == :arcade ? Families.bonus(:arcade, counts.fetch(role)) : 0
-          [ aim - 1, aim + 1 ].each do |near|
-            blows[foe] << Blow.new(slot: near, by: slot, amount: splash) if splash.positive? && SLOTS.cover?(near) && !V4.edge?(near) && slots(foe)[near]
-          end
+          aimed = Blow.new(role: foe, slot: aim, by: slot, amount: Powers.strikes_twice?(card.power) ? attack * 2 : attack)
+          return [ aimed ] unless card.family == :arcade
+
+          splashed = [ aim - 1, aim + 1 ].select { SLOTS.cover?(it) && !V4.edge?(it) && slots(foe)[it] }
+          [ aimed, *splashed.map { aimed.with(slot: it, amount: Families.bonus(:arcade, counts)) } ]
+        end
+
+        # What a blow takes beyond a card's defence scores for the striker, as does all of it when no card stands there.
+        def land(blow, shown, counts)
+          role, slot = blow.role, blow.slot
+          unit = slots(role)[slot]
+          return score_strike(V4.other(role), blow) unless unit
+
+          left = shown.fetch(role)[slot][:full] - unit[:worn]
+          unit[:worn] += blow.amount
+          note(role, slot, :hit, blow.amount, unit, by: blow.by)
+          score_overflow(blow, blow.amount - left) if blow.amount > left
+          fall(role, slot, counts.fetch(role), by: blow.by) if blow.amount >= left
+        end
+
+        def score_strike(role, blow)
+          gain(role, blow.amount)
+          @events << Event.new(role:, slot: blow.by, kind: :points, amount: blow.amount, card: nil)
+        end
+
+        def score_overflow(blow, points)
+          gain(V4.other(blow.role), points)
+          @events << Event.new(role: blow.role, slot: blow.slot, kind: :overflow, amount: points, card: nil, by: blow.by)
         end
 
         def score_plans(counts)
@@ -214,17 +230,6 @@ module Game
             next unless planned.positive?
 
             units_of(role, :strategy).each { |unit| score_bonus(role, slots(role).index { it.equal?(unit) }, planned, unit) }
-          end
-        end
-
-        def score_strike(role, slot, points)
-          gain(role, points)
-          @struck_points[role][slot] += points
-        end
-
-        def note_struck_points
-          @struck_points.each do |role, points|
-            points.each { |slot, amount| @events << Event.new(role:, slot:, kind: :points, amount:, card: nil) }
           end
         end
 
@@ -242,29 +247,6 @@ module Game
               noting_power(role, slot, unit, :upkeep) { Powers.each_turn(self, role, unit, power) }
             end
           end
-        end
-
-        def land(blows, counts)
-          ROLES.each do |role|
-            SLOTS.each do |slot|
-              unit = slots(role)[slot]
-              taken = blows.fetch(role).select { it.slot == slot && it.amount.positive? }
-              take(role, slot, unit, taken, counts.fetch(role)) if unit && taken.any?
-            end
-          end
-        end
-
-        # Damage lands at once: every blow is dealt before the card may fall, and what goes past its defence scores for the striker.
-        def take(role, slot, unit, taken, counts)
-          left = [ defence_left(role, unit, counts), 0 ].max
-          taken.each do |blow|
-            overflow = blow.amount - left
-            score_strike(V4.other(role), blow.by, overflow) if overflow.positive?
-            left = [ left - blow.amount, 0 ].max
-            unit[:worn] += blow.amount
-            note(role, slot, :hit, blow.amount, unit, by: blow.by)
-          end
-          fall(role, slot, counts, by: taken.last.by) unless defence_left(role, unit, counts).positive?
         end
 
         def settle

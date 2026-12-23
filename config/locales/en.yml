@@ -2971,7 +2971,7 @@ en:
         defence: The damage it can take
       strike:
         title: Striking
-        caption: "At the end of the turn, every card strikes the slot facing it: against an empty slot, its attack becomes points."
+        caption: "At the end of the turn, cards strike the slot facing them, from left to right: damage no card takes becomes points."
       edges:
         title: The slots
         caption: A card on an edge strikes diagonally and cannot be hit.

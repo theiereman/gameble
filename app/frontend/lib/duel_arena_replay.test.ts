@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { beats, lastStrike, target } from "./duel_arena_replay"
+import { beats, target } from "./duel_arena_replay"
 
 describe("the playback of a revealed turn", () => {
   it.each([
@@ -37,22 +37,6 @@ describe("the playback of a revealed turn", () => {
       strikers: [{ side: "theirs", slot: 0 }],
       struck: [{ side: "mine", slot: 1 }],
     })
-  })
-
-  it.each([
-    ["is struck by the edge, then strikes in its own column", { side: "mine", slot: 1 }, 1],
-    ["only strikes", { side: "theirs", slot: 0 }, 0],
-    ["takes no part in any strike", { side: "mine", slot: 4 }, -1],
-  ] as const)("lets a falling card leave after the last strike it %s", (_case, spot, beat) => {
-    const played = beats(
-      [],
-      [
-        { side: "theirs", slot: 0 },
-        { side: "mine", slot: 1 },
-      ],
-    )
-
-    expect(lastStrike(played, spot)).toBe(beat)
   })
 
   it("plays the arrival powers in the order they fired before the strikes, the upkeep after them", () => {

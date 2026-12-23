@@ -27,8 +27,9 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
   def kinds(board, role) = board.turns.last.events.select { it.role == role }.map(&:kind)
 
   def assert_every_point_noted(turn)
-    noted = turn.events.select { %i[points bonus power upkeep].include?(it.kind) }
-    rules::ROLES.each { |role| assert_equal turn.gains.fetch(role), noted.select { it.role == role }.sum(&:amount) }
+    noted = turn.events.select { %i[points overflow bonus power upkeep].include?(it.kind) }
+    scored = noted.group_by { it.kind == :overflow ? rules.other(it.role) : it.role }
+    rules::ROLES.each { |role| assert_equal turn.gains.fetch(role), scored.fetch(role, []).sum(&:amount) }
   end
 
   test "each side starts with four cards in hand and the rest in its deck" do
@@ -175,14 +176,45 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal [ 2, 2 ], [ upkeep.slot, upkeep.amount ]
   end
 
-  test "each strike is noted as its own hit, with the points that went past the defence on its striker" do
+  test "each strike is noted as its own hit, and what went past the defence on the card it struck" do
     board = skip_turns(start(challenger: deck(card(2, 9), card(3, 9)), opponent: deck(card(0, 4))), 2)
     board = play(board, challenger: at([ 0, 0 ], [ 1, 1 ]), opponent: at([ 0, 1 ]))
     events = board.turns.last.events
 
     assert_equal [ [ 0, 2 ], [ 1, 3 ] ], events.select { it.kind == :hit }.map { [ it.by, it.amount ] }
-    assert_equal [ [ 1, 1 ] ], events.select { it.kind == :points }.map { [ it.slot, it.amount ] }
+    assert_equal [ [ :opponent, 1, 1, 1 ] ], events.select { it.kind == :overflow }.map { [ it.role, it.slot, it.by, it.amount ] }
     assert_equal 1, events.find { it.kind == :out }.by
+  end
+
+  test "a card felled by an earlier column neither strikes nor stands in the way of the next strike" do
+    board = skip_turns(start(challenger: deck(card(4, 3), card(5, 9)), opponent: deck(card(3, 4))), 2)
+    board = play(board, challenger: at([ 0, 0 ], [ 1, 1 ]), opponent: at([ 0, 1 ]))
+
+    assert_equal({ challenger: 5, opponent: 0 }, board.scores)
+    assert_equal 0, board.slots(:challenger)[1][:worn]
+  end
+
+  test "two cards facing each other strike at once, even when both fall" do
+    board = play(start(challenger: deck(card(3, 2)), opponent: deck(card(2, 3))), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal [ nil, nil ], rules::ROLES.map { board.slots(it)[2] }
+  end
+
+  test "a card felled this turn does not act as the turn ends" do
+    coaster = card(0, 1, family: :management, rarity: :legendary, power: :roller_coaster)
+    board = play(start(challenger: deck(coaster), opponent: deck(card(1, 9))), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal 0, board.scores.fetch(:challenger)
+  end
+
+  test "a card that loses the neighbour holding it up to a power falls with it, before it can strike" do
+    held = card(2, 0, rarity: :rare)
+    breach = card(0, 9, rarity: :epic, power: :breach)
+    board = skip_turns(start(challenger: deck(held, card(0, 2)), opponent: deck(breach)), 1)
+    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal({ challenger: 0, opponent: 0 }, board.scores)
+    assert_equal [ nil ] * 5, board.slots(:challenger)
   end
 
   test "a card's stand is what it showed before the strikes, and says what each power changed" do

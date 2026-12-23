@@ -22,6 +22,15 @@ module Game
           end
         end
 
+        # What the strikes changed is told by their hits, so the powers that follow shift the numbers from here.
+        def follow_strikes(resolution)
+          @last.each_key do |role, slot|
+            unit = resolution.slots(role)[slot]
+            @last[[ role, slot ]] = unit && [ unit.values_at(:card, :token), resolution.standing(role, slot) ]
+          end
+          @last.compact!
+        end
+
         private
 
         def follow(role, slot, name, now, cause)

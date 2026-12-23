@@ -6461,7 +6461,7 @@ fr:
         defence: Les dégâts qu'elle encaisse
       strike:
         title: Frapper
-        caption: "À la fin du tour, chaque carte frappe en face : devant un emplacement vide, son attaque devient des points."
+        caption: "À la fin du tour, les cartes frappent en face, de gauche à droite : les dégâts qu'aucune carte n'encaisse deviennent des points."
       edges:
         title: Les emplacements
         caption: Une carte au bord frappe en diagonale et ne peut pas être touchée.
