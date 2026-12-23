@@ -1,0 +1,106 @@
+---
+topic: A new season as an event
+goal: Make the season change an event players await, live and retell, carried by discovering what moved on Steam
+mode: partner
+created: 2026-12-23T15:29
+status: complete
+---
+
+- (direction by user) The season change must be an event
+- (direction by user) Discovery is the leading emotion, accepted from the coach's proposal: what changed on Steam?
+- (direction by user) Cover three moments: the end of the season, the day itself, the first weeks
+- (insight by coach) Today: no end date, no planned release date, a recap seen alone and made of lists, no view of the games that enter or change rarity, no sign that old editions stop being drawn, no simulation of the market across a season change
+- (technique) started Ritual Innovation
+- (idea by user) A pixel art animation tells the season change as a story: every game is loaded into a great vault-ship sent to the far end of the galaxy, where the Brotherhood collects them and adds them to its central collection; then a new vault arrives and starts the new season
+- (idea by coach) The last capsule: the season is sealed at an announced hour, each member opens a final capsule of the dying season, then the first capsule of the new one holds only games that were not in the game the day before
+- (idea by coach) The vault-ship is loaded with the season's real cargo: the cards the members discovered, the pioneers' names engraved on the hull, and empty slots for the games nobody ever found
+- (idea by coach) The arriving vault is sealed: its silhouettes show the games that enter before anyone knows which they are
+- (idea by user) Players give their own cards to the vault-ship: a card sent leaves the player's inventory for good, and each one fills the Brotherhood's collection, today only a list of discovered cards
+- (idea by user) The game's final goal: the Brotherhood's collection completely sealed and complete, filled at each season's end by the games the players agreed to send
+- (question by user) How to reward players for the cards they bequeath to the Brotherhood? Nothing encourages them to do it today
+- (idea by coach) Reward the gap filled, not the number of cards: one place per game in the collection, sealed once, by one donor, whose name stays on it forever
+- (idea by coach) Natural scale of sacrifice: a duplicate Common costs nothing, the only copy of a Legendary really hurts, so the honour follows the pain
+- (idea by coach) A sealed game leaves a trace in the donor's own collection: an empty frame stamped 'given to the Brotherhood', worn as a trophy rather than a hole
+- (question by coach) How does a bequest differ from entrusting a card to the Archives, which already exists and pays PiCoins?
+- (question by coach) A card given away no longer counts for the donor's sets, so it can cost them carried tiers in the next season: a wanted price or an unfair one?
+- (insight by user) A name engraved on the card for life is nice but would not make them let go of a Legendary
+- (insight by user) Seeing the final goal progress gives real dopamine, but is probably not enough alone
+- (insight by user) They do not want to give cards away: the reward must match the loss, and no mechanism in the game today seems up to it
+- (idea by coach) Choice as the reward: in a game of draws the rarest thing is choosing; a card given to the ship lets the donor pick one card of the same rarity in the new season, one out and one in
+- (idea by coach) The card comes back: the ship returns a season later with the given card turned into a relic edition found nowhere else, so the loss is a wait and not an end (check against the exotic cards dropped on 2026-12-07)
+- (insight by user) Interaction between people is still too limited: the game should feel alive, with others seen playing and what they do all the time
+- (idea by user) A great square, as in a game where everyone is seen moving around
+- (idea by user) Players weigh on the games themselves: protest against a Legendary that is bad to play, promote a little-known Common that is great (GitHub issue 337)
+- (idea by user) Voting by destroying cards slowly shapes the next season's cards, so choices and actions have a real long-term impact; this could be the mechanic of the season change
+- (idea by coach) The vault-ship is the ballot box: loading a card seals its place in the Brotherhood's collection and gives its weight to a game the player wants to move; the reward for the sacrifice is power over the next season
+- (idea by coach) The season is the brake issue 337 was missing: tiers are cut by share at publication, so a game going up pushes another down and all-Legendary cannot happen; owned copies keep their minted rarity
+- (idea by coach) Votes start again at zero each season: a promoted game must be defended again or falls back (from Felzpath's comment on issue 337, a constant influx to stay up)
+- (idea by coach) The reveal shows two forces side by side: what moved on Steam, and what the Brotherhood moved
+- (idea by coach) The dock is the great square: the ship stays docked during the season's end and players are seen loading their cards live
+- (question by coach) The one-sentence rarity rule, more Steam reviews means a rarer card, no longer holds alone: what is the new sentence?
+- (idea by user) Each player announces the game they defend: their avatar holds a sign, as in a demonstration, shouting a slogan such as 'Save Obra Dinn, this game is a gem and deserves to be Epic'
+- (idea by user) A great square in front of the cargo ship, open for several days before the new season, where everyone can ask for support for a cause
+- (idea by coach) Loading a card for someone's cause puts the player's avatar behind their sign: a cause's weight is read at a glance as a crowd, and two opposite causes on one game face each other
+- (question by coach) Slogans are public free text: written by the player and moderated, or composed from supplied pieces?
+- (technique) started Persona Journey
+- (insight by user) Newcomer's view: the square says the game is alive, with a story and a committed population
+- (insight by user) Newcomer's path: watch first and see how it evolves, then, with time and seeing others commit, want to join a cause bigger than oneself
+- (idea by coach) Watching is a real role: a newcomer can stand behind a sign for free, making the crowd bigger without adding weight; only a loaded card weighs
+- (idea by user) A recap of the community's choices, so everyone, absent players included, understands why some games changed rarity; every change carries its reason
+- (idea by user) Games that rose become desirable: the community's interest is known, so players want to own them and can hope to sell them for more
+- (idea by coach) The winning sign becomes the reason and stays on the card: 'raised to Epic in season 2 by 14 members: Save Obra Dinn'
+- (idea by coach) A demoted game makes its earlier copies rarer: the season 1 Legendary of a game now Epic is no longer drawn, so the absent player's loss becomes a collector's piece, and the recap tells them so
+- (technique) started Sci-Fi Artifact From the Future
+- (idea by user) Ten days into the season a player pulls a card in a rarity never seen before, enchanted and shining purple, and suspects that the members' acts turned some cards of the collection into special editions
+- (insight by user) The first weeks are carried by a mystery: nobody was told, the players work out themselves that their acts had this effect
+- (note by coach) Correction: the exotic cards dropped on 2026-12-07 were a tribute to the beta testers, not special editions of games, so that decision does not weigh against relic or enchanted editions
+- (note by coach) That nobody was told is the coach's reading of 'j'ai l'impression', to confirm with the author
+- (idea by coach) The enchantment is the echo of the ship: the games the members gave the most for come back changed, still drawn at random by anyone
+- (question by coach) The game publishes its odds: how does a secret edition stay a mystery without hiding a chance from the players?
+- (idea by user) The secret behind the purple card: players kept entrusting copies of a card to the Brotherhood, and past a certain number the Brotherhood destroyed them to produce one ultra-rare version of that card
+- (insight by coach) It answers how a bequest differs from entrusting: entrusting is the quiet gesture of the whole season and forges the special editions, the ship is the loud gesture of its end and carries the votes
+- (insight by coach) The most despised cards, duplicate Commons entrusted without a thought, become the source of the most wanted ones
+- (idea by user) Once the recipe is known, players entrust their cards hoping theirs turns ultra-rare too in the next season, and nobody knows how many it takes
+- (insight by coach) The loop closes: the secret of one season's first weeks becomes the drive of the whole season up to the next change, so the event no longer lasts one day
+- (idea by coach) The Brotherhood gives signs and never a figure: the forge rumbles, a silhouette appears, without saying how many copies are missing
+- (question by coach) Entrusting pays PiCoins, and far more are already created than destroyed (43k-56k against 1.8k-9k a week in production on 2026-11-24): what keeps a rush on entrusting from flooding the economy?
+- (technique) started Ship in 60 Minutes
+- (decision by user) If only one thing is built for season 2: the ship on the hub, and giving a card to raise or lower a game's popularity
+- (decision by user) The ultra-rare cards can be announced first and built later: they are so rare that nobody can tell whether they are out in an hour or in two weeks
+- (insight by coach) The vote must be open several days before publication and counted into the draft season's rarities, so the ship has to be live before season 2 and not with it
+- (question by coach) Not explored yet: what each player lives when the new vault opens, and how players would cheat the vote
+- (direction by user) Run a second short batch before converging: the opening of the new vault, then cheating the vote
+- (technique) started Dream Fusion Laboratory
+- (idea by user) The opening is a parade: the new season's cards leave the vault and file into the Brotherhood's premises
+- (idea by user) A few cards among them glow differently, with no explanation given
+- (idea by user) Each card moved by the players' votes stops in front of everyone, evolves according to the votes, then follows the others
+- (idea by coach) The parade is the recap: a card that stops shows its sign, its old rarity and its new one, and whoever comes two days later watches the same parade at their first visit
+- (idea by coach) The unexplained glows are the first clue to the purple cards, seen by everyone on the first day and understood ten days later
+- (idea by coach) Bridge to reality: the thousands of other cards are only a stream of small lights, a handful of voted cards get a real animation
+- (idea by user) When a card stops in the parade, those who gave for it can put a stamp on it, and nobody else can
+- (idea by coach) The stamps stay on that season's edition: whoever draws the card later sees how many members carried it, and the donors recognise their own
+- (insight by coach) The stamp is the gesture the ceremony was missing: the donor closes with their own hand what they started on the square
+- (technique) started Trickster's Gambit
+- (idea by coach) Cheat: open five accounts, take their free capsules and give everything to one cause
+- (idea by user) Cheat: vote against a cause from several accounts so that it fails
+- (idea by user) Cheat: push up a game owned in many copies to raise its value, little gain at once but money over the seasons
+- (idea by coach) Cheat, worse: vote down a game owned as a Legendary, since its earlier copies stop being drawn at that rarity and grow scarcer
+- (idea by coach) Guard: opposing is done in the open, behind a sign of its own, never by a silent vote
+- (idea by coach) Guard: every vote burns a real card, and gifts from accounts tied to each other count once or not at all, as missions already do for trades and duels
+- (insight by coach) Pushing a game up pays its holders less than it seems: owned copies keep their minted rarity, only the demand for the game rises
+- (decision by user) One trick stays allowed on purpose: voting a card down so that its earlier season's copies gain value
+- (idea by coach) Declaration of interests: the sign shows how many copies of the game its bearer owns, so the crowd can spot a speculator and answer with an opposite cause
+- (direction by user) Converge now
+- (technique) started MoSCoW (convergence)
+- (idea by coach) Keep a register of every card given from the first ship on (card, donor, cause), so the sealed collection and the stamps can be built later without losing the first season's gifts
+- (note by coach) First MoSCoW sort proposed, awaiting the author's verdict. Must: ship on the hub with a departure date, giving a card up or down, votes counted into the rarities, a reason on every change, guards against tied accounts, the register. Should: causes with a slogan and declared interests, a short departure animation, the stamp, the Direction's rumour about the forge. During season 2: forge, purple cards. Later: the square with avatars, the full parade with glows, the sealed collection. Drop: name as main reward, picking a card in exchange, the relic that returns, the last capsule, a personal vault
+- (decision by user) Must, live before season 2 (about mid-January 2027 if season 2 comes at the end of January): the ship docked on the hub with a departure date; giving a card to raise or lower a game; votes counted into the rarities at publication; a reason shown for every change; linked accounts do not add up and opposition is visible; a register of gifts (card, donor, cause)
+- (decision by user) Should, for season 2 if time allows: causes with a slogan and declared interests as a plain list; a short departure and arrival animation; the donors' stamp; the Direction's rumour about the forge
+- (decision by user) During season 2: the secret forge and the purple cards
+- (decision by user) Season 3 and later: the great square with avatars and crowds, the full parade with glows, the sealed collection as the game's final goal
+- (decision by user) Dropped: the engraved name as main reward, picking a new season card in exchange, the relic that returns, the last capsule, the personal vault
+- (decision by user) Season 2 is not published before February 2027, and the author believes everything kept can be built for it; this replaces the split between season 2 and season 3 and the mid-January date (what was dropped stays dropped)
+- (insight by coach) With everything in season 2, the order follows the moment each piece is needed: before the ship docks (dock, square, causes, gifts, weights, guards, register), before the publication (votes in the rarities, departure, parade, stamp, reasons), after it (forge and purple cards, sealed collection screen)
+- (insight by coach) Synthesis: four of the author's ideas are one: players' gestures shape the next season, by entrusting all season long, giving at the ship, demonstrating on the square and stamping in the parade
+- (insight by coach) Synthesis: the rule that every change shows its reason and the forge's secret pull against each other on purpose: the vote is explained, the forge stays a mystery
+- (insight by coach) What must be settled by rules and figures before building: weight of a gift per rarity, how far a game can move, whether power over the next season is enough to let a Legendary go, the forge's threshold and the PiCoins a rush on entrusting creates, the new one-sentence rarity rule, and published odds for the purple cards
