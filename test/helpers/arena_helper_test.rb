@@ -13,4 +13,11 @@ class ArenaHelperTest < ActionView::TestCase
       assert_equal fit, arena_title_fit(title).to_s, title
     end
   end
+
+  test "every summoned unit has a cover of its own, drawn like a game's" do
+    covers = Game::DuelRules.arena::Tokens.keys.map { ApplicationController.helpers.arena_cover(Game::ArenaSeatView.token_face(it)) }
+
+    assert_equal covers.uniq, covers
+    assert(covers.all? { it.end_with?(".webp") })
+  end
 end

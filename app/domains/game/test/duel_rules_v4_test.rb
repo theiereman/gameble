@@ -150,8 +150,8 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
 
   test "a falling survival card returns under its deck once and scores" do
     survivor = card(0, 1, family: :survival)
-    board = skip_turns(start(challenger: deck(survivor, survivor), opponent: deck(card(1, 9))), 1)
-    board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ]), opponent: at([ 0, 2 ]))
+    board = skip_turns(start(challenger: deck(*[ survivor ] * 4), opponent: deck(card(1, 9))), 2)
+    board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ], [ 2, 3 ], [ 3, 0 ]), opponent: at([ 0, 2 ]))
 
     assert_equal 4, board.scores.fetch(:challenger)
     assert_equal 0, board.deck(:challenger).last
