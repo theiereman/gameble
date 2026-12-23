@@ -1,0 +1,77 @@
+# tickets.toml — the stories of epic 65, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The community goal becomes the weekly quota"
+description = "Every screen names the community goal \"Quota de la semaine\" and its reward \"capsule de quota\", so that \"mission\" is free for the player's own. The Daily Pixel panel shortens to one line once the game is found."
+verify = "No fr or en text calls the community goal a mission any more; the hub, bell, reward notice, capsule screen, luck figures, How it works, landing, legal page and account deletion read quota; the finished Daily Pixel panel matches the mockup."
+covers = ["E65-REQ-17", "E65-REQ-18"]
+context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, Daily Pixel panel)"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A player finishes a daily mission and collects its capsule"
+description = "The Missions panel takes the daily capsule's place on the hub with three missions the game already counts by itself (20 standard capsules, the Daily Pixel, a practice duel), and one click on a finished one puts a lime mission capsule in the special reserve, which the player opens at its published odds."
+verify = "A test player opens 20 standard capsules, collects one mission capsule on the hub and opens it; a second collection and one before the target are refused; the panel matches the mockups on desktop and phone, in fr and en."
+covers = ["E65-REQ-01", "E65-REQ-03", "E65-REQ-06", "E65-REQ-08", "E65-REQ-12", "E65-REQ-13", "E65-REQ-14", "E65-REQ-15", "E65-REQ-16", "E65-REQ-19", "E65-REQ-21", "E65-REQ-22"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, bubbles, capsule)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-7, AD-74, AD-76)"]
+after = [1]
+hitl = false
+risk = "medium"
+unknown = "How a mission's progress and its completion are kept, and whether the two capsules are two pack kinds."
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Seven daily missions take turns"
+description = "Trading, finishing a duel, entrusting 5 cards and putting a card up for sale join the list, and the day's three missions come from a shuffled order of all seven, the same for every player. A tied account and a duel not played to its end count for nothing."
+verify = "Over 7 simulated days each mission comes out three times and never twice on a day; tests move each new counter once, the wanted table's sales and entrustments included, and none for a tied account or a duel ended by absence."
+covers = ["E65-REQ-02", "E65-REQ-03"]
+invariants = ["INV-2", "INV-3"]
+context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md"]
+references = ["architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-74)"]
+after = [2]
+hitl = false
+risk = "medium"
+unknown = "Where dated entrustments are read: the market keeps only a running total per player and card, and MarketPort has no question for them or for sales."
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Two weekly missions pay a guaranteed Épique"
+description = "The panel gains the week's two missions, 350 standard capsules and, week by week in turn, 3 different friends traded with or 5 duels against players, each paying a 3-card capsule with an Épique or better. The author reads each mission's completion rate in the back-office."
+verify = "Tests cross a Monday 00:00 UTC and see the counters restart and the social mission change; two trades with one friend count once; each weekly capsule holds an Épique or better; staff read the figures and a player is refused."
+covers = ["E65-REQ-04", "E65-REQ-05", "E65-REQ-07", "E65-REQ-14", "E65-REQ-15", "E65-REQ-16", "E65-REQ-20"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (panel states, bubbles)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-74, AD-76)"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "A finished mission is announced, and its capsule waits 14 days"
+description = "Finishing a mission shows a short notice on whatever screen the player is, and capsules left uncollected at the change wait 14 days on the panel's first line, all collected in one click."
+verify = "A player on another screen sees the notice once when a trade they proposed is accepted; after the change the waiting line collects two capsules in one click; on day 15 it is gone and a late collection is refused."
+covers = ["E65-REQ-08", "E65-REQ-09", "E65-REQ-10", "E65-REQ-11"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (notice, panel states)"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true

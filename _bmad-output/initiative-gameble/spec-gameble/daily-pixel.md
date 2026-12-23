@@ -55,7 +55,7 @@ These are the rules of the daily puzzle, taken from `../forge-daily-pixel/forge-
 - **Entry point:** a Daily Pixel panel on the hub (the Passerelle), and nowhere else. The whole panel is one link, a `hub-linked` panel whose title ends with the chevron.
   - **Not started:** a small pixelated image of the current step, "Jouer", the current Légendaire odds and the hour of the next step.
   - **In progress:** the same layout, with "Essai n/5" instead of "Jouer".
-  - **Finished:** the result squares, the score with the Paris time of the correct answer, "Capsule Pixel gagnée" when the player found the game, and a countdown to the next puzzle.
+  - **Finished:** the result squares, the score with the Paris time of the correct answer, "Capsule Pixel gagnée" when the player found the game, on the same line as the squares with no mention of the special capsules, and a countdown to the next puzzle (author, 2026-12-23).
 - **Desktop and tablet:** the puzzle opens in the app's wide `.modal` over the hub.
 - **Phone:** the puzzle has a screen of its own.
 - **While playing:**

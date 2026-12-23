@@ -494,3 +494,10 @@ slug = "epic-personal-communications-from-the-direction"
 title = "Personal communications from the Direction"
 covers = []
 after = [{ epic = 62, needs = "the hub communication area (62.1) and the exceptional priority (62.3)" }]
+
+[[epic]]
+id = 65
+slug = "epic-personal-missions"
+title = "Personal missions, daily and weekly"
+description = "Every player gets three easy missions a day and two harder ones a week, each finished one paying a capsule."
+covers = ["CAP-61", "CAP-4", "CAP-12", "CAP-14", "CAP-16", "CAP-60"]

@@ -9,7 +9,7 @@ Referenced by CAP-17, CAP-20 and CAP-22. Sources: GitHub issues #66 (achievement
 - A standard capsule is a standard pack (CAP-4), not the daily bonus or the weekly goal reward.
 - A condition on games reads the game, whatever edition its copy was minted in.
 - A new achievement is granted at its release to every player whose recorded history already meets it; one whose history is not recorded starts counting at the release.
-- Achievements reward recognition and, for some, a card back (CAP-20); never a capsule or a currency. They stay light: no quest system or achievement economy.
+- Achievements reward recognition and, for some, a card back (CAP-20); never a capsule or a currency. They stay light: no quest system or achievement economy. The personal missions (CAP-61) are a separate feature; they pay capsules, achievements never do (author, 2026-12-23).
 
 ## Existing ten, renamed
 
