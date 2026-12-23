@@ -23,12 +23,6 @@
     border-width: clamp(2px, 2.9cqw, max(var(--arena-line), 0.11em));
   }
 
-  .arena-slot .arena-card .arena-card__stats {
-    --plate-inset: clamp(1px, round(1cqw, 1px), 2px);
-
-    gap: var(--plate-inset);
-  }
-
   .arena-mat,
   .arena-player {
     --panel-border: inset 0 0 0 var(--arena-line) var(--color-line);

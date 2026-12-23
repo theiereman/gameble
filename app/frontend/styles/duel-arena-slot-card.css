@@ -1,9 +1,22 @@
-/* ---- A card on the board reads from afar: its plates and its title grow with the slot. ---- */
+/* ---- A card on the board reads from afar: its cover takes the room of the title, its plates grow with the slot. ---- */
+
+.arena-slot .arena-card {
+  --arena-badge: clamp(16px, 14.5cqw, 32px);
+  --plate-inset: clamp(1px, round(1cqw, 1px), 2px);
+}
+
+.arena-slot .arena-card__head {
+  display: none;
+}
+
+.arena-slot .arena-card__art {
+  grid-row: 1 / span 2;
+  margin: calc(var(--plate-inset) - 3px) calc(var(--plate-inset) - 3px) 0;
+}
 
 .arena-slot .arena-card__stats {
-  --plate-inset: max(2px, 2cqw);
-
-  margin: 1.5cqw calc(var(--plate-inset) - 3px) var(--plate-inset);
+  gap: var(--plate-inset);
+  margin: var(--plate-inset) calc(var(--plate-inset) - 3px) var(--plate-inset);
   font-size: 12.2cqw;
 }
 
@@ -25,26 +38,6 @@
   font-size: 0.63em;
 }
 
-.arena-slot .arena-card__head {
-  font-size: clamp(7.5px, 6.5cqw, 14.5px);
-}
-
-.arena-slot .arena-card__name {
-  font-size: 1em;
-}
-
-.arena-slot .arena-card__name--long {
-  font-size: 0.9em;
-}
-
-.arena-slot .arena-card__name--longer {
-  font-size: 0.8em;
-}
-
-.arena-slot .arena-card {
-  --arena-badge: clamp(16px, 14.5cqw, 32px);
-}
-
 .arena-slot .arena-card__power {
   display: none;
 }
@@ -54,10 +47,6 @@
 }
 
 @container (width < 110px) {
-  .arena-slot .arena-card__stats {
-    gap: 0;
-  }
-
   .arena-slot .arena-card__stat::before {
     width: min(round(down, 8.9cqw, 1px), 8px);
     height: min(round(down, 8.9cqw, 1px), 8px);
@@ -82,7 +71,7 @@
     border-width: 2.6px;
   }
 
-  .arena-slot .arena-card__stats {
+  .arena-slot .arena-card {
     --plate-inset: 0px;
   }
 }

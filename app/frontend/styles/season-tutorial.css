@@ -274,10 +274,6 @@
     font: var(--font-body-small);
   }
 
-  .season-scene--strike .arena-card__head {
-    display: none;
-  }
-
   .season-scene--families {
     gap: var(--space-1);
   }
@@ -332,10 +328,6 @@
   .season-scene__card {
     width: 111px;
     height: 148px;
-  }
-
-  .season-scene--strike .arena-card__head {
-    display: none;
   }
 
   .arena-slot .season-scene__mark {
