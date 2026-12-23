@@ -30,14 +30,16 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
   test "the author shows the set, shares its link and hides it again" do
     sign_in(@owner)
     get custom_set_path(locale: :en, token: @custom_set.token)
-    assert_select "form[action=?] button", custom_set_share_path(locale: :en, token: @custom_set.token), "Show on profile"
+    assert_select "form[action=?] button", custom_set_share_path(locale: :en, token: @custom_set.token), "Publish"
     assert_select "#share-set-sheet", false
 
     post custom_set_share_path(locale: :en, token: @custom_set.token)
     assert_redirected_to custom_set_path(locale: :en, token: @custom_set.token)
     follow_redirect!
     assert_select "[data-controller=share] button[data-dialog-opener-dialog-value=share-set-sheet]", "Share"
-    assert_equal %w[Edit Share Hide Delete], css_select(".set-album__phone-menu .friends__menu-item").map { it.text.squish }
+    assert_equal [ "Edit", "Make private", "Delete" ], css_select(".set-album__phone-menu .friends__menu-item").map { it.text.squish }
+    assert_equal [ "Edit", "Make private", "Delete" ], css_select(".set-album__wide-action").map { it.text.squish }
+    assert_select ".set-album__credit", "Public · No followers"
     assert_select "#share-set-sheet input.share-sheet__url[value$=?]", album_path
     assert_select "#share-set-sheet .share-sheet__note", false
 

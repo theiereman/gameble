@@ -138,6 +138,10 @@
   letter-spacing: var(--tracking-body-small);
 }
 
+.set-album__public {
+  color: var(--color-lime);
+}
+
 .set-album__actions {
   display: flex;
   flex-wrap: wrap;

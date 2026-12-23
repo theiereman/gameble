@@ -2216,9 +2216,10 @@ en:
     album:
       delete: Delete
       edit: Edit
-      hide: Hide
+      hide: Make private
+      public: Public
       share: Share
-      show: Show on profile
+      show: Publish
     delete_dialog:
       cancel: Cancel
       close: Close
@@ -3985,7 +3986,6 @@ en:
       link: See my goals
     name: 'Goal %{number}: %{set}'
     orders:
-      button: Place orders
       label:
         one: Place orders, %{count} missing card
         other: Place orders, %{count} missing cards

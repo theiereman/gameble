@@ -4,13 +4,10 @@
     <%= pixel_icon("more", class: "friends__more-icon") %>
   </button>
   <div id="custom-set-actions" class="friends__menu" popover role="group" aria-label="<%= t("reports.menu") %>">
-    <%= custom_set_menu_opener t("custom_sets.album.edit"), "custom-set-editor" %>
+    <%= tag.button t("custom_sets.album.edit"), type: :button, class: "friends__menu-item friends__menu-item--plain", **dialog_opener_attributes("custom-set-editor", label: t("custom_sets.album.edit")) %>
     <% if custom_set.shared? %>
-      <%= custom_set_menu_opener t("custom_sets.album.share"), "share-set-sheet", action: "share#copy" %>
       <%= button_to t("custom_sets.album.hide"), custom_set_share_path(token: custom_set.token), method: :delete, class: "friends__menu-item friends__menu-item--plain" %>
-    <% else %>
-      <%= button_to t("custom_sets.album.show"), custom_set_share_path(token: custom_set.token), method: :post, class: "friends__menu-item friends__menu-item--plain" %>
     <% end %>
-    <%= custom_set_menu_opener t("custom_sets.album.delete"), "delete-custom-set", plain: false %>
+    <%= tag.button t("custom_sets.album.delete"), type: :button, class: "friends__menu-item", **dialog_opener_attributes("delete-custom-set", label: t("custom_sets.album.delete")) %>
   </div>
 </div>

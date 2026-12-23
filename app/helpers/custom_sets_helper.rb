@@ -13,18 +13,16 @@ module CustomSetsHelper
     t("library.entry.custom_sets.kind", count: custom_set.total, games: number_with_delimiter(custom_set.total))
   end
 
-  def custom_set_menu_opener(text, dialog_id, plain: true, action: nil)
-    opener = dialog_opener_attributes(dialog_id, label: text)
-    opener[:data][:action] = [ opener[:data][:action], action ].compact.join(" ")
-    tag.button(text, type: :button, class: class_names("friends__menu-item", "friends__menu-item--plain": plain), **opener)
-  end
-
   def shared_custom_set_path(owner_token, token, author_cards:, **query)
     author_cards ? brother_author_custom_set_path(owner_token, token, **query) : brother_custom_set_path(owner_token, token, **query)
   end
 
   def custom_set_followers(count)
     t("custom_sets.followers", count:, number: number_with_delimiter(count))
+  end
+
+  def published_set_credit(followers)
+    safe_join([ tag.span(t("custom_sets.album.public"), class: "set-album__public"), custom_set_followers(followers) ], " · ")
   end
 
   def custom_set_author(owner)

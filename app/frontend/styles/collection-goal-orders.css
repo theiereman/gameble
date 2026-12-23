@@ -21,17 +21,6 @@
 }
 
 .goal-control__orders .button__icon {
-  display: none;
-}
-
-@media (max-width: 719px) {
-  .goal-control__orders .button__icon {
-    display: block;
-    width: 22px;
-    height: 22px;
-  }
-
-  .goal-control__orders-words {
-    display: none;
-  }
+  width: 22px;
+  height: 22px;
 }

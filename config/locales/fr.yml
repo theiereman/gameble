@@ -5657,9 +5657,10 @@ fr:
     album:
       delete: "Supprimer"
       edit: "Modifier"
-      hide: "Masquer"
+      hide: "Rendre privé"
+      public: "Public"
       share: "Partager"
-      show: "Afficher sur le profil"
+      show: "Publier"
     delete_dialog:
       title: "Supprimer « %{name} » ?"
       text: "Le set disparaît de vos sets, avec son objectif s'il en est un. Vos cartes restent dans votre collection."
@@ -5831,7 +5832,6 @@ fr:
       remove_tip: "Retirer des objectifs"
       remove_label: "Objectif %{number}, %{set}. Retirer des objectifs"
     orders:
-      button: "Passer des ordres"
       label:
         zero: "Passer des ordres, %{count} carte manquante"
         one: "Passer des ordres, %{count} carte manquante"

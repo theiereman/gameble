@@ -96,7 +96,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
     assert_select ".set-album__actions #set-album-goal .goal-control__buttons > form.button-form button.goal-button", /Objectif 1 · Retirer/
     assert_select "#set-album-goal .goal-control__buttons > .button-form + a[href=?][aria-label=?]",
-      new_market_card_order_path(locale: :fr, slug: "portal", goal: 1, of: 2), "Passer des ordres, 2 cartes manquantes", text: "Passer des ordres · 2"
+      new_market_card_order_path(locale: :fr, slug: "portal", goal: 1, of: 2), "Passer des ordres, 2 cartes manquantes", text: "2"
     assert_select "#{orders_link}[data-tip=?]", "Passer des ordres, 2 cartes manquantes"
     assert_select "#set-album-heading:not([autofocus])"
   end
@@ -123,7 +123,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
     get custom_set_path(locale: :en, token: custom_set.token)
 
-    assert_select "#set-album-goal a[href^=?]", "/en/market/order/cards/", text: "Place orders · 3"
+    assert_select "#set-album-goal a[href^=?]", "/en/market/order/cards/", text: "3"
   end
 
   test "marking the album as a goal by stream redraws the control with the orders link; removing it drops the link" do
@@ -131,7 +131,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     post library_goals_path(locale: :fr), params: { kind: "theme", key: "roguelike" }, headers: STREAM
-    assert_equal "Passer des ordres · 3", control.css(orders_link).sole.text.squish
+    assert_equal "3", control.css(orders_link).sole.text.squish
 
     delete library_goals_path(locale: :fr), params: { kind: "theme", key: "roguelike" }, headers: STREAM
     assert_empty control.css("#set-album-goal a")

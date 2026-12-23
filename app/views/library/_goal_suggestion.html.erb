@@ -14,6 +14,6 @@
     <span class="goal-suggestion__left" aria-hidden="true"><%= t("library.entry.goals.suggestion_left", count: left, missing: number_with_delimiter(left)) %></span>
     <span class="visually-hidden"><%= goal_suggestion_sentence(set, standing) %></span>
   <% end %>
-  <%= render ButtonComponent.new(variant: :secondary, icon: "flag", tip: t("goals.button.add"), href: library_goals_path, method: :post, params: { kind: set.kind, key: set.key, from: "sets" },
+  <%= render ButtonComponent.new(variant: :secondary, icon: "goal", tip: t("goals.button.add"), href: library_goals_path, method: :post, params: { kind: set.kind, key: set.key, from: "sets" },
     class: "goal-suggestion__button", aria_label: t("library.entry.goals.suggestion_add_label", set: name)) %>
 </div>
