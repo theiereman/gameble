@@ -2349,11 +2349,11 @@ en:
         other: Pixel capsule · %{count} cards
       capsule_odds: "Drawn at the odds of your answer: %{odds} Legendary per card."
       capsule_open: Open the capsule
+      card_alt: Card of %{title}
+      card_revealed: Card revealed
       close: Close
       coming: Today's puzzle is on its way.
       launch: "The Brotherhood will assign your new daily mission from tomorrow, and thanks you for your patience."
-      cover_alt: Revealed cover of %{title}
-      cover_revealed: Cover revealed
       image_alt: Pixelated cover, sharpness %{step} of %{count}
       kicker: Daily Pixel · %{date}
       loading: Loading the puzzle

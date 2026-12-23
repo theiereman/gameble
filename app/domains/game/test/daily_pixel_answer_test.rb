@@ -45,7 +45,7 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
     progress = game
     assert_equal :found, progress.state
     assert_equal [ [ @answer_card.title, true ] ], progress.attempts.map { [ it.title, it.hit ] }
-    assert_equal [ @answer_card.title, @answer_card.publisher, @answer_card.year, @answer_card.rarity, @answer_card.image_url ], progress.reveal.deconstruct
+    assert_equal @answer_card, progress.reveal
   end
 
   test "a player who found the game and holds its capsule can be released" do

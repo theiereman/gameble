@@ -38,9 +38,8 @@ export default class extends Controller<HTMLElement> {
     const context = this.canvasTarget.getContext("2d")
     if (!context || this.coverTarget.naturalWidth === 0) return this.finish()
 
-    const place = this.frameOf(this.stageTarget.getBoundingClientRect())
+    const place = this.frameOf(this.cardArt().getBoundingClientRect())
     this.element.classList.add("is-unveiling")
-    this.canvasTarget.hidden = false
     this.draw(context, this.sizesValue[0])
     const modal = this.frameOf(this.modal().getBoundingClientRect())
     const lifts = !window.matchMedia(PHONE_QUERY).matches
@@ -56,7 +55,7 @@ export default class extends Controller<HTMLElement> {
       await this.wait(STEP_MS)
     }
 
-    this.element.classList.add("is-settling")
+    this.drawCardArt(context)
     if (this.hasVictoryTarget) this.victoryTarget.hidden = false
     await this.wait(SETTLE_MS + (this.hasVictoryTarget ? VICTORY_HOLD_MS : 0))
 
@@ -64,6 +63,10 @@ export default class extends Controller<HTMLElement> {
     this.element.classList.add("is-returning")
     await (lifts ? this.move(modal, place) : this.wait(LIFT_MS))
     this.finish()
+  }
+
+  private cardArt(): HTMLElement {
+    return this.element.querySelector<HTMLElement>(".card__art") ?? this.element
   }
 
   private modal(): HTMLElement {
@@ -111,10 +114,17 @@ export default class extends Controller<HTMLElement> {
     context.drawImage(this.canvasTarget, 0, 0, size, size, 0, 0, full, full)
   }
 
+  private drawCardArt(context: CanvasRenderingContext2D): void {
+    const drawn = this.element.querySelector<HTMLCanvasElement>('.card__art[data-art]:not([data-art="failed"]) canvas')
+    if (!drawn) return
+    this.canvasTarget.width = drawn.width
+    this.canvasTarget.height = drawn.height
+    context.drawImage(drawn, 0, 0)
+  }
+
   private finish(): void {
-    this.canvasTarget.hidden = true
     if (this.hasVictoryTarget) this.victoryTarget.hidden = true
-    this.element.classList.remove("is-unveiling", "is-settling", "is-returning")
+    this.element.classList.remove("is-unveiling", "is-returning")
     this.stageTarget.classList.remove("is-lifted")
     this.stageTarget.removeAttribute("style")
   }
