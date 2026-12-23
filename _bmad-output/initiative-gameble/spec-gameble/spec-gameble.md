@@ -409,10 +409,10 @@ gameble is an open-source passion project, and the game its author wants to play
 - **CAP-48**
   - **intent:** The Brotherhood's shop destroys PiCoins by selling, at a dear price, the entrusted cards players look for.
   - **success:**
-    - The shop's measure is PiCoins destroyed over minted (market and shop, rolling 4 weeks), set point 60 %.
+    - The shop's price follows its own sales, not the PiCoins the game destroys: with few buyers the former thermostat raised prices each week, up to 10 times the reference (author, 2026-12-23). The destroyed-to-minted ratio stays an indicator with its alert.
     - Every Monday 00:00 UTC the Brotherhood lists the same editions for every player, 20 by default (settings): up to 10 wanted cards (CAP-44), most sought first, then Rares up to 10, then Uncommons and Commons drawn for the week. A player buys one copy, which keeps its minted rarity and season. Archive offers also appear in market search results next to player listings.
-    - An edition keeps one price all week: a coefficient times its rarity's reference, the median auction sale of the rarity over 90 days (top and bottom tenth left out) from 5 sales, else a free back-office reference. Each Monday the coefficient moves toward the set point by at most 20 %, from 6, between 2 and 10, and a price never falls under 5 times the entrustment value; at 10 with the ratio under the set point, the economy alert proposes lowering entrustment amounts (author, 2026-11-24).
-    - Epics (up to 5 a week) and the Legendary (1 a week) are sold as Brotherhood auctions on the market, reserve at twice the reference, payment destroyed.
+    - An edition keeps one price all week: a coefficient times its rarity's reference, the median auction sale of the rarity over 90 days (top and bottom tenth left out) from 5 sales, else a free back-office reference. The coefficient starts at 2 and stays between 1 and 10. Each Monday it drops 20 % when under a quarter of the previous week's list found a buyer, rises 20 % when over half did, and otherwise holds; the first week judged is that of 2026-12-28. A price never falls under 5 times the entrustment value; at 10 with the destroyed-share alert raised, the alert proposes lowering entrustment amounts (author, 2026-12-23).
+    - Epics (up to 5 a week) and the Legendary (1 a week) are sold as Brotherhood auctions on the market, reserve at the reference and never under 5 times the entrustment value, payment destroyed (author, 2026-12-23).
     - A player buys an edition once a week and at most 5 Archive cards a week. Every open market and shop page shows a purchase at once.
     - An Archive purchase never makes a feed entry. Staff keep which account entrusted each Archive copy; players never see it.
 - **CAP-49**

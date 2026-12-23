@@ -27,7 +27,6 @@ PiCoins are minted only when a card is entrusted. Stamps, commissions and PiCoin
 | Entrustment pays | 10 | 20 | 50 | 150 | 1,000 |
 | Listing stamp | 2 | 20 | 40 | 100 | 50 |
 | Minimum price | 15 | 45 | 100 | 280 | 70,000 |
-| Archive price | 50 | 100 | 500 | 1,500 | not sold |
 | Target for a standard player | minutes | minutes | a few hours | 1 to 2 days | about 40 days |
 
 - The rarity is the one minted on the copy, whatever its edition.
@@ -81,7 +80,7 @@ Per exact edition (game + season); auction sales count, and so do the direct sal
 
 | Item | Price |
 |---|---|
-| An Archive card | 5x its rarity's entrustment value for Common and Uncommon, 10x for Rare and Epic (Values by rarity); above a player's usual offer and never below the rarity's player minimum price. Légendaire not sold at launch; 140,000 (2x its minimum) if opened later |
+| An Archive card | A weekly coefficient (from 2, between 1 and 10) times the rarity's reference, never under 5x its entrustment value; the coefficient follows the share of the week's list that sold (CAP-48). Épique and Légendaire are auctioned from their reference (author, 2026-12-23) |
 | Goals 6 to 10, custom sets 6 to 10, open sales 6 to 10 | 500, 1,000, 2,000, 3,000, 5,000; bought in context only, never in the shop. Sale slots start at the goal prices and are edited in the back office like the others (author, 2026-12-08) |
 | Decks 4 and 5 | 1,000, 2,000; bought in context only |
 

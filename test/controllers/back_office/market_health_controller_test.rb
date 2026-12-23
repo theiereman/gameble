@@ -201,7 +201,7 @@ module BackOffice
       get back_office_market_health_path(locale: :en)
 
       assert_select "[data-health-archive-week] p", "Editions listed: 1. Sold out: 0. Copies sold since Monday: 0."
-      assert_select "[data-health-archive-week] p", /\ACoefficient 6: Common .*, Uncommon .*, Rare /
+      assert_select "[data-health-archive-week] p", /\ACoefficient 2: Common .*, Uncommon .*, Rare /
     end
 
     test "a moderator sees the alert and its proposal without the actions" do

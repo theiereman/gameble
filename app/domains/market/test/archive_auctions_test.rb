@@ -34,7 +34,7 @@ class Game::Market::ArchiveAuctionsTest < ActiveSupport::TestCase
     listing = open.value!
 
     assert_nil listing.seller_id
-    assert_equal [ 3_300, 3_300, 48 ], [ listing.starting_price, listing.current_price, listing.duration_hours ]
+    assert_equal [ 1_650, 1_650, 48 ], [ listing.starting_price, listing.current_price, listing.duration_hours ]
     assert_equal 1, stock(@epic)
     assert_equal 0, Game::Market::LedgerEntry.where(listing_id: listing.id).count
     assert_equal :not_in_shop, open(catalog_card_seasons(:rare_card_one)).failure
