@@ -90,7 +90,7 @@ Players find a reason to come back each day and to try every part of the game. T
 - spec — _bmad-output/initiative-gameble/spec-gameble/personal-missions.md
 - economy — _bmad-output/initiative-gameble/spec-gameble/market-economy.md, Known limits
 - mockups — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, Daily Pixel panel, "i" bubbles, capsule, notice), validated by the author on 2026-12-23
-- design — docs/design-system.md
+- design — docs/design-system.md; _bmad-output/initiative-gameble/ux-gameble/DESIGN.md (Missions panel, Weekly quota panel, Capsule origins) and EXPERIENCE.md (Copy deck, Hub, State Patterns, Flow 21)
 - architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-87 to AD-90 (missions), AD-7, AD-41, AD-76 (every list a capsule kind joins)
 - source — _bmad-output/initiative-gameble/forge-personal-missions/forge-personal-missions.md
 
@@ -103,7 +103,7 @@ Players find a reason to come back each day and to try every part of the game. T
 - Assumption: "active players" in E65-REQ-20 are the members the game already counts as active, a daily capsule collected in the last 30 days.
 - Assumption: E65-REQ-22 follows the daily capsule, which is refused while no season is published.
 - Decision (2026-12-23, author): the split into five stories and their order are approved. The quota comes first, so "mission" never names two things; stories 2 to 5 then form one lane on the hub panel.
-- Unknown: DESIGN.md and EXPERIENCE.md still describe the weekly mission, the daily capsule's panel and the old hub order; whether they are brought up to date before or by the build is the author's call.
+- Decision (2026-12-23, author): DESIGN.md and EXPERIENCE.md are up to date for the missions; the quota's reward notice is titled "Quota atteint", and the profile's luck detail counts the daily and weekly mission capsules on two lines.
 - Decision (2026-12-23, author): a mission's progress is read live and its completion stored once, in one row per player, mission and period (AD-87); the daily and weekly capsules are two pack kinds with one look (AD-88).
 - Decision (2026-12-23, author): the market writes the number of copies on the mint ledger entry and answers two new `Game::MarketPort` questions, copies entrusted and sales opened (AD-89); earlier entrustments count for nothing. The missions of a day and a week are computed from the UTC date (AD-90).
-- Note for the builders: a duel played to its end has `ending` "points"; the reward notice of the community goal already uses the title "Mission accomplie" and needs another in story 1.
+- Note for the builders: a duel played to its end has `ending` "points"; story 1 retitles the community goal's reward notice from "Mission accomplie" to "Quota atteint".
