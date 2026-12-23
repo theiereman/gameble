@@ -4165,7 +4165,6 @@ fr:
       invitations: "Invitations"
       friends: "Amis"
       squad: "Escouade"
-      squad_line_html: "Vous êtes dans l'escouade %{squad}. Ses membres sont vos amis sans invitation."
       no_squad_html: "Vous n'êtes dans aucune escouade. Cherchez-en une dans l'%{directory}."
       directory: "Annuaire"
       friend_squads: "Escouades de vos amis"

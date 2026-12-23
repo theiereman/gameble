@@ -30,6 +30,10 @@
   background: var(--color-panel-sunken);
 }
 
+.invite-panel__own-row .button {
+  margin: 0;
+}
+
 .invite-panel__code {
   margin: 0;
   color: var(--color-text-bright);

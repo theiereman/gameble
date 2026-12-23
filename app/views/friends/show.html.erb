@@ -42,19 +42,18 @@
     </div>
 
     <div class="friends__main">
-      <%= render PanelComponent.new(tag: :section, class: "friends__squad", aria: { labelledby: "friends-squad-heading" }) do %>
-        <h2 id="friends-squad-heading" class="friends__heading kicker"><%= t(".squad") %></h2>
-        <% if @squad %>
-          <p class="friends__empty"><%= t(".squad_line_html", squad: link_to(squad_name(@squad), squad_path(token: @squad.token))) %></p>
-        <% else %>
-          <p class="friends__empty"><%= t(".no_squad_html", directory: link_to(t(".directory"), squads_path)) %></p>
-        <% end %>
-        <% if @squadmates.any? %>
-          <ul class="friends__list friends__roster">
-            <% @squadmates.each do |squadmate| %>
-              <%= render "friends/friend_row", friend: squadmate, supporters: @supporters, removable: @friend_ids.include?(squadmate.player.id) %>
-            <% end %>
-          </ul>
+      <% if @squad.nil? || @squadmates.any? %>
+        <%= render PanelComponent.new(tag: :section, class: "friends__squad", aria: { labelledby: "friends-squad-heading" }) do %>
+          <h2 id="friends-squad-heading" class="friends__heading kicker"><%= t(".squad") %></h2>
+          <% if @squad.nil? %>
+            <p class="friends__empty"><%= t(".no_squad_html", directory: link_to(t(".directory"), squads_path)) %></p>
+          <% else %>
+            <ul class="friends__list friends__roster">
+              <% @squadmates.each do |squadmate| %>
+                <%= render "friends/friend_row", friend: squadmate, supporters: @supporters, removable: false %>
+              <% end %>
+            </ul>
+          <% end %>
         <% end %>
       <% end %>
       <h2 class="visually-hidden"><%= t(".friends") %></h2>

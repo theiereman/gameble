@@ -3960,7 +3960,6 @@ en:
         private: Private profile
       sent_to: Sent to %{name}
       squad: Squad
-      squad_line_html: "You are in the squad %{squad}. Its members are your friends with no invitation."
       title: Friends
     throttled: Too many removals in a minute. Try again in a moment.
   goal_rewards:

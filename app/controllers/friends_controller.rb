@@ -8,7 +8,7 @@ class FriendsController < ApplicationController
     connected = Game::FriendsPresence.call(current_player)
     @squadmate_ids = Game::Connections.ids_for(current_player, kinds: [ :squadmate ]).to_set
     @friend_ids = Game::Connections.ids_for(current_player, kinds: [ :friend ]).to_set
-    @squadmates, @friends = connected.partition { @squadmate_ids.include?(it.player.id) }
+    @friends, @squadmates = connected.partition { @friend_ids.include?(it.player.id) }
     @squad = Game::SquadMembership.squad_of(current_player)
     @friend_crests = Game::Squads::CrestsOf.for(@friends.reject { it.state == :private }.map(&:player), viewer: current_player)
     @friend_squads = Game::Squads::SquadsToJoin.of_friends(current_player)

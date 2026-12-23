@@ -142,6 +142,10 @@
 }
 
 @container friends-main (width < 560px) {
+  .friends__squad .friends__roster {
+    margin-inline: calc(-1 * var(--space-4));
+  }
+
   .friends__friend {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:

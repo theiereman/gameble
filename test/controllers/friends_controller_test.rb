@@ -172,22 +172,33 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".friends__squad a[href=?]", squads_path(locale: :en)
   end
 
-  test "squadmates are listed apart with no remove, and a squadmate who is also a friend appears once, with a remove that cancels nothing" do
+  test "squadmates are listed apart with no remove, and a squadmate who is also a friend appears only among the friends, with a remove that cancels nothing" do
     sam = befriend_sam
     lou = accounts_players(:administrator)
     lou.update!(persona_name: "Lou", visibility: "public")
-    squad = seat_in_squad(@player, sam, lou)
+    seat_in_squad(@player, sam, lou)
     sign_in(@player)
 
     get friends_path(locale: :en)
 
-    assert_select ".friends__squad a[href=?]", squad_path(locale: :en, token: squad.token)
-    assert_select ".friends__squad .friends__friend", 2
+    assert_select ".friends__squad .friends__empty", 0
+    assert_select ".friends__squad .friends__friend .friends__name", text: "Lou", count: 1
+    assert_select ".friends__squad .friends__friend", 1
     assert_select ".friends__roster .friends__friend", 2
     assert_select ".friends__friend .friends__name", text: "Sam", count: 1
     assert_select "dialog#remove-friend-#{lou.token}", 0
     assert_select ".friends__menu-item[data-dialog-opener-dialog-value=?]", "remove-friend-#{lou.token}", 0
     assert_select "dialog#remove-friend-#{sam.token} .remove-friend-dialog__text", /stays in your squad/
+  end
+
+  test "the squad panel is left out when every squadmate is already a friend" do
+    seat_in_squad(@player, befriend_sam)
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad", 0
+    assert_select ".friends__roster .friends__friend .friends__name", text: "Sam", count: 1
   end
 
   test "a squadmate who is no friend has no remove in the profile dialog" do
@@ -443,7 +454,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a.squads__name[href=?]", squad_path(locale: :en, token: other.token)
       assert_select ".button", 0
     end
-    assert_select ".friends__roster .friends__friend .friends__squad-line", 1
+    assert_select ".friends__roster .friends__friend .friends__squad-line", 2
   end
 
   test "a friend whose profile is private shows no squad, on their row or in the friends' squads" do
