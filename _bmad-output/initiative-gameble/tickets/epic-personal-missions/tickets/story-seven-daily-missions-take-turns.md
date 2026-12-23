@@ -53,7 +53,7 @@ Trading, finishing a duel, entrusting 5 cards and putting a card up for sale joi
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E65-REQ-02 | Any 7 days from the list's first day, on 200 blocks | Each mission three times, never twice on a day, none back before the seven are out | Domain test on the calendar |
+| E65-REQ-02 | 200 blocks of 7 days, counted from the list's first day | In each block, each mission three times, never twice on a day, none back before the seven are out | Domain test on the calendar |
 | E65-REQ-02, same for all | Two players, one day; the same day asked twice | The same three missions | Domain test |
 | E65-REQ-02, past days | A later list added with a future first day | Past and current days unchanged | Domain test |
 | E65-REQ-03, trade | Accepted; declined; counter-offer accepted; proposed the day before | Finished for both; nothing; finished for both; finished on the day of acceptance | Domain test, table |
@@ -82,4 +82,6 @@ Verify: Over 7 simulated days each mission comes out three times and never twice
 - Decision (author, 2026-12-23): a sale sold at once to a waiting order counts, since it opens a sale; a copy that the day's PiCoin cap keeps out of an entrustment does not count.
 - Decision (author, 2026-12-23): How it works lists the seven missions and adds "Un duel compte s'il est joué jusqu'au bout." / "A duel counts when it is played to its end." It does not mention tied accounts, and neither does the hub: the counter just does not move.
 - Decision (author, 2026-12-23): the capture of copies starts at the release, so an entrustment made earlier that day is not counted, and nothing tells the player.
+- Decision (author, 2026-12-23): while staff keep the market closed, entrusting and selling missions cannot be done and nothing says so.
+- Note: a mission finished only because staff set a tie aside gets its record at the collection or at the next counted action.
 - Note for the builder: the stories ship together, so the list of three never starts in production: the list of seven takes its place, its first day being the release day or earlier. From then on, a list that has started is never edited.

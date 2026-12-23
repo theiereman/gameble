@@ -36,6 +36,7 @@ Finishing a mission shows a short notice on whatever screen the player is, and c
 - **E65-REQ-10 — Own capsule:** The game shall give each waiting mission its own capsule, daily or weekly.
 - **E65-REQ-10 — All or nothing:** IF one waiting capsule cannot be added, THEN the game shall add none.
 - **E65-REQ-10 — Hub left open:** WHEN the missions change while the hub is open, the panel shall show the new missions and the waiting line.
+- **E65-REQ-10 — Release:** WHEN the missions are released, the game shall record once, without a notice, the missions of the day and the week already finished.
 - **E65-REQ-11 — Expiry:** IF a finished mission stays uncollected 14 days after its change, THEN the game shall drop it without a message.
 - **E65-REQ-08 — Refused collection:** IF no capsule waits, or those left are past their 14 days, THEN the game shall refuse the collection and give nothing.
 - **E65-REQ-10 — No season:** IF no season is published, THEN the game shall refuse the collection and keep the waiting capsules.
@@ -56,11 +57,14 @@ Finishing a mission shows a short notice on whatever screen the player is, and c
 | E65-REQ-09, another screen | On the collection, a friend accepts the player's trade | "Mission accomplie · Faire un échange" once, no reload | System test with a live broadcast |
 | E65-REQ-09, once | The recording job runs twice; the page is reloaded | One notice | Job test |
 | E65-REQ-09, two | A trade finishes the day's and the week's missions | Two notices, one name each | Job test |
-| E65-REQ-09, opening | The 20th capsule opened | Notice after the last card is revealed | Vitest test of the toasts, as for achievements |
+| E65-REQ-09, opening | The 20th capsule opened | The notice carries the mark that holds it until the last card is revealed | Job test, as for achievements |
+| E65-REQ-09, on the hub | The mission is finished while the hub is open | "Récupérer" on its line without a reload | System test with a live broadcast |
+| E65-REQ-09, away | Finished while the player has no page open; the player comes back | No notice, "Récupérer" on the hub | Controller test |
 | E65-REQ-09, language | Player in English | "Mission accomplished", the mission's English name | Job test |
 | E65-REQ-09, collected first | Collected before the recording job runs | One capsule, no second record, no late notice | Domain test |
 | E65-REQ-10, count | One past mission; two; none | "1 capsule en attente"; "2 capsules en attente"; no line | Controller test, fr and en |
 | E65-REQ-10, one click | One daily and one weekly mission waiting | One capsule of each kind, 3 cards each; the line is gone | Domain and controller tests |
+| E65-REQ-10, release | 3 friends traded with before the release that week, no action after; the recording run twice | One record; the capsule waits on the next Monday | Domain test |
 | INV-1 | Two clicks at the same instant; a second click later | Each capsule once; then a refusal | Concurrency test |
 | E65-REQ-10, no season | No published season | Refusal; the line still there | Domain test |
 | E65-REQ-11, day | Finished on 1 January, changed on 2 January at 00:00 UTC | Offered until 15 January 23:59:59 UTC, gone on 16 January at 00:00 UTC | Domain test |
@@ -86,6 +90,7 @@ Verify: A player on another screen sees the notice once when a trade they propos
 - Decision (author, 2026-12-23): a player who collects a mission before its notice left gets no notice.
 - Decision (author, 2026-12-23): the hub left open changes by itself at midnight UTC, focus unmoved.
 - Decision (author, 2026-12-23): the 14 days run while no season is published.
+- Decision (author, 2026-12-23): the missions already finished at the release are recorded once, so their capsules wait like the others.
 - Decision (author, 2026-12-23): the collection of waiting capsules shows "2 capsules de mission rejoignent votre réserve." (one: "Une capsule de mission rejoint votre réserve.") / "2 mission capsules join your reserve." (one: "A mission capsule joins your reserve."); refused: "Aucune capsule de mission ne vous attend." / "No mission capsule is waiting for you."
 - Decision (author, 2026-12-23): How it works adds "Une capsule non récupérée vous attend 14 jours après le changement de mission." / "A capsule you have not collected waits for you 14 days after the mission changes."
 - Decision (author, 2026-12-23): no phone notification, no bell line and no reminder; the hub is the only place that shows the waiting capsules.

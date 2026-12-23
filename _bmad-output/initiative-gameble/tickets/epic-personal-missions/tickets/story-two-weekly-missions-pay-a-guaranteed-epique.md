@@ -50,6 +50,7 @@ The panel gains the week's two missions, 350 standard capsules and, week by week
 ### Completion figures
 
 - **E65-REQ-20 — Figures:** The back-office shall show, per mission and period, the active players, those who finished it and their share.
+- **E65-REQ-20 — First period:** The figures shall start at the release's day for the daily missions and at its week for the weekly ones.
 - **E65-REQ-20 — Access:** IF a player without a staff role opens the figures, THEN the back-office shall refuse them.
 
 ## Invariants & Boundaries
@@ -80,6 +81,7 @@ The panel gains the week's two missions, 350 standard capsules and, week by week
 | E65-REQ-16 | The week's "i"; How it works | Peu commune 70 %, Rare 24 %, Épique 5.88 %, Légendaire 0.12 % and the guarantee | Controller tests |
 | E65-REQ-20 | 4 active players, 3 finished, one of them without collecting | 4, 3 and 75 % | Domain test |
 | E65-REQ-20, none | No active player; a past day whose list differs from today's | "0" with no share; the missions of that day | Domain test |
+| E65-REQ-20, first period | Three days after the release | Three past days and the current one, one week; nothing earlier | Domain test |
 | E65-REQ-20, access | Moderator; player; visitor | Page shown; refused; refused | Policy test |
 
 Verify: Tests cross a Monday 00:00 UTC and see the counters restart and the social mission change; two trades with one friend count once; each weekly capsule holds an Épique or better; staff read the figures and a player is refused.
@@ -99,5 +101,5 @@ Verify: Tests cross a Monday 00:00 UTC and see the counters restart and the soci
 - Decision (author, 2026-12-23): the figures are a back-office page of their own, "Missions", open to moderators like the Daily Pixel's: the last 30 days and the last 8 weeks, the period in progress included.
 - Decision (author, 2026-12-23): the week of the release counts from its Monday, so trades, duels and capsules made before the release that week count.
 - Decision (author, 2026-12-23): How it works adds to "Les missions": "Chaque semaine, le <day> à <time>, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de <n> cartes, dont au moins une <Épique> ou mieux." / "Every week, on <day> at <time>, two longer missions change in turn. Each one pays a mission capsule of <n> cards, at least one of them <Epic> or better.", then the missions, both social ones included, and the odds table.
-- Note for the builder: the luck detail holds its own table of recipes per capsule kind, which AD-76's list does not name; both mission kinds belong in it.
+- Note for the builder: the lists of capsule kinds named in story 2's notes take the weekly kind too.
 - Note for the release: the fixed Monday of the alternation is the Monday of the release week; set it when the release date is known.

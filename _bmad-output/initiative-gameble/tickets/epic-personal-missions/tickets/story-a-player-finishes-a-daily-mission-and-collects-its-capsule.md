@@ -35,6 +35,7 @@ The Missions panel takes the daily capsule's place on the hub with three mission
 - **E65-REQ-06 — Opening:** WHEN a player opens a mission capsule, the capsule screen shall show the lime canister and its band "CAPSULE DE MISSION".
 - **E65-REQ-08 — Refused collection:** IF a mission is unfinished, already collected or not one of the day's, THEN the game shall refuse the collection and give nothing.
 - **E65-REQ-22 — No season:** IF no season is published, THEN the game shall refuse the collection and keep the mission to collect.
+- **E65-REQ-08 — Another day:** IF the line pressed was drawn for another day, THEN the game shall refuse it as no longer running.
 
 ### Hub
 
@@ -44,6 +45,9 @@ The Missions panel takes the daily capsule's place on the hub with three mission
 - **E65-REQ-14 — Mission line:** Each mission line shall show its name and its figure, with no gauge.
 - **E65-REQ-14 — To collect:** WHEN a mission is finished, its line shall show "Récupérer" in place of the figure.
 - **E65-REQ-14 — Collected:** WHEN a capsule is collected, its line shall show a check and its muted name.
+- **E65-REQ-14 — Focus:** WHEN the player presses "Récupérer", the focus shall move to the panel's next "Récupérer", else to the head of its section.
+- **E65-REQ-14 — Canister flight:** WHEN a capsule is collected on the hub, a small canister shall fly to the capsules chip, or to the CAPSULE tab on a phone.
+- **E65-REQ-14 — Reduced motion:** WHILE motion is reduced, the game shall show no canister flight.
 - **E65-REQ-15 — Folded section:** WHEN the daily capsule and the three mission capsules are collected, the section shall fold to one line with the time left.
 
 ### Published odds and records
@@ -79,6 +83,9 @@ The Missions panel takes the daily capsule's place on the hub with three mission
 | E65-REQ-06, odds | The constants of the draw, How it works and the "i" | The same four figures, totalling 100 % | Domain and controller tests |
 | E65-REQ-06, opening | A mission capsule opened | It opens like the other special kinds; band "CAPSULE DE MISSION" | Test opening every kind; page fixture |
 | E65-REQ-08, INV-1 | Collected twice; two at the same instant; at 19 / 20; an unknown or another day's mission | One capsule at most, then refusals; nothing given | Domain test, concurrency test |
+| E65-REQ-08, another day | Yesterday's finished line pressed after midnight UTC, the same mission running today | "Cette mission n'est plus en cours."; today's mission untouched | Domain and controller tests |
+| E65-REQ-14, focus | "Récupérer" pressed with another one left; with none left | Focus on the next one; focus on the section's head | Happy-dom test |
+| E65-REQ-14, flight | Daily capsule and mission capsule collected; same with reduced motion | One flight each; none | Happy-dom test, as for today's daily capsule |
 | E65-REQ-08, late job | Target reached, recording job not run yet | The collection succeeds; the job then adds nothing | Domain test |
 | E65-REQ-22 | No published season | Refusal with the no-season message; "Récupérer" still there; collected once a season is out | Domain and controller tests |
 | E65-REQ-12, 14, 15 | Each state of the mockup board, fr and en | Panel, lines, figures, check and fold as drawn | Controller tests; hub compared with the mockups at 1440px and 390px |
@@ -94,7 +101,7 @@ Verify: A test player opens 20 standard capsules, collects one mission capsule o
 - parent — _bmad-output/initiative-gameble/tickets/epic-personal-missions/epic-personal-missions.md, section Requirements
 - spec — _bmad-output/initiative-gameble/spec-gameble/personal-missions.md, sections Missions, Rewards, Hub
 - design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, bubbles, capsule), the week's section left out
-- design — _bmad-output/initiative-gameble/ux-gameble/EXPERIENCE.md, Hub content, Copy deck (Missions, Mission names, Daily capsule, Special capsules, Score detail), Missions panel, Daily capsule line, State Patterns, Flow 21
+- design — _bmad-output/initiative-gameble/ux-gameble/EXPERIENCE.md, Hub content, Copy deck (Missions, Mission names, Daily capsule, Special capsules, Score detail), Missions panel, Daily capsule line, State Patterns, the focus and motion tables, Flow 21
 - design — _bmad-output/initiative-gameble/ux-gameble/DESIGN.md, Missions panel, Capsule origins, Special capsules; docs/design-system.md
 - architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-87 (progress, completion, collection), AD-88 (`daily_mission` only), AD-90 (calendar), AD-76 and AD-85 (every list a kind joins), AD-7, AD-14
 
@@ -105,6 +112,9 @@ Verify: A test player opens 20 standard capsules, collects one mission capsule o
 - Decision (author, 2026-12-23): a collection shows the toast "Une capsule de mission rejoint votre réserve." / "A mission capsule joins your reserve.", like the other capsules.
 - Decision (author, 2026-12-23): How it works gains a section "Les missions" / "Missions": "Chaque jour à <time>, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : <n> cartes, jamais de <Commune>." / "Every day at <time>, three missions change, the same for all players. Each one pays a mission capsule: <n> cards, never a <Common>.", then the list of missions and the odds table.
 - Decision (author, 2026-12-23): the legal page and the account deletion add "missions terminées" / "missions completed" to what they list.
+- Note for the builder: a new capsule kind also belongs in lists AD-76 does not name: the luck detail's recipe table, which raises on an unknown kind; the canister label's list of kinds; the capsule screen's origin names and their strings in both languages; the origin colours of the dealt cards, where the war kind is missing today.
+- Note for the builder: the canister flight shipped today is tied to the daily capsule's panel, which this story removes.
+- Note for the builder: the first daily list starts before any date the existing tests load the hub at.
 - Note for the builder: a practice duel is a duel of mode "practice"; its old boolean column is ignored by the model, so AD-87's "practice" is read as the mode.
 - Note for the builder: the lime token joins the menu themes too, generated by their script, never by hand.
 - Note: opening a mission capsule counts toward the weekly quota, as every capsule does.
