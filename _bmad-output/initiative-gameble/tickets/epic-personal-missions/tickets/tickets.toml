@@ -23,11 +23,10 @@ verify = "A test player opens 20 standard capsules, collects one mission capsule
 covers = ["E65-REQ-01", "E65-REQ-03", "E65-REQ-06", "E65-REQ-08", "E65-REQ-12", "E65-REQ-13", "E65-REQ-14", "E65-REQ-15", "E65-REQ-16", "E65-REQ-19", "E65-REQ-21", "E65-REQ-22"]
 invariants = ["INV-1", "INV-3", "INV-4"]
 context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
-references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, bubbles, capsule)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-7, AD-74, AD-76)"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, bubbles, capsule)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-87, AD-88, AD-90; AD-7, AD-76)"]
 after = [1]
 hitl = false
 risk = "medium"
-unknown = "How a mission's progress and its completion are kept, and whether the two capsules are two pack kinds."
 refine = true
 
 [[entry]]
@@ -39,11 +38,10 @@ verify = "Over 7 simulated days each mission comes out three times and never twi
 covers = ["E65-REQ-02", "E65-REQ-03"]
 invariants = ["INV-2", "INV-3"]
 context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md"]
-references = ["architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-74)"]
+references = ["architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-87, AD-89, AD-90)"]
 after = [2]
 hitl = false
 risk = "medium"
-unknown = "Where dated entrustments are read: the market keeps only a running total per player and card, and MarketPort has no question for them or for sales."
 refine = true
 
 [[entry]]
@@ -55,7 +53,7 @@ verify = "Tests cross a Monday 00:00 UTC and see the counters restart and the so
 covers = ["E65-REQ-04", "E65-REQ-05", "E65-REQ-07", "E65-REQ-14", "E65-REQ-15", "E65-REQ-16", "E65-REQ-20"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
 context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
-references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (panel states, bubbles)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-74, AD-76)"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (panel states, bubbles)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-87, AD-88, AD-90; AD-76)"]
 after = [3]
 hitl = false
 risk = "medium"
@@ -70,7 +68,7 @@ verify = "A player on another screen sees the notice once when a trade they prop
 covers = ["E65-REQ-08", "E65-REQ-09", "E65-REQ-10", "E65-REQ-11"]
 invariants = ["INV-1"]
 context = ["_bmad-output/initiative-gameble/spec-gameble/personal-missions.md", "docs/design-system.md"]
-references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (notice, panel states)"]
+references = ["design — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (notice, panel states)", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md (AD-87, AD-13)"]
 after = [4]
 hitl = false
 risk = "medium"

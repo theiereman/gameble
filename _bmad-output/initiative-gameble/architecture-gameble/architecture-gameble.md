@@ -7,8 +7,8 @@ paradigm: 'modular monolith with an operations layer'
 scope: 'gameble as a whole: one Rails application, its five domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta, the social release and the lanes duel.'
 status: final
 created: '2026-10-02'
-updated: '2026-12-15'
-binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-55, CAP-56, CAP-57, CAP-58, CAP-59, CAP-60]
+updated: '2026-12-23'
+binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-55, CAP-56, CAP-57, CAP-58, CAP-59, CAP-60, CAP-61]
 sources:
   - ../spec-gameble/spec-gameble.md
   - ../spec-gameble/market-economy.md
@@ -23,6 +23,8 @@ sources:
   - ../spec-gameble/squad-wars.md
   - ../spec-gameble/daily-pixel.md
   - ../forge-daily-pixel/forge-daily-pixel.md
+  - ../spec-gameble/personal-missions.md
+  - ../forge-personal-missions/forge-personal-missions.md
   - ../spec-gameble/duel-rules.md
   - ../change-lanes-duel/change-lanes-duel.md
   - ../forge-duel-lanes/forge-duel-lanes.md
@@ -121,11 +123,11 @@ graph TD
 
 ### AD-7 — Packs are pre-drawn `[ADOPTED]`
 
-- **Binds:** CAP-4, CAP-5, CAP-12, CAP-16, CAP-23
+- **Binds:** CAP-4, CAP-5, CAP-12, CAP-16, CAP-23, CAP-61
 - **Prevents:** draws at click time, per-player scheduled tasks, several ways of granting a pack, and an earlier edition drawn after a publication.
 - **Rule:**
   - A player's bank holds ten pre-drawn regular packs, each with its cards and an availability time. Pack credit is read from those times; no task runs per player. A new player's ten packs are all available at once.
-  - Each pack kind (regular, daily bonus, weekly reward, duel, and the war and Pixel capsules of AD-76 and AD-85) fixes its card count and its odds table: 5 cards at the published odds for a regular pack, 3 at the bonus odds for the daily bonus and the duel capsule (AD-57).
+  - Each pack kind (regular, daily bonus, weekly reward, duel, the war and Pixel capsules of AD-76 and AD-85, and the two mission capsules of AD-88) fixes its card count and its odds table: 5 cards at the published odds for a regular pack, 3 at the bonus odds for the daily bonus and the duel capsule (AD-57).
   - A new player's bank is filled by a `Game` handler reacting to `Accounts::PlayerRegistered`, with the first-session guarantee of the spec.
   - A replacement pack becomes available ten minutes after the latest availability time in the bank, or ten minutes after the opening when the bank was full.
   - `Game::OpenPack` takes the player's bank lock, consumes the oldest available pack of the requested reserve, credits its cards, publishes its event, and, for a regular pack, draws its one replacement in the same transaction (`Game::TopUpBank`) at once from the in-memory pool. A bank already short of ten, left so by openings while no season was published, stays short: an opening never fills it. The only other drawer is `Game::HealBanksJob`, which, when a season is published, gives every short bank all its missing packs at once, available at once, and redraws every unopened pack of an earlier season in the published one, with the same kind, odds, guarantees and availability time, one player per transaction under the bank lock.
@@ -534,6 +536,7 @@ graph TD
 
 - **Binds:** CAP-29, CAP-30, CAP-31, CAP-32, CAP-36
 - **Prevents:** a balance that changes with no trace; PiCoins created outside entrustment; a settlement paid twice; two ways of moving money; a surplus left committed.
+- **Amended 2026-12-23:** a `mint` entry also holds the number of copies it was minted for (`copies`, AD-89), which moves no PiCoin.
 - **Amended 2026-11-20:** entries gain `order_id`; kinds `archive_purchase` and `slot_purchase`; both purchases are destroyed, the destroyed kinds one constant; the settlement index extends to orders; an entry's version is the one that priced it.
 - **Rule:**
   - `game_market_wallets` holds one row per player with `available` and `committed`, both `bigint`, each checked `>= 0`. A player with no row has zero.
@@ -1257,6 +1260,64 @@ graph TD
   - The plays go into the player's export and are deleted with the account (CAP-14); the capsule is an ordinary pack.
 - **Costs:** a hot-day query per puzzle, bounded by the cache; the plays table grows by one row per player per day played.
 
+### AD-87 — A mission's progress is read live, its completion is one row
+
+- **Binds:** CAP-61, CAP-4, CAP-14
+- **Prevents:** a counter that drifts from what happened; a row written at every opening; a finished mission undone by a tie found later; a mission paid twice; an action at 23:59 counted on the next day; a finished mission whose capsule cannot be collected.
+- **Rule:**
+  - **Progress** is `Game::Missions::Progress.call(player, mission, period)`, read from the source tables as AD-74 does, with no stored counter. The window is the UTC day or the week from Monday 00:00 UTC, end excluded, on the time the source row stores:
+
+    | Mission | Source |
+    | --- | --- |
+    | Capsules (daily, weekly) | `game_packs` of kind `regular`, `opened_at` |
+    | Trade (daily) | `game_trades` with `status = 'accepted'`, `closed_at`, on either side |
+    | Different friends (weekly) | the distinct other players of those trades |
+    | Duels against players (daily, weekly) | `game_duels` not practice, `ending = 'points'`, `ended_at`, joined to the player's seat |
+    | Practice duel | `game_duels` with `practice`, `ending = 'points'`, `ended_at` |
+    | Daily Pixel | `game_daily_pixel_plays.finished_at` |
+    | Cards entrusted, sales opened | the market, through `Game::MarketPort` (AD-89) |
+
+  - A trade or a duel whose other player is in `MarketPort.tied_accounts(player)` is left out. The ties are those in force at the reading, so a tie found later can lower an unfinished counter. It never touches a completion.
+  - **Completion** is one row in `game_mission_completions`: `player_id`, `mission` (the key in the code's list), `period_start` (the day, or the week's Monday), `completed_at`, and `pack_id` (nullable, unique, foreign key), unique on `(player_id, mission, period_start)`. The daily and weekly missions have distinct keys. The row is never recomputed. The hub line, the notice, the collection, the 14 days and the completion figures read it.
+  - **Written after commit.** A handler of the source events enqueues, once the transaction commits, one job per player named, and only when a mission of the period counts that event. A market handler goes through a step of `Game`, as `Game::ScheduleAchievementGrants` does. The job carries the source row's own time, never its own clock, and runs `Game::Missions::Complete(player:, mission:, period_start:)`: under the bank lock it reads the progress, inserts the row with `ON CONFLICT DO NOTHING` and publishes `Game::MissionCompleted` only when it inserted one. The notice is that event's, sent by the job of the private stream (AD-13).
+  - **Collecting** is a POST, `Game::Missions::CollectCapsule(player:, mission:)`, on the current period only. Under the bank lock it takes the completion row. When the row is missing but the progress has reached the target, it writes the row itself, so a late job never blocks the player. It then draws the capsule from the published season (AD-88), creates the pack, sets `pack_id` and publishes `Game::MissionCapsulesCollected`. It refuses an unfinished mission, a row whose `pack_id` is set, and an unpublished season (`:no_season`, the row kept). The panel offers "Récupérer" on the same two conditions.
+  - **Waiting** is derived: the rows of past periods with no `pack_id` whose period ended less than 14 days ago. `Game::Missions::CollectWaiting(player:)` collects them all in one transaction and publishes the same event with every pack. No job expires them; older rows stay for the figures.
+  - The back office reads, per mission and period, the active members (`Game::ActiveMembers`) and how many of them have a row, whether collected or not.
+  - The rows go into the player's export and are deleted with the account, before its packs (AD-14).
+- **Costs:** one table; one job per counted action while a mission counts it; the live figures cost the hub one query per mission shown.
+
+### AD-88 — The mission capsules are two pack kinds with one look
+
+- **Binds:** CAP-61, CAP-4, CAP-16
+- **Prevents:** the Flukeometer expecting the wrong luck; a guarantee read from somewhere other than the kind; a kind added to some lists and not others; two looks for one name.
+- **Rule:**
+  - `game_packs.kind` gains `daily_mission` and `weekly_mission`, 3 cards each, in the special reserve (AD-7). Each story adds its own kind, to every list of AD-76 and AD-85, with the kind check replaced the same way (`NOT VALID`, validated, the old one dropped) and its own `game_fortunes` column.
+  - The odds are constants: `DrawOdds::DAILY_MISSION = { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }`, with no guarantee, and `DrawOdds::WEEKLY_MISSION = WAR`, drawn by the war capsule's routine with its one Épique or better. `LuckOdds::EXPECTATIONS` holds one expectation per kind. How it works and each section's "i" publish the same constants.
+  - The pack is drawn when it is collected. An unopened one is redrawn in the same tiers at a later publication, like the war capsule, with no branch of its own.
+  - Both kinds map to one origin, `data-origin="mission"`, with one lime token, one emblem and one name.
+- **Costs:** two kinds in every consumer and two columns on `game_fortunes`.
+
+### AD-89 — The market dates entrusted copies on the mint entry
+
+- **Binds:** CAP-61, CAP-29, CAP-30
+- **Prevents:** a second row written for one entrustment; a count rebuilt from the event log; the core naming the ledger or a listing; one of the two ways of entrusting left out.
+- **Rule:**
+  - `game_market_ledger_entries` gains `copies`, a nullable integer holding the number of copies the entry was minted for. A check allows it only on a `mint` entry and above zero. `Entrusting#entrust`, the one step of `EntrustCards` and `ApplyWantedChoices`, passes it through `Mint.credit`. It moves no PiCoin and enters no reconciliation (AD-41).
+  - `Game::MarketPort` gains two questions, each for one player and one window: `entrusted_copies(player, window:)`, the sum of `copies` over the player's `mint` entries, and `listings_opened(player, window:)`, the count of `game_market_listings` by `seller_id` and `created_at`. A listing counts whatever became of it, the wanted table's included.
+  - Earlier entries keep `copies` null and count for nothing, those of the deployment day included. `game_market_archive_deposits` stays the running total and no mission reads it.
+- **Costs:** one column and its check, added `NOT VALID` then validated; two questions on the port.
+
+### AD-90 — The missions of a day and a week are computed from the UTC date
+
+- **Binds:** CAP-61
+- **Prevents:** two players with different missions; a day with none because a job did not run; a mission twice in a day; a list change that rewrites past days; an order that a Ruby upgrade changes.
+- **Rule:**
+  - `Game::Missions::Calendar` is a pure value: a date gives its three daily missions, and a week's Monday its two weekly ones. No table, no job and no per-player draw.
+  - **The list is dated.** The code holds the daily lists, each with the UTC day it starts on; a day uses the latest list already started. A list is never edited once started: a change is a new list with a future start day, so past days, and the completion figures that divide by them, stay true. The first story ships a list of three, the second a list of seven.
+  - **The order.** From its start day, a list of `n` missions (at least 3) runs in blocks of `n` days, each made of three laps of the whole list, dealt three a day. A lap's order sorts the keys by the SHA-256 of the lap's number and the key, as `Accounts::CommunicationRotation` does, never by a seeded `Random`. When a day began in the previous lap, the missions it already holds move to the end of the new lap. So no mission comes twice in a day or before the list has been used, and with seven missions each comes three times in seven days.
+  - **The weeks.** The solo mission is every week's. The social one alternates by the number of weeks since a fixed Monday, set at the release, which is a trades week.
+- **Costs:** changing the list is a release. The coming missions can be worked out from the public code, which is accepted since they are the same for everyone.
+
 ## Consistency Conventions
 
 | Concern | Convention |
@@ -1481,6 +1542,7 @@ gameble/
 | CAP-57 Trade threads | `Game::Conversations`, bell, private streams, export (CAP-14) | AD-8, AD-13, AD-69, AD-71, AD-77, AD-78, AD-81 |
 | CAP-58 Staff queue | web layer (`StaffQueue` and its two policies), `Accounts`, `Game::Squads` | AD-13, AD-14, AD-77, AD-79, AD-80, AD-81 |
 | CAP-60 Daily Pixel | `Game::DailyPixel` (puzzle, plays, capsule), `Catalog` (pixel steps, pool), the render job and `PixelSteps` (web layer), the draw job, back-office | AD-7, AD-9, AD-13, AD-15, AD-17, AD-83, AD-84, AD-85, AD-86 |
+| CAP-61 Personal missions | `Game::Missions` (calendar, progress, completions, capsules), `Game::Market` (entrusted copies, sales opened), hub, private streams, back-office | AD-7, AD-9, AD-10, AD-13, AD-14, AD-41, AD-74, AD-76, AD-87, AD-88, AD-89, AD-90 |
 | CAP-59 Deck shapes and winners per rules version | `Game` (duel snapshots and results), back-office | AD-52, AD-54, AD-57 |
 | Lanes duel release order (1.5.0) | migrations, deploy task | AD-82 |
 | Social release order | migrations, jobs | AD-80 |
@@ -1490,6 +1552,7 @@ gameble/
 
 - **Daily Pixel pool and grids:** the number of Épique and Légendaire games without Adult in the published season is not measured on production; it sets how many days pass before a game repeats (AD-83). The nine grid sides of `PixelSteps` are tuned on real covers by the story that builds the render, within the UX's rule that the last step is almost sharp.
 - **Steam's terms on stored derived art (the author's check, before the release):** whether a stored pixelated image of store art is allowed (AD-83, AD-39). If it is not, the steps become a short-lived cache rendered on demand behind `Catalog::PixelStep`; the rest of the design holds.
+- **Luck figures of the mission capsules (UX, before the weekly missions' story):** the two kinds share one name, so the profile's luck figures must either add them into one line or tell them apart (AD-88).
 - **Prestige formula and tier thresholds:** settled: the tier shares in `Catalog::RarityThresholds` were kept on the first real import, and the formula is `review_count + percent_positive / 1000`, the count ranking and the rating only ordering equal counts (author, 2026-10-13; `catalog-and-rarity.md`, Rarity). It replaced `log10(review_count) + 4 × Wilson lower bound` (2026-10-06).
 - **Which card backs ship beyond one per set at its back tier:** the achievement backs are settled in `achievements.md`; goal and event backs stay open in the spec; AD-25's constant holds them all.
 - **Trade suggestion cache:** AD-38 computes suggestions on read; a stored or cached form is designed only if the query is measured past the page budget.

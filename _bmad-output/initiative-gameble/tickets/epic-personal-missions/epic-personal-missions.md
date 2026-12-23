@@ -91,7 +91,7 @@ Players find a reason to come back each day and to try every part of the game. T
 - economy — _bmad-output/initiative-gameble/spec-gameble/market-economy.md, Known limits
 - mockups — https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB (desktop hub, phone hub, panel states, Daily Pixel panel, "i" bubbles, capsule, notice), validated by the author on 2026-12-23
 - design — docs/design-system.md
-- architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-7, AD-74 (figures read from their sources), AD-76 (every list a capsule kind joins)
+- architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-87 to AD-90 (missions), AD-7, AD-41, AD-76 (every list a capsule kind joins)
 - source — _bmad-output/initiative-gameble/forge-personal-missions/forge-personal-missions.md
 
 ## Notes
@@ -104,6 +104,6 @@ Players find a reason to come back each day and to try every part of the game. T
 - Assumption: E65-REQ-22 follows the daily capsule, which is refused while no season is published.
 - Decision (2026-12-23, author): the split into five stories and their order are approved. The quota comes first, so "mission" never names two things; stories 2 to 5 then form one lane on the hub panel.
 - Unknown: DESIGN.md and EXPERIENCE.md still describe the weekly mission, the daily capsule's panel and the old hub order; whether they are brought up to date before or by the build is the author's call.
-- Unknown: whether the two capsules are two pack kinds or one, and whether progress is read from the source tables as AD-74 does; the architecture has no ruling yet. A tie between accounts found later would lower a counter read live, so the end of a mission has to be stored once. Entry 2 waits on it.
-- Unknown: where entry 3 reads entrusted copies by day. `game_market_archive_deposits` keeps a running total and the ledger only PiCoins; the dated copies are in the events alone, which AD-74 does not read. `Game::MarketPort` needs new questions for entrustments and sales.
+- Decision (2026-12-23, author): a mission's progress is read live and its completion stored once, in one row per player, mission and period (AD-87); the daily and weekly capsules are two pack kinds with one look (AD-88).
+- Decision (2026-12-23, author): the market writes the number of copies on the mint ledger entry and answers two new `Game::MarketPort` questions, copies entrusted and sales opened (AD-89); earlier entrustments count for nothing. The missions of a day and a week are computed from the UTC date (AD-90).
 - Note for the builders: a duel played to its end has `ending` "points"; the reward notice of the community goal already uses the title "Mission accomplie" and needs another in story 1.
