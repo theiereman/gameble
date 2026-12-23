@@ -117,7 +117,7 @@
   position: relative;
   display: block;
   min-height: 0;
-  aspect-ratio: 0.62;
+  aspect-ratio: 0.73;
   cursor: var(--cursor-point);
 }
 

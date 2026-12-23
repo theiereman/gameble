@@ -353,7 +353,7 @@ body:has(.arena) .announcement {
     --arena-side: 116px;
     --arena-lane-side: clamp(50px, 50vw - 94dvh - 5px, 74px);
     --arena-slot-gap: 7px;
-    --arena-pile-w: calc(var(--arena-lane-side) - 8px);
+    --arena-pile-w: calc(var(--arena-lane-side) - 12px);
     --arena-gem: 32px;
 
     inset: 0;

@@ -13,13 +13,13 @@ describe("artPixels", () => {
     expect(artPixels(108, 112, SERVER_M)).toEqual({ width: 54, height: 56 })
   })
 
-  it("draws a small whole cover pixel for pixel, so it stays recognisable", () => {
-    expect(artPixels(71, 50, SERVER_M, true)).toEqual({ width: 71, height: 50 })
-    expect(artPixels(208, 200, SERVER_M, true)).toEqual({ width: 104, height: 100 })
-  })
-
   it("rounds a fractional box down", () => {
     expect(artPixels(145.6, 149.9, SERVER_M)).toEqual({ width: 72, height: 74 })
+  })
+
+  it("draws a small art pixel for pixel when it must stay legible", () => {
+    expect(artPixels(77, 78, SERVER_M, true)).toEqual({ width: 77, height: 78 })
+    expect(artPixels(209, 214, SERVER_M, true)).toEqual({ width: 104, height: 107 })
   })
 
   it("keeps the server's size for a box with no layout", () => {

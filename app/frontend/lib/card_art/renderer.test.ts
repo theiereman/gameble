@@ -37,8 +37,6 @@ class FakeWorker {
 
 class Bitmap {
   closed = false
-  readonly width = 68
-  readonly height = 108
   close(): void {
     this.closed = true
   }

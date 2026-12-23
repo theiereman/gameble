@@ -1,12 +1,12 @@
-import { downscale, wholeSize, type Surface } from "./downscale"
+import { downscale, type Surface } from "./downscale"
 import { abortable, abortError, ArtMissingError, isAbortError } from "./errors"
 import { isTooSmall } from "./placeholder"
 
-export type PlainOptions = { width: number; height: number; whole?: boolean; signal?: AbortSignal }
+export type PlainOptions = { width: number; height: number; signal?: AbortSignal }
 
 export type PlainRenderer = (url: string, canvas: HTMLCanvasElement, options: PlainOptions) => Promise<void>
 
-export const renderPlain: PlainRenderer = async (url, canvas, { whole, signal, ...box }) => {
+export const renderPlain: PlainRenderer = async (url, canvas, { width, height, signal }) => {
   if (signal?.aborted) throw abortError()
   const image = new Image()
   image.referrerPolicy = "no-referrer"
@@ -19,7 +19,6 @@ export const renderPlain: PlainRenderer = async (url, canvas, { whole, signal, .
   }
   if (isTooSmall(image.naturalWidth, image.naturalHeight)) throw new ArtMissingError(url)
 
-  const { width, height } = whole ? wholeSize(image.naturalWidth, image.naturalHeight, box) : box
   const last = downscale(image, image.naturalWidth, image.naturalHeight, width, height, scratch)
   if (!last) throw new Error("No 2D context on a scratch canvas")
   if (signal?.aborted) throw abortError()

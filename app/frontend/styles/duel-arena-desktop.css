@@ -3,8 +3,9 @@
 @media (min-height: 541px) and (min-width: 1280px) {
   .arena {
     --arena-gem: 72px;
-    --arena-lane-side: clamp(170px, 50vw - 94dvh + 90px, 206px);
-    --arena-pile-w: max(clamp(124px, 7.7vw, 148px), min(50vw - 94dvh + 68px, 184px));
+    --arena-lane-side: max(clamp(128px, 8.9vw, 170px), min(50vw - 94dvh + 90px, 206px));
+    --arena-slot-gap: clamp(8px, 0.8vw, 18px);
+    --arena-pile-w: calc(var(--arena-lane-side) - 22px);
     --arena-side: 196px;
 
     font-size: 16px;

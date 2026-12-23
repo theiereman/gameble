@@ -87,17 +87,6 @@ describe("runJob", () => {
     expect(IMAGE_REQUEST).toEqual({ mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" })
   })
 
-  it("draws a whole cover at the largest size its box holds", async () => {
-    images.set("https://cdn.test/a.jpg", COVER)
-
-    const result = await runJob(
-      { ...job("https://cdn.test/a.jpg", { width: 104, height: 90 }), whole: true },
-      environment,
-    )
-
-    expect(drawnPixels(result)).toMatchObject({ width: 60, height: 90 })
-  })
-
   it("draws the art at its size in at most 32 colours, and closes the decoded image", async () => {
     images.set("https://cdn.test/a.jpg", COVER)
 

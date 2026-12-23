@@ -42,8 +42,8 @@
   flex: none;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  height: min(100cqh, calc((100cqw - 4 * var(--arena-slot-gap)) / 5 * 4 / 3));
-  aspect-ratio: 3 / 4;
+  height: min(100cqh, calc((100cqw - 4 * var(--arena-slot-gap)) / 5 / 0.81));
+  aspect-ratio: 0.81;
   padding: 0;
   border: var(--arena-line, 2px) dashed var(--color-line-deep);
   background: var(--color-panel-sunken);
@@ -245,7 +245,7 @@
 .arena-card__canvas {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   image-rendering: pixelated;
 }
 
