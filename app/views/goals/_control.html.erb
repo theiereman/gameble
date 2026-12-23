@@ -11,7 +11,7 @@
       <% end %>
       <% if orders.any? %>
         <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "goal-control__orders keypad__key", data: { tip: t("goals.orders.label", count: orders.size) }, href: new_market_card_order_path(slug: orders.first.id, goal: goal.position, of: orders.size),
-          aria_label: t("goals.orders.label", count: orders.size)) do %><%= action_icon("order") %><%= orders.size %><% end %>
+          aria_label: t("goals.orders.label", count: orders.size)) do %><%= action_icon("order") %><%= tag.span orders.size, class: "button__label" %><% end %>
       <% end %>
     </div>
   <% elsif offered %>
