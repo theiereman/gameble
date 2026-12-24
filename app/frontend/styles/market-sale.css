@@ -24,14 +24,6 @@
   padding: var(--space-4);
 }
 
-.market-sale__step {
-  display: none;
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-  text-transform: uppercase;
-}
-
 .market-sale__refusal,
 .sale-summary__short {
   margin: 0;
@@ -189,26 +181,10 @@
   box-shadow: var(--panel-border);
 }
 
-[data-layout="phone"] [data-chosen="false"] .sale-form {
-  opacity: 0.6;
-}
-
 .sale-fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.sale-fields__back {
-  display: none;
-  align-self: flex-start;
-  min-height: var(--space-touch-min);
-  padding: 0 var(--space-3);
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: var(--font-body);
-  cursor: pointer;
 }
 
 .sale-field {

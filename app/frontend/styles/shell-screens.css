@@ -20,8 +20,9 @@
    captured apart, so the page's new picture replaces the old one at once
    (with the screen captured and its animations removed, the old and new
    pictures would show on top of each other until the group's own 250ms
-   animation ends). */
-html[data-screen-change="same"] .main {
+   animation ends). The bars stay in the root picture too, under an open
+   sheet and its backdrop. */
+html[data-screen-change="same"] :is(.main, .tab-bar, .ticker, .toasts) {
   view-transition-name: none;
 }
 
@@ -118,7 +119,7 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
   .main {
     max-width: var(--space-phone-column-max);
     padding: var(--space-page-padding-phone);
-    padding-bottom: calc(var(--space-7) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--page-end-gap, var(--space-7)) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   }
 
   .top-bar__inner {

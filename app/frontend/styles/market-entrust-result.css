@@ -10,7 +10,7 @@
 
 [data-layout="wide"] .market-entrust__dock {
   position: sticky;
-  bottom: 0;
+  bottom: var(--dock-lift);
   z-index: 2;
 }
 

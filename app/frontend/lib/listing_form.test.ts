@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import {
-  back,
   choose,
   figured,
   know,
@@ -10,6 +9,7 @@ import {
   refusal,
   setDuration,
   setStart,
+  sheetShown,
   start,
   validate,
   type Edition,
@@ -37,29 +37,25 @@ function chosenState(values: Partial<typeof typed> = {}): ListingState {
 }
 
 describe("choosing", () => {
-  it("starts on the first step with nothing chosen", () => {
-    const state = start([rare, common], typed, null, "wide")
-
-    expect(state.chosen).toBeNull()
-    expect(state.step).toBe(1)
-  })
-
-  it("starts on the second step when an edition is chosen", () => {
-    expect(chosenState().step).toBe(2)
-  })
-
   it("ignores a ref that is not an edition of the grid", () => {
     expect(start([rare], typed, "gone:1", "wide").chosen).toBeNull()
     const state = start([rare], typed, null, "wide")
     expect(choose(state, "gone:1")).toBe(state)
   })
 
-  it("moves to the second step when an edition is chosen and back to the first", () => {
+  it("opens the sheet on a phone, again for the same edition once closed, and never on a wide screen", () => {
     const chosen = choose(start([rare, common], typed, null, "phone"), "beta:1")
+    const closed = sheetShown(chosen, false)
 
-    expect(chosen).toMatchObject({ chosen: "beta:1", step: 2 })
-    expect(back(chosen).step).toBe(1)
-    expect(back(back(chosen))).toEqual(back(chosen))
+    expect(chosen).toMatchObject({ chosen: "beta:1", sheetOpen: true })
+    expect(closed).toMatchObject({ chosen: "beta:1", sheetOpen: false })
+    expect(choose(closed, "beta:1").sheetOpen).toBe(true)
+    expect(layoutAsked(chosen, "wide").sheetOpen).toBe(false)
+    expect(choose(start([rare, common], typed, null, "wide"), "beta:1").sheetOpen).toBe(false)
+  })
+
+  it("opens no sheet while no edition is chosen", () => {
+    expect(sheetShown(start([rare, common], typed, null, "phone"), true).sheetOpen).toBe(false)
   })
 
   it("keeps what was typed when another edition is chosen", () => {
@@ -202,7 +198,7 @@ describe("lines", () => {
 describe("the loaded cells", () => {
   it("keeps the chosen edition and its amounts when a filter reload takes its cell away", () => {
     const reloaded = know(chosenState({ start: "1500" }), [], ["beta:1"])
-    expect(reloaded).toMatchObject({ chosen: "alpha:1", step: 2, loaded: ["beta:1"] })
+    expect(reloaded).toMatchObject({ chosen: "alpha:1", loaded: ["beta:1"] })
     expect(lines(reloaded)?.stamp).toBe(500)
   })
 

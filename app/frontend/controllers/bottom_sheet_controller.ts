@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { openDialog, takeOpener } from "../lib/dialog"
 import { focusWrapTarget, visitLeavesPage } from "../lib/bottom_sheet"
 import { dispatchGameble } from "../lib/events"
+import { slideOut } from "../lib/sheet_drag"
 import "../lib/turbo"
 
 const FOCUSABLE =
@@ -76,7 +77,7 @@ export default class extends Controller<HTMLDialogElement> {
   }
 
   closeOnScrim(event: MouseEvent): void {
-    if (event.target === this.element) this.close()
+    if (event.target === this.element) slideOut(this.element, () => this.close())
   }
 
   keydown(event: KeyboardEvent): void {

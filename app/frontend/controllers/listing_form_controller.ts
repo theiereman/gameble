@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import type { Rarity } from "../lib/card_types"
 import {
-  back,
+  chosenEdition,
   choose,
   figured,
   know,
@@ -9,25 +9,21 @@ import {
   refusal,
   setDuration,
   setStart,
+  sheetShown,
   start,
   validate,
   type Edition,
   type Field,
   type Figures,
+  type Layout,
   type ListingState,
 } from "../lib/listing_form"
 import { FiguresFeed } from "../lib/figures_feed"
 import { PHONE_QUERY, layoutFor } from "../lib/entrust_layout"
-import {
-  fieldsViewOf,
-  gridViewOf,
-  stepText,
-  summaryViewOf,
-  type Forms,
-  type ListingStrings,
-} from "../lib/listing_form_view"
+import { fieldsViewOf, gridViewOf, summaryViewOf, type Forms, type ListingStrings } from "../lib/listing_form_view"
 import { writeText } from "../lib/dom_writes"
 import type { Intent } from "../lib/screen"
+import type BottomSheetController from "./bottom_sheet_controller"
 import type CopyFiltersController from "./copy_filters_controller"
 import type ListingFieldsController from "./listing_fields_controller"
 import type ListingGridController from "./listing_grid_controller"
@@ -49,16 +45,29 @@ function editionFrom(element: HTMLElement): Edition {
 }
 
 export default class ListingFormController extends Controller<HTMLFormElement> {
-  static targets = ["cell", "edition", "ref", "priceTemplate", "ordersTemplate", "start", "duration", "step"]
+  static targets = [
+    "cell",
+    "edition",
+    "ref",
+    "priceTemplate",
+    "ordersTemplate",
+    "start",
+    "duration",
+    "layout",
+    "dock",
+    "sheetBody",
+    "sheetCard",
+  ]
   static values = {
     locale: String,
     previewUrl: String,
     figures: Object,
     open: Boolean,
+    sheetOpen: Boolean,
     available: Number,
     strings: Object,
   }
-  static outlets = ["copy-filters", "listing-grid", "listing-fields", "listing-summary"]
+  static outlets = ["copy-filters", "listing-grid", "listing-fields", "listing-summary", "bottom-sheet"]
 
   declare readonly cellTargets: HTMLElement[]
   declare readonly editionTargets: HTMLElement[]
@@ -68,12 +77,17 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   declare readonly ordersTemplateTargets: HTMLTemplateElement[]
   declare readonly startTarget: HTMLInputElement
   declare readonly durationTargets: HTMLInputElement[]
-  declare readonly hasStepTarget: boolean
-  declare readonly stepTarget: HTMLElement
+  declare readonly layoutTarget: HTMLElement
+  declare readonly hasDockTarget: boolean
+  declare readonly dockTarget: HTMLElement
+  declare readonly hasSheetBodyTarget: boolean
+  declare readonly sheetBodyTarget: HTMLElement
+  declare readonly sheetCardTarget: HTMLElement
   declare readonly localeValue: string
   declare readonly previewUrlValue: string
   declare readonly figuresValue: Figures
   declare readonly openValue: boolean
+  declare readonly sheetOpenValue: boolean
   declare readonly availableValue: number
   declare readonly stringsValue: ListingStrings
   declare readonly hasCopyFiltersOutlet: boolean
@@ -84,6 +98,8 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   declare readonly listingFieldsOutlet: ListingFieldsController
   declare readonly hasListingSummaryOutlet: boolean
   declare readonly listingSummaryOutlet: ListingSummaryController
+  declare readonly hasBottomSheetOutlet: boolean
+  declare readonly bottomSheetOutlet: BottomSheetController
 
   private state?: ListingState
   private media?: MediaQueryList
@@ -100,6 +116,7 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
       if (this.state) this.apply(figured(this.state, figures))
     })
     this.watchLayout()
+    this.state = sheetShown(this.state, this.sheetOpenValue)
     this.render()
   }
 
@@ -137,6 +154,10 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     this.render()
   }
 
+  bottomSheetOutletConnected(): void {
+    this.render()
+  }
+
   chosen({ detail: { ref } }: Intent<{ ref: string }>): void {
     if (!this.state) return
     const phone = this.state.layout === "phone"
@@ -158,8 +179,8 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     else this.summary()?.focusSubmit()
   }
 
-  back(): void {
-    if (this.state) this.apply(back(this.state), () => this.grid()?.focusChosen())
+  sheetShown(): void {
+    if (this.state && this.hasBottomSheetOutlet) this.apply(sheetShown(this.state, this.bottomSheetOutlet.element.open))
   }
 
   submit(event: Event): void {
@@ -242,9 +263,7 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     if (!state) return
     const forms = this.forms()
     this.element.dataset.layout = state.layout
-    this.element.dataset.step = String(state.step)
     this.element.dataset.chosen = String(state.chosen !== null)
-    if (this.hasStepTarget) writeText(this.stepTarget, stepText(state, forms))
     if (this.hasRefTarget && this.refTarget.value !== (state.chosen ?? "")) this.refTarget.value = state.chosen ?? ""
     this.grid()?.render(gridViewOf(state))
     this.fields()?.render(fieldsViewOf(state, forms))
@@ -252,6 +271,22 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     this.fields()?.showOrders(state.chosen ?? "", this.templateFor(this.ordersTemplateTargets, state.chosen))
     this.summary()?.render(summaryViewOf(state, forms, { open: this.openValue, available: this.availableValue }))
     this.summary()?.aimSlotOffer(state.chosen)
+    this.reflectSheet(state)
+  }
+
+  private reflectSheet(state: ListingState): void {
+    if (!this.hasSheetBodyTarget || !this.hasDockTarget) return
+    this.placeDock(state.layout)
+    writeText(this.sheetCardTarget, chosenEdition(state)?.title ?? "")
+    if (!this.hasBottomSheetOutlet || document.documentElement.hasAttribute("data-turbo-preview")) return
+    const sheet = this.bottomSheetOutlet
+    if (state.sheetOpen && !sheet.element.open) sheet.open(this.grid()?.tabbableCell() ?? this.element)
+    else if (!state.sheetOpen) sheet.close()
+  }
+
+  private placeDock(layout: Layout): void {
+    const place = layout === "phone" ? this.sheetBodyTarget : this.layoutTarget
+    if (this.dockTarget.parentElement !== place) place.append(this.dockTarget)
   }
 
   private templateFor(templates: HTMLTemplateElement[], ref: string | null): HTMLTemplateElement | null {

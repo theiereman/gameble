@@ -23,9 +23,9 @@
       </span>
     <% end %>
     <% if row.choosable_season? %>
-      <div class="back-picker__seasons" role="group" aria-label="<%= t("personalizations.show.card_back.marks") %>">
+      <div class="segmented back-picker__seasons" role="group" aria-label="<%= t("personalizations.show.card_back.marks") %>">
         <% row.seasons.each do |season| %>
-          <%= button_to personalization_back_path, method: :patch, params: { back: row.key, season: }, class: "back-picker__season", form_class: "back-picker__form",
+          <%= button_to personalization_back_path, method: :patch, params: { back: row.key, season: }, class: "back-picker__season segmented__option", form_class: "back-picker__form",
                 aria: { label: card_back_season_label(row.back, season), pressed: row.active? && season == row.season }, data: { season: } do %>
             <%= SeasonMarkComponent.label(season) %>
           <% end %>

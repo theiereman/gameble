@@ -1,7 +1,7 @@
-<%# locals: (filters:, options:, sort:, results:, wanted_count: nil) %>
+<%# locals: (filters:, sort:, results:, wanted_count: nil) %>
 <% counts = market_filter_counts(filters) %>
 <% toggles = current_player ? [ (:wanted if wanted_count), :hide_mine ].compact : [] %>
-<% pastilles = market_filter_pastilles(toggles: current_player.present?, sets_offered: @set_kinds.any?, seasons: options.seasons) %>
+<% pastilles = market_filter_pastilles(toggles: current_player.present?, sets_offered: @sets_offered) %>
 <%= form_with url: market_path, method: :get, id: "market-filters", class: "filters market-filters", html: { role: "search" }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
@@ -55,19 +55,8 @@
               <% end %>
             </fieldset>
           <% end %>
-          <% if @set_kinds.any? %>
-            <%= render "library/set_filter", chosen: filters.sets, kinds: @set_kinds, kind: @set_kind, query: @set_query, options: @set_options, found: @set_found %>
-          <% end %>
-          <% if options.seasons.any? %>
-            <fieldset class="filters__group" data-collection-filters-target="group" data-group="season">
-              <legend class="filters__legend kicker"><%= t("markets.filters.groups.season") %></legend>
-              <% options.seasons.each do |number| %>
-                <label class="filter-chip">
-                  <%= check_box_tag "season[]", number, filters.seasons.include?(number), id: nil, class: "filter-chip__box" %>
-                  <span class="filter-chip__text"><%= t("markets.filters.season_chip", number:) %></span>
-                </label>
-              <% end %>
-            </fieldset>
+          <% if @sets_offered %>
+            <%= render "library/set_filter", chosen: filters.sets, query: @set_query, options: @set_options, found: @set_found %>
           <% end %>
         <% end %>
       </div>

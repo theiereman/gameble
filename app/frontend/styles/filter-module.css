@@ -1,4 +1,5 @@
-/* A list's search, filters and sort: one block of keys, the filters stacked from the left, the sort on the right. */
+/* A list's search, filters and sort: one block of keys, the filters stacked from the left, the sort on the right.
+   On a phone the sort has its own line, and starts on the left like the rest. */
 
 .key-field {
   position: relative;
@@ -7,8 +8,8 @@
   border: 0;
   box-shadow:
     0 0 0 2px var(--color-outline),
-    inset 0 2px 0 var(--color-outline),
-    inset 0 0 0 2px var(--color-line-soft);
+    inset 0 0 0 2px var(--color-line-soft),
+    inset 0 4px 0 var(--color-outline);
 }
 
 .key-field:focus-visible {
@@ -105,15 +106,16 @@
 
 @media (max-width: 719px) {
   .filter-module:not(:has(> .filters > .filters__search)) > .filters > .filters__clear {
-    grid-area: 2 / 1;
-    justify-self: start;
+    grid-area: 2 / 1 / auto / -1;
+    z-index: 1;
   }
 
   .filter-module > turbo-frame > .filter-module__sorts {
     grid-area: calc(var(--filter-line) + 1) / 1 / auto / -1;
+    justify-content: flex-start;
   }
 
-  .filter-module__sorts > .sort:last-of-type .sort__menu {
+  .filter-module__sorts > .sort + .sort .sort__menu {
     right: 0;
     left: auto;
   }

@@ -91,7 +91,7 @@ class MarketSalesHelperTest < ActionView::TestCase
   end
 
   test "the root data wires the screen's controllers, the server's figures, the preview and the balance the stamp draws on" do
-    data = sale_root_data(open: true, available: 4_200, figures: { stamp: 25 })
+    data = sale_root_data(open: true, available: 4_200, figures: { stamp: 25 }, sheet_open: true)
 
     assert_equal "listing-form", data[:controller]
     assert_equal({ stamp: 25 }, data[:listing_form_figures_value])

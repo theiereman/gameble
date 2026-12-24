@@ -1,15 +1,7 @@
-[data-layout="phone"] .market-sale__step {
-  display: block;
-}
-
-[data-layout="phone"][data-step="1"] .sale-form,
-[data-layout="phone"][data-step="2"] .market-sale__main {
-  display: none;
-}
-
-[data-layout="phone"] .sale-fields__back {
-  display: inline-flex;
-  align-items: center;
+[data-layout="phone"] .sale-form {
+  padding: var(--space-3) 0 0;
+  background: none;
+  box-shadow: none;
 }
 
 [data-layout="phone"] .sale-grid__list {
@@ -40,7 +32,7 @@
 @media (min-height: 560px) {
   [data-layout="phone"] .sale-summary__submit {
     position: sticky;
-    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+    bottom: 0;
     padding: var(--space-3) 0;
     background: var(--color-panel);
   }

@@ -37,9 +37,9 @@
         <a href="#filters-more" aria-haspopup="dialog" aria-controls="filters-more" data-bottom-sheet-opens="filters-more" class="filter-chip filter-row__pastille">
           <span class="filter-chip__text">
             More
-            <span class="filter-row__count market-filters__count-narrow" data-collection-filters-target="pastilleCount" data-groups="sets season mine" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+            <span class="filter-row__count market-filters__count-narrow" data-collection-filters-target="pastilleCount" data-groups="sets mine" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
 
-              <span class="filter-row__count market-filters__count-wide" data-collection-filters-target="pastilleCount" data-groups="sets season" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+              <span class="filter-row__count market-filters__count-wide" data-collection-filters-target="pastilleCount" data-groups="sets" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
 
           </span>
 </a>      </li>
@@ -155,37 +155,15 @@
             </fieldset>
             <fieldset class="filters__group set-filter" data-collection-filters-target="group" data-group="sets">
   <legend class="filters__legend kicker">Set</legend>
-  <fieldset class="set-filter__kinds">
-    <legend class="visually-hidden">Kind</legend>
-      <label class="filter-chip">
-        <input type="radio" name="set_kind" value="theme" class="filter-chip__box" checked="checked">
-        <span class="filter-chip__text">Theme</span>
-      </label>
-      <label class="filter-chip">
-        <input type="radio" name="set_kind" value="studio" class="filter-chip__box">
-        <span class="filter-chip__text">Studio</span>
-      </label>
-  </fieldset>
   <div class="set-filter__search">
     <label class="set-filter__label" for="collection-set-search">Find a set</label>
     <input type="search" name="set_q" id="collection-set-search" value="" class="filters__search-field" autocomplete="off" maxlength="100" data-collection-filters-target="setQuery" data-action="keydown-&gt;collection-filters#setKeydown">
   </div>
-  <p class="set-filter__status" role="status" data-collection-filters-target="setStatus">1 set found</p>
+  <p class="set-filter__status" role="status" data-collection-filters-target="setStatus"></p>
   <turbo-frame class="set-filter__options" id="collection-set-options">
-    <span hidden="" data-set-filter-summary="">1 set found</span>
-      <label class="filter-chip">
-        <input type="checkbox" name="sets[]" value="theme:roguelike" class="filter-chip__box">
-        <span class="filter-chip__text">Roguelike</span>
-      </label>
+    <span hidden="" data-set-filter-summary=""></span>
 </turbo-frame></fieldset>
 
-            <fieldset class="filters__group" data-collection-filters-target="group" data-group="season">
-              <legend class="filters__legend kicker">Season</legend>
-                <label class="filter-chip">
-                  <input type="checkbox" name="season[]" value="1" class="filter-chip__box">
-                  <span class="filter-chip__text">Season 1</span>
-                </label>
-            </fieldset>
       </div>
 </div>
 </div>

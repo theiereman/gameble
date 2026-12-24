@@ -26,12 +26,6 @@
   --key-ink: var(--color-danger-text);
 }
 
-/* The feedback of a feature under test, in the beta banner's gold. */
-.button--beta {
-  --key-face: var(--color-gold);
-  --key-ink: var(--color-on-gold);
-}
-
 /* A link, written for the eye: accent text underlined, and a chevron when it goes somewhere. */
 .button--link {
   --key-ink: var(--color-accent);

@@ -1,6 +1,6 @@
 # class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
-  VARIANTS = %i[primary secondary quiet danger beta link danger_link ready].freeze
+  VARIANTS = %i[primary secondary quiet danger link danger_link ready].freeze
   SIZES = %i[default small].freeze
   LOOKS = { danger_link: "button--link button--danger-link" }.freeze
 

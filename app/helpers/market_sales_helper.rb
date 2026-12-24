@@ -2,10 +2,10 @@ module MarketSalesHelper
   SALE_ACTIONS = {
     "copy-filters" => {},
     "listing-grid" => { chosen: :chosen, clear: :clear },
-    "listing-fields" => { typed: :typed, entered: :entered, duration: :duration, back: :back },
+    "listing-fields" => { typed: :typed, entered: :entered, duration: :duration },
     "listing-summary" => {}
   }.freeze
-  SALE_SUBMIT_ACTION = "submit->listing-form#submit".freeze
+  SALE_FORM_ACTIONS = "submit->listing-form#submit gameble:sheet-shown@window->listing-form#sheetShown".freeze
 
   SALE_REFUSAL_SLOTS = {
     start_below_minimum: :starting_price,
@@ -21,10 +21,11 @@ module MarketSalesHelper
 
   WHOLE_DAYS_FROM_HOURS = 48
 
-  def sale_root_data(open:, available:, figures:)
-    { controller: "listing-form", action: "#{screen_actions("listing-form", SALE_ACTIONS)} #{SALE_SUBMIT_ACTION}",
+  def sale_root_data(open:, available:, figures:, sheet_open:)
+    { controller: "listing-form", action: "#{screen_actions("listing-form", SALE_ACTIONS)} #{SALE_FORM_ACTIONS}",
       listing_form_locale_value: I18n.locale, listing_form_preview_url_value: market_sale_preview_path, listing_form_figures_value: figures.to_h,
-      listing_form_open_value: open, listing_form_available_value: available,
+      listing_form_open_value: open, listing_form_sheet_open_value: sheet_open, listing_form_bottom_sheet_outlet: "#sale-sheet",
+      listing_form_available_value: available,
       listing_form_strings_value: screen_strings("market.sales.strings") }
       .merge(screen_outlets("listing-form", SALE_ACTIONS.keys))
   end

@@ -5,8 +5,7 @@
   padding: var(--space-6) var(--space-7);
 }
 
-.fortune__head,
-.fortune__tabs {
+.fortune__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

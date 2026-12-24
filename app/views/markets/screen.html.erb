@@ -4,7 +4,7 @@
 <% tab = capture do %>
 <% results = @filters.any? ? market_found_note(@found.to_i) : market_found_note(@pulse.open) %>
 <div class="filter-module">
-<%= render "markets/filters", filters: @filters, options: @options, sort: @sort, results:, wanted_count: @wanted_count %>
+<%= render "markets/filters", filters: @filters, sort: @sort, results:, wanted_count: @wanted_count %>
 <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
 <p id="collection-results-status" class="visually-hidden" role="status"><%= results %></p>
 <div class="filter-module__sorts"><%= render "markets/sorts", sort: @sort, filters: @filters %></div>

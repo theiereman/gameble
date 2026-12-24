@@ -2,50 +2,24 @@
 <% tab = capture do %>
   <div class="wanted-panel">
     <% if @wanted_copies.any? %>
-      <div class="wanted-panel__filters">
-        <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".kinds_label") },
-              data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
-          <%= hidden_field_tag :rarity, @rarity, id: nil if @rarity %>
-          <%= hidden_field_tag :copies, @least_copies, id: nil if @least_copies %>
-          <% Market::BuyersController::KINDS.each do |kind| %>
-            <%= tag.button t(".kinds.#{kind}"), type: :submit, class: "segmented__option", name: "kind", value: kind, aria: { pressed: (kind == @kind).to_s } %>
-          <% end %>
-        <% end %>
-        <% if @rarities.size > 1 %>
-          <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".rarities_label") },
-                data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
-            <%= hidden_field_tag :kind, @kind, id: nil unless @kind == "all" %>
-            <%= hidden_field_tag :copies, @least_copies, id: nil if @least_copies %>
-            <%= tag.button t(".all_rarities"), type: :submit, class: "segmented__option", name: "rarity", value: "", aria: { pressed: @rarity.nil?.to_s } %>
-            <% @rarities.each do |rarity| %>
-              <%= tag.button CardStrings.new.rarity_name(rarity), type: :submit, class: "segmented__option", name: "rarity", value: rarity,
-                    aria: { pressed: (rarity == @rarity).to_s } %>
-            <% end %>
-          <% end %>
-        <% end %>
-        <% if @wanted_copies.any? { it.copies >= Market::BuyersController::LEAST_COPIES.first } %>
-          <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".copies_label") },
-                data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
-            <%= hidden_field_tag :kind, @kind, id: nil unless @kind == "all" %>
-            <%= hidden_field_tag :rarity, @rarity, id: nil if @rarity %>
-            <%= tag.button t(".all_copies"), type: :submit, class: "segmented__option", name: "copies", value: "", aria: { pressed: @least_copies.nil?.to_s } %>
-            <% Market::BuyersController::LEAST_COPIES.each do |least| %>
-              <%= tag.button t(".least_copies", number: least), type: :submit, class: "segmented__option", name: "copies", value: least, aria: { pressed: (least == @least_copies).to_s } %>
-            <% end %>
+      <% results = t("library.grid.result", count: @pagy.count) %>
+      <div class="filter-module">
+        <%= render "market/buyers/filters", results: %>
+        <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
+          <p id="collection-results-status" class="visually-hidden" role="status"><%= results %></p>
+          <% if @shown_copies.any? %>
+            <ul id="wanted-tiles" class="market-screen__tiles" aria-label="<%= t(".list_label") %>">
+              <%= render "market/buyers/tiles", copies: @shown_copies, cards: @wanted_cards, held: @held_copies %>
+            </ul>
+            <%= render "market/row_pages", pagy: @pagy, id: "wanted-pages" %>
+            <p class="wanted-panel__foot">
+              <%= render ButtonComponent.new(variant: :link, href: new_market_sale_path(filter: { wanted: "1" }), aria_label: t("markets.wanted.see_all_label")) do %><%= t("markets.wanted.see_all") %><% end %>
+            </p>
+          <% else %>
+            <%= render EmptyStateComponent.new(line: t(".none_filtered")) %>
           <% end %>
         <% end %>
       </div>
-    <% end %>
-    <% if @shown_copies.any? %>
-      <ul id="wanted-tiles" class="market-screen__tiles" aria-label="<%= t(".list_label") %>">
-        <%= render "market/buyers/tiles", copies: @shown_copies, cards: @wanted_cards, held: @held_copies %>
-      </ul>
-      <%= render "market/row_pages", pagy: @pagy, id: "wanted-pages" %>
-      <p class="wanted-panel__foot">
-        <%= render ButtonComponent.new(variant: :link, href: new_market_sale_path(filter: { wanted: "1" }), aria_label: t("markets.wanted.see_all_label")) do %><%= t("markets.wanted.see_all") %><% end %>
-      </p>
-    <% elsif @wanted_copies.any? %>
-      <%= render EmptyStateComponent.new(line: t(".none_filtered")) %>
     <% else %>
       <%= render EmptyStateComponent.new(line: t("markets.wanted.empty")) %>
     <% end %>

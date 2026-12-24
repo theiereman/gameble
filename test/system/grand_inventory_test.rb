@@ -104,7 +104,7 @@ class GrandInventoryTest < ApplicationSystemTestCase
   test "a scope chip half scrolled away re-reads the inventory in place, keeping the scroll" do
     resize_to(1280, 560)
     visit grand_inventory_path(locale: :en)
-    half_hidden = evaluate_script("Math.round(document.querySelector('.grand-inventory__chips').getBoundingClientRect().top + scrollY + 8)")
+    half_hidden = evaluate_script("Math.round(document.querySelector('.grand-inventory__scope-keys').getBoundingClientRect().top + scrollY + 8)")
     execute_script("window.scrollTo(0, #{half_hidden})")
     eventually("the page should scroll") { evaluate_script("window.scrollY") == half_hidden }
     execute_script("document.querySelector('.brotherhood-week').dataset.kept = ''")

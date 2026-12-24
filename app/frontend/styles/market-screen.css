@@ -13,19 +13,6 @@
   display: none;
 }
 
-.market-screen__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--space-chip-height);
-  padding: var(--space-1) var(--space-4);
-  background: var(--color-panel-sunken);
-  box-shadow: var(--control-border);
-  color: var(--color-muted);
-  font: var(--font-label);
-  text-transform: uppercase;
-}
-
 .market-screen__badge {
   min-width: 18px;
   padding: 0 var(--space-1);
@@ -35,24 +22,6 @@
   letter-spacing: 0;
   line-height: 18px;
   text-align: center;
-}
-
-.market-screen__chip--current {
-  color: var(--color-text-max);
-  box-shadow: inset 0 calc(var(--space-unit) * -1) 0 var(--color-accent);
-}
-
-a.market-screen__chip {
-  text-decoration: none;
-}
-
-a.market-screen__chip:hover {
-  color: var(--color-text-max);
-}
-
-.market-screen__chip--disabled {
-  color: var(--color-disabled-text);
-  cursor: default;
 }
 
 .market-screen__empty-state {

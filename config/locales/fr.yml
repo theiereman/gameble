@@ -3489,7 +3489,6 @@ fr:
           other: "demandée par %{count} joueurs"
         all_cards: "Toutes les cartes"
         average_price: "Prix moyen"
-        back: "◀ Retour aux cartes"
         buy_slot: "PRENDRE L'EMPLACEMENT %{number}"
         card_only: "Seulement %{title}."
         cell_minimum: "minimum %{amount}"
@@ -3524,7 +3523,6 @@ fr:
         stamp_name: "Timbre Fiscal du Gamebler"
         stamp_text: "payé maintenant, jamais remboursé"
         start_label: "PRIX DE DÉPART"
-        step: "Étape %{step} sur 2"
         submit: "METTRE EN VENTE"
       orders:
         summary_html:
@@ -3540,7 +3538,6 @@ fr:
         order_left: "L'ordre à %{amount} reste ouvert."
         stamp_short: "Il vous manque %{amount} PiCoins pour le timbre."
         status: "Vous recevez %{amount} PiCoins"
-        step: "Étape %{step} sur 2"
     wanted_choices:
       create:
         throttled: "Doucement, les Archives comptent. Réessayez dans une minute."
@@ -3645,7 +3642,6 @@ fr:
       search_placeholder: "Rechercher un jeu"
       groups:
         mine: "Vos cartes"
-        season: "Saison"
       season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
       nobody: "Personne ne vend « %{query} »"
@@ -6219,7 +6215,6 @@ fr:
       waiting_until: "En attente de %{name} · jusqu'à %{time}"
     beta: "BÊTA"
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
-    feedback: "Envoyer un feedback"
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

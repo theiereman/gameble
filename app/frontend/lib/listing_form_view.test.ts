@@ -6,7 +6,6 @@ import {
   refusalText,
   slotOfferHref,
   statusOf,
-  stepText,
   summaryViewOf,
   type Forms,
   type ListingStrings,
@@ -21,7 +20,6 @@ const strings: ListingStrings = {
   orderLeft: "The order at %{amount} stays open.",
   stampShort: "You are short of %{amount} PiCoins for the stamp.",
   status: "You receive %{amount} PiCoins",
-  step: "Step %{step} of 2",
 }
 const wallet = { open: true, available: 10_000 }
 const forms: Forms = { locale: "en", strings }
@@ -172,12 +170,5 @@ describe("the slot offer's link", () => {
   it("drops the copy once none is chosen and keeps the other parameters", () => {
     expect(slotOfferHref(`${offer}?ref=alpha%3A1&page=2`, null)).toBe(`${offer}?page=2`)
     expect(slotOfferHref(offer, null)).toBe(offer)
-  })
-})
-
-describe("step text", () => {
-  it("names the step", () => {
-    expect(stepText(stateWith({}, null), forms)).toBe("Step 1 of 2")
-    expect(stepText(stateWith({}), forms)).toBe("Step 2 of 2")
   })
 })

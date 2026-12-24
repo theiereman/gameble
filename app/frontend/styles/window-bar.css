@@ -146,6 +146,20 @@
     transition: none;
   }
 
+  /* Let go far enough, or left by a tap beside it: it goes on down out of the screen, and the scrim lifts with it. */
+  .modal[data-leaving] {
+    pointer-events: none;
+    transition-duration: 240ms;
+  }
+
+  .modal::backdrop {
+    transition: opacity 240ms ease-out;
+  }
+
+  .modal[data-leaving]::backdrop {
+    opacity: 0;
+  }
+
   .modal:not(:has(.modal__close)) .modal__handle {
     visibility: hidden;
   }

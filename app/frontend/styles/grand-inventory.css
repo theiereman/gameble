@@ -1,50 +1,9 @@
-/* La Confrérie's Inventory tab: the scope chips, the head (count, gauge, a
+/* La Confrérie's Inventory tab: the scope keys, the head (count, gauge, a
    cell per rarity), then the Sets and Pioneers tiles side by side (stacked
    on a phone), then the grid. */
 
 .grand-inventory__scopes {
   margin: 0;
-}
-
-.grand-inventory__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.grand-inventory__chip {
-  min-height: var(--space-button-height);
-  padding: var(--space-1) var(--space-4);
-  border: 0;
-  background: var(--color-panel);
-  box-shadow: var(--control-border);
-  color: var(--color-text);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.grand-inventory__chip:hover {
-  box-shadow: inset 0 0 0 var(--space-unit) var(--color-accent);
-  color: var(--color-text-max);
-}
-
-.grand-inventory__chip[aria-pressed="true"] {
-  background: var(--color-accent);
-  box-shadow: inset 0 calc(-2 * var(--space-unit)) 0 0 var(--color-line-deep);
-  color: var(--color-on-accent);
-}
-
-/* A pressed chip is not told by its colour alone: a check mark precedes it. */
-.grand-inventory__chip[aria-pressed="true"]::before {
-  content: "\2713" / "";
-  margin-right: var(--space-2);
-}
-
-.grand-inventory__chip:focus-visible {
-  outline: 0;
-  box-shadow: var(--focus-ring-gap), var(--control-border);
 }
 
 .grand-inventory__tab-frame {
@@ -433,8 +392,13 @@
 }
 
 @media (max-width: 719px) {
-  .grand-inventory__chip {
-    min-height: var(--space-chip-height-touch);
+  .grand-inventory__scope-keys {
+    display: flex;
+  }
+
+  .grand-inventory__scope-keys > .segmented__option {
+    padding-inline: var(--space-2);
+    white-space: normal;
   }
 
   .grand-inventory__found {

@@ -2,7 +2,6 @@ import { amountDigits, groupDigits } from "./amount"
 import type { Rarity } from "./card_types"
 
 export type Layout = "wide" | "phone"
-export type Step = 1 | 2
 export type Field = "start"
 export type RefusalCode = "invalidPrice" | "belowMinimum"
 
@@ -36,7 +35,7 @@ export type ListingState = {
   start: string
   duration: string
   layout: Layout
-  step: Step
+  sheetOpen: boolean
   shown: Refusal | null
 }
 
@@ -72,7 +71,7 @@ export function start(
     chosen: known,
     ...typed,
     layout,
-    step: known === null ? 1 : 2,
+    sheetOpen: false,
     shown: null,
   }
 }
@@ -104,15 +103,17 @@ export function choose(state: ListingState, ref: string, locale = "en"): Listing
   const prefilled = state.editions[ref].start
   const start = untouched(state) ? (prefilled === null ? "" : groupDigits(String(prefilled), locale)) : state.start
   const figures = ref === state.chosen ? state.figures : null
-  return { ...state, chosen: ref, step: 2, shown: null, start, figures }
+  return { ...state, chosen: ref, sheetOpen: state.layout === "phone", shown: null, start, figures }
 }
 
 export function figured(state: ListingState, figures: Figures): ListingState {
   return { ...state, figures }
 }
 
-export function back(state: ListingState): ListingState {
-  return state.step === 1 ? state : { ...state, step: 1 }
+// Only a phone holds the price and the duration in a sheet, and only for a chosen edition.
+export function sheetShown(state: ListingState, shown: boolean): ListingState {
+  const sheetOpen = shown && state.layout === "phone" && state.chosen !== null
+  return state.sheetOpen === sheetOpen ? state : { ...state, sheetOpen }
 }
 
 export function setStart(state: ListingState, start: string): ListingState {
@@ -124,7 +125,7 @@ export function setDuration(state: ListingState, duration: string): ListingState
 }
 
 export function layoutAsked(state: ListingState, layout: Layout): ListingState {
-  return state.layout === layout ? state : { ...state, layout }
+  return state.layout === layout ? state : { ...state, layout, sheetOpen: false }
 }
 
 function positive(price: bigint | null): price is bigint {

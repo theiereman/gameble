@@ -140,7 +140,7 @@
 
   /* The fixed tab bar covers the page's foot; the ticker, when there is one, already keeps its room. */
   body:has(.tab-bar):not(:has(> .ticker)) .main {
-    padding-bottom: calc(var(--space-7) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--page-end-gap, var(--space-7)) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   }
 
   body:has(.tab-bar) > .ticker {

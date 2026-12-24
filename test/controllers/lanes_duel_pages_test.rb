@@ -335,7 +335,6 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-result__bar [data-duel-lanes-target]", 0
     assert_select ".lanes-result .duel-capsule__link", text: /DUEL CAPSULE WON/
     assert_select ".lanes-result__record > [aria-hidden=true]", "You 1 – 0 Hugo"
-    assert_select ".lanes-result__feedback a[href=?]", new_feedback_path(feature: "duels", locale: :en), "Send feedback"
     assert_select ".lanes-result__actions a[href=?]", duels_path(locale: :en), "BACK TO DUELS"
     assert_select ".lanes-strikes__strike--mine .duel-face", minimum: 1
     assert_select ".lanes-strikes__strike--theirs", 0

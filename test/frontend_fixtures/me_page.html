@@ -216,11 +216,11 @@
   <section class="panel fortune" aria-labelledby="fortune-heading">
     <header class="fortune__head">
       <h2 id="fortune-heading" class="fortune__kicker">Fortune</h2>
-      <nav class="fortune__tabs" aria-label="Period">
-          <a class="filter-chip" aria-current="true" data-turbo-frame="profile-fortune" href="/en/brothers/TOKEN">
-            <span class="filter-chip__text">This week</span>
-</a>          <a class="filter-chip" data-turbo-frame="profile-fortune" href="/en/brothers/TOKEN?fortune=all_time">
-            <span class="filter-chip__text">All time</span>
+      <nav class="segmented fortune__tabs" aria-label="Period">
+          <a class="segmented__option" aria-current="true" data-turbo-frame="profile-fortune" href="/en/brothers/TOKEN">
+            This week
+</a>          <a class="segmented__option" data-turbo-frame="profile-fortune" href="/en/brothers/TOKEN?fortune=all_time">
+            All time
 </a>      </nav>
     </header>
       <p class="fortune__empty">No capsule opened this week yet.</p>

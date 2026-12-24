@@ -157,7 +157,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sale-summary button[type=submit]", false
     assert_select "form#listing-form[data-listing-form-open-value=false]"
     assert_select "dialog#slot-purchase-dialog turbo-frame#slot-purchase[target=_top]"
-    assert_select "form#listing-form dialog", false
+    assert_select "form#listing-form dialog:not(#sale-sheet)", false
   end
 
   test "a sixth sale posted anyway is refused on the slots line and nothing moves" do
@@ -275,7 +275,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=option]", 1
     assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@rare)
     assert_select "input[name=ref][value=?]", ref(@rare)
-    assert_select "form#listing-form[data-chosen=true][data-step='2']"
+    assert_select "form#listing-form[data-chosen=true][data-listing-form-sheet-open-value=true] dialog#sale-sheet .modal__info", "Blue Depths"
     assert_select "input[name=card][value=?]", @rare.card.slug
     assert_select ".sale-fields[inert]", false
     assert_select "#sale-start-hint", "At least 78 for a rare"

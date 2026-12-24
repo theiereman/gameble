@@ -8,12 +8,24 @@ module SetSearch
   def self.in_kind(season:, kind:, query:, locale:, except: [], limit: KIND_LIMIT)
     return NONE if season.nil?
 
+    among(Catalog::SeasonSets.every_kind(season:).where(kind: kind.to_s), query:, locale:, except:, limit:)
+  end
+
+  def self.by_name(season:, query:, locale:, except: [], limit: KIND_LIMIT)
+    return NONE if season.nil? || clean(query).empty?
+
+    among(Catalog::SeasonSets.every_kind(season:), query:, locale:, except:, limit:)
+  end
+
+  def self.among(sets, query:, locale:, except:, limit:)
     needle = normalize(clean(query))
     I18n.with_locale(locale) do
-      found = ranked(named(Catalog::SeasonSets.every_kind(season:).where(kind: kind.to_s)).select { |_set, name| name.include?(needle) }, needle)
+      found = ranked(named(sets).select { |_set, name| name.include?(needle) }, needle)
       Result.new(sets: found.reject { [ it.kind, it.key ].in?(except) }.first(limit), count: found.size)
     end
   end
+
+  private_class_method :among
 
   def self.clean(query)
     query.to_s.strip.first(MAX_QUERY)

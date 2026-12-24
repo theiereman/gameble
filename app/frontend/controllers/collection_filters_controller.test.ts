@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import libraryFilters from "../../../test/frontend_fixtures/library_filters.html?raw"
 import libraryResults from "../../../test/frontend_fixtures/library_results_none.html?raw"
 import marketFilters from "../../../test/frontend_fixtures/market_filters.html?raw"
+import wantedFilters from "../../../test/frontend_fixtures/wanted_filters.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { useFakeTimers } from "../test/fake_timers"
 import { fakeTurbo } from "../test/fake_turbo"
@@ -296,5 +297,31 @@ describe("the market filters", () => {
 
     expect(count("mine")).toBe("1")
     expect(sent.count).toBe(1)
+  })
+})
+
+describe("the wanted cards' filters", () => {
+  beforeEach(async () => {
+    await mountFilters(wantedFilters)
+  })
+
+  it("reloads the list on each choice, and counts the rarity and the copies on More but not the kind nor All", () => {
+    const sent = submissions()
+    const choose = (name: string, value: string) => {
+      const radio = chip(name, value)
+      radio.checked = true
+      radio.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+
+    choose("kind", "orders")
+    expect(pastille("rarity").hidden).toBe(true)
+
+    choose("rarity", "epic")
+    choose("copies", "2")
+    expect(count("rarity")).toBe("2")
+
+    choose("copies", "")
+    expect(count("rarity")).toBe("1")
+    expect(sent.count).toBe(4)
   })
 })

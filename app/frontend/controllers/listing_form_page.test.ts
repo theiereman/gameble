@@ -8,6 +8,7 @@ import { fakeFetch } from "../test/fake_fetch"
 import { useFakeTimers } from "../test/fake_timers"
 import { mount } from "../test/mount"
 import AmountFieldController from "./amount_field_controller"
+import BottomSheetController from "./bottom_sheet_controller"
 import CopyFiltersController from "./copy_filters_controller"
 import ListingFieldsController from "./listing_fields_controller"
 import ListingFormController from "./listing_form_controller"
@@ -21,6 +22,7 @@ const CONTROLLERS = {
   "listing-summary": ListingSummaryController,
   "copy-filters": CopyFiltersController,
   "amount-field": AmountFieldController,
+  "bottom-sheet": BottomSheetController,
 }
 
 const settle = async () => {
@@ -74,6 +76,14 @@ describe("the sale page on the server's markup", () => {
     expect(ref().value).toBe("blue-depths:1")
     expect(cells().find((cell) => cell.getAttribute("aria-selected") === "true")?.dataset.ref).toBe("blue-depths:1")
     expect(document.querySelector("#sale-start-hint")?.textContent).toContain("78")
+  })
+
+  it("holds the form in the open sheet on a phone, named after the chosen edition", () => {
+    const sheet = document.querySelector<HTMLDialogElement>("#sale-sheet")!
+
+    expect(sheet.open).toBe(true)
+    expect(sheet.contains(start())).toBe(true)
+    expect(sheet.querySelector(".modal__info")?.textContent?.trim()).toBe("Blue Depths")
   })
 
   it("shows the price of whichever edition is chosen", async () => {

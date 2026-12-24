@@ -1,4 +1,22 @@
 module MarketWantedHelper
+  def wanted_kind_options(chosen)
+    Market::BuyersController::KINDS.map do |kind|
+      { value: (kind unless kind == "all").to_s, label: t("market.buyers.show.kinds.#{kind}"), checked: kind == chosen }
+    end
+  end
+
+  def wanted_rarity_options(chosen)
+    everything = { value: "", label: t("market.buyers.show.all_rarities"), checked: chosen.nil? }
+    [ everything ] + Game::Market::SoldRarities::RARITIES.map { { value: it, label: t("catalog.rarity.#{it}"), checked: it == chosen } }
+  end
+
+  def wanted_copies_options(chosen)
+    everything = { value: "", label: t("market.buyers.show.all_copies"), checked: chosen.nil? }
+    [ everything ] + Market::BuyersController::LEAST_COPIES.map do |least|
+      { value: least, label: t("market.buyers.show.least_copies", number: least), checked: least == chosen }
+    end
+  end
+
   def wanted_tile_mark(copies) = ListingMarks::Mark.new(copies:, goals: [], wanted: false)
 
   def wanted_tile_label(copy, card, mark)

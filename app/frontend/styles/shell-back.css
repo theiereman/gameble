@@ -15,6 +15,10 @@
     box-shadow: none;
   }
 
+  .top-bar__start > .top-bar__bridge::before {
+    content: none;
+  }
+
   .top-bar__start > .top-bar__bridge:hover {
     background: none;
     transform: none;

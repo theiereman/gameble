@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
-import { dismisses, dragOffset, heldSheet, type HeldSheet } from "../lib/sheet_drag"
+import { dismisses, dragOffset, heldSheet, pullSheet, putSheetBack, slideOut, type HeldSheet } from "../lib/sheet_drag"
 
-const DRAG_PROPERTY = "--sheet-drag"
 const PHONE = "(max-width: 719px)"
 
 type Drag = HeldSheet & { pointerId: number; startY: number }
@@ -27,15 +26,15 @@ export default class extends Controller<HTMLElement> {
 
   private readonly move = (event: PointerEvent): void => {
     if (event.pointerId !== this.drag?.pointerId) return
-    this.drag.sheet.style.setProperty(DRAG_PROPERTY, `${dragOffset(this.drag.startY, event.clientY)}px`)
+    pullSheet(this.drag.sheet, dragOffset(this.drag.startY, event.clientY))
   }
 
   private readonly release = (event: PointerEvent): void => {
     if (event.pointerId !== this.drag?.pointerId) return
     const { sheet, close, startY } = this.drag
     const dismissed = dismisses(dragOffset(startY, event.clientY), sheet.getBoundingClientRect().height)
-    if (dismissed) close.click()
     this.letGo()
+    if (dismissed) slideOut(sheet, () => close.click())
   }
 
   private readonly cancel = (event: PointerEvent): void => {
@@ -48,7 +47,7 @@ export default class extends Controller<HTMLElement> {
     document.removeEventListener("pointercancel", this.cancel)
     if (!this.drag) return
     delete this.drag.sheet.dataset.dragging
-    this.drag.sheet.style.removeProperty(DRAG_PROPERTY)
+    putSheetBack(this.drag.sheet)
     this.drag = undefined
   }
 }

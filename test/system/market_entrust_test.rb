@@ -101,6 +101,29 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     insert_card_seasons!(rows).each { hold(@player, it, 2) }
   end
 
+  test "the recap dock rests at the same height with no card, at the top of a long grid and at its end, on a wide screen and on a phone" do
+    open_market!
+    editions_of(@common, 30)
+    sign_in_through_the_site
+
+    [ [ 1280, 900 ], [ 390, 844 ] ].each do |size|
+      resize_to(*size)
+      visit new_market_entrustment_path(locale: :en, filter: { query: "zzzz" })
+      assert_text "No edition matches these filters."
+      with_no_card = dock_height
+      visit new_market_entrustment_path(locale: :en)
+      assert_selector ".entrust-cell", minimum: 20
+      at_the_top = dock_height
+      execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
+
+      eventually("the dock should not move at #{size}") { [ with_no_card, at_the_top ].uniq == [ dock_height ] }
+    end
+  end
+
+  def dock_height
+    evaluate_script("Math.round(window.innerHeight - document.querySelector('.market-entrust__dock').getBoundingClientRect().bottom)")
+  end
+
   test "the recap dock draws over the stepper of a ticked card scrolled under it" do
     open_market!
     editions_of(@common, 30)

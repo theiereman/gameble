@@ -122,12 +122,17 @@ class BottomSheetTest < ApplicationSystemTestCase
     assert_current_path library_path(locale: :en)
     click_on "All my cards"
     assert_current_path library_cards_path(locale: :en)
+    assert_selector OPENER
+    assert_no_selector "html[data-turbo-preview]"
 
     find(OPENER).click
     assert_open
     within(SHEET) { find(".filter-chip__text", text: /\ARare\z/i).click }
     assert_selector "#{OPENER} .filter-row__count", text: "1", visible: :all
+    assert_current_path(/rarity/)
     assert_open
+    assert_equal "none", evaluate_script("getComputedStyle(document.querySelector('.tab-bar')).viewTransitionName"),
+      "the reloaded page's tab bar should stay under the open sheet"
     page.send_keys(:escape)
     assert_closed
 

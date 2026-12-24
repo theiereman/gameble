@@ -35,7 +35,7 @@ describe("reloadOnChange", () => {
     expect(reloadOnChange({ type: "radio", name: "sort" })).toBe("grid")
     expect(reloadOnChange({ type: "text", name: "min_price" })).toBe("grid")
     expect(reloadOnChange({ type: "text", name: "max_price" })).toBe("grid")
-    expect(reloadOnChange({ type: "radio", name: "other" })).toBe("none")
+    expect(reloadOnChange({ type: "radio", name: "copies" })).toBe("grid")
     expect(reloadOnChange({ type: "search", name: "set_q" })).toBe("none")
     expect(reloadOnChange({ type: "search", name: "q" })).toBe("none")
   })

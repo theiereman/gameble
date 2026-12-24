@@ -1,10 +1,9 @@
-<form id="listing-form" class="market-sale__form" data-layout="wide" data-chosen="true" data-step="2" data-controller="listing-form" data-action="listing-grid:chosen-&gt;listing-form#chosen listing-grid:clear-&gt;listing-form#clear listing-fields:typed-&gt;listing-form#typed listing-fields:entered-&gt;listing-form#entered listing-fields:duration-&gt;listing-form#duration listing-fields:back-&gt;listing-form#back submit-&gt;listing-form#submit" data-listing-form-locale-value="en" data-listing-form-preview-url-value="/en/market/sell/preview" data-listing-form-figures-value="{&quot;commission&quot;:null,&quot;received&quot;:null,&quot;opening&quot;:null,&quot;left&quot;:[]}" data-listing-form-open-value="true" data-listing-form-available-value="500" data-listing-form-strings-value="{&quot;amount&quot;:&quot;%{amount} PiCoins&quot;,&quot;invalidPrice&quot;:&quot;Enter a whole number of PiCoins, above zero.&quot;,&quot;minimumHint&quot;:&quot;At least %{amount} for a %{rarity}&quot;,&quot;minimumRefusal&quot;:&quot;At least %{amount} for a %{rarity}.&quot;,&quot;opening&quot;:&quot;With these orders, the auction starts at %{amount}, led by a buy order.&quot;,&quot;orderLeft&quot;:&quot;The order at %{amount} stays open.&quot;,&quot;stampShort&quot;:&quot;You are short of %{amount} PiCoins for the stamp.&quot;,&quot;status&quot;:&quot;You receive %{amount} PiCoins&quot;,&quot;step&quot;:&quot;Step %{step} of 2&quot;}" data-listing-form-copy-filters-outlet="#listing-form [data-controller~='copy-filters']" data-listing-form-listing-grid-outlet="#listing-form [data-controller~='listing-grid']" data-listing-form-listing-fields-outlet="#listing-form [data-controller~='listing-fields']" data-listing-form-listing-summary-outlet="#listing-form [data-controller~='listing-summary']" action="/en/market/sell" accept-charset="UTF-8" method="post">
+<form id="listing-form" class="market-sale__form" data-layout="wide" data-chosen="true" data-controller="listing-form" data-action="listing-grid:chosen-&gt;listing-form#chosen listing-grid:clear-&gt;listing-form#clear listing-fields:typed-&gt;listing-form#typed listing-fields:entered-&gt;listing-form#entered listing-fields:duration-&gt;listing-form#duration submit-&gt;listing-form#submit gameble:sheet-shown@window-&gt;listing-form#sheetShown" data-listing-form-locale-value="en" data-listing-form-preview-url-value="/en/market/sell/preview" data-listing-form-figures-value="{&quot;commission&quot;:null,&quot;received&quot;:null,&quot;opening&quot;:null,&quot;left&quot;:[]}" data-listing-form-open-value="true" data-listing-form-sheet-open-value="true" data-listing-form-bottom-sheet-outlet="#sale-sheet" data-listing-form-available-value="500" data-listing-form-strings-value="{&quot;amount&quot;:&quot;%{amount} PiCoins&quot;,&quot;invalidPrice&quot;:&quot;Enter a whole number of PiCoins, above zero.&quot;,&quot;minimumHint&quot;:&quot;At least %{amount} for a %{rarity}&quot;,&quot;minimumRefusal&quot;:&quot;At least %{amount} for a %{rarity}.&quot;,&quot;opening&quot;:&quot;With these orders, the auction starts at %{amount}, led by a buy order.&quot;,&quot;orderLeft&quot;:&quot;The order at %{amount} stays open.&quot;,&quot;stampShort&quot;:&quot;You are short of %{amount} PiCoins for the stamp.&quot;,&quot;status&quot;:&quot;You receive %{amount} PiCoins&quot;}" data-listing-form-copy-filters-outlet="#listing-form [data-controller~='copy-filters']" data-listing-form-listing-grid-outlet="#listing-form [data-controller~='listing-grid']" data-listing-form-listing-fields-outlet="#listing-form [data-controller~='listing-fields']" data-listing-form-listing-summary-outlet="#listing-form [data-controller~='listing-summary']" action="/en/market/sell" accept-charset="UTF-8" method="post">
         <input type="hidden" name="settings" value="TOKEN">
         
         <input type="hidden" name="ref" value="blue-depths:1" data-listing-form-target="ref">
           <span hidden="hidden" data-listing-form-target="edition" data-ref="blue-depths:1" data-title="Blue Depths" data-rarity="rare" data-rarity-name="rare" data-season="1" data-free="1" data-minimum="78" data-stamp="20" data-start=""></span>
-        <p class="market-sale__step" data-listing-form-target="step">Step 2 of 2</p>
-        <div class="market-sale__layout">
+        <div class="market-sale__layout" data-listing-form-target="layout">
           <div class="market-sale__main">
             <div class="copy-filters" role="search" data-controller="copy-filters" data-copy-filters-form-value="sale-filter" data-action="turbo:frame-load@document-&gt;copy-filters#reloaded">
   <label class="visually-hidden" for="sale-search">Search your editions</label>
@@ -128,10 +127,8 @@
     <div id="sale-pages" class="copy-pages" data-next-page-target="pages"></div>
 </section></turbo-frame>
           </div>
-          <div class="sale-form dock">
+          <div class="sale-form dock" data-listing-form-target="dock">
             <div class="sale-fields" data-controller="listing-fields">
-  <button type="button" class="sale-fields__back" data-action="listing-fields#back">◀ Back to the cards</button>
-
 
     <div class="sale-field sale-orders-slot" data-listing-fields-target="ordersSlot" data-ref="blue-depths:1"></div>
 
@@ -211,4 +208,22 @@
 
           </div>
         </div>
+        <dialog id="sale-sheet" class="modal bottom-sheet" aria-labelledby="sale-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown">
+  <div class="panel modal__panel bottom-sheet__panel">
+    <div class="bottom-sheet__grip">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="sale-sheet-title" class="modal__title kicker">SELL</p>
+        <p class="modal__info"><span data-listing-form-target="sheetCard">Blue Depths</span></p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <span class="action-icon" aria-hidden="true"><svg class="pixel-icon action-icon__small" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H9V5H10V4H11V3H12V2H13V1H14V0H16V2H15V3H14V4H13V5H12V6H11V7H10V9H11V10H12V11H13V12H14V13H15V14H16V16H14V15H13V14H12V13H11V12H10V11H9V10H7V11H6V12H5V13H4V14H3V15H2V16H0V14H1V13H2V12H3V11H4V10H5V9H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg><svg class="pixel-icon action-icon__large" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H11V7H12V6H13V5H14V4H15V3H16V2H17V1H18V0H20V2H19V3H18V4H17V5H16V6H15V7H14V8H13V9H12V11H13V12H14V13H15V14H16V15H17V16H18V17H19V18H20V20H18V19H17V18H16V17H15V16H14V15H13V14H12V13H11V12H9V13H8V14H7V15H6V16H5V17H4V18H3V19H2V20H0V18H1V17H2V16H3V15H4V14H5V13H6V12H7V11H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg></span>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+          
+          <div data-listing-form-target="sheetBody"></div>
+</div>
+</div>
+</dialog>
 </form>

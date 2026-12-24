@@ -51,6 +51,7 @@ export default class extends Controller<HTMLFormElement> {
   declare readonly pastilleCountTargets: HTMLElement[]
   declare readonly sheetStatusTargets: HTMLElement[]
   declare readonly clearTarget: HTMLElement
+  declare readonly hasClearTarget: boolean
   declare readonly groupTargets: HTMLElement[]
   declare readonly hasSearchTarget: boolean
   declare readonly setQueryTarget: HTMLInputElement
@@ -200,12 +201,20 @@ export default class extends Controller<HTMLFormElement> {
     return Array.from(group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
   }
 
+  private narrowingRadios(group: HTMLElement): HTMLInputElement[] {
+    return Array.from(group.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')).filter(
+      (radio) => radio.name !== SET_KIND_FIELD && radio.value !== "",
+    )
+  }
+
   private chipGroup(group: HTMLElement): ChipGroup {
     const name = group.dataset.group ?? ""
     if (name === PRICE_GROUP) return this.priceChips(group)
     const ranges = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="range"]'))
     const moved = ranges.filter((range) => !isRangeAtBound(range))
-    const checked = [...this.boxes(group).filter((b) => b.checked), ...moved].map((field) => field.value)
+    const checked = [...this.boxes(group).filter((b) => b.checked), ...this.narrowingRadios(group), ...moved].map(
+      (field) => field.value,
+    )
     return name === "state" ? { name, checked, fallback: group.dataset.default ?? ALL_STATE } : { name, checked }
   }
 
@@ -227,6 +236,7 @@ export default class extends Controller<HTMLFormElement> {
       if (number) number.textContent = String(chosen)
       badge.hidden = chosen === 0
     }
+    if (!this.hasClearTarget) return
     const searching = this.hasSearchTarget && this.searchTarget.value.trim() !== ""
     this.clearTarget.hidden = count === 0 && !searching && !this.inputs().some(isHiddenList)
   }

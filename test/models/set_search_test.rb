@@ -98,6 +98,17 @@ class SetSearchTest < ActiveSupport::TestCase
     assert_equal 14, count
   end
 
+  test "by name among every kind, nothing until something is typed" do
+    set("franchise", "dark-souls", { "franchise" => "Dark Souls" })
+    set("studio", "dark-studio", { "studio" => "Dark Studio" })
+    set("theme", "roguelike", { "theme" => "roguelike" })
+
+    found = SetSearch.by_name(season: @season, query: " dark ", locale: :en)
+    assert_equal [ %w[dark-souls dark-studio], 2 ], [ found.sets.map(&:key), found.count ]
+    assert_queries_count(0) { assert_equal SetSearch::NONE, SetSearch.by_name(season: @season, query: "  ", locale: :en) }
+    assert_queries_count(0) { assert_equal SetSearch::NONE, SetSearch.by_name(season: nil, query: "dark", locale: :en) }
+  end
+
   test "in a kind, one query whatever the number of sets; nothing without a season" do
     set("studio", "valve", { "studio" => "Valve" })
 

@@ -20,9 +20,9 @@
 
     <p data-themes-unclassified-count="<%= @unclassified_count %>"><%= t(".unclassified_count", count: @unclassified_count) %></p>
 
-    <p>
+    <p class="segmented">
       <% BackOffice::ThemesController::SHOWN.each do |shown| %>
-        <%= link_to t(".show.#{shown}"), back_office_themes_path(show: shown), aria: { current: (shown == @shown ? "true" : nil) } %>
+        <%= link_to t(".show.#{shown}"), back_office_themes_path(show: shown), class: "segmented__option", aria: { current: (shown == @shown ? "true" : nil) } %>
       <% end %>
     </p>
 

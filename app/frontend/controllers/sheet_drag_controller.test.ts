@@ -46,6 +46,29 @@ describe("a sheet pulled by its bar", () => {
     expect(sheet().style.getPropertyValue("--sheet-drag")).toBe("")
   })
 
+  it("goes on down out of the screen before it closes, and comes back up when it asks first", async () => {
+    let arrived = () => {}
+    const finished = new Promise<void>((resolve) => (arrived = resolve))
+    sheet().getAnimations = () => [{ transitionProperty: "translate", finished } as unknown as Animation]
+    const asks = (event: Event) => event.stopImmediatePropagation()
+    const close = sheet().querySelector(".modal__close")!
+    close.addEventListener("click", asks, { capture: true, once: true })
+
+    finger("pointerdown", 100, bar())
+    finger("pointerup", 240)
+    expect(sheet().open).toBe(true)
+    expect(sheet().style.getPropertyValue("--sheet-drag")).toBe("100%")
+
+    arrived()
+    await vi.waitFor(() => expect(sheet().dataset.leaving).toBeUndefined())
+    expect(sheet().open).toBe(true)
+    expect(sheet().style.getPropertyValue("--sheet-drag")).toBe("")
+
+    finger("pointerdown", 100, bar())
+    finger("pointerup", 240)
+    await vi.waitFor(() => expect(sheet().open).toBe(false))
+  })
+
   it("goes back to its place when let go early or cancelled", () => {
     for (const end of ["pointerup", "pointercancel"]) {
       finger("pointerdown", 100, bar())

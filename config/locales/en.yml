@@ -2597,7 +2597,6 @@ en:
       waiting_until: "Waiting for %{name} · until %{time}"
     beta: BETA
     beta_warning: "Careful: this mode is in beta. It may contain bugs and balance problems. Your games are analysed to balance the rules."
-    feedback: Send feedback
     board:
       forfeit:
         by_them: "%{name} gave up the duel."
@@ -5025,7 +5024,6 @@ en:
           other: "sought by %{count} players"
         all_cards: All cards
         average_price: Average price
-        back: "◀ Back to the cards"
         buy_slot: "GET SLOT %{number}"
         card_only: "Only %{title}."
         cell_minimum: "minimum %{amount}"
@@ -5058,7 +5056,6 @@ en:
         stamp_name: Gamebler Fiscal Stamp
         stamp_text: paid now, never refunded
         start_label: STARTING PRICE
-        step: "Step %{step} of 2"
         submit: PUT UP FOR SALE
       orders:
         summary_html:
@@ -5074,7 +5071,6 @@ en:
         order_left: "The order at %{amount} stays open."
         stamp_short: "You are short of %{amount} PiCoins for the stamp."
         status: You receive %{amount} PiCoins
-        step: "Step %{step} of 2"
     wanted_choices:
       create:
         throttled: "Slow down, the Archives are counting. Try again in a minute."
@@ -5175,7 +5171,6 @@ en:
       clear_search: CLEAR THE SEARCH
       groups:
         mine: Your cards
-        season: Season
       hide_mine: Hide my sales
       wanted: Wanted cards
       no_match: No listings match these filters.
