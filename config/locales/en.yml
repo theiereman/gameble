@@ -2757,7 +2757,7 @@ en:
         win: Win
     arena:
       guide:
-        goal: "Pull the bar to your side: a lead of %{goal} points wins."
+        goal: "Bring the cart to your flag: a lead of %{goal} points wins."
         first_card: "Play %{card} on the open slot: it costs your %{energy} energy."
         nothing_left: "The button is green: you have nothing left to play, so end the turn."
         unopposed: "%{card} had nothing in front of it: its attack became points."
@@ -2773,7 +2773,7 @@ en:
         legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
         fatigue: "You draw a card each turn: once your pile is empty, every card you draw costs you points, one more each time."
         close: "End the turn."
-        win: "The bar is almost there: end the turn to win."
+        win: "The cart is almost at your flag: end the turn to win."
         next: "Continue"
       you: You
       energy_most: "max %{count}"
@@ -2793,7 +2793,7 @@ en:
         placed: "%{title} goes to slot %{slot}."
         removed: "%{title} goes back to your hand."
         too_expensive: Not enough energy for this card.
-      bar:
+      track:
         label: Points lead, first to %{goal} wins
         value: "%{lead} out of %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, %{defence} HP"
@@ -2949,7 +2949,7 @@ en:
         draw: Draw
         ending:
           absence: The duel ended because a player stayed away. Final lead %{lead}.
-          points: The bar reached its end. Final lead %{lead}.
+          points: The cart reached a flag. Final lead %{lead}.
           removed: The duel ended with the new rules. Final lead %{lead}.
           spent: "No cards left, or turn %{limit} reached: the final lead decides. %{lead}."
         lost: Defeat
@@ -2988,7 +2988,7 @@ en:
       foe: Opponent
       lead:
         title: Winning
-        caption: "Pull the bar to your side: the first player %{goal} points ahead wins."
+        caption: "Bring the cart to your flag: the first player %{goal} points ahead wins."
       cards:
         title: Playing a card
         caption: "You have %{first} energy on the first turn, then one more each turn, up to %{most}."

@@ -23,8 +23,8 @@ module Game
     private_class_method :read, :play, :close
 
     TURNS = [
-      [ read(:goal, :bar), play(:first_card, SQUAD, 2), close(:nothing_left) ],
-      [ read(:unopposed, :bar, card: DECK.index(SQUAD)), play(:linked, DOOM, 3, beside: SQUAD), close(:blind) ],
+      [ read(:goal, :track), play(:first_card, SQUAD, 2), close(:nothing_left) ],
+      [ read(:unopposed, :track, card: DECK.index(SQUAD)), play(:linked, DOOM, 3, beside: SQUAD), close(:blind) ],
       [ read(:clash, :slot, side: :theirs, slot: 2, card: DECK.index(SQUAD), foe: BOT_DECK.index(THYMESIA)), play(:power, APEX, 1), close(:summons) ],
       [ read(:family, :family), read(:edge, :slot, side: :mine, slot: 3, card: DECK.index(DOOM), foe: BOT_DECK.index(TYRANNY)),
         play(:two_cards, READY_OR_NOT, 2), play(:own_edge, ION_FURY, 4), close(:close) ],

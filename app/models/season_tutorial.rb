@@ -12,6 +12,8 @@ class SeasonTutorial
 
   def scenes = SCENES
 
+  def lead = figures[:goal] * 13 / 20
+
   def sample = self.class.face(:titan, cost: 3)
 
   def strike

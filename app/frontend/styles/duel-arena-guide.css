@@ -39,7 +39,7 @@
   --guide-glow: var(--color-accent-hi);
 }
 
-.arena :is(.arena-bar, .arena-slot, .arena-pile, .arena-dock__end)[data-guide-lit] {
+.arena :is(.arena-track, .arena-slot, .arena-pile, .arena-dock__end)[data-guide-lit] {
   outline: 3px solid var(--guide-glow);
   outline-offset: 3px;
   animation: arena-guide-glow calc(1200ms * var(--motion)) ease-in-out infinite;

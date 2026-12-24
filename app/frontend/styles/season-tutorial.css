@@ -1,4 +1,4 @@
-/* ---- The season duel tutorial: each step's scene, drawn with the board's own cards, slots and bar. ---- */
+/* ---- The season duel tutorial: each step's scene, drawn with the board's own cards, slots and track. ---- */
 
 .season-tutorial {
   --arena-ink: var(--color-text-bright);
@@ -30,8 +30,9 @@
   box-sizing: border-box;
 }
 
-.season-scene .arena-bar {
-  flex: 1;
+.season-scene .arena-track {
+  --track-pixel: 3px;
+
   height: 48px;
 }
 

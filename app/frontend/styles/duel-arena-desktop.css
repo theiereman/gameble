@@ -34,11 +34,13 @@
     font-size: 1.9rem;
   }
 
-  .arena-bar {
+  .arena-track {
+    --track-pixel: 3px;
+
     height: 42px;
   }
 
-  .arena-bar__lead {
+  .arena-track__lead {
     font-size: 1.9rem;
   }
 

@@ -74,6 +74,12 @@ module ArenaHelper
 
   def arena_pile_layers(cards) = [ cards, 1 + ((cards + 3) / 4), 4 ].min
 
+  def arena_track_classes(lead, goal)
+    tens, units = (lead.abs * 100 / goal).clamp(0, 100).divmod(10)
+    class_names("arena-track", "arena-track--tens-#{tens}", "arena-track--units-#{units}",
+      "arena-track--ahead": lead.positive?, "arena-track--behind": lead.negative?)
+  end
+
   def arena_back_image(back, size)
     image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "arena-back"
   end

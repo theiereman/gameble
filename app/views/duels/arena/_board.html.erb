@@ -20,7 +20,7 @@
       <%= render "duels/arena/lane", board:, side: :theirs %>
       <div class="arena-mid">
         <span class="arena-mid__name"><%= duel_plain_name(board.opponent_player) %></span>
-        <%= render "duels/arena/bar", board: %>
+        <%= render "duels/arena/track", board: %>
         <span class="arena-mid__name arena-mid__name--mine"><%= t("duels.arena.you") %></span>
       </div>
       <%= render "duels/arena/lane", board:, side: :mine %>

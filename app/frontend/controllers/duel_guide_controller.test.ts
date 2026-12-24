@@ -29,7 +29,7 @@ describe("the guided duel on the server markup", () => {
   it("explains one thing at a time, points at it, and ends the turn once the asked card is played", async () => {
     await start()
     expect(act()).toEqual(["read"])
-    expect(document.querySelector(".arena-bar")!.hasAttribute("data-guide-lit")).toBe(true)
+    expect(document.querySelector(".arena-track")!.hasAttribute("data-guide-lit")).toBe(true)
 
     readOn()
     expect(act()).toEqual(["play"])

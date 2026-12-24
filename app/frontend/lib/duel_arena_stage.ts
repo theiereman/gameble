@@ -1,7 +1,6 @@
 import { CardFigures } from "./duel_arena_figures"
 import { beats, duration, edge, foe, strikeOf, type Beat, type Power, type Side, type Spot } from "./duel_arena_replay"
-
-export type BarState = { lead: number; goal: number }
+import { leadState, rollCart, type LeadState } from "./duel_arena_track"
 
 type Fall = { spot: Spot; at: number; only: string; last: boolean }
 
@@ -19,41 +18,29 @@ const UNCAUSED = ":not([data-cause])"
 const SCORED = ':is([data-kind="points"], [data-kind="bonus"], [data-kind="fatigue"])'
 const TAKEN_FROM_BEARER = ["overflow", "fatigue"]
 const FLASH_ENDS_MS = 700
-const BAR_STEPS = 20
-const OVERFLOW_AIM = 0.18
-
-export function barState(root: HTMLElement): BarState | undefined {
-  const bar = root.querySelector(".arena-bar")
-  const goal = Number(bar?.getAttribute("aria-valuemax"))
-  return bar && goal ? { lead: Number(bar.getAttribute("aria-valuenow")), goal } : undefined
-}
-
-export function fillStep(bar: BarState): number {
-  return Math.min(Math.floor((Math.abs(bar.lead) * BAR_STEPS) / bar.goal), BAR_STEPS)
-}
 
 // Plays the last revealed turn on the freshly rendered board, one beat at a time; a tap on the board skips to the end.
 export class TurnStage {
   private timers: number[] = []
   private readonly flashes = new Map<HTMLElement, Map<string, number>>()
-  private readonly after: BarState | undefined
+  private readonly after: LeadState | undefined
   private readonly figures: CardFigures
   private finished = false
-  private shown: BarState | undefined
+  private shown: LeadState | undefined
   private release: () => void = () => {}
   readonly done: Promise<void> = new Promise((resolve) => (this.release = resolve))
 
   constructor(
     private readonly root: HTMLElement,
-    private readonly before: BarState | undefined,
+    private readonly before: LeadState | undefined,
   ) {
-    this.after = barState(root)
+    this.after = leadState(root)
     this.figures = new CardFigures(root)
   }
 
   play(elapsed = 0): number {
     this.root.classList.add("arena--replay")
-    this.paintBar(this.before)
+    this.paintLead(this.before)
     this.root.addEventListener("pointerdown", () => this.finish(), { once: true })
     const queue = beats(this.spots('[data-arrived][data-side="theirs"]'), this.fighters(), this.powers())
     const falls = this.falls(queue)
@@ -72,7 +59,7 @@ export class TurnStage {
     if (this.finished) return
     this.finished = true
     this.timers.forEach((timer) => window.clearTimeout(timer))
-    this.paintBar(this.after)
+    this.paintLead(this.after)
     this.figures.endAll()
     this.root
       .querySelectorAll(".arena-slot[data-opening]")
@@ -147,7 +134,7 @@ export class TurnStage {
       this.figures.endAll()
       const settled = `.arena-mark:is([data-kind="bonus"], [data-kind="fatigue"])${UNCAUSED}`
       this.sendPoints([...this.root.querySelectorAll<HTMLElement>(settled)])
-      this.later(POINTS_FLY_MS, () => this.paintBar(this.after))
+      this.later(POINTS_FLY_MS, () => this.paintLead(this.after))
     }
   }
 
@@ -209,7 +196,7 @@ export class TurnStage {
     })
   }
 
-  // What a strike deals past a card's life takes the place of its hit, then flies into the bar.
+  // What a strike deals past a card's life takes the place of its hit, then flies into the cart.
   private burst(beat: Extract<Beat, { kind: "strike" }>): void {
     const excess = this.overflows(beat)
     this.dealt(beat.strikers)
@@ -298,28 +285,20 @@ export class TurnStage {
       .forEach((mark) => mark.classList.add("arena-mark--shown"))
   }
 
-  private paintBar(state: BarState | undefined): void {
-    const bar = this.root.querySelector(".arena-bar")
-    const fill = bar?.querySelector(".arena-bar__fill")
-    const lead = bar?.querySelector(".arena-bar__lead")
-    if (!state || !bar || !fill || !lead) return
-    const side = state.lead < 0 ? "behind" : "ahead"
-    bar.classList.toggle("arena-bar--ahead", state.lead > 0)
-    bar.classList.toggle("arena-bar--behind", state.lead < 0)
-    fill.className = `arena-bar__fill arena-bar__fill--${side} arena-bar__fill--w${fillStep(state)}`
-    lead.textContent = state.lead ? String(Math.abs(state.lead)) : ""
+  private paintLead(state: LeadState | undefined): void {
+    if (!state) return
+    rollCart(this.root, state)
     this.shown = state
   }
 
-  // Points fly from the card that scored them, or the one they went past, into the bar, which moves as they land.
+  // Points fly from the card that scored them, or the one they went past, into the cart, which rolls as they land.
   private sendPoints(marks: HTMLElement[], flight = POINTS_FLY_MS): void {
-    const bar = this.root.querySelector(".arena-bar")?.getBoundingClientRect()
+    const cart = this.root.querySelector(".arena-track__cart")?.getBoundingClientRect()
     for (const mark of marks) {
       const from = mark.getBoundingClientRect()
-      if (bar) {
-        const aim = mark.dataset.kind === "overflow" ? OVERFLOW_AIM * this.sign(mark) : 0
-        const x = bar.left + bar.width * (0.5 + aim) - (from.left + from.width / 2)
-        const y = bar.top + bar.height / 2 - (from.top + from.height / 2)
+      if (cart) {
+        const x = cart.left + cart.width / 2 - (from.left + from.width / 2)
+        const y = cart.top + cart.height / 2 - (from.top + from.height / 2)
         mark.style.setProperty("--fly-x", `${x}px`)
         mark.style.setProperty("--fly-y", `${y}px`)
         mark.style.setProperty("--fly-angle", `${Math.atan2(y, x)}rad`)
@@ -348,9 +327,11 @@ export class TurnStage {
 
   private move(points: number): void {
     if (!points || !this.shown) return
-    this.paintBar({ ...this.shown, lead: this.shown.lead + points })
-    const bar = this.root.querySelector<HTMLElement>(".arena-bar")
-    if (bar) this.flash(bar, "arena-bar--kicked")
+    this.paintLead({ ...this.shown, lead: this.shown.lead + points })
+    const track = this.root.querySelector<HTMLElement>(".arena-track")
+    if (!track) return
+    track.classList.toggle("arena-track--shoved-back", points < 0)
+    this.flash(track, "arena-track--shoved")
   }
 
   private slot(spot: Spot): HTMLElement | null {

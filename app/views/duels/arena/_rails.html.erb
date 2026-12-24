@@ -1,0 +1,7 @@
+<%# locals: (lead:) %>
+<span class="arena-track__flag arena-track__flag--theirs"></span>
+<span class="arena-track__rails">
+  <span class="arena-track__trail"></span>
+  <span class="arena-track__cart"><span class="arena-track__lead"><%= lead.abs unless lead.zero? %></span></span>
+</span>
+<span class="arena-track__flag arena-track__flag--mine"></span>

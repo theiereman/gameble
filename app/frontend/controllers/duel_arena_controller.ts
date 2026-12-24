@@ -13,7 +13,8 @@ import {
 } from "../lib/duel_arena"
 import { DEALT, DRAWN, keepPlaybackMarks, playOnce } from "../lib/duel_arena_arrivals"
 import { CardDrag, glide } from "../lib/duel_arena_drag"
-import { barState, TurnStage, type BarState } from "../lib/duel_arena_stage"
+import { TurnStage } from "../lib/duel_arena_stage"
+import { leadState, type LeadState } from "../lib/duel_arena_track"
 import { cloneContent } from "../lib/templates"
 
 type EndTurnPrompt = { allows(): Promise<boolean>; withdraw(): void }
@@ -22,7 +23,7 @@ type Guide = { allows(card: number, slot: number): boolean; allowsEnd(): boolean
 
 type DetailSheet = { element: HTMLElement; bodyTarget: HTMLElement; open(opener: HTMLElement): void }
 
-type SeenTurn = { turn: number; bar: BarState | undefined; from?: BarState; startedAt?: number; length?: number }
+type SeenTurn = { turn: number; lead: LeadState | undefined; from?: LeadState; startedAt?: number; length?: number }
 
 const seenTurns = new Map<string, SeenTurn>()
 
@@ -216,10 +217,10 @@ export default class extends Controller<HTMLElement> {
 
   private replayNewTurn(): void {
     const previous = seenTurns.get(this.tokenValue)
-    const seen: SeenTurn = { turn: this.turnValue, bar: barState(this.element) }
+    const seen: SeenTurn = { turn: this.turnValue, lead: leadState(this.element) }
     seenTurns.set(this.tokenValue, seen)
     if (!previous || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-    if (this.turnValue > previous.turn) return this.replay(seen, previous.bar, 0)
+    if (this.turnValue > previous.turn) return this.replay(seen, previous.lead, 0)
     if (this.turnValue !== previous.turn || !previous.length) return
     const elapsed = Date.now() - (previous.startedAt ?? 0)
     if (elapsed < previous.length) return this.replay(seen, previous.from, elapsed)
@@ -227,7 +228,7 @@ export default class extends Controller<HTMLElement> {
     this.element.classList.add("arena--replayed")
   }
 
-  private replay(seen: SeenTurn, from: BarState | undefined, elapsed: number): void {
+  private replay(seen: SeenTurn, from: LeadState | undefined, elapsed: number): void {
     this.stage = new TurnStage(this.element, from)
     void this.stage.done.then(() => this.guide?.follow())
     Object.assign(seen, { from, startedAt: Date.now() - elapsed, length: this.stage.play(elapsed) })

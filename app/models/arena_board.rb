@@ -31,8 +31,6 @@ class ArenaBoard
     Game::SeasonRanking.of(player).rating if player
   end
 
-  def lead_percent = (lead.clamp(-goal, goal) * 50.0 / goal).round(1)
-
   RESULT_LOOKS = { won: "win", lost: "loss", draw: "draw" }.freeze
 
   def result_look = RESULT_LOOKS.fetch(outcome)

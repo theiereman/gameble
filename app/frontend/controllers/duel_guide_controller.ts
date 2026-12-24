@@ -96,7 +96,7 @@ export default class extends Controller<HTMLElement> {
   private pointedAt(step: HTMLElement): HTMLElement[] {
     const { act, spot, side, slot } = step.dataset
     const selectors: Record<string, string> = {
-      bar: ".arena-bar",
+      track: ".arena-track",
       slot: `.arena-slot[data-side="${side}"][data-slot="${slot}"]`,
       family: ".arena-side--mine .arena-chip--on",
       pile: ".arena-pile--mine",

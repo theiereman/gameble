@@ -6254,7 +6254,7 @@ fr:
     feedback: "Envoyer un feedback"
     arena:
       guide:
-        goal: "Tirez la barre de votre côté : avec %{goal} points d'avance, vous gagnez."
+        goal: "Amenez le chariot à votre drapeau : avec %{goal} points d'avance, vous gagnez."
         first_card: "Posez %{card} sur l'emplacement ouvert : elle coûte vos %{energy} énergies."
         nothing_left: "Le bouton est vert : vous n'avez plus rien à jouer, finissez le tour."
         unopposed: "%{card} n'avait personne en face : son attaque est devenue des points."
@@ -6270,7 +6270,7 @@ fr:
         legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même celles du bord."
         fatigue: "Vous piochez une carte par tour : une fois la pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois."
         close: "Finissez le tour."
-        win: "La barre est presque au bout : finissez le tour pour gagner."
+        win: "Le chariot est presque à votre drapeau : finissez le tour pour gagner."
         next: "Continuer"
       you: Vous
       energy_most: "max %{count}"
@@ -6291,7 +6291,7 @@ fr:
         placed: "%{title} va sur l'emplacement %{slot}."
         removed: "%{title} revient dans votre main."
         too_expensive: Pas assez d'énergie pour cette carte.
-      bar:
+      track:
         label: Avance aux points, le premier à %{goal} gagne
         value: "%{lead} sur %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, %{defence} PV"
@@ -6450,7 +6450,7 @@ fr:
         draw: Égalité
         ending:
           absence: Le duel s'est terminé parce qu'un joueur ne jouait plus. Avance finale %{lead}.
-          points: La barre est arrivée au bout. Avance finale %{lead}.
+          points: Le chariot est arrivé à un drapeau. Avance finale %{lead}.
           removed: Le duel s'est terminé avec les nouvelles règles. Avance finale %{lead}.
           spent: "Plus de cartes, ou tour %{limit} atteint : l'avance finale décide. %{lead}."
         lost: Défaite
@@ -6489,7 +6489,7 @@ fr:
       foe: Adversaire
       lead:
         title: Gagner
-        caption: "Tirez la barre de votre côté : le premier à %{goal} points d'avance gagne."
+        caption: "Amenez le chariot à votre drapeau : le premier à %{goal} points d'avance gagne."
       cards:
         title: Jouer une carte
         caption: "Vous avez %{first} énergies au premier tour, puis une de plus par tour, jusqu'à %{most}."

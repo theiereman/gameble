@@ -187,7 +187,7 @@ describe("the playback of a revealed turn on the board", () => {
       document.body.replaceChildren(
         serverTemplate(
           `<div class="arena">${slot("mine", 0)}${slot("mine", 1)}${slot("theirs", 1)}
-           <div class="arena-bar" aria-valuenow="8" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div></div>`,
+           <div class="arena-track" aria-valuenow="8" aria-valuemax="100"><span class="arena-track__cart"><span class="arena-track__lead"></span></span></div></div>`,
         ).content,
       )
       const root = document.querySelector<HTMLElement>(".arena")!
@@ -211,10 +211,10 @@ describe("the playback of a revealed turn on the board", () => {
       expect(classes("theirs")).toContain("arena-slot--blasted")
     })
 
-    it("sends the damage past its life from it into the striker's side of the bar, before the next strike", () => {
+    it("sends the damage past its life from it into the cart, before the next strike", () => {
       const root = edgeKill()
       new TurnStage(root, { lead: 0, goal: 100 }).play()
-      const lead = () => root.querySelector(".arena-bar__lead")!.textContent
+      const lead = () => root.querySelector(".arena-track__lead")!.textContent
       const excess = root.querySelector('[data-kind="overflow"]')!.classList
 
       vi.advanceTimersByTime(500 + 419)
@@ -246,12 +246,12 @@ describe("the playback of a revealed turn on the board", () => {
     expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__fallen--gone")
   })
 
-  it("sends what fatigue costs from the pile into the bar as the turn settles", () => {
+  it("sends what fatigue costs from the pile into the cart as the turn settles", () => {
     const root = board()
     root.append(
       serverTemplate(
         `<div data-side="theirs" class="arena-pile"></div>
-         <div class="arena-bar" aria-valuenow="3" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div>`,
+         <div class="arena-track" aria-valuenow="3" aria-valuemax="100"><span class="arena-track__cart"><span class="arena-track__lead"></span></span></div>`,
       ).content,
     )
     root.querySelector(".arena-pile")!.append(mark("fatigue", { amount: 3 }))
@@ -260,7 +260,7 @@ describe("the playback of a revealed turn on the board", () => {
     vi.advanceTimersByTime(length - 1300)
     expect(root.querySelector('[data-kind="fatigue"]')!.classList).toContain("arena-mark--flying")
     vi.advanceTimersByTime(560)
-    expect(root.querySelector(".arena-bar__lead")!.textContent).toBe("3")
+    expect(root.querySelector(".arena-track__lead")!.textContent).toBe("3")
   })
 
   it("gives a card a strike killed its full life back as it revives", () => {
@@ -277,7 +277,7 @@ describe("the playback of a revealed turn on the board", () => {
     expect(defence()).toBe("5")
   })
 
-  it("sends each strike's points flying into the bar, which moves as they land, then lands on the final lead", () => {
+  it("sends each strike's points flying into the cart, which rolls as they land, then lands on the final lead", () => {
     const root = board()
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
     root
@@ -285,11 +285,11 @@ describe("the playback of a revealed turn on the board", () => {
       .append(serverTemplate('<span class="arena-mark" data-kind="points" data-amount="6"></span>').content)
     root.append(
       serverTemplate(
-        '<div class="arena-bar" aria-valuenow="10" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div>',
+        '<div class="arena-track" aria-valuenow="10" aria-valuemax="100"><span class="arena-track__cart"><span class="arena-track__lead"></span></span></div>',
       ).content,
     )
     const length = new TurnStage(root, { lead: -2, goal: 100 }).play()
-    const lead = () => root.querySelector(".arena-bar__lead")!.textContent
+    const lead = () => root.querySelector(".arena-track__lead")!.textContent
 
     expect(lead()).toBe("2")
     vi.advanceTimersByTime(520 + 500)
@@ -297,8 +297,8 @@ describe("the playback of a revealed turn on the board", () => {
     expect(lead()).toBe("2")
     vi.advanceTimersByTime(560)
     expect(lead()).toBe("4")
-    expect(root.querySelector(".arena-bar")!.classList).toEqual(
-      expect.objectContaining({ value: expect.stringMatching(/arena-bar--ahead.*arena-bar--kicked/) }),
+    expect(root.querySelector(".arena-track")!.classList).toEqual(
+      expect.objectContaining({ value: expect.stringMatching(/arena-track--ahead.*arena-track--shoved/) }),
     )
     vi.advanceTimersByTime(length)
     expect(lead()).toBe("10")

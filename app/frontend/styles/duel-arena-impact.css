@@ -1,4 +1,4 @@
-/* ---- Impacts during a playback: the mat jolts when a strike or a card lands, the bar kicks when points reach it. ---- */
+/* ---- Impacts during a playback: the mat jolts when a strike or a card lands, the cart is shoved when points reach it. ---- */
 
 .arena--replay .arena-mat.arena-mat--jolted {
   animation: arena-jolt calc(260ms * var(--motion)) linear;
@@ -8,12 +8,18 @@
   animation: arena-quake calc(420ms * var(--motion)) linear;
 }
 
-.arena--replay .arena-bar.arena-bar--kicked {
-  animation: arena-kick calc(380ms * var(--motion)) ease-out;
+.arena--replay .arena-track {
+  --cart-rolls: calc(460ms * var(--motion)) cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
-.arena--replay .arena-bar__fill {
-  transition: width calc(320ms * var(--motion)) cubic-bezier(0.2, 1.5, 0.4, 1);
+.arena--replay .arena-track--shoved .arena-track__cart::before {
+  animation:
+    arena-shove calc(460ms * var(--motion)) ease-out,
+    arena-wheels calc(120ms * var(--motion)) steps(1) 4;
+}
+
+.arena--replay .arena-track--shoved-back .arena-track__cart {
+  --shove-lean: -1;
 }
 
 @keyframes arena-jolt {
@@ -62,20 +68,26 @@
   }
 }
 
-@keyframes arena-kick {
+@keyframes arena-shove {
   0%,
   100% {
     filter: none;
-    scale: 1;
+    transform: none;
   }
 
-  25% {
-    filter: brightness(1.8);
-    scale: 1.06 1.35;
+  22% {
+    filter: brightness(1.6);
+    transform: translateY(-14%) rotate(calc(var(--shove-lean, 1) * 11deg)) scale(1.12);
   }
 
-  55% {
-    scale: 0.98 0.9;
+  60% {
+    transform: rotate(calc(var(--shove-lean, 1) * -5deg)) scale(1.04, 0.94);
+  }
+}
+
+@keyframes arena-wheels {
+  50% {
+    background-position-x: 100%;
   }
 }
 

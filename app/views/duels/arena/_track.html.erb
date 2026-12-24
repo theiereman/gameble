@@ -1,0 +1,6 @@
+<%# locals: (board:) %>
+<%= tag.div class: arena_track_classes(board.lead, board.goal),
+  role: "meter", aria: { label: t("duels.arena.track.label", goal: board.goal), valuemin: -board.goal, valuemax: board.goal, valuenow: board.lead,
+  valuetext: t("duels.arena.track.value", lead: board.signed(board.lead), goal: board.goal) } do %>
+  <%= render "duels/arena/rails", lead: board.lead %>
+<% end %>

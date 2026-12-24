@@ -148,9 +148,14 @@
 
       <div class="arena-mid">
         <span class="arena-mid__name">Bot</span>
-        <div class="arena-bar" role="meter" aria-label="Points lead, first to 100 wins" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 out of 100">
-  <span class="arena-bar__fill arena-bar__fill--ahead arena-bar__fill--w0"></span>
-  <span class="arena-bar__lead"></span>
+        <div class="arena-track arena-track--tens-0 arena-track--units-0" role="meter" aria-label="Points lead, first to 100 wins" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 out of 100">
+  <span class="arena-track__flag arena-track__flag--theirs"></span>
+<span class="arena-track__rails">
+  <span class="arena-track__trail"></span>
+  <span class="arena-track__cart"><span class="arena-track__lead"></span></span>
+</span>
+<span class="arena-track__flag arena-track__flag--mine"></span>
+
 </div>
         <span class="arena-mid__name arena-mid__name--mine">You</span>
       </div>
@@ -497,8 +502,8 @@
   </div>
   <aside id="arena-guide" class="arena-guide" hidden="hidden" aria-live="polite" data-controller="duel-guide" data-duel-guide-turn-value="1">
   <div class="panel panel--brackets panel--compact">
-      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="read" data-spot="bar">
-        <p class="arena-guide__text">Pull the bar to your side: a lead of 100 points wins.</p>
+      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="read" data-spot="track">
+        <p class="arena-guide__text">Bring the cart to your flag: a lead of 100 points wins.</p>
           <button type="button" class="button button--primary button--small arena-guide__next" data-action="duel-guide#next">Continue</button>
 
 </div>      <div class="arena-guide__step" hidden="hidden" data-duel-guide-target="step" data-act="play" data-spot="slot" data-side="mine" data-slot="2" data-card="0">
