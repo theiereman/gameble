@@ -1,0 +1,63 @@
+/* ---- A season card's attack and life: each figure stands inside its icon, over the lower corners of the art. ---- */
+
+.arena-card__stats {
+  z-index: 1;
+  display: flex;
+  grid-area: 2 / 1;
+  align-self: end;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font: 800 15px / 1 var(--font-family-jetbrains-mono);
+  letter-spacing: -0.08em;
+  pointer-events: none;
+}
+
+.arena-card__stat {
+  --stat-icon: url("../images/pixel/duel-attack.svg");
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.1em;
+  height: 2.1em;
+  color: var(--color-text-max);
+  isolation: isolate;
+  -webkit-text-stroke: 0.22em var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.arena-card__stat::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stat-icon) center / contain no-repeat;
+  content: "";
+  filter: drop-shadow(1px 0 0 var(--color-outline)) drop-shadow(-1px 0 0 var(--color-outline))
+    drop-shadow(0 1px 0 var(--color-outline)) drop-shadow(0 -1px 0 var(--color-outline));
+  image-rendering: pixelated;
+}
+
+.arena-card__stat--defence {
+  --stat-icon: url("../images/pixel/duel-life.svg");
+
+  padding-bottom: 0.2em;
+}
+
+.arena-card--worn .arena-card__stat--defence {
+  color: var(--color-danger-text);
+}
+
+.arena-card--worn .arena-card__left {
+  font-size: 0.87em;
+}
+
+.arena-card__full {
+  color: var(--color-text-max);
+  font-size: 0.54em;
+}
+
+.arena-card--boosted .arena-card__stat--attack {
+  color: color-mix(in srgb, var(--color-lime) 55%, var(--color-text-max));
+}

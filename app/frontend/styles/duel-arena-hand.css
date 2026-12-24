@@ -42,15 +42,14 @@
 .arena-hand__fan .arena-card__stats {
   position: absolute;
   inset: 19% auto auto 2px;
-  z-index: 1;
-  grid-row: auto;
-  grid-template-columns: auto;
+  flex-direction: column;
   margin: 0;
   font-size: 17px;
 }
 
 .arena-hand__fan .arena-card__stat {
-  padding-inline: 0.15em;
+  width: 1.85em;
+  height: 1.75em;
 }
 
 .arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
@@ -424,8 +423,12 @@ body:has(.arena) .announcement {
   }
 
   .arena-hand__fan .arena-card__stats {
-    top: 23%;
-    font-size: 12px;
+    top: 21%;
+    font-size: 11px;
+  }
+
+  .arena-hand__fan .arena-card__stat {
+    height: 1.5em;
   }
 
   .arena-dock__menu-button {

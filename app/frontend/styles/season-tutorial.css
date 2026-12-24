@@ -90,9 +90,7 @@
 }
 
 .season-scene__legend .arena-card__stat {
-  width: 40px;
-  height: 40px;
-  font: 800 18px / 1 var(--font-family-jetbrains-mono);
+  font: 800 19px / 1 var(--font-family-jetbrains-mono);
 }
 
 .season-scene--strike,

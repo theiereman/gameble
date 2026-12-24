@@ -1,6 +1,6 @@
 // The season duel's track, 14 pixels tall: a cart of gold in two frames side by side, its wheels a quarter turn apart,
-// and the flag each player pulls it to.
-export const CART_ART = {
+// and the flag each player pulls it to. A card's attack and life, each drawn wide enough to hold its figure.
+export const DUEL_ART = {
   "duel-cart": {
     look: "a mine cart full of gold, two frames",
     legend: {
@@ -70,6 +70,65 @@ export const CART_ART = {
       "w.........",
       "w.........",
       "w.........",
+    ],
+  },
+  "duel-attack": {
+    look: "two crossed swords behind an orange medallion",
+    legend: {
+      a: "#d3dfea",
+      b: "#ffffff",
+      d: "#8fa1b5",
+      e: "#ffd08a",
+      f: "#a63f12",
+      g: "#ff8f2e",
+      h: "#ec6a1c",
+      i: "#ffc23d",
+      j: "#e6971f",
+      k: "#a86d3a",
+      l: "#6b4423",
+    },
+    grid: [
+      "ab...........ba",
+      "dab.........bad",
+      ".dab.......bad.",
+      "..dabeeeefbad..",
+      "...debgghhfd...",
+      "...ebggghhhf...",
+      "...egggghhhf...",
+      "...egggghhhf...",
+      "...egggghhhf...",
+      ".ijfgggghhhfji.",
+      "..ijfggghhfji..",
+      "...ijfffffji...",
+      ".kl.ij...ji.lk.",
+      "kll..i...i..llk",
+      "ll...........ll",
+    ],
+  },
+  "duel-life": {
+    look: "a red heart",
+    legend: {
+      a: "#ff8a7a",
+      b: "#8c1524",
+      d: "#f0443c",
+      e: "#d02c30",
+      f: "#ffffff",
+    },
+    grid: [
+      "..aaab...aaab..",
+      ".addddb.aeeeeb.",
+      "addffddaeeeeeeb",
+      "adfdddddeeeeeeb",
+      "adfdddddeeeeeeb",
+      "adddddddeeeeeeb",
+      "bdddddddeeeeeeb",
+      ".bddddddeeeeeb.",
+      "..bdddddeeeeb..",
+      "...bddddeeeb...",
+      "....bdddeeb....",
+      ".....bddeb.....",
+      "......bdb......",
+      ".......b.......",
     ],
   },
 }

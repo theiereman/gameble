@@ -20,10 +20,6 @@
     border-width: max(2px, calc(var(--arena-badge) * 0.15));
   }
 
-  .arena-card .arena-card__stat {
-    border-width: clamp(2px, 2.9cqw, max(var(--arena-line), 0.11em));
-  }
-
   .arena-mat,
   .arena-player {
     --panel-border: inset 0 0 0 var(--arena-line) var(--color-line);
@@ -62,7 +58,8 @@
   }
 
   .arena-hand__fan .arena-card__stats {
-    font-size: 30px;
+    top: 17%;
+    font-size: 26px;
   }
 
   .arena-hand__fan .arena-card__power {

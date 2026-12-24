@@ -1,77 +1,33 @@
-/* ---- A card on the board reads from afar: its cover takes the room of the title, its plates grow with the slot. ---- */
+/* ---- A card on the board reads from afar: its cover fills the card, its attack and life grow with the slot. ---- */
 
 .arena-slot .arena-card {
   --arena-badge: clamp(16px, 14.5cqw, 32px);
-  --plate-inset: clamp(1px, round(1cqw, 1px), 2px);
+  --art-inset: clamp(1px, round(1cqw, 1px), 2px);
 }
 
-.arena-slot .arena-card__head {
+.arena-slot :is(.arena-card__head, .arena-card__power) {
   display: none;
+}
+
+.arena-slot .arena-card__body {
+  padding: var(--art-inset);
 }
 
 .arena-slot .arena-card__art {
-  grid-row: 1 / span 2;
-  margin: calc(var(--plate-inset) - 3px) calc(var(--plate-inset) - 3px) 0;
+  margin: 0;
 }
 
 .arena-slot .arena-card__stats {
-  gap: var(--plate-inset);
-  margin: var(--plate-inset) calc(var(--plate-inset) - 3px) var(--plate-inset);
-  font-size: 12.2cqw;
-}
-
-.arena-slot .arena-card__stat {
-  height: 22cqw;
-  padding-inline: 3cqw 1.5cqw;
-}
-
-.arena-slot .arena-card__stat::before {
-  width: 9cqw;
-  height: 9cqw;
-}
-
-.arena-slot .arena-card--worn .arena-card__left {
-  font-size: 1em;
-}
-
-.arena-slot .arena-card--worn .arena-card__full {
-  font-size: 0.63em;
-}
-
-.arena-slot .arena-card__power {
-  display: none;
+  margin-bottom: 1cqw;
+  font-size: 15cqw;
 }
 
 .arena-slot .arena-card__art--icon {
   font-size: 40cqw;
 }
 
-@container (width < 110px) {
-  .arena-slot .arena-card__stat::before {
-    width: min(round(down, 8.9cqw, 1px), 8px);
-    height: min(round(down, 8.9cqw, 1px), 8px);
-  }
-
-  .arena-slot .arena-card--worn .arena-card__full {
-    margin-left: 0.22em;
-  }
-}
-
-@media (min-height: 541px) {
-  @container (width < 76px) {
-    .arena-slot .arena-card--worn .arena-card__stat--defence::before,
-    .arena-slot .arena-card--worn .arena-card__stat--defence::after {
-      display: none;
-    }
-  }
-}
-
 @media (max-height: 540px) {
-  .arena-card .arena-card__stat {
-    border-width: 2.6px;
-  }
-
   .arena-slot .arena-card {
-    --plate-inset: 0px;
+    --art-inset: 0px;
   }
 }
