@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { writeKeyLabel } from "../lib/key_label"
 import { motionReduced } from "../lib/motion"
 import {
   pressRevealDemo,
@@ -47,10 +48,8 @@ export default class extends Controller<HTMLElement> {
       this.statusTarget.textContent = ""
       this.turnBack = setTimeout(() => this.show(), turnDuration(motionReduced()))
     }
-    this.buttonTarget.textContent = revealDemoLabel(this.state, {
-      reveal: this.revealLabelValue,
-      restart: this.restartLabelValue,
-    })
+    const labels = { reveal: this.revealLabelValue, restart: this.restartLabelValue }
+    writeKeyLabel(this.buttonTarget, revealDemoLabel(this.state, labels))
   }
 
   private show(): void {

@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { keepStepperFocus, quantityFromButton, quantityFromKey, reflectStepper, STEPPER } from "../lib/stepper"
 import { columnsOf } from "../lib/grid_keys"
 import { writeAttribute, writeDisabled, writeFlag, writeHidden } from "../lib/dom_writes"
+import { writeKeyLabel } from "../lib/key_label"
 import { sameCell, type CellView, type GridView } from "../lib/entrust_view"
 
 export type MoveIntent = { key: string; columns: number }
@@ -36,7 +37,7 @@ export default class EntrustGridController extends Controller<HTMLElement> {
     if (this.hasSelectAllTarget) {
       const { selectLabel, clearLabel } = this.selectAllTarget.dataset
       const label = allTicked ? clearLabel : selectLabel
-      if (label && this.selectAllTarget.textContent !== label) this.selectAllTarget.textContent = label
+      if (label) writeKeyLabel(this.selectAllTarget, label)
       writeDisabled(this.selectAllTarget, selecting === "loading")
       writeFlag(this.selectAllTarget, "aria-busy", selecting === "loading")
     }

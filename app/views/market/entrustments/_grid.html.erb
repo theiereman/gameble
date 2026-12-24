@@ -9,10 +9,12 @@
         <span class="entrust-grid__keys"><%= render "shell/help", id: "entrust-keys-help", text: t("market.entrustments.new.keys_hint"), label: t("market.entrustments.new.keys_label"), align: "start" %></span>
       </div>
       <% if @card_slug.nil? && @pagy.count.positive? %>
+        <% number = number_with_delimiter(@pagy.count) %>
+        <% select_label = t("market.entrustments.new.select_all", number:) %>
+        <% clear_label = t("market.entrustments.new.deselect_all", number:) %>
         <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "entrust-grid__select-all",
               data: { entrust_grid_target: "selectAll", action: "entrust-grid#selectAll", url: market_entrustment_matches_path(filter: @filter.to_params),
-                      select_label: t("market.entrustments.new.select_all", number: number_with_delimiter(@pagy.count)),
-                      clear_label: t("market.entrustments.new.deselect_all", number: number_with_delimiter(@pagy.count)) }) do %><%= t("market.entrustments.new.select_all", number: number_with_delimiter(@pagy.count)) %><% end %>
+                      select_label:, clear_label: }) do %><%= key_label(select_label, clear_label) %><% end %>
       <% end %>
     </div>
     <p class="entrust-grid__failed" role="alert" data-entrust-grid-target="failed" hidden><%= t("market.entrustments.new.select_failed") %></p>

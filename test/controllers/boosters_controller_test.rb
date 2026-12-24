@@ -163,7 +163,9 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".booster__state-word", 0
     end
     assert_select "#{ROOT} .booster-strip h2#booster-title", "Season 1 · Grand catalogue"
-    assert_select "#{ROOT} .booster__actions button.booster__open", "Open the capsuleOpen the next oneReserve emptySkip"
+    assert_select "#{ROOT} .booster__actions button.booster__open" do |(button)|
+      assert_equal [ "Open the capsule", "Open the next one", "Reserve empty", "Skip" ], %w[open next empty skip].map { button["data-#{it}-label"] }
+    end
     assert_select "#{ROOT} .booster__actions button.booster__reveal-all[disabled]", "Reveal all"
     assert_select "#{ROOT} .booster__actions a", 0
 
@@ -350,7 +352,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "0", bank_data("available")
     assert_equal "\u00A0", value("delimiter")
     assert_select "#{ROOT} .booster__empty:not([hidden]) .booster__empty-title", "Réserve vide"
-    assert_select "#{ROOT} button.booster__open", /Ouvrir la capsule.*Réserve vide/
+    assert_select "#{ROOT} button.booster__open[data-open-label='Ouvrir la capsule'][data-empty-label='Réserve vide']"
     assert_select "#{ROOT} .booster__count", "0"
     assert_select "#{ROOT} .booster__unit", "capsule en réserve"
     celebration = strings["celebration"]

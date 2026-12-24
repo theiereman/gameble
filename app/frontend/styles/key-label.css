@@ -1,0 +1,68 @@
+/* The words of a key that changes them (key_label.ts): the old ones rise a little as they fade, the new ones
+   finish that rise as they appear, and nothing ever cuts them.
+   Only the columns that differ move; the real text stays in place under them, hidden there until the move ends. */
+.key-label {
+  position: relative;
+  display: block;
+  white-space: pre;
+}
+
+.key-label__words {
+  display: block;
+}
+
+.key-label__words::after {
+  content: attr(data-room);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.key-label[data-leaving]::before,
+.key-label[data-leaving]::after {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  animation: key-label-leave 220ms both;
+}
+
+.key-label[data-leaving]::before {
+  content: attr(data-leaving);
+  content: attr(data-leaving) / "";
+}
+
+.key-label[data-leaving]::after {
+  content: attr(data-arriving);
+  content: attr(data-arriving) / "";
+  animation-name: key-label-arrive;
+}
+
+.key-label[data-leaving] .key-label__words {
+  --column: calc(1ch + var(--tracking-key));
+  --first: calc(50% + (var(--roll-start) - var(--roll-length) / 2) * var(--column));
+  --last: calc(50% + (var(--roll-end) - var(--roll-length) / 2) * var(--column));
+
+  mask-image: linear-gradient(90deg, #000 var(--first), transparent 0 var(--last), #000 0);
+}
+
+@keyframes key-label-leave {
+  0% {
+    animation-timing-function: ease-in;
+  }
+
+  35%,
+  100% {
+    opacity: 0;
+    translate: 0 -7px;
+  }
+}
+
+@keyframes key-label-arrive {
+  0%,
+  35% {
+    opacity: 0;
+    translate: 0 7px;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}

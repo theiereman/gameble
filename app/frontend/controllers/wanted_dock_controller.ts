@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { writeHidden, writeText } from "../lib/dom_writes"
+import { writeKeyLabel } from "../lib/key_label"
 import { drawAmount, type AmountForms } from "../lib/entrust_view"
 import { t } from "../lib/i18n"
 import { picoins } from "../lib/picoins"
@@ -82,8 +83,8 @@ export default class WantedDockController extends Controller<HTMLElement> {
     writeHidden(this.slotsTarget, sums.overSlots === 0)
     if (sums.overSlots > 0) writeText(this.slotsTarget, t(strings.overSlots, { count: sums.overSlots }))
     const allEntrust = t(strings.allEntrust, { amount: picoins(sums.allEntrust, { locale: this.localeValue }) })
-    writeText(this.allTarget.querySelector("button"), allEntrust)
-    if (this.hasAllConfirmTarget) writeText(this.allConfirmTarget, allEntrust)
+    writeKeyLabel(this.allTarget, allEntrust)
+    if (this.hasAllConfirmTarget) writeKeyLabel(this.allConfirmTarget, allEntrust)
     this.postStatus(
       t(strings.status, {
         amount: t(this.accessibleValue, { amount: picoins(sums.now, { locale: this.localeValue }) }),

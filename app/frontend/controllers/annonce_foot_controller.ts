@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { writeText } from "../lib/dom_writes"
+import { writeKeyLabel } from "../lib/key_label"
 import type { FootView } from "../lib/annonce_view"
 import { holdLiveRefresh } from "../lib/live_refresh_hold"
 
@@ -27,7 +28,7 @@ export default class AnnonceFootController extends Controller<HTMLElement> {
   }
 
   render({ button, name, live, sentencesHidden, panelHidden }: FootView): void {
-    writeText(this.buttonTarget, button)
+    writeKeyLabel(this.buttonTarget, button)
     if (name === null) this.buttonTarget.removeAttribute("aria-label")
     else this.buttonTarget.setAttribute("aria-label", name)
     writeText(this.liveTarget, live)

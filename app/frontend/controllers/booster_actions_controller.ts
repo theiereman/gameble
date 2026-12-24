@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import type { Layout, OpenVariant } from "../lib/booster"
 import { writeFlag, writeText } from "../lib/dom_writes"
+import { writeKeyLabel } from "../lib/key_label"
 
 export type ActionsView = Readonly<{
   open: OpenVariant
@@ -27,6 +28,7 @@ export default class BoosterActionsController extends Controller<HTMLElement> {
   render({ open, openDisabled, busy, revealAllDisabled, reason }: ActionsView): void {
     this.busy = busy
     this.openTarget.dataset.open = open
+    writeKeyLabel(this.openTarget, this.openTarget.dataset[`${open}Label`] ?? "")
     this.openTarget.disabled = openDisabled
     writeFlag(this.openTarget, "aria-disabled", !openDisabled && busy && open !== "skip")
     this.revealAllTarget.disabled = revealAllDisabled

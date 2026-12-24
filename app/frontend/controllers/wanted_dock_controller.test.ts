@@ -18,7 +18,7 @@ const MARKUP = (refusal: string): string => `
     <p id="over" data-wanted-dock-target="over" hidden></p>
     <p id="slots" data-wanted-dock-target="slots" hidden></p>
     <p id="refusal" data-wanted-dock-target="refusal" ${refusal ? "" : "hidden"}>${refusal}</p>
-    <span class="wanted-dock__all" data-wanted-dock-target="all"><button type="submit" name="all" value="1">ENTRUST ALL ANYWAY</button></span>
+    <span class="wanted-dock__all" data-wanted-dock-target="all"><button type="submit" name="all" value="1"><span class="key-label"><span class="key-label__words">ENTRUST ALL ANYWAY</span></span></button></span>
     <p id="status" role="status" aria-live="polite" data-wanted-dock-target="status"></p>
   </aside>`
 

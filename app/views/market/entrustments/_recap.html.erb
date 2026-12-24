@@ -22,7 +22,7 @@
     <p id="entrust-not-returned" class="entrust-recap__sentence" data-entrust-recap-target="sentence"><%= t("market.entrustments.new.not_returned") %></p>
   </div>
   <div class="entrust-recap__submit" data-entrust-recap-target="submitSlot">
-    <%= render ButtonComponent.new(type: :submit, disabled: !@open, describedby: ("market-suspended-banner entrust-not-returned" if @suspended) || "entrust-not-returned") do %><%= t("market.entrustments.strings.submit", count: 0) %><% end %>
+    <%= render ButtonComponent.new(type: :submit, disabled: !@open, describedby: ("market-suspended-banner entrust-not-returned" if @suspended) || "entrust-not-returned") do %><%= key_label(*[ 0, 999 ].map { |count| t("market.entrustments.strings.submit", count:) }) %><% end %>
   </div>
   <div class="entrust-recap__set-apart" data-entrust-recap-target="setApart" hidden>
     <p class="entrust-recap__set-apart-heading" data-entrust-recap-target="setApartHeading"></p>

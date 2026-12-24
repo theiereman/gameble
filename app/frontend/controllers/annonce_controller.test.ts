@@ -49,7 +49,7 @@ const markup = (answered: boolean): string => `
           </div>
           <div id="sentences" data-annonce-foot-target="sentences" ${answered ? "hidden" : ""}>
             <p id="live" data-annonce-foot-target="live"></p>
-            <button id="go" type="submit" data-annonce-foot-target="button">BID</button>
+            <button id="go" type="submit" data-annonce-foot-target="button"><span class="key-label"><span class="key-label__words">BID</span></span></button>
           </div>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { writeKeyLabel } from "./key_label"
 import {
   dealt,
   figure,
@@ -276,7 +277,7 @@ function paintReveal(board: LaneBoard, { turn, layout, sending }: Placing): void
   if (!button) return
   const nothing = layout.length === 0
   const room = nothing && hasRoom(turn)
-  button.textContent = sending ? button.dataset.sending! : button.dataset.label!
+  writeKeyLabel(button, sending ? button.dataset.sending! : button.dataset.label!)
   button.toggleAttribute("aria-disabled", false)
   if (sending || room) button.setAttribute("aria-disabled", "true")
   if (nothing) button.setAttribute("aria-describedby", room ? "lanes-reveal-nothing" : "lanes-reveal-no-room")
