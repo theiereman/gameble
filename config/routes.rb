@@ -135,8 +135,14 @@ Rails.application.routes.draw do
     get "duels/decks/collection" => "deck_collections#show", as: :deck_collection
     resources :decks, path: "duels/decks", only: %i[index new create show update destroy], param: :token,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # A player's season decks: fifteen games of the season pool they own, saved at once.
+    resources :arena_decks, path: "duels/season-decks", only: %i[index new create edit update destroy], param: :token,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # The season duel ranking.
+    get "duels/ranking" => "duel_rankings#show", as: :duel_ranking
     # A practice duel against the bot, then a duel by its token: its board and each turn's placement.
     post "duels/practice" => "duel_practices#create", as: :duel_practice
+    post "duels/guide" => "duel_guides#create", as: :duel_guide
     post "duels/practice/:token/leave" => "duel_practices#leave", as: :leave_duel_practice, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "duels/:token" => "duels#play", as: :duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/placements" => "duel_placements#create", as: :duel_placements, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

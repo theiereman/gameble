@@ -17,6 +17,11 @@ describe("artPixels", () => {
     expect(artPixels(145.6, 149.9, SERVER_M)).toEqual({ width: 72, height: 74 })
   })
 
+  it("draws a small art pixel for pixel when it must stay legible", () => {
+    expect(artPixels(77, 78, SERVER_M, true)).toEqual({ width: 77, height: 78 })
+    expect(artPixels(209, 214, SERVER_M, true)).toEqual({ width: 104, height: 107 })
+  })
+
   it("keeps the server's size for a box with no layout", () => {
     expect(artPixels(0, 0, SERVER_M)).toBe(SERVER_M)
     expect(artPixels(144, 0, SERVER_M)).toBe(SERVER_M)

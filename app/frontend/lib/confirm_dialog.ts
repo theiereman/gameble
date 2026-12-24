@@ -6,6 +6,11 @@ export function askConfirmation(message: string): Promise<boolean> {
   if (!(dialog instanceof HTMLDialogElement)) return Promise.resolve(window.confirm(message))
 
   dialog.querySelector("[data-confirm-message]")!.textContent = message
+  return confirmedIn(dialog)
+}
+
+// Opens a dialog whose form answers "confirm" or anything else, and resolves true on "confirm".
+export function confirmedIn(dialog: HTMLDialogElement): Promise<boolean> {
   dialog.returnValue = ""
   dialog.showModal()
   const opening = ++openings

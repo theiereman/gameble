@@ -160,7 +160,7 @@
 }
 
 .booster-card[data-revealed] .booster-card__front {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 /* The player's card back: 80 × 120 art pixels at 2 CSS px. */
@@ -254,7 +254,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 /* Revealed: the pointer goes through to the face's tilt; the slot catches the click. */

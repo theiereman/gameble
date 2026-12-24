@@ -263,7 +263,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: pointer;
+    cursor: var(--cursor-point);
   }
 
   .lanes-lane__tap--theirs {
@@ -400,7 +400,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: pointer;
+    cursor: var(--cursor-point);
   }
 
   .lanes-player__pile-open:focus-visible {

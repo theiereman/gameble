@@ -6,7 +6,7 @@ module Game
       return [] if player.nil?
 
       seats = DuelSeat.where(player_id: player.id, mode: "deferred", status: %w[seated invited]).select(:duel_id)
-      Duel.includes(:seats, :placements).where(id: seats, state: OPEN, rules_version: DuelRules.of_kind(:lanes)::VERSION)
+      Duel.includes(:seats, :placements).where(id: seats, state: OPEN, rules_version: DuelRules.turn_versions)
         .where("move_deadline_at > ?", Time.current).order(:move_deadline_at).to_a
     end
 

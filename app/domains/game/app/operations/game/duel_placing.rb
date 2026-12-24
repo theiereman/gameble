@@ -16,8 +16,11 @@ module Game
     def placeable(duel, role, cards)
       rules = DuelRules.for(duel.rules_version)
       board = duel.revealed_board
-      hand = rules.hand(board, role, duel.draw_order(role))
-      refusal = rules.refusal(board, hand, role, cards.map { rules::Placement.new(card: it[:card], lane: it[:lane]) })
+      refusal = if duel.arena?
+        rules.refusal(board, role, cards.map { rules::Placement.new(card: it[:card], slot: it[:slot]) })
+      else
+        rules.refusal(board, rules.hand(board, role, duel.draw_order(role)), role, cards.map { rules::Placement.new(card: it[:card], lane: it[:lane]) })
+      end
       refusal ? Failure(refusal) : Success()
     end
 
@@ -41,9 +44,11 @@ module Game
 
     def write_placement(duel, turn, role, cards)
       (cards.presence || [ { card: nil, lane: nil } ]).each.with_index(1) do |placed, position|
-        DuelPlacement.create!(duel:, turn:, role: role.to_s, position:, card_index: placed[:card], lane: placed[:lane])
+        DuelPlacement.create!(duel:, turn:, role: role.to_s, position:, card_index: placed[:card], lane: stored_lane(duel, placed))
       end
       duel.placements.reload
     end
+
+    def stored_lane(duel, placed) = duel.arena? ? placed[:slot]&.+(1) : placed[:lane]
   end
 end

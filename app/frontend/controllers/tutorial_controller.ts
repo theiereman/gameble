@@ -6,10 +6,11 @@ export const TUTORIAL_SEEN_KEY = "gameble:duel-tutorial-seen"
 
 type Sheet = { open(opener: HTMLElement): void; close(): void }
 
-// A carousel of short videos in a bottom sheet, offered by itself until it has been shown once.
+// A carousel of short scenes, filmed or drawn, in a bottom sheet, offered by itself until it has been shown once.
 export default class extends Controller<HTMLElement> {
   static targets = ["opener", "step", "dot", "back", "next", "nextLabel", "doneLabel"]
   static outlets = ["bottom-sheet"]
+  static values = { seenKey: { type: String, default: TUTORIAL_SEEN_KEY }, offered: { type: Boolean, default: true } }
 
   declare readonly openerTarget: HTMLElement
   declare readonly stepTargets: HTMLElement[]
@@ -19,6 +20,9 @@ export default class extends Controller<HTMLElement> {
 
   declare readonly nextLabelTarget: HTMLElement
   declare readonly doneLabelTarget: HTMLElement
+
+  declare seenKeyValue: string
+  declare offeredValue: boolean
 
   private index = 0
 
@@ -48,7 +52,7 @@ export default class extends Controller<HTMLElement> {
 
   private offer(sheet: Sheet): void {
     // Another dialog already waits on the player: the tutorial keeps for a later visit.
-    if (getItem(TUTORIAL_SEEN_KEY) !== null || document.querySelector("dialog[open]")) return
+    if (!this.offeredValue || getItem(this.seenKeyValue) !== null || document.querySelector("dialog[open]")) return
     this.restart()
     sheet.open(this.openerTarget)
   }
@@ -58,7 +62,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private show(index: number): void {
-    setItem(TUTORIAL_SEEN_KEY, "1")
+    setItem(this.seenKeyValue, "1")
     this.stop()
     this.index = index
     this.stepTargets.forEach((step, position) => (step.hidden = position !== index))

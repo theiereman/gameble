@@ -611,7 +611,7 @@ fr:
           errors: "les erreurs techniques reçues par Sentry : 30 jours ;"
           backups: "les sauvegardes de la base de données, chiffrées et conservées en France : les 7 dernières sauvegardes quotidiennes, soit 7 jours en temps normal ; un compte supprimé en disparaît au bout de 7 jours, un peu plus si une sauvegarde a échoué ;"
           leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions à la mission hebdo, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
-        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
+        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
@@ -4806,7 +4806,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -6064,6 +6064,37 @@ fr:
         notice: "Gameble n'est affilié ni à Steam ni à Valve. Les illustrations appartiennent aux éditeurs des jeux et à leurs artistes."
   external_links:
     new_tab: "(nouvel onglet)"
+  arena_decks:
+    deleted: Deck de saison supprimé.
+    edit:
+      delete: Supprimer ce deck
+      delete_confirm: Supprimer le deck %{name} ?
+      name: Nom du deck
+      not_owned: Pas encore possédée
+      owned:
+        one: "%{count} sur %{total} possédée"
+        other: "%{count} sur %{total} possédées"
+        zero: "Aucune sur %{total} possédée"
+      save: Enregistrer
+      title: Deck de saison
+      tally: Jeux choisis par famille
+    saved: Deck de saison enregistré.
+  duel_rankings:
+    show:
+      wins: Victoires
+      losses: Défaites
+      draws: Égalités
+      head:
+        player: "Joueur"
+        record: "V · D · N"
+      empty: Aucun duel de saison n'a encore été classé. Les duels entre joueurs font bouger le classement, pas l'entraînement.
+      how: Tout le monde commence à %{rating}. Un duel gagné contre un joueur lui prend des points, davantage contre un plus fort. Les duels d'entraînement ne comptent pas.
+      record: "%{wins} · %{losses} · %{draws}"
+      title: Classement de la saison %{season}
+      unranked: Non classé
+      screen: Classement
+      mine: Saison %{season}
+      rating: Elo
   decks:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
@@ -6221,6 +6252,263 @@ fr:
     beta: "BÊTA"
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
+    arena:
+      guide:
+        goal: "Amenez le chariot à votre drapeau : avec %{goal} points d'avance, vous gagnez."
+        first_card: "Posez %{card} sur l'emplacement ouvert : elle coûte vos %{energy} énergies."
+        nothing_left: "Le bouton est vert : vous n'avez plus rien à jouer, finissez le tour."
+        unopposed: "%{card} n'avait personne en face : son attaque est devenue des points."
+        linked: "Posez %{card} à côté de %{beside} : son Lien la renforce pour chaque carte voisine de sa famille."
+        blind: "Finissez le tour : le bot joue en même temps que vous, sans montrer ses cartes."
+        clash: "%{card} et %{foe} se sont frappées : %{card} est tombée, et le dégât en trop a donné un point au bot."
+        power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
+        summons: "Finissez le tour pour voir arriver les Recrues."
+        family: "Trois cartes FPS sont en jeu : leur famille est active et elles gagnent toutes de l'attaque."
+        edge: "%{foe} était au bord : elle a frappé %{card} en diagonale, et %{card} lui a rendu le coup."
+        two_cards: "Vous avez %{energy} énergies, de quoi jouer deux cartes : posez d'abord %{card} au centre."
+        own_edge: "Posez ensuite %{card} au bord."
+        legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même celles du bord."
+        fatigue: "Vous piochez une carte par tour : une fois la pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois."
+        close: "Finissez le tour."
+        win: "Le chariot est presque à votre drapeau : finissez le tour pour gagner."
+        next: "Continuer"
+      you: Vous
+      energy_most: "max %{count}"
+      marks:
+        drawn:
+          zero: "+0 carte"
+          one: "+1 carte"
+          other: "+%{count} cartes"
+      rating_label: "Classement de saison %{rating}"
+      menu:
+        open: Menu
+        title: Duel de saison
+        leave: Retour aux duels
+        ranking: Classement de la saison
+        how: Comment jouer
+        ask_end_turn: "Confirmer la fin du tour s'il reste des actions"
+      announce:
+        placed: "%{title} va sur l'emplacement %{slot}."
+        removed: "%{title} revient dans votre main."
+        too_expensive: Pas assez d'énergie pour cette carte.
+      track:
+        label: Avance aux points, le premier à %{goal} gagne
+        value: "%{lead} sur %{goal}"
+      card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, %{defence} PV"
+      cost:
+        one: coûte %{count} énergie
+        other: coûte %{count} énergie
+        zero: ne coûte rien
+      end_turn: Fin du tour
+      end_turn_dialog:
+        text: "Vous pouvez encore jouer une carte."
+        silence: "Ne plus afficher"
+        confirm: "Finir le tour"
+        cancel: "Continuer à jouer"
+      energy_label: "%{left} énergie restante sur %{total}"
+      families:
+        chip: "%{family} : %{count} sur %{goal}, voir la synergie"
+        arcade:
+          name: Arcade
+          synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.
+          tier: "%{cards} cartes : %{value} dégâts autour"
+        count: "%{family} : %{count} en jeu"
+        fps:
+          name: FPS
+          synergy: Vos cartes FPS gagnent de l'attaque.
+          tier: "%{cards} cartes : +%{value} ATQ"
+        label:
+          mine: Vos familles en jeu
+          theirs: Les familles adverses en jeu
+        management:
+          name: Gestion
+          synergy: Vos cartes Gestion gagnent de l'attaque pour chaque tour passé en jeu, jusqu'à 3 tours.
+          tier: "%{cards} cartes : +%{value} ATQ par tour"
+        rpg:
+          name: RPG
+          synergy: Vos cartes RPG gagnent des PV.
+          tier: "%{cards} cartes : +%{value} PV"
+        strategy:
+          name: Stratégie
+          synergy: À chaque tour, chacune de vos cartes Stratégie en jeu rapporte des points.
+          tier: "%{cards} cartes : %{value} points par carte"
+        survival:
+          name: Survie
+          synergy: Une carte Survie qui tombe retourne une fois sous votre pioche et rapporte des points.
+          tier: "%{cards} cartes : %{value} points"
+      foe_hand:
+        one: Votre adversaire a %{count} carte en main
+        other: Votre adversaire a %{count} cartes en main
+        zero: Votre adversaire n'a plus de carte en main
+      hand: Votre main
+      link:
+        name: Lien
+        text: "+1 ATQ et +1 PV pour chaque carte %{family} voisine."
+      opens_on: S'ouvre au tour %{turn}
+      pile:
+        count:
+          mine:
+            one: "%{count} carte dans votre pioche"
+            other: "%{count} cartes dans votre pioche"
+            zero: Votre pioche est vide
+          theirs:
+            one: "%{count} carte dans la pioche adverse"
+            other: "%{count} cartes dans la pioche adverse"
+            zero: La pioche adverse est vide
+        fatigue:
+          mine: Votre pioche est vide. La prochaine carte à piocher vous coûtera %{count}.
+          theirs: La pioche adverse est vide. La prochaine carte à piocher lui coûtera %{count}.
+        label:
+          mine: Votre pioche
+          theirs: Pioche adverse
+      powers:
+        ace:
+          name: Ace
+          text: Inflige 2 dégâts à toutes les cartes adverses, bords compris. Vos cartes FPS gagnent +1 ATQ pour la partie.
+        anthill:
+          name: Fourmilière
+          text: Invoque 2 Fourmis 1/2 à côté d'elle.
+        army:
+          name: Armée
+          text: Invoque 2 Régiments 2/2 à côté d'elle.
+        breach:
+          name: Brèche
+          text: Inflige 3 dégâts à la carte qu'elle vise.
+        colony:
+          name: Colonie
+          text: Invoque 2 Duplicants 1/2 à côté d'elle.
+        companions:
+          name: Compagnons
+          text: Invoque 2 Compagnons 1/3 à côté d'elle.
+        cultural_victory:
+          name: Victoire culturelle
+          text: Rapporte 8 points en arrivant, puis 1 point par carte Stratégie en jeu à chaque tour.
+        dash:
+          name: Dash
+          text: Frappe deux fois.
+        death_loop:
+          name: Mort et retour
+          text: La première fois qu'elle tombe, elle revient dans votre main.
+        duo:
+          name: Duo
+          text: Invoque Mugman 2/2 à côté d'elle.
+        elden_lord:
+          name: Seigneur d'Elden
+          text: Invoque 2 Esprits cendrés 2/3. Vos cartes RPG gagnent +1 ATQ et +1 PV pour la partie. Elle se relève une fois.
+        endurance:
+          name: Endurance
+          text: Tant qu'elle est en jeu, la fatigue vous coûte moitié moins de points.
+        escape:
+          name: Fuite des Enfers
+          text: Inflige 3 dégâts à la carte visée et à ses voisines. La première fois qu'elle tombe, elle revient dans votre main avec +2 ATQ.
+        expansion:
+          name: Expansion
+          text: Pioche 2 cartes.
+        harvest:
+          name: Récolte
+          text: À chaque tour, vos autres cartes Gestion gagnent +1 ATQ pour la partie, et elle rapporte 1 point par carte Gestion en jeu.
+        horde:
+          name: La horde
+          text: Remplit tous vos emplacements libres de Zombies 2/1.
+        infirmary:
+          name: Infirmerie
+          text: À chaque tour, rend 1 PV à vos cartes Gestion.
+        overwatch:
+          name: Overwatch
+          text: Inflige 2 dégâts aux cartes adverses des 3 emplacements du centre.
+        puppeteer:
+          name: Marionnettiste
+          text: Vos autres cartes RPG gagnent +2 PV pour la partie.
+        remedy:
+          name: Remède
+          text: Rend tous leurs PV à vos cartes Survie.
+        roller_coaster:
+          name: Grand huit
+          text: Rapporte 2 points à chaque tour.
+        second_life:
+          name: Résurrection
+          text: La première fois qu'elle tombe, elle se relève avec tous ses PV.
+        squad:
+          name: Escouade
+          text: Invoque 2 Recrues 1/1 à côté d'elle.
+        titan:
+          name: Titan
+          text: Invoque BT-7274, un Titan 3/3, à côté d'elle.
+      rarities:
+        common: Commune
+        epic: Épique
+        legendary: Légendaire
+        rare: Rare
+        token: Invocation
+        uncommon: Peu commune
+      ready: Prêt
+      rotate: Tournez votre téléphone pour jouer.
+      result:
+        compose: "Composer mon deck"
+        again: Rejouer
+        back: Retour aux duels
+        draw: Égalité
+        ending:
+          absence: Le duel s'est terminé parce qu'un joueur ne jouait plus. Avance finale %{lead}.
+          points: Le chariot est arrivé à un drapeau. Avance finale %{lead}.
+          removed: Le duel s'est terminé avec les nouvelles règles. Avance finale %{lead}.
+          spent: "Plus de cartes, ou tour %{limit} atteint : l'avance finale décide. %{lead}."
+        lost: Défaite
+        won: Victoire
+      rows:
+        mine: Vos emplacements
+        theirs: Emplacements adverses
+      stats: Attaque %{attack}, %{defence} PV sur %{full}
+      title: Duel de saison contre %{name}
+      tokens:
+        ant: Fourmi
+        ashen_spirit: Esprit cendré
+        companion: Compagnon
+        duplicant: Duplicant
+        mugman: Mugman
+        recruit: Recrue
+        regiment: Régiment
+        summoned: Invoquée par un pouvoir.
+        titan: BT-7274
+        zombie: Zombie
+      turn: Tour %{number}
+      waiting: En attente de votre adversaire…
+    season_decks:
+      heading: Decks de saison
+      incomplete: "%{count} / %{total} jeux"
+      unusable: Un jeu n'est plus possédé
+    season_ranking:
+      link: Classement de saison · %{rating}
+      rank: "%{rank}e"
+    guided_duel:
+      button: "Partie guidée"
+      offer: "Apprenez en jouant"
+      start: "Jouer la partie guidée"
+      later: "Plus tard"
+    season_tutorial:
+      foe: Adversaire
+      lead:
+        title: Gagner
+        caption: "Amenez le chariot à votre drapeau : le premier à %{goal} points d'avance gagne."
+      cards:
+        title: Jouer une carte
+        caption: "Vous avez %{first} énergies au premier tour, puis une de plus par tour, jusqu'à %{most}."
+        energy: Son prix en énergie
+        attack: Les dégâts qu'elle inflige
+        defence: "Ses PV : elle tombe à 0"
+      strike:
+        title: Frapper
+        caption: "À la fin du tour, les cartes frappent en face, de gauche à droite : les dégâts qu'aucune carte n'encaisse deviennent des points."
+      edges:
+        title: Les emplacements
+        caption: Une carte au bord frappe en diagonale, et la carte frappée lui rend le coup.
+        turn: Tour %{number}
+      families:
+        title: Les familles
+        caption: "Plusieurs cartes d'une même famille en jeu débloquent son bonus."
+      fatigue:
+        title: La fatigue
+        caption: "Une fois votre pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois. Au tour %{limit}, le meneur gagne."
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"
@@ -6387,6 +6675,10 @@ fr:
     show:
       title: "Duels"
     challenge:
+      season_deck:
+        one: "%{count} jeu"
+        other: "%{count} jeux"
+        zero: Aucun jeu
       card_stats: "ATQ %{attack} · DEF %{defence}"
       button: "Défier un ami"
       cancel: "Annuler le défi"
@@ -6994,6 +7286,7 @@ fr:
       not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
       not_deferred: "Ce duel n'attend aucun tour."
       not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
+      not_superseded: "Ce duel n'est pas un duel encore ouvert de règles remplacées."
       not_reached: "Vous n'avez pas encore atteint ce succès."
       nothing_to_forfeit: "Ce compte ne détient aucun PiCoin à abandonner."
       order_not_due: "Cet ordre n'a pas encore expiré."
@@ -7076,6 +7369,9 @@ fr:
       no_card: "Vous avez encore de la place pour une carte."
       too_many_cards: "Trois cartes par tour."
       lane_full: "Cette colonne est pleine."
+      over_energy: "Ces cartes coûtent plus d'énergie que ce tour n'en donne."
+      slot_closed: "Cet emplacement n'est pas encore ouvert."
+      slot_taken: "Une carte occupe déjà cet emplacement."
       over_turn_budget: "Ces cartes dépassent le budget de ce tour."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
@@ -7092,6 +7388,9 @@ fr:
       deck_name_too_long: "24 caractères au plus."
       deck_not_found: "Ce deck est introuvable."
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
+      deck_too_large: "Un deck de saison tient quinze cartes au plus."
+      not_in_pool: "Ce jeu n'est pas dans le pool de duel de cette saison."
+      not_rated: Ce duel ne compte pas pour le classement de la saison.
       game_already_in_deck: "Ce jeu est déjà dans le deck."
       over_budget: "Trop cher pour le budget de %{budget}."
       place_not_found: "Cette place n'existe pas."

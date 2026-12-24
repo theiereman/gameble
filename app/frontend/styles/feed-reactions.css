@@ -36,11 +36,11 @@
   background: transparent;
   color: var(--color-muted);
   font: var(--font-label);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .feed__reaction--static {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .feed__reaction-pill:hover .feed__reaction {
@@ -112,7 +112,7 @@
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .feed__reaction-plus-icon {
@@ -175,7 +175,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .feed__reaction-choice:hover {

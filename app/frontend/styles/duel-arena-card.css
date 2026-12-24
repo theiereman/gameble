@@ -1,0 +1,371 @@
+/* ---- A season duel card and its slot, the family chips and colours, the marks a revealed turn leaves, the details. ---- */
+
+.arena-family--fps {
+  --arena-family: var(--color-family-fps);
+}
+
+.arena-family--rpg {
+  --arena-family: var(--color-family-rpg);
+}
+
+.arena-family--strategy {
+  --arena-family: var(--color-family-strategy);
+}
+
+.arena-family--survival {
+  --arena-family: var(--color-family-survival);
+}
+
+.arena-family--management {
+  --arena-family: var(--color-family-management);
+}
+
+.arena-family--arcade {
+  --arena-family: var(--color-family-arcade);
+}
+
+.arena-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.arena-icon--family {
+  image-rendering: pixelated;
+}
+
+/* ---- Slots: dashed while open, striped and locked until their turn, the edges aiming one step inward. ---- */
+
+.arena-slot {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  height: min(100cqh, calc((100cqw - 4 * var(--arena-slot-gap)) / 5 / 0.81));
+  aspect-ratio: 0.81;
+  padding: 0;
+  border: var(--arena-line, 2px) dashed var(--color-line-deep);
+  background: var(--color-panel-sunken);
+  container-type: size;
+}
+
+.arena-slot--edge {
+  border-color: color-mix(in srgb, var(--color-rarity-epique) 40%, var(--color-line-soft));
+}
+
+.arena-slot--closed,
+.arena--replay .arena-slot[data-opening] {
+  border-style: solid;
+  border-color: var(--color-line-soft);
+  background: repeating-linear-gradient(
+    var(--hazard-stripe-angle),
+    var(--color-panel-sunken) 0 var(--hazard-stripe-band),
+    var(--color-panel) var(--hazard-stripe-band) calc(2 * var(--hazard-stripe-band))
+  );
+}
+
+.arena-slot__lock {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-dim);
+  font: 400 clamp(0.9rem, 14cqw, 1.3rem) / 1 var(--font-family-vt323);
+}
+
+.arena-slot--aimed {
+  border-color: var(--arena-gold);
+  background: var(--color-gold-ground);
+  cursor: var(--cursor-point);
+}
+
+.arena-slot__arrow {
+  position: absolute;
+  top: 3px;
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  color: var(--color-rarity-epique);
+}
+
+.arena-slot__arrow--left {
+  right: 3px;
+}
+
+.arena-slot__arrow--right {
+  left: 3px;
+}
+
+.arena-row--theirs .arena-slot__arrow {
+  top: auto;
+  bottom: 3px;
+}
+
+.arena-slot:has(.arena-card) .arena-slot__arrow {
+  display: none;
+}
+
+.arena-slot__card,
+.arena-slot > .arena-hand__card {
+  position: static;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  cursor: var(--cursor-point);
+}
+
+.arena-slot.arena-slot--planned,
+.arena-slot.arena-slot--committed,
+.arena-slot.arena-slot--filled {
+  border-color: transparent;
+  background: none;
+}
+
+.arena-slot--committed .arena-card,
+.arena-slot > .arena-hand__card .arena-card {
+  outline: calc(var(--arena-line, 2px) + 1px) solid var(--color-lime);
+  outline-offset: 1px;
+}
+
+/* ---- The card: its title on top, its art, its attack and defence badges, its cost gem in the hand. ---- */
+
+.arena-card {
+  --arena-rarity: var(--color-rarity-commune);
+  --arena-frame: 3px;
+  --arena-badge: 20px;
+  --arena-ground: color-mix(in srgb, var(--arena-family) 30%, var(--color-panel-sunken));
+  --arena-band: color-mix(in srgb, var(--arena-family) 55%, var(--color-outline));
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--arena-frame);
+  background: var(--arena-rarity);
+  box-shadow: var(--pixel-outline-3), var(--card-face-bevel);
+  color: var(--color-text-bright);
+  font: 700 11px / 1.15 var(--font-family-jetbrains-mono);
+  text-align: start;
+}
+
+.arena-card__body {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 3px 3px 0;
+  background: var(--arena-ground);
+}
+
+.arena-card--uncommon {
+  --arena-rarity: var(--color-rarity-peu-commune);
+}
+
+.arena-card--rare {
+  --arena-rarity: var(--color-rarity-rare);
+}
+
+.arena-card--epic {
+  --arena-rarity: var(--color-rarity-epique);
+}
+
+.arena-card--token {
+  --arena-rarity: var(--color-publisher);
+}
+
+.arena-card--legendary {
+  --arena-rarity: var(--color-rarity-legendaire);
+
+  box-shadow:
+    var(--pixel-outline-3),
+    var(--card-face-bevel),
+    0 0 14px color-mix(in srgb, var(--color-rarity-legendaire) 55%, transparent);
+}
+
+.arena-card__head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: var(--arena-badge);
+  background: var(--arena-band);
+  box-shadow: 0 0 0 3px var(--arena-band);
+}
+
+.arena-card__family {
+  position: absolute;
+  top: calc(var(--arena-frame) + 1px);
+  right: calc(var(--arena-frame) + 1px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--arena-badge);
+  height: var(--arena-badge);
+  border: 2px solid var(--arena-family);
+  background: var(--color-panel-sunken);
+  box-shadow: 0 0 0 1px var(--color-outline);
+}
+
+.arena-card__family .arena-icon {
+  width: 82%;
+  height: 82%;
+}
+
+.arena-card__name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.arena-card__name--long {
+  font-size: 0.8em;
+}
+
+.arena-card__name--longer {
+  font-size: 0.68em;
+}
+
+.arena-card__art {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  margin-top: 3px;
+  overflow: hidden;
+}
+
+.arena-card__canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arena-card__art--icon {
+  place-items: center;
+  font-size: 3.4em;
+}
+
+.arena-card--deck .arena-card__stats {
+  margin: 3px -1px 2px;
+  font-size: 17px;
+}
+
+.arena-card--deck .arena-card__power {
+  display: none;
+}
+
+.arena-card--deck .arena-card__head {
+  padding-left: 16px;
+  font-size: 0.86em;
+}
+
+.arena-card__cost {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 26px;
+  padding-top: 1px;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201%2022%207v12l-10%206L2%2019V7z%22%20fill%3D%22%238a6a10%22%20stroke%3D%22%23ffd95a%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  color: var(--color-text-max);
+  font: 800 0.85rem / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 0.2em var(--color-outline);
+  paint-order: stroke fill;
+}
+
+/* The attack and the life share the foot of the card, under an art they never cover. */
+.arena-card__stats {
+  display: grid;
+  grid-row: 4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 3px 0;
+  font: 800 15px / 1 var(--font-family-jetbrains-mono);
+  letter-spacing: -0.06em;
+  pointer-events: none;
+}
+
+.arena-card__stat {
+  --stat-edge: #f0752a;
+  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%2011%2011%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M8%200h3v1h-3zM7%201h3v1h-3zM6%202h3v1h-3zM5%203h3v1h-3zM4%204h3v1h-3zM3%205h3v1h-3zM4%206h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23a9b8c8%27%20d%3D%27M10%201h1v1h-1zM9%202h2v1h-2zM8%203h2v1h-2zM7%204h2v1h-2zM6%205h2v1h-2zM5%206h2v1h-2zM5%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23f0752a%27%20d%3D%27M0%204h2v1h-2zM0%205h3v1h-3zM1%206h3v1h-3zM2%207h3v1h-3zM3%208h4v1h-4zM5%209h2v1h-2z%27/%3E%3Cpath%20fill%3D%27%23a63f12%27%20d%3D%27M1%208h2v1h-2zM0%209h3v1h-3zM0%2010h2v1h-2z%27/%3E%3C/svg%3E");
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  box-sizing: border-box;
+  height: 1.35em;
+  padding: 0.05em 0.1em 0 0.2em;
+  border: max(2px, 0.08em) solid var(--stat-edge);
+  background: var(--color-panel-sunken);
+  color: var(--color-text-max);
+}
+
+.arena-card__stat::before {
+  flex: none;
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: auto;
+  background: var(--stat-icon) center / contain no-repeat;
+  content: "";
+  image-rendering: pixelated;
+}
+
+.arena-card__stat::after {
+  margin-left: auto;
+  content: "";
+}
+
+.arena-card__stat--defence {
+  --stat-edge: #e8403c;
+  --stat-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%20-0.5%2011%2011%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23ff8a7a%27%20d%3D%27M1%200h2v1h-2zM7%200h2v1h-2zM0%201h1v1h-1zM6%201h1v1h-1zM0%202h1v1h-1zM5%202h1v1h-1zM0%203h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%238c1524%27%20d%3D%27M3%200h1v1h-1zM9%200h1v1h-1zM4%201h1v1h-1zM10%201h1v1h-1zM10%202h1v1h-1zM10%203h1v1h-1zM0%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM9%205h1v1h-1zM2%206h1v1h-1zM8%206h1v1h-1zM3%207h1v1h-1zM7%207h1v1h-1zM4%208h1v1h-1zM6%208h1v1h-1zM5%209h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23f0443c%27%20d%3D%27M1%201h3v1h-3zM1%202h1v1h-1zM4%202h1v1h-1zM1%203h1v1h-1zM3%203h3v1h-3zM1%204h5v1h-5zM2%205h4v1h-4zM3%206h3v1h-3zM4%207h2v1h-2zM5%208h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23d02c30%27%20d%3D%27M7%201h3v1h-3zM6%202h4v1h-4zM6%203h4v1h-4zM6%204h4v1h-4zM6%205h3v1h-3zM6%206h2v1h-2zM6%207h1v1h-1z%27/%3E%3Cpath%20fill%3D%27%23ffffff%27%20d%3D%27M2%202h2v1h-2zM2%203h1v1h-1z%27/%3E%3C/svg%3E");
+}
+
+.arena-card--worn .arena-card__stat--defence {
+  gap: 0;
+  color: var(--color-danger-text);
+  letter-spacing: -0.1em;
+}
+
+.arena-card--worn .arena-card__left {
+  font-size: 0.86em;
+}
+
+.arena-card__full {
+  margin-left: 0.3em;
+  color: var(--color-text-max);
+  font-size: 0.54em;
+}
+
+.arena-card--boosted .arena-card__stat--attack {
+  color: color-mix(in srgb, var(--color-lime) 55%, var(--color-text-max));
+}
+
+.arena-card__power {
+  grid-row: 3;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-outline) 80%, transparent);
+  color: var(--arena-rarity);
+  font-size: 9px;
+  font-weight: 400;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-slot .arena-card .arena-card__cost {
+  display: none;
+}

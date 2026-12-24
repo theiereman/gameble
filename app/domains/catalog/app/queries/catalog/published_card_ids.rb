@@ -7,6 +7,13 @@ module Catalog
       published_cards.where(source_key: keys).order(:id).pluck(:id)
     end
 
+    def self.by_source_key(source_keys)
+      keys = source_keys.map(&:to_s).uniq
+      return {} if keys.empty?
+
+      published_cards.where(source_key: keys).pluck(:source_key, :id).to_h
+    end
+
     def self.within(card_ids)
       ids = card_ids.grep(Integer).uniq
       return [] if ids.empty?

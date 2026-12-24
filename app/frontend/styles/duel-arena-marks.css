@@ -1,0 +1,96 @@
+/* ---- What the last revealed turn did, one slot after the other. ---- */
+
+.arena-mark {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 2;
+  padding: 0 var(--space-2);
+  font: 800 clamp(1.1rem, 4.6dvh, 2.4rem) / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 0.2em var(--color-outline);
+  paint-order: stroke fill;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0;
+  animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
+}
+
+.arena-mark--hit,
+.arena-mark--fatigue {
+  color: var(--color-danger-text);
+}
+
+.arena-mark--points,
+.arena-mark--bonus {
+  color: var(--color-lime);
+}
+
+.arena-mark--out {
+  display: none;
+}
+
+.arena-mark--boost {
+  color: var(--color-lime);
+}
+
+.arena-mark--draw,
+.arena-mark--power,
+.arena-mark--upkeep,
+.arena-mark--revive,
+.arena-mark--summon {
+  color: var(--color-rarity-legendaire);
+}
+
+.arena-mark--delay-1 {
+  animation-delay: calc(450ms * var(--motion));
+}
+
+.arena-mark--delay-2 {
+  animation-delay: calc(900ms * var(--motion));
+}
+
+.arena-mark--delay-3 {
+  animation-delay: calc(1350ms * var(--motion));
+}
+
+.arena-mark--delay-4 {
+  animation-delay: calc(1800ms * var(--motion));
+}
+
+.arena-mark--delay-5 {
+  animation-delay: calc(2250ms * var(--motion));
+}
+
+.arena-mark--delay-6 {
+  animation-delay: calc(2700ms * var(--motion));
+}
+
+@keyframes arena-mark {
+  0% {
+    opacity: 0;
+    transform: translateY(30%) scale(0.3);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(-8%) scale(1.45);
+  }
+
+  22% {
+    transform: scale(0.92);
+  }
+
+  30% {
+    transform: none;
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateY(-20%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-90%) scale(0.9);
+  }
+}

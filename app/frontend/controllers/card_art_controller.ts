@@ -17,6 +17,7 @@ export default class extends Controller<HTMLElement> {
     paletteWidth: Number,
     paletteHeight: Number,
     fluid: Boolean,
+    legible: Boolean,
   }
 
   declare readonly canvasTarget: HTMLCanvasElement
@@ -26,6 +27,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly paletteWidthValue: number
   declare readonly paletteHeightValue: number
   declare readonly fluidValue: boolean
+  declare readonly legibleValue: boolean
 
   private abort?: AbortController
   private observer?: IntersectionObserver
@@ -136,7 +138,7 @@ export default class extends Controller<HTMLElement> {
   private artSize(): ArtSize {
     const served = { width: this.widthValue, height: this.heightValue }
     if (!this.fluidValue) return served
-    return artPixels(this.element.clientWidth, this.element.clientHeight, served)
+    return artPixels(this.element.clientWidth, this.element.clientHeight, served, this.legibleValue)
   }
 
   private hasLayout(): boolean {

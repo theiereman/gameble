@@ -1,0 +1,70 @@
+/* ---- Family chips beside the board. ---- */
+
+.arena-families {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-chip {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.45vw, var(--space-3));
+  width: 100%;
+  min-height: 28px;
+  padding: var(--space-1) var(--space-3);
+  border: var(--arena-line, 2px) solid var(--color-line-soft);
+  background: var(--color-panel);
+  color: var(--arena-mute);
+  font: 400 12px / 1.2 var(--font-family-jetbrains-mono);
+  text-align: start;
+  cursor: var(--cursor-point);
+}
+
+.arena-chip .arena-icon {
+  font-size: 16px;
+}
+
+.arena-chip__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-chip__count {
+  font-weight: 700;
+}
+
+.arena-chip__count small {
+  color: var(--arena-mute);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.arena-chip--started {
+  border-color: color-mix(in srgb, var(--arena-family) 55%, transparent);
+  color: var(--arena-ink);
+}
+
+.arena-chip--started .arena-chip__count {
+  font-size: 1.15em;
+}
+
+.arena-chip--on {
+  border-color: var(--arena-family);
+  background: color-mix(in srgb, var(--arena-family) 18%, var(--color-panel));
+  color: var(--arena-ink);
+}
+
+.arena-chip--on .arena-chip__count small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.arena-chip--full {
+  box-shadow: inset 0 0 0 var(--arena-line, 2px) var(--arena-family);
+}

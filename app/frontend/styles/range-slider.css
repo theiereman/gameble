@@ -65,7 +65,7 @@
   border: var(--space-4) solid transparent;
   background: var(--color-accent-hi) padding-box;
   appearance: none;
-  cursor: grab;
+  cursor: var(--cursor-grab);
   pointer-events: auto;
 }
 
@@ -76,7 +76,7 @@
   border: var(--space-4) solid transparent;
   border-radius: 0;
   background: var(--color-accent-hi) padding-box;
-  cursor: grab;
+  cursor: var(--cursor-grab);
   pointer-events: auto;
 }
 

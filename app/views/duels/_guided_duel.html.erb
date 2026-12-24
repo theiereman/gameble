@@ -1,0 +1,12 @@
+<%= tag.div class: "duel-guide", data: { controller: "first-offer", first_offer_bottom_sheet_outlet: "#guided-duel-offer", first_offer_seen_key_value: "gameble:guided-duel-offered" } do %>
+  <%= render ButtonComponent.new(variant: :quiet, href: duel_guide_path, method: :post, data: { first_offer_target: "opener" }).with_content(t("duels.guided_duel.button")) %>
+  <%= render BottomSheetComponent.new(id: "guided-duel-offer", title: t("duels.guided_duel.button")) do %>
+    <div class="duel-guide__offer">
+      <p class="duel-guide__text"><%= t("duels.guided_duel.offer") %></p>
+      <div class="duel-guide__actions">
+        <%= render ButtonComponent.new(href: duel_guide_path, method: :post).with_content(t("duels.guided_duel.start")) %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "bottom-sheet#close" }).with_content(t("duels.guided_duel.later")) %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

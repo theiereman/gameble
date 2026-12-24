@@ -1,0 +1,201 @@
+/* ---- The season deck editor: the pool by family, owned games to tick up to the deck size. ---- */
+
+.arena-deck__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.arena-deck .arena-deck__dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.arena-deck__name {
+  flex: 1 1 12rem;
+}
+
+.arena-deck__tally {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-deck__tally-item a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-muted);
+  font: var(--font-number);
+  text-decoration: none;
+}
+
+.arena-deck__tally-item .arena-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.arena-deck__tally-item .arena-deck__tally-link--some {
+  color: var(--color-text-max);
+}
+
+.arena-deck__name-field {
+  width: 100%;
+  min-height: var(--space-button-height);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--control-border);
+  color: var(--color-text-max);
+  font: var(--font-body);
+  box-sizing: border-box;
+}
+
+.arena-deck__name-field:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring-gap), var(--control-border);
+}
+
+.arena-deck__save {
+  margin: 0;
+}
+
+.arena-deck__count {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-count-large);
+  white-space: nowrap;
+}
+
+.arena-deck--full .arena-deck__count {
+  color: var(--color-lime);
+}
+
+.arena-deck__refusal {
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.arena-deck__family {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scroll-margin-top: var(--space-6);
+}
+
+.arena-deck__family-head .arena-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.arena-deck__owned {
+  margin-left: auto;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-deck__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 27vw), 1fr));
+  gap: var(--space-6) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.arena-pick__label {
+  position: relative;
+  display: block;
+  min-height: 0;
+  aspect-ratio: 0.73;
+  cursor: var(--cursor-point);
+}
+
+.arena-pick__box {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: 2;
+}
+
+.arena-pick__label:has(.arena-pick__box:checked) .arena-card {
+  outline: calc(var(--arena-line, 2px) + 1px) solid var(--color-lime);
+  outline-offset: 1px;
+}
+
+.arena-pick__label:has(.arena-pick__box:focus-visible) .arena-card {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.arena-pick__label:has(.arena-pick__box:disabled:not(:checked)) {
+  cursor: not-allowed;
+}
+
+.arena-pick--locked .arena-card {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.arena-pick__power,
+.arena-pick__lock {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-pick__power b {
+  color: var(--color-text-max);
+}
+
+.arena-deck__delete {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  .arena-deck .arena-deck__dock {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--dock-lift));
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-4);
+  }
+
+  .arena-deck__name {
+    order: 1;
+    flex: 1 1 40%;
+  }
+
+  .arena-deck__save {
+    order: 2;
+  }
+
+  .arena-deck__count {
+    order: 3;
+    font: var(--font-count-large-phone);
+  }
+
+  .arena-deck__tally {
+    order: 4;
+    flex: 1;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .arena-deck__family {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .arena-deck__grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-5) var(--space-4);
+  }
+}

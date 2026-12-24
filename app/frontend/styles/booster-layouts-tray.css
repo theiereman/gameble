@@ -67,11 +67,11 @@
   box-shadow:
     0 0 0 var(--space-unit) var(--booster-tier),
     0 0 0 4px var(--color-outline);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .booster-tray__slot--filled[aria-disabled="true"] {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .booster-tray__cover {

@@ -120,7 +120,7 @@
   box-shadow: var(--control-border);
   color: var(--color-text);
   font: var(--font-body);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .sale-cell:focus-visible {
@@ -208,7 +208,7 @@
   background: transparent;
   color: var(--color-accent);
   font: var(--font-body);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .sale-field {

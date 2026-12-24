@@ -8,7 +8,7 @@ module Game
       act(duel, duel.clock)
     end
 
-    def self.clocked?(duel) = duel.lanes? && duel.current_rules?
+    def self.clocked?(duel) = duel.turns? && duel.current_rules?
 
     def self.act(duel, clock)
       case clock.action(Time.current)

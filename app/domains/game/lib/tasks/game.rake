@@ -141,4 +141,18 @@ namespace :game do
 
     puts "game:end_version_one_duels: #{open.size} open version-1 duel(s) ended"
   end
+
+  desc "The switch to rules version 4, the season duel: duels of earlier rules still open are ended; idempotent"
+  task switch_to_rules_version_4: :environment do
+    say = ->(line) { puts "game:switch_to_rules_version_4: #{line}" }
+    failed = []
+    done = ->(result, what) { result.success? || !failed.push("#{what} (#{result.failure})") }
+
+    ended = Game::SwitchLeftovers.open_duels.count { done.(Game::EndSupersededDuel.new.call(token: it.token), "duel #{it.token}") }
+    say.("#{ended} open duel(s) of earlier rules ended")
+
+    abort "game:switch_to_rules_version_4: could not handle #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    say.(ended.zero? ? "nothing left to do" : "done")
+  end
 end

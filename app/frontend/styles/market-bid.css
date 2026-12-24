@@ -192,7 +192,7 @@
   color: var(--color-text-bright);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .market-bid__shortcut:hover {

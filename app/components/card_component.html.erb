@@ -1,4 +1,7 @@
 <span class="<%= classes %>"<% if tilted? %> data-controller="tilt" data-tilt-max-value="<%= tilt_max %>"<% end %>>
+  <% if family %>
+    <span class="card__family"><%= helpers.pixel_icon("family-#{family}", class: "card__family-icon") %></span>
+  <% end %>
   <span class="card__body">
     <span class="card__band">
       <span class="card__title"><%= card.title %></span>
@@ -40,7 +43,9 @@
       <span class="card__year"><%= card.year %></span>
     </span>
     <span class="card__line card__line--rarity">
-      <%= rarity_icon %>
+      <% unless cartridge? %>
+        <%= rarity_icon %>
+      <% end %>
       <span class="card__rarity"><%= rarity_name %></span>
       <span class="card__number"><%= number_label %></span>
     </span>

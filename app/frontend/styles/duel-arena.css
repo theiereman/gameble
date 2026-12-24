@@ -1,0 +1,296 @@
+/* ---- The season duel board: the opponent and its families on the left, the mat with both rows of five slots and the
+   bar between them in the middle, the player and its families on the right, the menu, the hand and the turn at the foot. ---- */
+
+.arena {
+  --motion: 1;
+  --arena-hand-h: clamp(104px, 29dvh, 170px);
+  --arena-foe-h: clamp(92px, 26dvh, 124px);
+  --arena-dock: 110px;
+  --arena-side: 150px;
+  --arena-lane-side: 78px;
+  --arena-slot-gap: clamp(6px, 1.6vw, 18px);
+  --arena-pile-w: 46px;
+  --arena-gem: 38px;
+  --arena-edge: max(28px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --arena-ink: var(--color-text-bright);
+  --arena-mute: var(--color-muted);
+  --arena-gold: var(--color-gold);
+  --arena-good: var(--color-lime);
+  --arena-bad: var(--color-danger-text);
+
+  position: fixed;
+  inset: var(--topbar-height, 0) 0 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--arena-edge);
+  color: var(--arena-ink);
+  font: 400 14px / 1.4 var(--font-family-jetbrains-mono);
+  box-sizing: border-box;
+  overflow: clip;
+}
+
+.arena *,
+.arena *::before,
+.arena *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html[data-motion="reduced"] .arena {
+  --motion: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .arena {
+    --motion: 0;
+  }
+}
+
+.arena-page {
+  max-width: none;
+  padding: 0;
+}
+
+.arena__rotate {
+  display: none;
+}
+
+.arena__board {
+  display: grid;
+  grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* ---- Each side: the player's box above the six family chips. ---- */
+
+.arena-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.arena-player {
+  align-self: start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-panel);
+  box-shadow: var(--panel-border);
+}
+
+.arena-player__avatar {
+  grid-row: 1 / span 2;
+  width: clamp(32px, 5.2vw, 44px);
+  height: clamp(32px, 5.2vw, 44px);
+  padding: var(--space-1);
+  border: var(--arena-line, 2px) solid var(--color-line-soft);
+  background: var(--color-panel-sunken);
+  image-rendering: pixelated;
+}
+
+.arena-player__name {
+  overflow: hidden;
+  font: 400 1.25rem / 1 var(--font-family-vt323);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.arena-player__rating {
+  color: var(--arena-gold);
+  font: 400 1.1rem / 1 var(--font-family-vt323);
+}
+
+.arena-player__ready {
+  color: var(--arena-good);
+  font: 400 1.1rem / 1 var(--font-family-vt323);
+}
+
+/* ---- The mat: a panel with its two accent corners, the opponent's hand peeking over its top edge. ---- */
+
+.arena-mat {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: 0;
+  padding: calc(var(--arena-foe-h) * 0.4 + 2px) var(--space-4) calc(var(--arena-hand-h) * 0.72);
+  overflow: hidden;
+  background: var(--color-panel);
+  box-shadow: var(--panel-border);
+}
+
+.arena-mat::before,
+.arena-mat::after {
+  position: absolute;
+  z-index: 5;
+  width: var(--corner-brackets-size);
+  height: var(--corner-brackets-size);
+  border: 0 solid var(--color-accent);
+  content: "";
+  pointer-events: none;
+}
+
+.arena-mat::before {
+  top: 0;
+  left: 0;
+  border-top-width: var(--corner-brackets-stroke);
+  border-left-width: var(--corner-brackets-stroke);
+}
+
+.arena-mat::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: var(--corner-brackets-stroke);
+  border-bottom-width: var(--corner-brackets-stroke);
+}
+
+.arena-mat > * {
+  position: relative;
+}
+
+.arena-lane {
+  display: grid;
+  grid-template-columns: var(--arena-lane-side) minmax(0, 1fr) var(--arena-lane-side);
+  align-items: center;
+  min-height: 0;
+}
+
+.arena-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--arena-slot-gap);
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+}
+
+.arena-row--theirs {
+  align-items: flex-end;
+}
+
+.arena-row--mine {
+  align-items: flex-start;
+}
+
+/* ---- The track between the rows, each player's name at its end. ---- */
+
+.arena-mid {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--arena-mute);
+}
+
+.arena-mid__name {
+  flex: none;
+  width: var(--arena-lane-side);
+  overflow: hidden;
+  font: 400 1.15rem / 1 var(--font-family-vt323);
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---- Energy on the left of each row. ---- */
+
+.arena-energy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  color: var(--arena-gold);
+  line-height: 1;
+}
+
+.arena-energy__gem {
+  display: grid;
+  place-items: center;
+  width: var(--arena-gem);
+  height: calc(var(--arena-gem) * 1.08);
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2026%22%3E%3Cpath%20d%3D%22M12%201%2022%207v12l-10%206L2%2019V7z%22%20fill%3D%22%238a6a10%22%20stroke%3D%22%23ffd95a%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");
+  color: var(--color-text-max);
+  font: 800 calc(var(--arena-gem) * 0.5) / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 0.2em var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.arena-energy--theirs .arena-energy__gem {
+  filter: saturate(0.6);
+}
+
+.arena-energy__most {
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--arena-gold) 70%, var(--color-muted));
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* ---- The foot: the menu, the hand and the turn with its end button. ---- */
+
+.arena__board {
+  grid-area: 1 / 1;
+}
+
+.arena__dock {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
+  align-items: end;
+  align-self: end;
+  gap: var(--space-3);
+  height: var(--arena-dock);
+  pointer-events: none;
+}
+
+.arena__dock > * {
+  pointer-events: auto;
+}
+
+.arena-dock__menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.arena-dock__menu-button,
+.arena-dock__turn .arena-dock__end {
+  width: auto;
+  margin: var(--space-2);
+}
+
+.arena-dock__turn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.arena-dock__turn-number {
+  color: var(--arena-mute);
+  font: 400 1.2rem / 1 var(--font-family-vt323);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.arena-dock__end {
+  min-height: 56px;
+  white-space: nowrap;
+}
+
+.arena-dock__waiting {
+  margin: 0;
+  color: var(--arena-mute);
+  font-size: 12px;
+  text-align: center;
+}

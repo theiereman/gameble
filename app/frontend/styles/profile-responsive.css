@@ -125,7 +125,7 @@
   gap: var(--space-4);
   min-height: var(--space-touch-min);
   color: var(--color-text-bright);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .report-dialog__radio {

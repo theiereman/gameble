@@ -18,7 +18,7 @@
   letter-spacing: var(--tracking-button-sm);
   text-transform: uppercase;
   list-style: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .sort__button::-webkit-details-marker {

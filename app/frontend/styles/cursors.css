@@ -1,0 +1,45 @@
+/* ---- Gameble's pixel cursors: an arrow, a pointing hand on what can be pressed, an open hand on what can be dragged. ---- */
+
+:root {
+  --cursor-arrow:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='32'%20viewBox='0%200%2012%2016'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%230b0f15'%20d='M0%200h1v1H0zM0%201h2v1H0zM0%202h1v1H0zM2%202h1v1H2zM0%203h1v1H0zM3%203h1v1H3zM0%204h1v1H0zM4%204h1v1H4zM0%205h1v1H0zM5%205h1v1H5zM0%206h1v1H0zM6%206h1v1H6zM0%207h1v1H0zM7%207h1v1H7zM0%208h1v1H0zM8%208h1v1H8zM0%209h1v1H0zM9%209h1v1H9zM0%2010h1v1H0zM6%2010h4v1H6zM0%2011h1v1H0zM3%2011h1v1H3zM6%2011h1v1H6zM0%2012h1v1H0zM2%2012h1v1H2zM4%2012h1v1H4zM7%2012h1v1H7zM0%2013h2v1H0zM4%2013h1v1H4zM7%2013h1v1H7zM0%2014h1v1H0zM5%2014h1v1H5zM8%2014h1v1H8zM5%2015h4v1H5z'/%3E%3Cpath%20fill='%23eef4ff'%20d='M1%202h1v1H1zM1%203h2v1H1zM1%204h3v1H1zM1%205h4v1H1zM1%206h5v1H1zM1%207h6v1H1zM1%208h7v1H1zM1%209h8v1H1zM1%2010h5v1H1zM1%2011h2v1H1zM4%2011h2v1H4zM1%2012h1v1H1zM5%2012h2v1H5zM5%2013h2v1H5zM6%2014h2v1H6z'/%3E%3C/svg%3E")
+      1 1,
+    default;
+  --cursor-point:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='32'%20viewBox='0%200%2014%2016'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%230b0f15'%20d='M4%200h2v1H4zM3%201h1v1H3zM6%201h1v1H6zM3%202h1v1H3zM6%202h1v1H6zM3%203h1v1H3zM6%203h1v1H6zM3%204h1v1H3zM6%204h3v1H6zM3%205h1v1H3zM6%205h1v1H6zM9%205h3v1H9zM3%206h1v1H3zM6%206h1v1H6zM9%206h1v1H9zM12%206h1v1H12zM0%207h2v1H0zM3%207h1v1H3zM13%207h1v1H13zM0%208h1v1H0zM2%208h2v1H2zM13%208h1v1H13zM0%209h1v1H0zM3%209h1v1H3zM13%209h1v1H13zM1%2010h1v1H1zM13%2010h1v1H13zM2%2011h1v1H2zM12%2011h1v1H12zM2%2012h1v1H2zM12%2012h1v1H12zM3%2013h1v1H3zM11%2013h1v1H11zM3%2014h1v1H3zM12%2014h1v1H12zM3%2015h10v1H3z'/%3E%3Cpath%20fill='%23eef4ff'%20d='M4%201h2v1H4zM4%202h2v1H4zM4%203h2v1H4zM4%204h2v1H4zM4%205h2v1H4zM7%205h2v1H7zM4%206h2v1H4zM7%206h2v1H7zM10%206h2v1H10zM4%207h9v1H4zM1%208h1v1H1zM4%208h9v1H4zM1%209h2v1H1zM4%209h9v1H4zM2%2010h11v1H2zM3%2011h9v1H3zM3%2012h9v1H3zM4%2013h7v1H4z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M4%2014h8v1H4z'/%3E%3C/svg%3E")
+      9 1,
+    pointer;
+  --cursor-grab:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='30'%20viewBox='0%200%2014%2015'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%230b0f15'%20d='M4%200h2v1H4zM7%200h2v1H7zM3%201h1v1H3zM6%201h1v1H6zM9%201h2v1H9zM3%202h1v1H3zM6%202h1v1H6zM9%202h1v1H9zM11%202h1v1H11zM1%203h4v1H1zM7%203h1v1H7zM10%203h1v1H10zM12%203h1v1H12zM0%204h1v1H0zM3%204h1v1H3zM6%204h1v1H6zM9%204h1v1H9zM12%204h1v1H12zM0%205h1v1H0zM3%205h1v1H3zM6%205h1v1H6zM9%205h1v1H9zM12%205h1v1H12zM0%206h1v1H0zM3%206h1v1H3zM12%206h1v1H12zM0%207h1v1H0zM13%207h1v1H13zM1%208h1v1H1zM13%208h1v1H13zM1%209h1v1H1zM13%209h1v1H13zM2%2010h1v1H2zM12%2010h1v1H12zM2%2011h1v1H2zM12%2011h1v1H12zM3%2012h1v1H3zM11%2012h1v1H11zM3%2013h1v1H3zM12%2013h1v1H12zM3%2014h10v1H3z'/%3E%3Cpath%20fill='%23eef4ff'%20d='M4%201h2v1H4zM7%201h2v1H7zM4%202h2v1H4zM7%202h2v1H7zM10%202h1v1H10zM5%203h2v1H5zM8%203h2v1H8zM11%203h1v1H11zM1%204h2v1H1zM4%204h2v1H4zM7%204h2v1H7zM10%204h2v1H10zM1%205h2v1H1zM4%205h2v1H4zM7%205h2v1H7zM10%205h2v1H10zM1%206h2v1H1zM4%206h8v1H4zM1%207h12v1H1zM2%208h11v1H2zM2%209h11v1H2zM3%2010h9v1H3zM3%2011h9v1H3zM4%2012h7v1H4z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M4%2013h8v1H4z'/%3E%3C/svg%3E")
+      14 12,
+    grab;
+  --cursor-grabbing:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='30'%20viewBox='0%200%2014%2015'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%230b0f15'%20d='M4%203h6v1H4zM3%204h1v1H3zM6%204h1v1H6zM9%204h3v1H9zM2%205h1v1H2zM4%205h1v1H4zM7%205h1v1H7zM10%205h1v1H10zM12%205h1v1H12zM1%206h2v1H1zM12%206h1v1H12zM0%207h1v1H0zM3%207h1v1H3zM13%207h1v1H13zM0%208h1v1H0zM13%208h1v1H13zM1%209h1v1H1zM13%209h1v1H13zM2%2010h1v1H2zM12%2010h1v1H12zM2%2011h1v1H2zM12%2011h1v1H12zM3%2012h1v1H3zM11%2012h1v1H11zM3%2013h1v1H3zM12%2013h1v1H12zM3%2014h10v1H3z'/%3E%3Cpath%20fill='%23eef4ff'%20d='M4%204h2v1H4zM7%204h2v1H7zM3%205h1v1H3zM5%205h2v1H5zM8%205h2v1H8zM11%205h1v1H11zM3%206h9v1H3zM1%207h2v1H1zM4%207h9v1H4zM1%208h12v1H1zM2%209h11v1H2zM3%2010h9v1H3zM3%2011h9v1H3zM4%2012h7v1H4z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M4%2013h8v1H4z'/%3E%3C/svg%3E")
+      14 14,
+    grabbing;
+}
+
+html {
+  cursor: var(--cursor-arrow);
+}
+
+:where(
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  label[for],
+  select,
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"])
+) {
+  cursor: var(--cursor-point);
+}
+
+:where(
+  input:not([type]),
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="number"], [type="url"]),
+  textarea,
+  [contenteditable="true"]
+) {
+  cursor: text;
+}

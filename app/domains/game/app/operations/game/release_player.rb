@@ -50,6 +50,8 @@ module Game
         CustomSetFollow.where(player_id: player.id).delete_all
         CustomSet.where(player_id: player.id).delete_all
         Deck.where(player_id: player.id).delete_all
+        ArenaDeck.where(player_id: player.id).delete_all
+        ArenaRating.where(player_id: player.id).delete_all
         CapacitySlot.where(player_id: player.id).delete_all
         Holding.where(player_id: player.id).delete_all
         AchievementUnlock.where(player_id: player.id).delete_all

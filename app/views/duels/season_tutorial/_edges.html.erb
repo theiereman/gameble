@@ -1,0 +1,14 @@
+<%# locals: (tutorial:) %>
+<div class="season-scene season-scene--edges" aria-hidden="true">
+  <% %i[theirs mine].each do |side| %>
+    <div class="season-scene__row season-scene__row--<%= side %>">
+      <% tutorial.openings.each_with_index do |turn, slot| %>
+        <% edge = { 0 => :left, tutorial.openings.size - 1 => :right }[slot] %>
+        <span class="<%= class_names("arena-slot", "arena-slot--edge": edge) %>">
+          <span class="season-scene__turn"><%= t("duels.season_tutorial.edges.turn", number: turn) %></span>
+          <%= arena_edge_arrow(side, edge) if edge %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,26 @@
+<%# locals: (group:) %>
+<% heading = "arena-deck-family-#{group.family}" %>
+<%= render PanelComponent.new(tag: :section, class: "arena-deck__family arena-family--#{group.family}", aria: { labelledby: heading }) do %>
+  <div class="arena-deck__family-head with-help">
+    <%= arena_family_icon(group.family) %>
+    <h2 id="<%= heading %>" class="arena-deck__family-name kicker"><%= arena_family_name(group.family) %></h2>
+    <%= render "shell/help", id: "#{heading}-help", text: t("duels.arena.families.#{group.family}.synergy"), label: arena_family_name(group.family) %>
+    <span class="arena-deck__owned"><%= t("arena_decks.edit.owned", count: group.owned_count, total: group.items.size) %></span>
+  </div>
+  <ul class="arena-deck__grid">
+    <% group.items.each do |item| %>
+      <li class="<%= class_names("arena-pick", "arena-pick--locked": !item.owned) %>">
+        <label class="arena-pick__label">
+          <%= check_box_tag "cards[]", item.slug, item.picked, id: "arena-pick-#{item.slug}", disabled: !item.owned, class: "check-box arena-pick__box",
+                data: { action: "arena-deck#toggle", arena_deck_target: "box", family: group.family } %>
+          <%= render "duels/arena/card", face: item, place: :deck %>
+          <span class="visually-hidden"><%= arena_card_label(item, attack: item.attack, defence: item.defence) %></span>
+        </label>
+        <% if (power = arena_power_text(item)) %>
+          <span class="arena-pick__power"><b><%= arena_power_name(item) %></b> <%= power %></span>
+        <% end %>
+        <% unless item.owned %><span class="arena-pick__lock"><%= t("arena_decks.edit.not_owned") %></span><% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -10,7 +10,7 @@ class CardComponentTest < ViewComponent::TestCase
     I18n.with_locale(locale) { render_inline(CardComponent.new(card: view, **options)) }
   end
 
-  { s: [ 50, 51 ], m: [ 72, 74 ], l: [ 94, 97 ], xl: [ 109, 112 ], grid: [ 72, 74 ] }.each do |size, (width, height)|
+  { s: [ 41, 46 ], m: [ 58, 65 ], l: [ 76, 85 ], xl: [ 88, 98 ], grid: [ 58, 65 ] }.each do |size, (width, height)|
     test "the #{size} face draws its art at #{width} × #{height} art pixels with the xl palette" do
       render_card(size:)
 
@@ -26,6 +26,45 @@ class CardComponentTest < ViewComponent::TestCase
       assert_selector ".card__year", text: "2014"
       assert_selector ".card__rarity", text: "Rare"
     end
+  end
+
+  { s: [ 50, 51 ], m: [ 72, 74 ], l: [ 94, 97 ], xl: [ 109, 112 ], grid: [ 72, 74 ] }.each do |size, (width, height)|
+    test "the #{size} duel face keeps the plain frame and its #{width} × #{height} art" do
+      render_card(size:, duel: true)
+
+      assert_no_selector ".card--cartridge, .card__family", visible: :all
+      assert_selector ".card__art[data-card-art-width-value='#{width}'][data-card-art-height-value='#{height}']"
+      assert_selector ".card__line--rarity > .card__rarity-icon", visible: :all
+    end
+  end
+
+  test "the frame carries the family icon of the card's theme from m up, its rarity icon already drawn" do
+    render_card(size: :s)
+    assert_selector ".card--cartridge"
+    assert_no_selector ".card__family, .card__rarity-icon", visible: :all
+
+    %i[m l xl grid].each do |size|
+      render_card(size:)
+      assert_family "strategy"
+      assert_no_selector ".card__rarity-icon", visible: :all
+    end
+  end
+
+  test "a card of the season's duels wears its duel family, whatever its theme" do
+    render_card(card(source_key: "steam:730"))
+    assert_family "fps"
+  end
+
+  test "a card whose theme belongs to no family wears no family icon" do
+    [ nil, "visual_novel" ].each do |genre|
+      render_card(card(genre:, source_key: "steam:1"))
+      assert_no_selector ".card__family", visible: :all
+    end
+  end
+
+  def assert_family(family)
+    paths = ShellHelper.pixel_source("family-#{family}").scan(/ d="([^"]+)"/).flatten
+    assert_equal paths, page.all(".card > .card__family path", visible: :all).map { it["d"] }
   end
 
   test "a duel face draws attack left and defence right, a dash when absent; any other face neither" do
@@ -104,7 +143,7 @@ class CardComponentTest < ViewComponent::TestCase
 
   test "each tier's icon and name" do
     Catalog::Rarity::TIERS.each do |tier, rarity|
-      render_card(card(rarity: rarity.to_s), size: :s)
+      render_card(card(rarity: rarity.to_s), size: :s, duel: true)
       assert_selector ".card--rarity-#{rarity} .card__rarity", text: I18n.t("catalog.rarity.#{rarity}", locale: :en)
       paths = ShellHelper.pixel_source("rarity-compact-#{tier}").scan(/ d="([^"]+)"/).flatten
       assert_equal paths, page.all(".card__rarity-icon path", visible: :all).map { it["d"] }

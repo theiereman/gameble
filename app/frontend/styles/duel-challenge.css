@@ -74,7 +74,7 @@
   gap: var(--space-4);
   min-height: calc(var(--space-touch-min) + var(--space-2));
   padding: var(--space-2) var(--space-4);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .duel-challenge__friend .duel-choice__avatar {

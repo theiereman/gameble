@@ -1,0 +1,22 @@
+<%# locals: (board:) %>
+<%= form_with url: duel_placements_path(token: board.token), method: :post, class: "arena-hand", data: { duel_arena_target: "form" } do %>
+  <%= hidden_field_tag :turn, board.turn %>
+  <% board.most_placements.times do |index| %>
+    <%= hidden_field_tag "cards[][card]", "", id: nil, disabled: true, data: { duel_arena_target: "cardInput" } %>
+    <%= hidden_field_tag "cards[][slot]", "", id: nil, disabled: true, data: { duel_arena_target: "slotInput" } %>
+  <% end %>
+  <div class="arena-hand__fan" aria-label="<%= t("duels.arena.hand") %>" data-duel-arena-target="fan" data-count="<%= board.hand_left.size %>">
+    <% board.hand_left.each do |face| %>
+      <% key = "hand-#{face.index}" %>
+      <%= tag.button type: "button", class: "arena-hand__card",
+        aria: { label: arena_card_label(face, attack: face.attack, defence: face.defence), pressed: false },
+        data: { duel_arena_target: "handCard", index: face.index, cost: face.cost, detail_key: key, title: arena_card_title(face),
+          action: "click->duel-arena#selectCard pointerdown->duel-arena#grab contextmenu->duel-arena#showDetail:prevent" } do %>
+        <%= render "duels/arena/card", face:, place: :hand %>
+      <% end %>
+    <% end %>
+  </div>
+  <% board.hand_left.each do |face| %>
+    <%= render "duels/arena/detail", face:, key: "hand-#{face.index}" %>
+  <% end %>
+<% end %>

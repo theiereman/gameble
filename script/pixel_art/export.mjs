@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Exports the interface's pixel art (Rarity, Typography's glyphs,
-// Chrome, Feed decors, Card backs, Booster canister, Showcase, Avatars) as static
+// Chrome, Feed decors, Card backs, Card frames, Booster canister, Showcase, Avatars) as static
 // files in app/frontend/images/pixel/.
 //
 // The icons are SVG. Each is a character grid, one character per
@@ -13,7 +13,7 @@
 // per colour, with crisp edges. `starfield` is the exception: a seeded tile
 // of 2px and 4px stars, in CSS px.
 //
-// The card backs, the canister, the planet and the avatars are
+// The card backs, the card frames, the canister, the planet and the avatars are
 // PNG at 1x art resolution, drawn by code ported from the prototypes (see
 // "Drawn art" below).
 //
@@ -36,6 +36,9 @@ import { EMBLEM_SIZE, ORIGIN_LOOKS, drawEmblem, originBodyFile } from "./origin_
 import { NEBULA_HEIGHT, NEBULA_WIDTH, drawNebula } from "./nebula.mjs"
 import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
+import { FAMILY_ICONS } from "./family_icons.mjs"
+import { CART_ART } from "./cart_art.mjs"
+import { FRAME_LAYOUTS, cardFrame, familyWell } from "./card_frames.mjs"
 import { feedDecors } from "./feed_decors.mjs"
 import { crestPieces } from "./crest.mjs"
 import { actionIcons } from "./action_icons.mjs"
@@ -1820,6 +1823,8 @@ function decodePng(buf) {
 const files = new Map(Object.entries(ICONS).map(([name, icon]) => [`${name}.svg`, iconSvg(name, icon)]))
 for (const [name, icon] of Object.entries(BACK_OFFICE_ICONS)) files.set(`office-${name}.svg`, iconSvg(`office-${name}`, icon))
 for (const [name, icon] of Object.entries(PICOIN_MARKS)) files.set(`${name}.svg`, iconSvg(name, icon))
+for (const [key, icon] of Object.entries(FAMILY_ICONS)) files.set(`family-${key}.svg`, iconSvg(`family-${key}`, icon))
+for (const [name, icon] of Object.entries(CART_ART)) files.set(`${name}.svg`, iconSvg(name, icon))
 files.set("wordmark-sweep.svg", wordmarkSweepSvg())
 for (const [key, { frames }] of Object.entries(AVATAR_ANIMATIONS)) {
   const icon = ICONS[`avatar-${key}`]
@@ -1851,6 +1856,14 @@ for (const design of SET_BACK_DESIGNS) {
     files.set(`back-${setBackName(design)}-${size}.png`, g)
   }
 }
+const TIERS = [1, 2, 3, 4, 5]
+const FRAME_RARITY_ICONS = { large: "rarity", small: "rarity-compact" }
+for (const tier of TIERS) {
+  for (const layout of FRAME_LAYOUTS) {
+    files.set(`cartridge-${layout}-${tier}.png`, cardFrame(layout, tier, RARITY[tier], ICONS[`${FRAME_RARITY_ICONS[layout]}-${tier}`]))
+  }
+  files.set(`cartridge-well-${tier}.png`, familyWell(tier, RARITY[tier]))
+}
 files.set("canister-cap-top.png", CANISTER.top)
 files.set("canister-body.png", CANISTER.body)
 files.set("canister-cap-bottom.png", CANISTER.bottom)
@@ -1873,6 +1886,11 @@ const DESCRIPTIONS = {
   ...Object.fromEntries(Object.entries(ACHIEVEMENT_GLYPHS).flatMap(([glyph]) => [
     [`achievement-${glyph}.svg`, `Achievement icon, ${glyph}, earned (blue), 14 × 14`],
     [`achievement-${glyph}-locked.svg`, `Achievement icon, ${glyph}, not yet earned (grey), 14 × 14`],
+  ])),
+  ...Object.fromEntries(TIER_NAMES.flatMap((tier, i) => [
+    [`cartridge-large-${i + 1}.png`, `${tier} card frame, 80 × 120 inside its outline, its rarity icon at the foot of the spine`],
+    [`cartridge-small-${i + 1}.png`, `${tier} card frame of the small card, 56 × 84 inside its outline`],
+    [`cartridge-well-${i + 1}.png`, `${tier} card frame's sunken square under the family icon, 13 × 13`],
   ])),
   "picture.svg": "Missing cover art: a frame, a sun and a mountain (text colour)",
   "lock.svg": "A missing card's padlock on its empty slot (10 × 12, text colour)",
@@ -1936,6 +1954,8 @@ const DESCRIPTIONS = {
   "bell.svg": "The header's bell, what is new for the player, 7 × 8",
   ...Object.fromEntries(Object.entries(BACK_OFFICE_ICONS).map(([name, { look }]) => [`office-${name}.svg`, `Back-office tile icon, ${name.replace("-", " ")}: ${look}, 11 × 11 (text colour)`])),
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),
+  ...Object.fromEntries(Object.entries(CART_ART).map(([name, { look }]) => [`${name}.svg`, `Season duel track: ${look}`])),
+  ...Object.fromEntries(Object.entries(FAMILY_ICONS).map(([key, { look }]) => [`family-${key}.svg`, `Season duel family, ${key}: ${look}, 11 × 11`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",
   "starfield.svg": "Star field tile, 480 × 480 CSS px, repeated under the content; a few stars faintly tinted gold, orange, blue or red",
   "nebula.png": `Nebula tile behind the star field: faint blue and violet clouds and a pale band of the galaxy, ${NEBULA_WIDTH} × ${NEBULA_HEIGHT}, drawn at 4 CSS px per pixel`,
@@ -2082,6 +2102,11 @@ ${svgs.map(item).join("\n")}
 ${backRows}
 </tbody>
 </table></div>
+
+<h2>Card frames</h2>
+<div class="grid">
+${[...files.keys()].filter((file) => file.startsWith("cartridge-")).map(item).join("\n")}
+</div>
 
 <h2>Set backs</h2>
 <p>The back of each set, earned at half its cards: one word and one motif per set, one file per size.</p>

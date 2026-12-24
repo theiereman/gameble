@@ -8,7 +8,7 @@ module Game
       def initialize(recipe: nil, **) = super
     end
 
-    def self.for(player, deck_token: nil, rules: DuelRules.in_force)
+    def self.for(player, deck_token: nil, rules: DuelRules.of_kind(:lanes))
       candidates = OwnedCandidates.call(player)
       decks = by_recency(player)
       decks = decks.where(token: deck_token.to_s) if deck_token

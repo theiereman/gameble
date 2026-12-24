@@ -1,0 +1,14 @@
+<%# locals: (board:, side:) %>
+<% dressed = board.players.fetch(side) %>
+<aside class="arena-side arena-side--<%= side %>">
+  <div class="arena-player">
+    <%= pixel_icon(dressed.avatar.animated_icon, class: "arena-player__avatar") %>
+    <span class="arena-player__name"><%= side == :mine ? t("duels.arena.you") : duel_plain_name(dressed.player) %></span>
+    <% if side == :theirs && board.other_ready && !board.finished? %>
+      <span class="arena-player__ready"><%= t("duels.arena.ready") %></span>
+    <% elsif (rating = board.rating(side)) %>
+      <span class="arena-player__rating" aria-label="<%= t("duels.arena.rating_label", rating:) %>"><%= rating %></span>
+    <% end %>
+  </div>
+  <%= render "duels/arena/families", board:, side: %>
+</aside>

@@ -1,0 +1,24 @@
+<%# locals: (opener: true) %>
+<% tutorial = SeasonTutorial.new %>
+<%= tag.div class: "duel-tutorial season-tutorial", data: { controller: "tutorial", tutorial_bottom_sheet_outlet: "#season-tutorial", tutorial_seen_key_value: "gameble:season-tutorial-seen",
+  tutorial_offered_value: false, action: "close->tutorial#stop:capture" } do %>
+  <% if opener %>
+    <%= tag.a(t("duels.tutorial.button"), **bottom_sheet_opener("season-tutorial").deep_merge(
+          class: "button button--quiet duel-tutorial__opener", data: { tutorial_target: "opener", action: "tutorial#restart" })) %>
+  <% end %>
+  <%= render BottomSheetComponent.new(id: "season-tutorial", title: t("duels.tutorial.button")) do %>
+    <div class="duel-tutorial__steps" aria-live="polite">
+      <% tutorial.scenes.each.with_index(1) do |scene, number| %>
+        <%= tag.section class: "duel-tutorial__step", hidden: number > 1, data: { tutorial_target: "step" } do %>
+          <h3 class="duel-tutorial__title">
+            <span class="visually-hidden"><%= t("duels.tutorial.step", number:, total: tutorial.scenes.size) %></span>
+            <%= t("duels.season_tutorial.#{scene}.title") %>
+          </h3>
+          <%= render "duels/season_tutorial/#{scene}", tutorial: %>
+          <p class="duel-tutorial__caption"><%= t("duels.season_tutorial.#{scene}.caption", **tutorial.figures) %></p>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render "duels/tutorial_foot", steps: tutorial.scenes.size %>
+  <% end %>
+<% end %>

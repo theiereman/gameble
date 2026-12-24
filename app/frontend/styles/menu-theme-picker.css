@@ -33,7 +33,7 @@
   color: var(--color-text);
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .menu-theme-picker__option[aria-checked="true"] {
@@ -43,7 +43,7 @@
 .menu-theme-picker__option[aria-disabled="true"] {
   --menu-theme-picker-frame: var(--panel-soft-border);
 
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .menu-theme-picker__option:focus-visible {

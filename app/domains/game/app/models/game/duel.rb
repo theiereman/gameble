@@ -26,13 +26,17 @@ module Game
 
     def lanes? = kind == :lanes
 
+    def arena? = kind == :arena
+
+    def turns? = DuelRules::TURN_KINDS.include?(kind)
+
     def current_rules? = rules_version == DuelRules.current
 
     def awaited_turn = state == "active" ? revealed_turns + 1 : 0
 
     def placed?(role, turn = awaited_turn) = placements.any? { it.turn == turn && it.role == role.to_s }
 
-    def job_stamp = lanes? ? awaited_turn : move_number
+    def job_stamp = turns? ? awaited_turn : move_number
 
     def cards(role) = (self[:"#{role}_cards"] || []).map { DuelCard.from_snapshot(it) }
 
@@ -48,19 +52,28 @@ module Game
 
     def revealed_board
       rules = DuelRules.for(rules_version)
-      cards = rules::ROLES.index_with { |role| snapshot(role).map { rules::Card.new(attack: it[:attack], defence: it[:defence]) } }
       turns = (1..revealed_turns).map { |turn| rules::ROLES.index_with { placements_of(turn, it) } }
-      rules.replay(rules.start(mode: mode.to_sym, **cards), turns)
+      rules.replay(arena? ? arena_start(rules) : lanes_start(rules), turns)
     end
 
     private
+
+    def lanes_start(rules)
+      cards = rules::ROLES.index_with { |role| snapshot(role).map { rules::Card.new(attack: it[:attack], defence: it[:defence]) } }
+      rules.start(mode: mode.to_sym, **cards)
+    end
+
+    def arena_start(rules)
+      cards = rules::ROLES.index_with { |role| snapshot(role).map { ArenaSnapshot.card(it) } }
+      rules.start(mode: mode.to_sym, **cards, decks: rules::ROLES.index_with { draw_order(it) })
+    end
 
     def placements_of(turn, role)
       rows = placements.select { it.turn == turn && it.role == role.to_s }
       return if rows.empty?
 
       placement = DuelRules.for(rules_version)::Placement
-      rows.reject(&:no_card?).map { placement.new(card: it.card_index, lane: it.lane) }
+      rows.reject(&:no_card?).map { arena? ? placement.new(card: it.card_index, slot: it.lane - 1) : placement.new(card: it.card_index, lane: it.lane) }
     end
   end
 end

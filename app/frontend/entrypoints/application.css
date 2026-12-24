@@ -1,5 +1,6 @@
 /* Application stylesheet, served by Vite. Values come from the tokens, never raw. */
 @import "../styles/tokens.css";
+@import "../styles/cursors.css";
 @import "../styles/menu-themes.css";
 @import "../styles/fonts.css";
 @import "../styles/kicker.css";
@@ -189,7 +190,26 @@
 @import "../styles/live-strip.css";
 @import "../styles/card-trade.css";
 @import "../styles/card.css";
+@import "../styles/card-cartridge.css";
 @import "../styles/duel-card-face.css";
+@import "../styles/duel-arena.css";
+@import "../styles/duel-arena-card.css";
+@import "../styles/duel-arena-families.css";
+@import "../styles/duel-arena-pile.css";
+@import "../styles/duel-arena-marks.css";
+@import "../styles/duel-arena-sheets.css";
+@import "../styles/duel-arena-hand.css";
+@import "../styles/duel-arena-replay.css";
+@import "../styles/duel-arena-impact.css";
+@import "../styles/duel-arena-shatter.css";
+@import "../styles/duel-arena-track.css";
+@import "../styles/duel-arena-desktop.css";
+@import "../styles/duel-arena-guide.css";
+@import "../styles/duel-arena-slot-card.css";
+@import "../styles/season-tutorial.css";
+@import "../styles/arena-deck.css";
+@import "../styles/season-decks.css";
+@import "../styles/season-ladder.css";
 @import "../styles/card-loader.css";
 @import "../styles/card-tilt-effects.css";
 @import "../styles/card-rarity-effects.css";

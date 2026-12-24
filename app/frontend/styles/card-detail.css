@@ -64,7 +64,7 @@
   background: var(--color-panel-sunken);
   box-shadow: var(--control-border);
   color: var(--color-text-bright);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .card-detail__nav:hover {
@@ -235,7 +235,7 @@
 .card-detail__editions-more {
   margin-top: var(--space-1);
   color: var(--color-accent);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   list-style: none;
 }
 

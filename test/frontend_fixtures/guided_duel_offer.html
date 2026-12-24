@@ -1,0 +1,28 @@
+<div class="duel-guide" data-controller="first-offer" data-first-offer-bottom-sheet-outlet="#guided-duel-offer" data-first-offer-seen-key-value="gameble:guided-duel-offered">
+  <form class="button-form" method="post" action="/en/duels/guide"><button class="button button--quiet" data-first-offer-target="opener" type="submit">Guided duel</button></form>
+
+  <dialog id="guided-duel-offer" class="modal bottom-sheet" aria-labelledby="guided-duel-offer-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="guided-duel-offer-title" class="modal__title kicker">Guided duel</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    <div class="duel-guide__offer">
+      <p class="duel-guide__text">Learn by playing</p>
+      <div class="duel-guide__actions">
+        <form class="button-form" method="post" action="/en/duels/guide"><button class="button button--primary" type="submit">Play the guided duel</button></form>
+
+        <button type="button" class="button button--secondary" data-action="bottom-sheet#close">Later</button>
+
+      </div>
+    </div>
+</div>
+</div>
+</dialog>
+</div>

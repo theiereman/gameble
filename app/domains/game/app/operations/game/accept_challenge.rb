@@ -14,7 +14,7 @@ module Game
         challenger = Accounts::PlayerDirectory.call.find_by(id: seats[:challenger].player_id)
         step eligible_opponent(player, challenger)
         step war_stake_connected(duel, player, challenger)
-        deck = step FrozenDeck.for(player, deck_token:)
+        deck = step frozen_deck(player, deck_token)
         step stake_trade(duel, seats, player) if duel.trade_id
         start(duel, seats, deck:)
         step duel_published(DuelChallengeAccepted, player, duel, seats)

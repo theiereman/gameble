@@ -95,7 +95,7 @@
   letter-spacing: var(--tracking-menu);
   text-align: left;
   overflow-wrap: anywhere;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .friends__name:hover {

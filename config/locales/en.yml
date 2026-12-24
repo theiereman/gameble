@@ -90,7 +90,7 @@ en:
       market_html: "Your balance of %{balance} PiCoins is destroyed without refund once your running listings are withdrawn, your bids released and your open buy orders withdrawn."
       note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
-        your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your goals, your achievements, your
+        your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your season decks, your season Elo ratings, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
         your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
@@ -2450,6 +2450,36 @@ en:
     - October
     - November
     - December
+  arena_decks:
+    deleted: Season deck deleted.
+    edit:
+      delete: Delete this deck
+      delete_confirm: Delete the deck %{name}?
+      name: Deck name
+      not_owned: Not owned yet
+      owned:
+        one: "%{count} of %{total} owned"
+        other: "%{count} of %{total} owned"
+      save: Save
+      title: Season deck
+      tally: Games picked by family
+    saved: Season deck saved.
+  duel_rankings:
+    show:
+      wins: Wins
+      losses: Losses
+      draws: Draws
+      head:
+        player: "Player"
+        record: "W · L · D"
+      empty: No season duel has been rated yet. Duels between players move the ladder; practice does not.
+      how: Everyone starts at %{rating}. A won duel against a player takes points from them, more against a stronger one. Practice duels are not rated.
+      record: "%{wins} · %{losses} · %{draws}"
+      title: Season %{season} ranking
+      unranked: Unranked
+      screen: Ranking
+      mine: Season %{season}
+      rating: Elo
   decks:
     deleted: Deck deleted.
     saved: Deck saved.
@@ -2633,6 +2663,9 @@ en:
       round: "Round %{number} / 10"
       round_line: "Round %{number}, %{name} calls %{direction}: %{card}, against %{other_card}. %{outcome}."
     challenge:
+      season_deck:
+        one: "%{count} game"
+        other: "%{count} games"
       card_stats: "ATK %{attack} · DEF %{defence}"
       button: Challenge a friend
       cancel: Cancel the challenge
@@ -2722,6 +2755,259 @@ en:
         draw: Draw
         loss: Loss
         win: Win
+    arena:
+      guide:
+        goal: "Bring the cart to your flag: a lead of %{goal} points wins."
+        first_card: "Play %{card} on the open slot: it costs your %{energy} energy."
+        nothing_left: "The button is green: you have nothing left to play, so end the turn."
+        unopposed: "%{card} had nothing in front of it: its attack became points."
+        linked: "Play %{card} next to %{beside}: its Link makes it stronger for each neighbour of its family."
+        blind: "End the turn: the bot plays at the same time as you, without showing its cards."
+        clash: "%{card} and %{foe} struck each other: %{card} fell, and the damage left over gave the bot a point."
+        power: "Play %{card}: its power, Squad, summons two Recruits beside it."
+        summons: "End the turn to see the Recruits arrive."
+        family: "Three FPS cards are in play: their family is active and they all gain attack."
+        edge: "%{foe} was on the edge: it struck %{card} diagonally, and %{card} hit it back."
+        two_cards: "You have %{energy} energy, enough for two cards: play %{card} in the centre first."
+        own_edge: "Then play %{card} on the edge."
+        legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
+        fatigue: "You draw a card each turn: once your pile is empty, every card you draw costs you points, one more each time."
+        close: "End the turn."
+        win: "The cart is almost at your flag: end the turn to win."
+        next: "Continue"
+      you: You
+      energy_most: "max %{count}"
+      marks:
+        drawn:
+          one: "+1 card"
+          other: "+%{count} cards"
+      rating_label: "Season rating %{rating}"
+      menu:
+        open: Menu
+        title: Season duel
+        leave: Back to duels
+        ranking: Season ranking
+        how: How to play
+        ask_end_turn: "Confirm the end of a turn with moves left"
+      announce:
+        placed: "%{title} goes to slot %{slot}."
+        removed: "%{title} goes back to your hand."
+        too_expensive: Not enough energy for this card.
+      track:
+        label: Points lead, first to %{goal} wins
+        value: "%{lead} out of %{goal}"
+      card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, %{defence} HP"
+      cost:
+        one: costs %{count} energy
+        other: costs %{count} energy
+      end_turn: End turn
+      end_turn_dialog:
+        text: "You can still play a card."
+        silence: "Do not show again"
+        confirm: "End turn"
+        cancel: "Keep playing"
+      energy_label: "%{left} energy left out of %{total}"
+      families:
+        chip: "%{family}: %{count} of %{goal}, see the synergy"
+        arcade:
+          name: Arcade
+          synergy: Your Arcade cards also hurt the cards next to their target, never the edges.
+          tier: "%{cards} cards: %{value} splash damage"
+        count: "%{family}: %{count} in play"
+        fps:
+          name: FPS
+          synergy: Your FPS cards gain attack.
+          tier: "%{cards} cards: +%{value} attack"
+        label:
+          mine: Your families in play
+          theirs: Your opponent's families in play
+        management:
+          name: Management
+          synergy: Your Management cards gain attack for each turn they stay in play, up to 3 turns.
+          tier: "%{cards} cards: +%{value} attack per turn"
+        rpg:
+          name: RPG
+          synergy: Your RPG cards gain HP.
+          tier: "%{cards} cards: +%{value} HP"
+        strategy:
+          name: Strategy
+          synergy: Every turn, each of your Strategy cards in play scores points.
+          tier: "%{cards} cards: %{value} points per card"
+        survival:
+          name: Survival
+          synergy: A Survival card that falls goes back under your deck once and scores points.
+          tier: "%{cards} cards: %{value} points"
+      foe_hand:
+        one: Your opponent holds %{count} card
+        other: Your opponent holds %{count} cards
+        zero: Your opponent holds no card
+      hand: Your hand
+      link:
+        name: Link
+        text: "+1 attack and +1 HP for each %{family} card next to it."
+      opens_on: Opens on turn %{turn}
+      pile:
+        count:
+          mine:
+            one: "%{count} card left in your deck"
+            other: "%{count} cards left in your deck"
+          theirs:
+            one: "%{count} card left in your opponent's deck"
+            other: "%{count} cards left in your opponent's deck"
+        fatigue:
+          mine: Your deck is empty. The next card you draw will cost you %{count}.
+          theirs: Your opponent's deck is empty. The next card they draw will cost them %{count}.
+        label:
+          mine: Your deck
+          theirs: Your opponent's deck
+      powers:
+        ace:
+          name: Ace
+          text: Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game.
+        anthill:
+          name: Anthill
+          text: Summons 2 Ants 1/2 next to it.
+        army:
+          name: Army
+          text: Summons 2 Regiments 2/2 next to it.
+        breach:
+          name: Breach
+          text: Deals 3 damage to the card it aims at.
+        colony:
+          name: Colony
+          text: Summons 2 Duplicants 1/2 next to it.
+        companions:
+          name: Companions
+          text: Summons 2 Companions 1/3 next to it.
+        cultural_victory:
+          name: Cultural victory
+          text: Scores 8 points on arrival, then 1 point per Strategy card in play every turn.
+        dash:
+          name: Dash
+          text: Strikes twice.
+        death_loop:
+          name: Death and return
+          text: The first time it falls, it goes back to your hand.
+        duo:
+          name: Duo
+          text: Summons Mugman 2/2 next to it.
+        elden_lord:
+          name: Elden Lord
+          text: Summons 2 Ashen spirits 2/3. Your RPG cards gain +1 attack and +1 HP for the game. It rises once.
+        endurance:
+          name: Endurance
+          text: While it is in play, fatigue costs you half as many points.
+        escape:
+          name: Escape from the Underworld
+          text: Deals 3 damage to its target and the cards next to it. The first time it falls, it goes back to your hand with +2 attack.
+        expansion:
+          name: Expansion
+          text: Draws 2 cards.
+        harvest:
+          name: Harvest
+          text: Every turn, your other Management cards gain +1 attack for the game, and it scores 1 point per Management card in play.
+        horde:
+          name: The horde
+          text: Fills every free slot of yours with Zombies 2/1.
+        infirmary:
+          name: Infirmary
+          text: Every turn, gives 1 HP back to your Management cards.
+        overwatch:
+          name: Overwatch
+          text: Deals 2 damage to the enemy cards in the 3 centre slots.
+        puppeteer:
+          name: Puppeteer
+          text: Your other RPG cards gain +2 HP for the game.
+        remedy:
+          name: Remedy
+          text: Gives your Survival cards all their HP back.
+        roller_coaster:
+          name: Roller coaster
+          text: Scores 2 points every turn.
+        second_life:
+          name: Second life
+          text: The first time it falls, it rises with all its HP.
+        squad:
+          name: Squad
+          text: Summons 2 Recruits 1/1 next to it.
+        titan:
+          name: Titan
+          text: Summons BT-7274, a 3/3 Titan, next to it.
+      rarities:
+        common: Common
+        epic: Epic
+        legendary: Legendary
+        rare: Rare
+        token: Summoned
+        uncommon: Uncommon
+      ready: Ready
+      rotate: Turn your phone on its side to play.
+      result:
+        compose: "Build my deck"
+        again: Play again
+        back: Back to duels
+        draw: Draw
+        ending:
+          absence: The duel ended because a player stayed away. Final lead %{lead}.
+          points: The cart reached a flag. Final lead %{lead}.
+          removed: The duel ended with the new rules. Final lead %{lead}.
+          spent: "No cards left, or turn %{limit} reached: the final lead decides. %{lead}."
+        lost: Defeat
+        won: Victory
+      rows:
+        mine: Your slots
+        theirs: Your opponent's slots
+      stats: Attack %{attack}, %{defence} HP out of %{full}
+      title: Season duel against %{name}
+      tokens:
+        ant: Ant
+        ashen_spirit: Ashen spirit
+        companion: Companion
+        duplicant: Duplicant
+        mugman: Mugman
+        recruit: Recruit
+        regiment: Regiment
+        summoned: Summoned by a power.
+        titan: BT-7274
+        zombie: Zombie
+      turn: Turn %{number}
+      waiting: Waiting for your opponent…
+    season_decks:
+      heading: Season decks
+      incomplete: "%{count} / %{total} games"
+      unusable: A game is no longer owned
+    season_ranking:
+      link: Season ranking · %{rating}
+      rank: "#%{rank}"
+    guided_duel:
+      button: "Guided duel"
+      offer: "Learn by playing"
+      start: "Play the guided duel"
+      later: "Later"
+    season_tutorial:
+      foe: Opponent
+      lead:
+        title: Winning
+        caption: "Bring the cart to your flag: the first player %{goal} points ahead wins."
+      cards:
+        title: Playing a card
+        caption: "You have %{first} energy on the first turn, then one more each turn, up to %{most}."
+        energy: Its price in energy
+        attack: The damage it deals
+        defence: "Its HP: it falls at 0"
+      strike:
+        title: Striking
+        caption: "At the end of the turn, cards strike the slot facing them, from left to right: damage no card takes becomes points."
+      edges:
+        title: The slots
+        caption: A card on an edge strikes diagonally, and the card it strikes hits it back.
+        turn: Turn %{number}
+      families:
+        title: Families
+        caption: Several cards of one family in play unlock its bonus.
+      fatigue:
+        title: Fatigue
+        caption: "Once your draw pile is empty, every card you draw costs you points, one more each time. At turn %{limit}, whoever leads wins."
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"
@@ -3106,6 +3392,7 @@ en:
       not_contributor: "You did not take part in this week's goal."
       not_deferred: "This duel is not waiting for a turn."
       not_open_version_one: "This duel is not an open duel of the first rules."
+      not_superseded: "This duel is not an open duel of replaced rules."
       not_reached: "You have not reached this achievement yet."
       nothing_to_forfeit: "This account holds no PiCoins to forfeit."
       order_not_due: "This order has not expired yet."
@@ -3172,6 +3459,9 @@ en:
       deck_name_too_long: 24 characters at most.
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
+      deck_too_large: A season deck holds fifteen cards at most.
+      not_in_pool: This game is not in this season's duel pool.
+      not_rated: This duel does not move the season ranking.
       game_already_in_deck: This game is already in the deck.
       over_budget: Too expensive for the budget of %{budget}.
       place_not_found: This place does not exist.
@@ -3231,6 +3521,9 @@ en:
       no_card: You still have room for a card.
       too_many_cards: Three cards a turn.
       lane_full: This lane is full.
+      over_energy: These cards cost more energy than this turn gives.
+      slot_closed: This slot is not open yet.
+      slot_taken: A card already holds this slot.
       over_turn_budget: These cards cost more than the budget of this turn.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
@@ -5709,7 +6002,7 @@ en:
           audience measurement trackers.'
         deletion: When you delete your account, your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address, which is deleted there too), your profile name,
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
-          your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your Steam library list, your goals, your achievements, your
+          your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your season decks, your season Elo ratings, your bought slots, your Steam library list, your goals, your achievements, your
           card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
           your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, the Direction messages you saw, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns

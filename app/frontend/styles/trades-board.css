@@ -352,7 +352,7 @@
   background: var(--color-line);
   box-shadow: 0 0 0 2px var(--color-outline);
   color: var(--color-text-bright);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .trade-card__remove:hover {
@@ -386,7 +386,7 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .trade-add:hover {
@@ -428,7 +428,7 @@
   background: var(--color-line);
   color: var(--color-text-bright);
   font: var(--font-button);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .stepper__button:hover:not(:disabled) {
@@ -439,7 +439,7 @@
 .stepper__button:disabled {
   background: var(--color-disabled-bg);
   color: var(--color-disabled-text);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .stepper__value {

@@ -1,0 +1,70 @@
+<div id="arena-sheets" data-controller="end-turn-prompt">
+  <dialog id="arena-detail-sheet" class="modal bottom-sheet" aria-labelledby="arena-detail-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="arena-detail-sheet-title" class="modal__title kicker">Card</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body"></div>
+</div>
+</dialog>
+
+  <dialog id="arena-menu" class="modal bottom-sheet" aria-labelledby="arena-menu-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="arena-menu-title" class="modal__title kicker">Season duel</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+  <div class="arena-menu">
+    <a class="button button--secondary" href="/en/duels">Back to duels</a>
+
+    <a class="button button--secondary" href="/en/duels/ranking">Season ranking</a>
+
+    <a class="button button--secondary" data-bottom-sheet-opens="season-tutorial" href="#season-tutorial">How to play</a>
+
+    <label class="check-line">
+      <input type="checkbox" class="check-line__box" checked="" data-end-turn-prompt-target="setting" data-action="end-turn-prompt#choose">
+      <span>Confirm the end of a turn with moves left</span>
+    </label>
+  </div>
+</div>
+</div>
+</dialog>
+
+  <dialog class="modal" aria-labelledby="arena-end-turn-title" aria-describedby="arena-end-turn-text" data-controller="dialog" data-end-turn-prompt-target="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="arena-end-turn-title" class="modal__title kicker">End turn</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form method="dialog" class="confirm-dialog">
+      <p id="arena-end-turn-text" class="confirm-dialog__text">You can still play a card.</p>
+      <label class="check-line">
+        <input type="checkbox" class="check-line__box" data-end-turn-prompt-target="silence">
+        <span>Do not show again</span>
+      </label>
+      <div class="confirm-dialog__actions">
+        <button type="submit" class="button button--primary" value="confirm">End turn</button>
+
+        <button type="submit" class="button button--secondary" value="cancel">Keep playing</button>
+
+      </div>
+    </form>
+</div>
+</dialog>
+
+</div>

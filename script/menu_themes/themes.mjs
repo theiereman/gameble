@@ -20,7 +20,7 @@ const ACCENT = "--color-accent"
 const BUTTON = "--color-primary"
 const BUTTON_HOVER = "--color-primary-hover"
 const SIGNAL = "--color-lime"
-const COLOURS_NO_THEME_TURNS = /rarity|iridescence|legendaire|goal/
+const COLOURS_NO_THEME_TURNS = /rarity|family|iridescence|legendaire|goal/
 const COLOURLESS_CHROMA = 0.004
 const LINE = /^--color-line/
 

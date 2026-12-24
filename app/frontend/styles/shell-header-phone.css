@@ -18,7 +18,7 @@
   background: var(--color-panel-sunken);
   box-shadow: var(--control-border);
   color: var(--color-text-bright);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .bank-counter__button:hover {

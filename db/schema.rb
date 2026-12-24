@@ -485,6 +485,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.index ["player_id", "achievement"], name: "index_game_achievement_unlocks_on_player_id_and_achievement", unique: true
   end
 
+  create_table "game_arena_decks", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "token", null: false
+    t.string "name", null: false
+    t.bigint "card_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "player_id, lower((name)::text)", name: "index_game_arena_decks_on_player_id_and_lower_name", unique: true
+    t.index ["token"], name: "index_game_arena_decks_on_token", unique: true
+    t.check_constraint "cardinality(card_ids) <= 15 AND array_position(card_ids, NULL::bigint) IS NULL", name: "game_arena_decks_card_ids_check"
+    t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 24", name: "game_arena_decks_name_check"
+  end
+
+  create_table "game_arena_ratings", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.integer "season", limit: 2, null: false
+    t.integer "rating", default: 1200, null: false
+    t.integer "wins", default: 0, null: false
+    t.integer "losses", default: 0, null: false
+    t.integer "draws", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "season"], name: "index_game_arena_ratings_on_player_id_and_season", unique: true
+    t.index ["season", "rating"], name: "index_game_arena_ratings_on_season_and_rating"
+    t.check_constraint "season >= 1", name: "game_arena_ratings_season_check"
+    t.check_constraint "wins >= 0 AND losses >= 0 AND draws >= 0", name: "game_arena_ratings_tally_check"
+  end
+
   create_table "game_avatar_choices", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.uuid "event_id", null: false
@@ -671,14 +699,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.integer "card_index", limit: 2
     t.integer "lane", limit: 2
     t.datetime "created_at", null: false
-    t.index ["duel_id", "role", "card_index"], name: "index_game_duel_placements_on_duel_id_and_role_and_card_index", unique: true
     t.index ["duel_id", "turn", "role", "position"], name: "idx_on_duel_id_turn_role_position_9e2259425d", unique: true
     t.check_constraint "(card_index IS NULL) = (lane IS NULL) AND (card_index IS NOT NULL OR \"position\" = 1)", name: "game_duel_placements_no_card_check"
-    t.check_constraint "\"position\" >= 1 AND \"position\" <= 3", name: "game_duel_placements_position_check"
-    t.check_constraint "card_index IS NULL OR card_index >= 0 AND card_index <= 11", name: "game_duel_placements_card_index_check"
-    t.check_constraint "lane IS NULL OR lane >= 1 AND lane <= 3", name: "game_duel_placements_lane_check"
+    t.check_constraint "\"position\" >= 1 AND \"position\" <= 5", name: "game_duel_placements_position_check"
+    t.check_constraint "card_index IS NULL OR card_index >= 0 AND card_index <= 14", name: "game_duel_placements_card_index_check"
+    t.check_constraint "lane IS NULL OR lane >= 1 AND lane <= 5", name: "game_duel_placements_lane_check"
     t.check_constraint "role::text = 'challenger'::text OR role::text = 'opponent'::text", name: "game_duel_placements_role_check"
-    t.check_constraint "turn >= 1 AND turn <= 4", name: "game_duel_placements_turn_check"
+    t.check_constraint "turn >= 1 AND turn <= 200", name: "game_duel_placements_turn_check"
   end
 
   create_table "game_duel_rounds", force: :cascade do |t|
@@ -726,19 +753,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.integer "seen_turn", limit: 2, default: 0, null: false
     t.integer "clock_restarted_turn", limit: 2
     t.string "recipe"
+    t.integer "rating_before"
+    t.integer "rating_after"
     t.index ["duel_id", "role"], name: "index_game_duel_seats_on_duel_id_and_role", unique: true
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_invited_live", unique: true, where: "(((status)::text = 'invited'::text) AND ((mode)::text = 'live'::text))"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_seated_live", unique: true, where: "(((status)::text = 'seated'::text) AND ((mode)::text = 'live'::text))"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_seated_practice", unique: true, where: "(((status)::text = 'seated'::text) AND ((mode)::text = 'practice'::text))"
     t.index ["stream_key"], name: "index_game_duel_seats_on_stream_key", unique: true
-    t.check_constraint "clock_restarted_turn IS NULL OR clock_restarted_turn >= 1 AND clock_restarted_turn <= 4", name: "game_duel_seats_clock_restarted_turn_check"
+    t.check_constraint "clock_restarted_turn IS NULL OR clock_restarted_turn >= 1 AND clock_restarted_turn <= 200", name: "game_duel_seats_clock_restarted_turn_check"
     t.check_constraint "mode::text = 'live'::text OR mode::text = 'deferred'::text OR mode::text = 'practice'::text", name: "game_duel_seats_mode_check"
     t.check_constraint "player_id IS NOT NULL OR status::text = 'left'::text", name: "game_duel_seats_player_check"
     t.check_constraint "recipe IS NULL OR recipe::text = 'stars'::text OR recipe::text = 'cults'::text OR recipe::text = 'balanced'::text", name: "game_duel_seats_recipe_check"
     t.check_constraint "role::text = 'challenger'::text OR role::text = 'opponent'::text", name: "game_duel_seats_role_check"
     t.check_constraint "role::text = 'opponent'::text OR status::text <> 'invited'::text", name: "game_duel_seats_invited_check"
-    t.check_constraint "seen_turn >= 0 AND seen_turn <= 4", name: "game_duel_seats_seen_turn_check"
+    t.check_constraint "seen_turn >= 0 AND seen_turn <= 200", name: "game_duel_seats_seen_turn_check"
     t.check_constraint "status::text = 'invited'::text OR status::text = 'seated'::text OR status::text = 'left'::text", name: "game_duel_seats_status_check"
   end
 
@@ -835,10 +864,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.integer "challenger_cards_out", limit: 2, default: 0, null: false
     t.integer "opponent_cards_out", limit: 2, default: 0, null: false
     t.bigint "squad_war_id"
+    t.datetime "rated_at"
+    t.boolean "guided", default: false, null: false
     t.index ["move_deadline_at"], name: "index_game_duels_on_open_move_deadline_at", where: "(((state)::text = 'challenged'::text) OR ((state)::text = 'accepted'::text) OR ((state)::text = 'active'::text))"
     t.index ["squad_war_id"], name: "index_game_duels_on_squad_war_id", where: "(squad_war_id IS NOT NULL)"
     t.index ["token"], name: "index_game_duels_on_token", unique: true
     t.index ["trade_id"], name: "index_game_duels_on_trade_id", where: "(trade_id IS NOT NULL)"
+    t.check_constraint "(rules_version = 4 OR challenger_score >= 0 AND opponent_score >= 0) AND (rules_version <> 1 OR challenger_score <= 10 AND opponent_score <= 10 AND (challenger_score + opponent_score) <= 10)", name: "game_duels_scores_by_rules_check"
     t.check_constraint "(state::text = 'challenged'::text OR state::text = 'accepted'::text OR state::text = 'active'::text) = (ended_at IS NULL)", name: "game_duels_ended_check"
     t.check_constraint "(state::text = 'finished'::text) = (result IS NOT NULL)", name: "game_duels_finished_check"
     t.check_constraint "NOT rules_version = 1 OR ending IS NULL", name: "game_duels_version_1_ending_check"
@@ -849,14 +881,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.check_constraint "capsule IS NULL OR state::text = 'finished'::text", name: "game_duels_capsule_finished_check"
     t.check_constraint "capsule::text = 'granted'::text OR capsule::text = 'automatic_move'::text OR capsule::text = 'already_won_today'::text", name: "game_duels_capsule_check"
     t.check_constraint "challenger_margin >= 0::numeric AND opponent_margin >= 0::numeric", name: "game_duels_margins_check"
-    t.check_constraint "challenger_score >= 0 AND opponent_score >= 0 AND (rules_version <> 1 OR challenger_score <= 10 AND opponent_score <= 10 AND (challenger_score + opponent_score) <= 10)", name: "game_duels_scores_by_version_check"
     t.check_constraint "first_caller::text = 'challenger'::text OR first_caller::text = 'opponent'::text", name: "game_duels_first_caller_check"
     t.check_constraint "forfeited_by IS NULL OR state::text = 'finished'::text AND (forfeited_by::text = 'challenger'::text OR forfeited_by::text = 'opponent'::text)", name: "game_duels_forfeited_by_check"
     t.check_constraint "mode::text = 'live'::text OR mode::text = 'deferred'::text OR mode::text = 'practice'::text", name: "game_duels_mode_check"
     t.check_constraint "move_number >= 0", name: "game_duels_move_number_check"
     t.check_constraint "result::text = 'challenger'::text OR result::text = 'opponent'::text OR result::text = 'draw'::text", name: "game_duels_result_check"
-    t.check_constraint "rules_version < 3 OR state::text <> 'accepted'::text AND state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (ending IS NULL OR ending::text = 'points'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND revealed_turns >= 0 AND revealed_turns <= 4 AND (state::text <> 'active'::text OR revealed_turns < 4) AND (mode::text = 'deferred'::text) = (turn_days IS NOT NULL) AND (turn_days IS NULL OR turn_days >= 1 AND turn_days <= 3)", name: "game_duels_lanes_check"
-    t.check_constraint "rules_version < 3 OR state::text <> 'active'::text AND state::text <> 'finished'::text OR started_at IS NOT NULL AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) >= 8 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) <= 12 AND COALESCE(cardinality(challenger_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) >= 8 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) <= 12 AND COALESCE(cardinality(opponent_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0)", name: "game_duels_started_lanes_check"
+    t.check_constraint "rules_version <> 3 OR state::text <> 'accepted'::text AND state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (ending IS NULL OR ending::text = 'points'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND revealed_turns >= 0 AND revealed_turns <= 4 AND (state::text <> 'active'::text OR revealed_turns < 4) AND (mode::text = 'deferred'::text) = (turn_days IS NOT NULL) AND (turn_days IS NULL OR turn_days >= 1 AND turn_days <= 3)", name: "game_duels_lanes_v3_check"
+    t.check_constraint "rules_version <> 3 OR state::text <> 'active'::text AND state::text <> 'finished'::text OR started_at IS NOT NULL AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) >= 8 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) <= 12 AND COALESCE(cardinality(challenger_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) >= 8 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) <= 12 AND COALESCE(cardinality(opponent_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0)", name: "game_duels_started_lanes_v3_check"
+    t.check_constraint "rules_version <> 4 OR state::text <> 'accepted'::text AND state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (ending IS NULL OR ending::text = 'points'::text OR ending::text = 'spent'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND revealed_turns >= 0 AND revealed_turns <= 200 AND (state::text <> 'active'::text OR revealed_turns < 200) AND (mode::text = 'deferred'::text) = (turn_days IS NOT NULL) AND (turn_days IS NULL OR turn_days >= 1 AND turn_days <= 3)", name: "game_duels_season_check"
+    t.check_constraint "rules_version <> 4 OR state::text <> 'active'::text AND state::text <> 'finished'::text OR started_at IS NOT NULL AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) >= 15 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) <= 15 AND COALESCE(cardinality(challenger_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(challenger_cards) = 'array'::text THEN jsonb_array_length(challenger_cards)\n    ELSE NULL::integer\nEND, 0) AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) >= 15 AND COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0) <= 15 AND COALESCE(cardinality(opponent_draw_order), 0) = COALESCE(\nCASE\n    WHEN jsonb_typeof(opponent_cards) = 'array'::text THEN jsonb_array_length(opponent_cards)\n    ELSE NULL::integer\nEND, 0)", name: "game_duels_started_season_check"
     t.check_constraint "state::text = 'challenged'::text OR state::text = 'accepted'::text OR state::text = 'cancelled'::text OR state::text = 'refused'::text OR state::text = 'lapsed'::text OR state::text = 'active'::text OR state::text = 'finished'::text", name: "game_duels_state_check"
   end
 
@@ -1908,6 +1941,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
   add_foreign_key "catalog_unusable_pixel_covers", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
   add_foreign_key "game_achievement_unlocks", "accounts_players", column: "player_id"
+  add_foreign_key "game_arena_decks", "accounts_players", column: "player_id"
+  add_foreign_key "game_arena_ratings", "accounts_players", column: "player_id"
   add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"
   add_foreign_key "game_bell_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_capacity_slots", "accounts_players", column: "player_id"

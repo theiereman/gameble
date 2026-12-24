@@ -6,9 +6,14 @@
     <ul class="duel-history__list">
       <% rows.each do |row| %>
         <li class="duel-history__item">
-          <%= link_to (row.played? ? duel_path(token: row.token) : war_duel_path(token: row.token)), class: "duel-history__row" do %>
-            <%= render "wars/duel_score", ours: row.ours, theirs: row.theirs, score: row.score, opponent_score: row.opponent_score, outcome: row.outcome, supporters: %>
-            <%= chevron_icon(class: "duel-history__chevron") %>
+          <% score = capture do %><%= render "wars/duel_score", ours: row.ours, theirs: row.theirs, score: row.score, opponent_score: row.opponent_score, outcome: row.outcome, supporters: %><% end %>
+          <% if row.readable? %>
+            <%= link_to (row.played? ? duel_path(token: row.token) : war_duel_path(token: row.token)), class: "duel-history__row" do %>
+              <%= score %>
+              <%= chevron_icon(class: "duel-history__chevron") %>
+            <% end %>
+          <% else %>
+            <div class="duel-history__row"><%= score %></div>
           <% end %>
         </li>
       <% end %>

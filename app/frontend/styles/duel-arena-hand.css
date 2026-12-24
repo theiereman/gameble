@@ -1,0 +1,497 @@
+/* ---- The hands: the player's fanned at the foot of the board, the opponent's face down over the top of the mat. ---- */
+
+.arena-hand {
+  position: relative;
+  z-index: 6;
+  height: var(--arena-dock);
+}
+
+.arena-hand__fan {
+  position: absolute;
+  inset: 0;
+}
+
+.arena-hand__card {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+
+  position: absolute;
+  bottom: calc(var(--arena-hand-h) * -0.34);
+  left: 50%;
+  height: var(--arena-hand-h);
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: var(--held-card-shadow);
+  cursor: var(--cursor-grab);
+  touch-action: none;
+  transform-origin: 50% 100%;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y)) rotate(var(--fan-r));
+  transition: transform calc(180ms * var(--motion)) ease-out;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.arena-hand__fan .arena-card__head {
+  padding: 0 var(--arena-badge) 0 18px;
+  font-size: clamp(8px, calc(var(--arena-hand-h) * 0.085), 11px);
+}
+
+.arena-hand__fan .arena-card__stats {
+  position: absolute;
+  inset: 19% auto auto 2px;
+  z-index: 1;
+  grid-row: auto;
+  grid-template-columns: auto;
+  margin: 0;
+  font-size: 17px;
+}
+
+.arena-hand__fan .arena-card__stat {
+  padding-inline: 0.15em;
+}
+
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
+  z-index: 20;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.16))
+    rotate(0deg);
+}
+
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {
+  background: var(--arena-gold);
+}
+
+@media (hover: hover) {
+  .arena-hand__fan > .arena-hand__card:hover {
+    z-index: 20;
+    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.4))
+      rotate(0deg) scale(1.12);
+  }
+}
+
+.arena-hand__card.arena-hand__card--dragging {
+  z-index: 60;
+  box-shadow: var(--lifted-card-shadow);
+  cursor: var(--cursor-grabbing);
+  pointer-events: none;
+  translate: var(--drag-x, 0) var(--drag-y, 0);
+  rotate: var(--drag-tilt, 0deg);
+  scale: 0.82;
+  transition:
+    rotate 120ms ease-out,
+    scale 120ms ease-out;
+}
+
+.arena-hand__fan > .arena-hand__card--dragging {
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y));
+}
+
+.arena-slot.arena-slot--hovered {
+  border-style: solid;
+  border-color: var(--arena-gold);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--arena-gold) 45%, transparent),
+    0 0 18px color-mix(in srgb, var(--arena-gold) 40%, transparent);
+}
+
+.arena-hand__card--dear .arena-card {
+  filter: saturate(0.45) brightness(0.8);
+}
+
+.arena-hand__card--playable .arena-card__cost {
+  animation: arena-gem-glint calc(1600ms * var(--motion)) ease-in-out infinite;
+}
+
+.arena-foe-hand {
+  position: absolute;
+  top: calc(var(--arena-foe-h) * -0.6);
+  left: 50%;
+  z-index: 4;
+  width: min(60%, 420px);
+  height: var(--arena-foe-h);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.arena-foe-hand > .arena-back {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  box-shadow: var(--held-card-shadow);
+  image-rendering: pixelated;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-foe-h) * 0.67), var(--fan-y)) rotate(var(--fan-r))
+    rotate(180deg);
+}
+
+.arena-hand__fan[data-count="1"] > :nth-child(1) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+}
+
+.arena-hand__fan[data-count="2"] > :nth-child(1) {
+  --fan-x: -0.31;
+  --fan-r: -3deg;
+  --fan-y: 1.3px;
+}
+
+.arena-hand__fan[data-count="2"] > :nth-child(2) {
+  --fan-x: 0.31;
+  --fan-r: 3deg;
+  --fan-y: 1.3px;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(1) {
+  --fan-x: -0.62;
+  --fan-r: -6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(2) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(3) {
+  --fan-x: 0.62;
+  --fan-r: 6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(1) {
+  --fan-x: -0.93;
+  --fan-r: -9deg;
+  --fan-y: 7.7px;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(2) {
+  --fan-x: -0.31;
+  --fan-r: -3deg;
+  --fan-y: 1.3px;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(3) {
+  --fan-x: 0.31;
+  --fan-r: 3deg;
+  --fan-y: 1.3px;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(4) {
+  --fan-x: 0.93;
+  --fan-r: 9deg;
+  --fan-y: 7.7px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(1) {
+  --fan-x: -1.24;
+  --fan-r: -12deg;
+  --fan-y: 12.1px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(2) {
+  --fan-x: -0.62;
+  --fan-r: -6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(3) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(4) {
+  --fan-x: 0.62;
+  --fan-r: 6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(5) {
+  --fan-x: 1.24;
+  --fan-r: 12deg;
+  --fan-y: 12.1px;
+}
+
+.arena-foe-hand[data-count="1"] > :nth-child(1) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="2"] > :nth-child(1) {
+  --fan-x: -0.279;
+  --fan-r: 3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="2"] > :nth-child(2) {
+  --fan-x: 0.279;
+  --fan-r: -3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(1) {
+  --fan-x: -0.558;
+  --fan-r: 6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(2) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(3) {
+  --fan-x: 0.558;
+  --fan-r: -6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(1) {
+  --fan-x: -0.837;
+  --fan-r: 9deg;
+  --fan-y: -7.7px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(2) {
+  --fan-x: -0.279;
+  --fan-r: 3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(3) {
+  --fan-x: 0.279;
+  --fan-r: -3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(4) {
+  --fan-x: 0.837;
+  --fan-r: -9deg;
+  --fan-y: -7.7px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(1) {
+  --fan-x: -1.116;
+  --fan-r: 12deg;
+  --fan-y: -12.1px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(2) {
+  --fan-x: -0.558;
+  --fan-r: 6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(3) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(4) {
+  --fan-x: 0.558;
+  --fan-r: -6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(5) {
+  --fan-x: 1.116;
+  --fan-r: -12deg;
+  --fan-y: -12.1px;
+}
+
+body:has(.arena) .announcement {
+  display: none;
+}
+
+/* ---- A phone held upright is asked to turn; a phone on its side gives the board the whole screen. ---- */
+
+@media (orientation: portrait) and (max-width: 719px) {
+  .arena > :not(.arena__rotate) {
+    display: none;
+  }
+
+  .arena {
+    display: grid;
+    place-items: center;
+  }
+
+  .arena__rotate {
+    display: block;
+    color: var(--color-text-max);
+    font: var(--font-label);
+    text-align: center;
+  }
+}
+
+@media (max-height: 540px) {
+  body:has(.arena) .top-bar {
+    display: none;
+  }
+
+  body:has(.arena) .main {
+    padding: 0;
+  }
+
+  :root[data-native-bar] body:has(.arena-page--immersive) {
+    padding-top: 0;
+  }
+
+  .arena {
+    --arena-dock: 56px;
+    --arena-side: 116px;
+    --arena-lane-side: clamp(50px, 50vw - 94dvh - 5px, 74px);
+    --arena-slot-gap: 7px;
+    --arena-pile-w: calc(var(--arena-lane-side) - 12px);
+    --arena-gem: 32px;
+
+    inset: 0;
+  }
+
+  .arena-dock__turn {
+    gap: 0;
+  }
+
+  .arena-dock__turn-number {
+    font-size: 0.95rem;
+  }
+
+  .arena-dock__turn .arena-dock__end {
+    min-height: 0;
+    padding-block: 6px;
+  }
+
+  .arena-mat {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .arena-player {
+    padding: 4px 6px;
+  }
+
+  .arena-player__name {
+    font-size: 1rem;
+  }
+
+  .arena-families {
+    gap: 2px;
+  }
+
+  .arena-chip {
+    min-height: 24px;
+    padding: 1px 4px;
+    font-size: 10.5px;
+  }
+
+  .arena-chip .arena-icon {
+    font-size: 14px;
+  }
+
+  .arena-card__name {
+    font-size: 9.5px;
+  }
+
+  .arena-hand__fan .arena-card {
+    --arena-badge: 16px;
+  }
+
+  .arena-hand__fan .arena-card__head {
+    padding: 0 10px 0 17px;
+  }
+
+  .arena-hand__fan .arena-card__name--long {
+    font-size: 8px;
+  }
+
+  .arena-hand__fan .arena-card__name--longer {
+    font-size: 7px;
+  }
+
+  .arena-card__stats {
+    font-size: 14px;
+  }
+
+  .arena-hand__fan .arena-card__stats {
+    top: 23%;
+    font-size: 12px;
+  }
+
+  .arena-dock__menu-button {
+    min-height: 34px;
+    margin-bottom: 4px;
+  }
+
+  .arena-dock__end {
+    min-height: 38px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  .arena-mid__name {
+    font-size: 1rem;
+  }
+}
+
+@media (min-height: 541px) {
+  .arena {
+    --arena-hand-h: clamp(140px, 33dvh, 240px);
+    --arena-foe-h: var(--arena-hand-h);
+    --arena-lane-side: 150px;
+    --arena-pile-w: 108px;
+    --arena-gem: 48px;
+  }
+
+  .arena-mat {
+    padding-top: calc(var(--arena-foe-h) * 0.52 + 8px);
+  }
+
+  .arena-foe-hand {
+    top: calc(var(--arena-foe-h) * -0.48);
+    width: min(60%, 520px);
+  }
+
+  .arena-card__stats {
+    font-size: 24px;
+  }
+
+  .arena-player__name {
+    font-size: 1.5rem;
+  }
+
+  .arena-chip {
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .arena-chip .arena-icon {
+    font-size: 20px;
+  }
+
+  .arena-hand__fan .arena-card__stats {
+    top: 18%;
+    font-size: 20px;
+  }
+}
+
+@keyframes arena-gem-glint {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.45) drop-shadow(0 0 6px var(--arena-gold));
+  }
+}

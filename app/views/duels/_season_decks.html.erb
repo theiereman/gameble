@@ -1,0 +1,41 @@
+<%# locals: (decks:, titled: true) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-decks season-decks", aria: { labelledby: "season-decks-heading" }) do %>
+  <div class="duel-decks__head">
+    <h2 id="season-decks-heading" class="duel-decks__heading kicker"><%= "#{t("duels.season_decks.heading")} · " if titled %><%= t("duels.decks.count", count: decks.count, max: decks.limit) %></h2>
+  </div>
+  <ul class="duel-decks__list">
+    <% decks.rows.each do |row| %>
+      <li class="duel-decks__item">
+        <%= link_to edit_arena_deck_path(token: row.token), class: class_names("deck-row", "season-deck", "deck-row--incomplete": !row.usable) do %>
+          <span class="deck-row__info">
+            <span class="deck-row__name"><%= row.name %></span>
+            <% unless row.usable %>
+              <span class="deck-row__note"><%= row.complete? ? t("duels.season_decks.unusable") : t("duels.season_decks.incomplete", count: row.count, total: Game::SeasonDuels.deck_size) %></span>
+            <% end %>
+            <span class="season-deck__families">
+              <% row.families.sort_by { -it.last }.each do |family, count| %>
+                <span class="season-deck__family arena-family--<%= family %>"><%= arena_family_icon(family) %><%= arena_family_name(family) %><b class="season-deck__family-count"><%= count %></b></span>
+              <% end %>
+            </span>
+          </span>
+          <span class="season-deck__covers" aria-hidden="true">
+            <% decks.covers(row).each do |url| %>
+              <span class="season-deck__cover"><%= tag.img src: url, alt: "", loading: "lazy", width: 92, height: 43, class: "season-deck__art" if url %></span>
+            <% end %>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+    <% if decks.room_left? %>
+      <li class="duel-decks__item">
+        <%= link_to new_arena_deck_path, class: "deck-new" do %>
+          <span class="deck-new__plus" aria-hidden="true">+</span>
+          <span class="deck-new__label"><%= t("duels.decks.new") %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% unless decks.room_left? %>
+    <p class="duel-decks__full"><%= Game::SaveArenaDeck.failure_message(:too_many_decks) %></p>
+  <% end %>
+<% end %>

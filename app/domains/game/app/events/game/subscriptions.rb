@@ -23,6 +23,7 @@ module Game
         Handlers::ReorganisationFeed => [ Game::ServicesReorganised ],
         Handlers::Nominations => [ Game::SeatsAwarded ],
         Handlers::TradeAccepted => [ Game::TradeAccepted ],
+        Handlers::SeasonRatings => [ Game::DuelFinished ],
         Handlers::GoalsReached => Handlers::GoalsReached::EVENTS
       },
       progress: {

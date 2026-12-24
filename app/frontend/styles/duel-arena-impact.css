@@ -1,0 +1,233 @@
+/* ---- Impacts during a playback: the mat jolts when a strike or a card lands, the cart is shoved when points reach it. ---- */
+
+.arena--replay .arena-mat.arena-mat--jolted {
+  animation: arena-jolt calc(260ms * var(--motion)) linear;
+}
+
+.arena--replay .arena-mat.arena-mat--quaked {
+  animation: arena-quake calc(420ms * var(--motion)) linear;
+}
+
+.arena--replay .arena-track {
+  --cart-rolls: calc(460ms * var(--motion)) cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.arena--replay .arena-track--shoved .arena-track__cart::before {
+  animation:
+    arena-shove calc(460ms * var(--motion)) ease-out,
+    arena-wheels calc(120ms * var(--motion)) steps(1) 4;
+}
+
+.arena--replay .arena-track--shoved-back .arena-track__cart {
+  --shove-lean: -1;
+}
+
+@keyframes arena-jolt {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: -4px 3px;
+  }
+
+  50% {
+    translate: 3px -2px;
+  }
+
+  75% {
+    translate: -1px 1px;
+  }
+}
+
+@keyframes arena-quake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  12% {
+    translate: -9px 6px;
+  }
+
+  28% {
+    translate: 8px -5px;
+  }
+
+  44% {
+    translate: -6px -4px;
+  }
+
+  60% {
+    translate: 4px 3px;
+  }
+
+  80% {
+    translate: -2px 1px;
+  }
+}
+
+@keyframes arena-shove {
+  0%,
+  100% {
+    filter: none;
+    transform: none;
+  }
+
+  22% {
+    filter: brightness(1.6);
+    transform: translateY(-14%) rotate(calc(var(--shove-lean, 1) * 11deg)) scale(1.12);
+  }
+
+  60% {
+    transform: rotate(calc(var(--shove-lean, 1) * -5deg)) scale(1.04, 0.94);
+  }
+}
+
+@keyframes arena-wheels {
+  50% {
+    background-position-x: 100%;
+  }
+}
+
+/* ---- What a strike takes is read at a glance: white digits on a red splash. ---- */
+
+.arena--replay .arena-mark--hit.arena-mark--shown {
+  display: grid;
+  place-items: center;
+  top: 22%;
+  width: 2.3em;
+  height: 2.3em;
+  padding: 0;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16.0%202.2L18.9%206.0L23.5%204.0L22.9%209.6L29.0%209.1L26.8%2013.3L31.0%2016.0L25.5%2018.3L29.0%2022.9L23.9%2023.3L23.5%2028.0L18.5%2024.7L16.0%2029.8L13.1%2026.0L8.5%2028.0L9.1%2022.4L3.0%2022.9L5.2%2018.7L1.0%2016.0L6.5%2013.7L3.0%209.1L8.1%208.7L8.5%204.0L13.5%207.3z'%20fill='%23b3152b'%20stroke='%23000'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: var(--color-text-max);
+  font-size: clamp(1.4rem, 7dvh, 3.4rem);
+}
+
+/* ---- What a strike deals past a card's life bursts out of that card, then streaks into the bar. ---- */
+
+.arena--replay .arena-mark--overflow {
+  --overflow-color: var(--arena-bad);
+
+  top: 32%;
+  font-size: clamp(1.4rem, 7dvh, 3.4rem);
+  color: var(--color-text-max);
+}
+
+.arena--replay .arena-slot[data-side="theirs"] > .arena-mark--overflow {
+  --overflow-color: var(--arena-good);
+}
+
+.arena--replay .arena-mark--overflow.arena-mark--flying {
+  animation: arena-overflow calc(1300ms * var(--motion)) linear forwards;
+}
+
+.arena--replay .arena-mark--overflow::before,
+.arena--replay .arena-mark--overflow::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  background: var(--overflow-color);
+  content: "";
+}
+
+.arena--replay .arena-mark--overflow::before {
+  width: calc(var(--fly-length, 0px) * 0.8);
+  height: 0.6em;
+  margin-top: -0.3em;
+  mask-image: linear-gradient(90deg, #000, transparent);
+  rotate: calc(var(--fly-angle, 0rad) + 180deg);
+  transform-origin: 0 50%;
+  scale: 0 1;
+}
+
+.arena--replay .arena-mark--overflow.arena-mark--flying::before {
+  animation: arena-overflow-trail calc(1300ms * var(--motion)) linear forwards;
+}
+
+.arena--replay .arena-mark--overflow::after {
+  width: 2.4em;
+  height: 2.4em;
+  clip-path: polygon(
+    50% 7%,
+    59% 19%,
+    73% 12%,
+    72% 30%,
+    91% 28%,
+    84% 42%,
+    97% 50%,
+    80% 57%,
+    91% 72%,
+    75% 73%,
+    73% 88%,
+    58% 77%,
+    50% 93%,
+    41% 81%,
+    27% 88%,
+    28% 70%,
+    9% 72%,
+    16% 58%,
+    3% 50%,
+    20% 43%,
+    9% 28%,
+    25% 27%,
+    27% 12%,
+    42% 23%
+  );
+  translate: -50% -50%;
+}
+
+@keyframes arena-overflow {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.45);
+  }
+
+  16% {
+    transform: scale(1.05);
+  }
+
+  46% {
+    transform: scale(1.05);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(0.7);
+  }
+
+  88% {
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(1.3);
+  }
+}
+
+@keyframes arena-overflow-trail {
+  0%,
+  46% {
+    scale: 0 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  80% {
+    scale: 1 1;
+  }
+
+  92%,
+  100% {
+    scale: 0 1;
+  }
+}

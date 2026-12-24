@@ -1,0 +1,53 @@
+<% content_for :title, t(".title", season: @ranking.season) %>
+<% content_for :screen_title, t(".screen") %>
+<% content_for :back_button, true %>
+<% content_for :phone_back do %><%= phone_back_link t("shell.tabs.duels"), duels_path %><% end %>
+<% mine = @ranking.mine %>
+<section class="season-ladder pioneer-ranking register page page--reading" aria-labelledby="season-ladder-heading">
+  <h1 id="season-ladder-heading" class="visually-hidden"><%= t(".title", season: @ranking.season) %></h1>
+  <section class="org-place" aria-labelledby="season-ladder-mine">
+    <div class="org-place__post">
+      <%= player_avatar(current_player, class_name: "org-place__avatar") %>
+      <div>
+        <div class="with-help">
+          <h2 id="season-ladder-mine" class="org-place__kicker kicker"><%= t(".mine", season: @ranking.season) %></h2>
+          <%= render "shell/help", id: "season-ladder-help", text: t(".how", rating: @ranking.starting), label: t(".screen") %>
+        </div>
+        <p class="org-place__title"><%= mine.rank ? t("pioneer_rankings.place_tile.title", count: mine.rank, ordinal: I18n.with_locale(:en) { mine.rank.ordinalize }) : t(".unranked") %></p>
+      </div>
+    </div>
+    <dl class="org-place__figures">
+      <% { t(".rating") => mine.rating, t(".wins") => mine.wins, t(".losses") => mine.losses, t(".draws") => mine.draws }.each do |label, value| %>
+        <div class="org-place__figure">
+          <dt class="org-place__label"><%= label %></dt>
+          <dd class="org-place__value"><%= number_with_delimiter(value) %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+  <% if @ranking.entries.empty? %>
+    <%= render PanelComponent.new do %><%= render EmptyStateComponent.new(line: t(".empty")) %><% end %>
+  <% else %>
+    <% preload_avatars(@ranking.entries.map(&:player)) %>
+    <%= render PanelComponent.new(class: "register__board") do %>
+      <p class="register__head" aria-hidden="true">
+        <span class="register__head-rank">#</span>
+        <span class="register__head-member"><%= t(".head.player") %></span>
+        <span class="season-ladder__head-record"><%= t(".head.record") %></span>
+        <span class="season-ladder__head-rating"><%= t(".rating") %></span>
+      </p>
+      <ol class="register__rows">
+        <% @ranking.entries.each do |entry| %>
+          <% row = entry.row %>
+          <%= tag.li class: class_names("player-row", "grand-inventory__pioneer-row--#{row.rank}": row.rank <= Game::PioneerBoard::TOP, "player-row--own": entry.player == current_player) do %>
+            <span class="player-row__rank"><%= number_with_delimiter(row.rank) %></span>
+            <%= player_avatar(entry.player, class_name: "player-row__avatar") %>
+            <span class="player-row__who"><span class="player-row__line"><%= render PlayerNameComponent.new(player: entry.player, viewer: current_player) %></span></span>
+            <span class="season-ladder__record"><%= t(".record", wins: row.wins, losses: row.losses, draws: row.draws) %></span>
+            <span class="grand-inventory__pioneer-count"><%= number_with_delimiter(row.rating) %></span>
+          <% end %>
+        <% end %>
+      </ol>
+    <% end %>
+  <% end %>
+</section>

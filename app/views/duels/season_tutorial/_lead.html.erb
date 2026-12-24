@@ -1,0 +1,6 @@
+<%# locals: (tutorial:) %>
+<div class="season-scene season-scene--lead" aria-hidden="true">
+  <span class="arena-mid__name"><%= t("duels.season_tutorial.foe") %></span>
+  <%= tag.span class: arena_track_classes(tutorial.lead, tutorial.figures[:goal]) do %><%= render "duels/arena/rails", lead: tutorial.lead %><% end %>
+  <span class="arena-mid__name"><%= t("duels.arena.you") %></span>
+</div>

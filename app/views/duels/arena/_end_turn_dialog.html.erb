@@ -1,0 +1,23 @@
+<dialog class="modal" aria-labelledby="arena-end-turn-title" aria-describedby="arena-end-turn-text"
+        data-controller="dialog" data-end-turn-prompt-target="dialog" data-action="click->dialog#closeOnScrim">
+  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="arena-end-turn-title" class="modal__title kicker"><%= t("duels.arena.end_turn") %></p>
+      <button type="button" class="modal__close" aria-label="<%= t("shell.confirm_dialog.close") %>" data-action="dialog#close">
+        <%= pixel_icon("close", class: "modal__close-icon") %>
+      </button>
+    </div>
+    <form method="dialog" class="confirm-dialog">
+      <p id="arena-end-turn-text" class="confirm-dialog__text"><%= t("duels.arena.end_turn_dialog.text") %></p>
+      <label class="check-line">
+        <input type="checkbox" class="check-line__box" data-end-turn-prompt-target="silence">
+        <span><%= t("duels.arena.end_turn_dialog.silence") %></span>
+      </label>
+      <div class="confirm-dialog__actions">
+        <%= render ButtonComponent.new(type: :submit, value: "confirm") do %><%= t("duels.arena.end_turn_dialog.confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, type: :submit, value: "cancel") do %><%= t("duels.arena.end_turn_dialog.cancel") %><% end %>
+      </div>
+    </form>
+  <% end %>
+</dialog>

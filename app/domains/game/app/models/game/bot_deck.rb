@@ -3,7 +3,7 @@ module Game
   module BotDeck
     POOL = 200
     Candidate = Data.define(:card_season_id, :attack, :defence) do
-      def cost = DuelRules.in_force.cost(attack, defence)
+      def cost = DuelRules.of_kind(:lanes).cost(attack, defence)
     end
 
     def self.build(random: Random)
@@ -11,12 +11,12 @@ module Game
       raise ArgumentError, "the catalog holds no eight cards within the budget" if picked.size < FrozenDeck::SIZE
 
       FrozenDeck::Frozen.new(deck_token: nil, card_season_ids: picked.map(&:card_season_id),
-        cards: picked.map { DuelRules.in_force::Card.new(attack: it.attack, defence: it.defence) })
+        cards: picked.map { DuelRules.of_kind(:lanes)::Card.new(attack: it.attack, defence: it.defence) })
     end
 
     def self.pick(pool)
       floor = pool.map(&:cost).min || 0
-      budget = DuelRules.in_force.deck_budget
+      budget = DuelRules.of_kind(:lanes).deck_budget
       pool.each_with_object([]) do |card, picked|
         next if picked.size == FrozenDeck::SIZE || budget - card.cost < (FrozenDeck::SIZE - picked.size - 1) * floor
 

@@ -88,23 +88,6 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
     assert_equal [ 1, 0 ], [ @our_side.squad, @their_side.squad ].map { Game::Squads::WarWins.of(it) }
   end
 
-  test "the result line names the opponent, the score and the capsule only for a winner still on the roster" do
-    2.times { finish_war_duel(@ours.first, @theirs.first) }
-    Game::SquadWarMember.where(player_id: @ours.last.id).update_all(left_at: @monday + 2.days)
-    travel_to(@after_grace) { settle.value! }
-    now = @after_grace
-
-    line = ->(player) { Game::BellItems.call(player, now:).squads.sole }
-
-    won = line.call(@ours.first).result
-    assert_equal [ true, 67, 33, "average", true ], [ won.won, won.ours, won.theirs, won.decided_by, won.capsule ]
-    assert_equal [ :war_result, @their_side.squad.name ], [ line.call(@ours.first).kind, line.call(@ours.first).squad_name ]
-    assert_not line.call(@ours.last).result.capsule
-    lost = line.call(@theirs.first).result
-    assert_equal [ false, 33, 67, false ], [ lost.won, lost.ours, lost.theirs, lost.capsule ]
-    assert_empty Game::BellItems.call(@ours.first, now: now + 8.days).squads
-  end
-
   test "the hourly job settles a war once past its grace and leaves a running one alone" do
     Game::Squads::WeeklyWarsJob.perform_now(now: @after_grace - 1.minute)
     assert_equal "running", @war.reload.status

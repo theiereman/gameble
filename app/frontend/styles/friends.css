@@ -142,7 +142,7 @@
   border: 0;
   background: none;
   color: var(--color-muted);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .friends__more-button:hover,
@@ -189,7 +189,7 @@
   letter-spacing: var(--tracking-menu);
   text-align: left;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .friends__menu > * + * {

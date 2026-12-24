@@ -252,7 +252,7 @@ html[data-motion="reduced"] body:has(.landing) :is(.atmosphere__stars, .atmosphe
   left: 0;
   display: block;
   pointer-events: auto;
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -288,7 +288,7 @@ html[data-motion="reduced"] body:has(.landing) :is(.atmosphere__stars, .atmosphe
 }
 
 .moving-card.is-dragging {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 
 .moving-card.is-dragging .moving-card__body {

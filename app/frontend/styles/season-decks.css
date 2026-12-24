@@ -1,0 +1,49 @@
+/* ---- A season deck in the decks list: its name, its families, then the fifteen covers. ---- */
+
+.season-deck__families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.season-deck__family {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--arena-family);
+  font: var(--font-label);
+}
+
+.season-deck__family .arena-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.season-deck__family-count {
+  color: var(--color-text-max);
+  font: 400 1.5rem / 1 var(--font-family-vt323);
+}
+
+.season-deck__covers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.season-deck__cover {
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    var(--hazard-stripe-angle),
+    var(--deck-row-slot-a) 0 var(--space-2),
+    var(--deck-row-slot-b) var(--space-2) var(--space-3)
+  );
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+.season-deck__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

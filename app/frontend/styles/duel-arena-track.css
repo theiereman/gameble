@@ -1,0 +1,218 @@
+/* ---- The track between the rows: a cart of gold rolls from its middle to the flag of the player ahead. ---- */
+
+.arena-track {
+  --track-pixel: 2px;
+  --track-way: 0;
+  --track-tens: 0;
+  --track-units: 0;
+  --track-tint: var(--arena-mute);
+  --cart-at: calc(50% + var(--track-way) * (var(--track-tens) * 10 + var(--track-units)) * 0.5%);
+  --cart-rolls: calc(600ms * var(--motion)) ease-out;
+
+  position: relative;
+  flex: 1;
+  height: 34px;
+}
+
+.arena-track--ahead {
+  --track-way: 1;
+  --track-tint: var(--arena-good);
+}
+
+.arena-track--behind {
+  --track-way: -1;
+  --track-tint: var(--arena-bad);
+}
+
+.arena-track__flag {
+  position: absolute;
+  bottom: var(--track-pixel);
+  width: calc(10 * var(--track-pixel));
+  height: calc(14 * var(--track-pixel));
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.arena-track__flag--mine {
+  right: 0;
+  background-image: url("../images/pixel/duel-flag-mine.svg");
+}
+
+.arena-track__flag--theirs {
+  left: 0;
+  background-image: url("../images/pixel/duel-flag-theirs.svg");
+  scale: -1 1;
+}
+
+.arena-track--ahead.arena-track--tens-10 .arena-track__flag--mine,
+.arena-track--behind.arena-track--tens-10 .arena-track__flag--theirs {
+  animation: arena-flag-hop calc(420ms * var(--motion)) ease-out 3;
+}
+
+.arena-track__rails {
+  position: absolute;
+  inset: 0 calc(18 * var(--track-pixel));
+}
+
+.arena-track__rails::before {
+  position: absolute;
+  inset: auto calc(-8 * var(--track-pixel)) var(--track-pixel);
+  height: calc(3 * var(--track-pixel));
+  background:
+    linear-gradient(#8a97a6, #8a97a6) top / 100% var(--track-pixel) no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      #6b4a2a 0 calc(3 * var(--track-pixel)),
+      transparent calc(3 * var(--track-pixel)) calc(6 * var(--track-pixel))
+    );
+  content: "";
+}
+
+.arena-track__rails::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--track-pixel);
+  height: calc(8 * var(--track-pixel));
+  margin-left: calc(var(--track-pixel) / -2);
+  background: var(--arena-ink);
+  content: "";
+}
+
+.arena-track__trail {
+  position: absolute;
+  right: min(50%, calc(100% - var(--cart-at)));
+  bottom: calc(3 * var(--track-pixel));
+  left: min(50%, var(--cart-at));
+  height: var(--track-pixel);
+  background: var(--track-tint);
+  box-shadow: 0 0 calc(3 * var(--track-pixel)) var(--track-tint);
+  transition:
+    left var(--cart-rolls),
+    right var(--cart-rolls);
+}
+
+.arena-track__cart {
+  position: absolute;
+  bottom: calc(3 * var(--track-pixel));
+  left: var(--cart-at);
+  z-index: 1;
+  width: calc(16 * var(--track-pixel));
+  height: calc(14 * var(--track-pixel));
+  translate: -50% 0;
+  transition: left var(--cart-rolls);
+}
+
+.arena-track__cart::before {
+  position: absolute;
+  inset: 0;
+  background: url("../images/pixel/duel-cart.svg") 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  content: "";
+}
+
+.arena-track__lead {
+  position: absolute;
+  top: 50%;
+  color: var(--track-tint);
+  font: 800 1.35rem / 1 var(--font-family-jetbrains-mono);
+  translate: 0 -50%;
+  -webkit-text-stroke: 0.2em var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.arena-track--ahead .arena-track__lead {
+  right: calc(100% + 0.3em);
+}
+
+.arena-track--behind .arena-track__lead {
+  left: calc(100% + 0.3em);
+}
+
+@keyframes arena-flag-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  40% {
+    translate: 0 calc(-3 * var(--track-pixel));
+  }
+}
+
+.arena-track--tens-1 {
+  --track-tens: 1;
+}
+
+.arena-track--tens-2 {
+  --track-tens: 2;
+}
+
+.arena-track--tens-3 {
+  --track-tens: 3;
+}
+
+.arena-track--tens-4 {
+  --track-tens: 4;
+}
+
+.arena-track--tens-5 {
+  --track-tens: 5;
+}
+
+.arena-track--tens-6 {
+  --track-tens: 6;
+}
+
+.arena-track--tens-7 {
+  --track-tens: 7;
+}
+
+.arena-track--tens-8 {
+  --track-tens: 8;
+}
+
+.arena-track--tens-9 {
+  --track-tens: 9;
+}
+
+.arena-track--tens-10 {
+  --track-tens: 10;
+}
+
+.arena-track--units-1 {
+  --track-units: 1;
+}
+
+.arena-track--units-2 {
+  --track-units: 2;
+}
+
+.arena-track--units-3 {
+  --track-units: 3;
+}
+
+.arena-track--units-4 {
+  --track-units: 4;
+}
+
+.arena-track--units-5 {
+  --track-units: 5;
+}
+
+.arena-track--units-6 {
+  --track-units: 6;
+}
+
+.arena-track--units-7 {
+  --track-units: 7;
+}
+
+.arena-track--units-8 {
+  --track-units: 8;
+}
+
+.arena-track--units-9 {
+  --track-units: 9;
+}

@@ -73,7 +73,7 @@
   background: var(--color-live-red-deep);
   box-shadow: inset 0 0 0 var(--space-unit) var(--color-live-red-hi);
   color: var(--color-text-max);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .announcement__close:hover {

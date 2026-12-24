@@ -44,6 +44,14 @@ module SquadWars
     { "challenger" => challenger, "opponent" => opponent }.each { |role, player| Game::DuelSeat.where(duel_id: duel.id, role:).update_all(player_id: player.id) }
   end
 
+  def play_under_season_rules(duel)
+    size = Game::DuelRules.arena::DECK_SIZE
+    cards = Array.new(size) { duel.challenger_cards.first }
+    order = (0...size).to_a
+    duel.update_columns(rules_version: Game::DuelRules.arena::VERSION, challenger_cards: cards, opponent_cards: cards,
+      challenger_draw_order: order, opponent_draw_order: order)
+  end
+
   def settle_wars! = Game::SquadWar.update_all(status: "settled")
 
   def sit_out!(squad, reason) = Game::SquadSitOut.create!(squad_id: squad.id, starts_at: Game::Squads.week_start(Time.current), reason:)

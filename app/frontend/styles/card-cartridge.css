@@ -1,0 +1,212 @@
+/*
+ * The card's frame, on every card but a duel's: a pixel-art game cartridge
+ * in the rarity's colour (script/pixel_art/card_frames.mjs), its spine on
+ * the left with the family icon on top and the rarity icon at its foot,
+ * richer with each tier. One frame pixel is --card-unit: the large drawing
+ * is 80 units wide, the small one, for s and a grid card under 140px,
+ * 56. The frame is a layer over the body, which reaches under it by up to
+ * 2px where a fluid card's units are not whole.
+ */
+
+.card--cartridge {
+  --card-unit: 2px;
+  --card-frame-top: 20px;
+  --card-frame-right: 6px;
+  --card-frame-bottom: 6px;
+  --card-frame-left: 30px;
+  --card-frame-drawing: var(--card-frame-large);
+  --card-clip: polygon(
+    0 calc(4 * var(--card-unit)),
+    var(--card-unit) calc(4 * var(--card-unit)),
+    var(--card-unit) calc(3 * var(--card-unit)),
+    calc(2 * var(--card-unit)) calc(3 * var(--card-unit)),
+    calc(2 * var(--card-unit)) calc(2 * var(--card-unit)),
+    calc(3 * var(--card-unit)) calc(2 * var(--card-unit)),
+    calc(3 * var(--card-unit)) var(--card-unit),
+    calc(5 * var(--card-unit)) var(--card-unit),
+    calc(5 * var(--card-unit)) 0,
+    calc(100% - 5 * var(--card-unit)) 0,
+    calc(100% - 5 * var(--card-unit)) var(--card-unit),
+    calc(100% - 3 * var(--card-unit)) var(--card-unit),
+    calc(100% - 3 * var(--card-unit)) calc(2 * var(--card-unit)),
+    calc(100% - 2 * var(--card-unit)) calc(2 * var(--card-unit)),
+    calc(100% - 2 * var(--card-unit)) calc(3 * var(--card-unit)),
+    calc(100% - var(--card-unit)) calc(3 * var(--card-unit)),
+    calc(100% - var(--card-unit)) calc(4 * var(--card-unit)),
+    100% calc(4 * var(--card-unit)),
+    100% calc(100% - 2 * var(--card-unit)),
+    calc(100% - var(--card-unit)) calc(100% - 2 * var(--card-unit)),
+    calc(100% - var(--card-unit)) calc(100% - var(--card-unit)),
+    calc(100% - 2 * var(--card-unit)) calc(100% - var(--card-unit)),
+    calc(100% - 2 * var(--card-unit)) 100%,
+    calc(2 * var(--card-unit)) 100%,
+    calc(2 * var(--card-unit)) calc(100% - var(--card-unit)),
+    var(--card-unit) calc(100% - var(--card-unit)),
+    var(--card-unit) calc(100% - 2 * var(--card-unit)),
+    0 calc(100% - 2 * var(--card-unit))
+  );
+
+  padding: var(--card-frame-top) var(--card-frame-right) var(--card-frame-bottom) var(--card-frame-left);
+  background: none;
+  box-shadow: none;
+}
+
+.card--cartridge::before {
+  content: "";
+  position: absolute;
+  inset: calc(-2 * var(--card-unit));
+  background: var(--card-frame-drawing) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.card--cartridge .card__reflection {
+  clip-path: var(--card-clip);
+}
+
+/* ---- Sizes ---- */
+
+.card--cartridge.card--s {
+  --card-frame-top: 12px;
+  --card-frame-right: 4px;
+  --card-frame-bottom: 4px;
+  --card-frame-left: 20px;
+  --card-frame-drawing: var(--card-frame-small);
+  --card-art-width: 82px;
+  --card-art-height: 92px;
+}
+
+.card--cartridge.card--m {
+  --card-art-width: 116px;
+  --card-art-height: 130px;
+}
+
+.card--cartridge.card--l {
+  --card-unit: 2.6px;
+  --card-frame-top: 26px;
+  --card-frame-right: 8px;
+  --card-frame-bottom: 8px;
+  --card-frame-left: 38px;
+  --card-art-width: 152px;
+  --card-art-height: 170px;
+}
+
+.card--cartridge.card--xl {
+  --card-unit: 3px;
+  --card-frame-top: 30px;
+  --card-frame-right: 9px;
+  --card-frame-bottom: 9px;
+  --card-frame-left: 45px;
+  --card-art-width: 176px;
+  --card-art-height: 196px;
+}
+
+.card--cartridge.card--grid {
+  --card-unit: calc(var(--card-width) / 80);
+  --card-frame-top: round(down, calc(10 * var(--card-unit)), 2px);
+  --card-frame-right: round(down, calc(3 * var(--card-unit)), 2px);
+  --card-frame-bottom: var(--card-frame-right);
+  --card-frame-left: round(down, calc(15 * var(--card-unit)), 2px);
+  --card-art-width: calc(
+    var(--card-width) - var(--card-frame-left) - var(--card-frame-right) - 2 * var(--card-padding)
+  );
+  --card-art-height: round(
+    down,
+    calc(
+      var(--card-height) - var(--card-frame-top) - var(--card-frame-bottom) - 2 * var(--card-padding) - 3 *
+        var(--card-gap) - var(--card-band-height) - var(--card-line-height) - var(--card-rarity-line-height)
+    ),
+    2px
+  );
+}
+
+@container (width < 140px) {
+  .card--cartridge.card--grid {
+    --card-unit: calc(var(--card-width) / 56);
+    --card-frame-top: round(down, calc(6 * var(--card-unit)), 2px);
+    --card-frame-right: round(down, calc(2 * var(--card-unit)), 2px);
+    --card-frame-left: round(down, calc(10 * var(--card-unit)), 2px);
+    --card-frame-drawing: var(--card-frame-small);
+  }
+
+  .card--cartridge.card--grid .card__family {
+    display: none;
+  }
+
+  .card--cartridge.card--grid .card__rarity {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* The small card has no room for the rarity's name beside its number: its icon stands on the spine. */
+.card--cartridge.card--s .card__rarity {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* ---- Rarity: the two drawings and the sunken square under the family icon ---- */
+
+.card--cartridge.card--rarity-common {
+  --card-frame-large: url("../images/pixel/cartridge-large-1.png");
+  --card-frame-small: url("../images/pixel/cartridge-small-1.png");
+  --card-family-well: url("../images/pixel/cartridge-well-1.png");
+}
+
+.card--cartridge.card--rarity-uncommon {
+  --card-frame-large: url("../images/pixel/cartridge-large-2.png");
+  --card-frame-small: url("../images/pixel/cartridge-small-2.png");
+  --card-family-well: url("../images/pixel/cartridge-well-2.png");
+}
+
+.card--cartridge.card--rarity-rare {
+  --card-frame-large: url("../images/pixel/cartridge-large-3.png");
+  --card-frame-small: url("../images/pixel/cartridge-small-3.png");
+  --card-family-well: url("../images/pixel/cartridge-well-3.png");
+}
+
+.card--cartridge.card--rarity-epic {
+  --card-frame-large: url("../images/pixel/cartridge-large-4.png");
+  --card-frame-small: url("../images/pixel/cartridge-small-4.png");
+  --card-family-well: url("../images/pixel/cartridge-well-4.png");
+}
+
+.card--cartridge.card--rarity-legendary {
+  --card-frame-large: url("../images/pixel/cartridge-large-5.png");
+  --card-frame-small: url("../images/pixel/cartridge-small-5.png");
+  --card-family-well: url("../images/pixel/cartridge-well-5.png");
+}
+
+/* ---- The family icon, in its square at the top of the spine ---- */
+
+.card__family {
+  position: absolute;
+  top: calc(11 * var(--card-unit));
+  left: var(--card-unit);
+  box-sizing: border-box;
+  width: calc(13 * var(--card-unit));
+  height: calc(13 * var(--card-unit));
+  padding: var(--card-unit);
+  background: var(--card-family-well) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.card__family-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- A card not owned: the frame and the family fade like the body, over it ---- */
+
+.card--cartridge.card--not-owned::before,
+.card--not-owned > .card__family {
+  z-index: 1;
+}
+
+.card--not-owned > .card__family {
+  opacity: 0.45;
+  filter: grayscale(1);
+}

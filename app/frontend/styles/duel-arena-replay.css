@@ -1,0 +1,452 @@
+/* ---- A revealed turn played back on the new board: cards land one by one, every column strikes, the fallen leave. ---- */
+
+.arena-slot > .arena-slot__fallen {
+  display: none;
+}
+
+.arena--replay .arena-slot > .arena-slot__fallen {
+  display: block;
+}
+
+.arena-slot > .arena-slot__opening {
+  display: none;
+}
+
+.arena--replay .arena-slot[data-opening] > .arena-slot__opening {
+  display: flex;
+}
+
+.arena-slot--unlocked {
+  animation: arena-unlock calc(700ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-mark,
+.arena--replayed .arena-mark {
+  opacity: 0;
+  animation: none;
+}
+
+.arena--replay .arena-mark.arena-mark--shown {
+  animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
+}
+
+.arena--opening:not(.arena--replayed) .arena-hand__card {
+  opacity: 0;
+}
+
+.arena-hand__card--dealt {
+  --deal-order: 0;
+
+  animation: arena-deal calc(560ms * var(--motion)) ease-out calc((300ms + var(--deal-order) * 220ms) * var(--motion))
+    backwards;
+}
+
+.arena-hand__card--dealt:nth-child(2) {
+  --deal-order: 1;
+}
+
+.arena-hand__card--dealt:nth-child(3) {
+  --deal-order: 2;
+}
+
+.arena-hand__card--dealt:nth-child(4) {
+  --deal-order: 3;
+}
+
+.arena-hand__card--dealt:nth-child(5) {
+  --deal-order: 4;
+}
+
+.arena--replay .arena-hand__card--drawn {
+  visibility: hidden;
+}
+
+.arena--replayed .arena-hand__card--drawn {
+  animation: arena-draw calc(560ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-result {
+  visibility: hidden;
+}
+
+.arena--replay .arena-slot[data-arrived][data-side="theirs"] > .arena-slot__card,
+.arena--replay .arena-slot:has(.arena-mark[data-kind="summon"]) > .arena-slot__card {
+  opacity: 0;
+}
+
+.arena--replay .arena-slot.arena-slot--landed[data-side] > .arena-slot__card {
+  opacity: 1;
+}
+
+.arena--replay .arena-slot--landing > .arena-slot__card {
+  animation: arena-land calc(460ms * var(--motion)) linear both;
+}
+
+.arena--replay .arena-row:has(.arena-slot--powering),
+.arena--replay .arena-row:has(.arena-slot--strike) {
+  position: relative;
+  z-index: 4;
+}
+
+.arena--replay .arena-slot--strike > .arena-slot__card {
+  --lunge-y: -78%;
+  --lunge-x: 0%;
+
+  position: relative;
+  z-index: 4;
+  animation: arena-lunge calc(1040ms * var(--motion)) linear;
+}
+
+.arena--replay .arena-slot--strike[data-side="theirs"] > .arena-slot__card {
+  --lunge-y: 78%;
+}
+
+.arena--replay .arena-slot--strike[data-slot="0"] > .arena-slot__card {
+  --lunge-x: 70%;
+}
+
+.arena--replay .arena-slot--strike[data-slot="4"] > .arena-slot__card {
+  --lunge-x: -70%;
+}
+
+.arena--replay .arena-slot--clash[data-side="mine"] > .arena-slot__card {
+  --lunge-y: -36%;
+}
+
+.arena--replay .arena-slot--clash[data-side="theirs"] > .arena-slot__card {
+  --lunge-y: 36%;
+}
+
+.arena--replay .arena-slot--still > .arena-slot__fallen {
+  display: none;
+}
+
+.arena--replay .arena-slot--struck > .arena-slot__card .arena-card {
+  animation: arena-struck calc(520ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-slot--struck::before,
+.arena--replay .arena-slot--blasted::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  content: "";
+  opacity: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.arena--replay .arena-slot--struck::before {
+  width: 65%;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='64'%20height='64'%20viewBox='0%200%2016%2016'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%23c9d6e3'%20d='M1%201h1v1h-1zM14%201h1v1h-1zM2%202h1v1h-1zM13%202h1v1h-1zM3%203h1v1h-1zM12%203h1v1h-1zM4%204h1v1h-1zM11%204h1v1h-1zM5%205h1v1h-1zM10%205h1v1h-1zM6%206h1v1h-1zM9%206h1v1h-1zM8%207h1v1h-1zM7%208h2v1h-2zM6%209h1v1h-1zM9%209h1v1h-1zM5%2010h1v1h-1zM10%2010h1v1h-1z'/%3E%3Cpath%20fill='%23ffffff'%20d='M0%200h1v1h-1zM15%200h1v1h-1zM2%201h1v1h-1zM13%201h1v1h-1zM3%202h1v1h-1zM12%202h1v1h-1zM4%203h1v1h-1zM11%203h1v1h-1zM5%204h1v1h-1zM10%204h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM7%206h2v1h-2zM7%207h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM5%209h1v1h-1zM10%209h1v1h-1z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M3%209h1v1h-1zM12%209h1v1h-1zM4%2010h1v1h-1zM11%2010h1v1h-1zM5%2011h1v1h-1zM10%2011h1v1h-1zM6%2012h1v1h-1zM9%2012h1v1h-1zM1%2014h1v1h-1zM14%2014h1v1h-1zM0%2015h1v1h-1zM15%2015h1v1h-1z'/%3E%3Cpath%20fill='%237a4a22'%20d='M4%2011h1v1h-1zM11%2011h1v1h-1zM3%2012h1v1h-1zM12%2012h1v1h-1zM2%2013h1v1h-1zM13%2013h1v1h-1z'/%3E%3C/svg%3E");
+  animation: arena-swords calc(560ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-slot--blasted::after {
+  width: 95%;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='64'%20viewBox='0%200%2080%2016'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%23ffd95a'%20d='M8%205h1v1h-1zM5%206h6v1h-6zM6%207h1v1h-1zM10%207h1v1h-1zM5%208h1v1h-1zM10%208h1v1h-1zM8%2010h2v1h-2z'/%3E%3Cpath%20fill='%23ffffff'%20d='M7%207h3v1h-3zM6%208h4v1h-4zM7%209h2v1h-2z'/%3E%3Cpath%20fill='%23d8342a'%20d='M23%203h1v1h-1zM20%204h2v1h-2zM25%204h3v1h-3zM27%205h1v1h-1zM28%206h1v1h-1zM29%207h1v1h-1zM18%208h1v1h-1zM28%208h2v1h-2zM28%209h2v1h-2zM19%2010h1v1h-1zM19%2011h1v1h-1zM24%2011h1v1h-1zM22%2012h1v1h-1zM23%2013h2v1h-2z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M22%203h1v1h-1zM24%203h1v1h-1zM22%204h3v1h-3zM20%205h2v1h-2zM23%205h1v1h-1zM26%205h1v1h-1zM19%206h2v1h-2zM27%206h1v1h-1zM19%207h2v1h-2zM27%207h2v1h-2zM19%208h1v1h-1zM27%208h1v1h-1zM19%209h2v1h-2zM27%209h1v1h-1zM20%2010h2v1h-2zM26%2010h1v1h-1zM20%2011h4v1h-4zM25%2011h1v1h-1zM24%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M22%205h1v1h-1zM24%205h2v1h-2zM21%206h6v1h-6zM21%207h2v1h-2zM26%207h1v1h-1zM20%208h2v1h-2zM26%208h1v1h-1zM21%209h2v1h-2zM25%209h2v1h-2zM22%2010h4v1h-4z'/%3E%3Cpath%20fill='%23ffffff'%20d='M23%207h3v1h-3zM22%208h4v1h-4zM23%209h2v1h-2z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M38%200h1v1h-1zM40%200h1v1h-1zM37%201h1v1h-1zM39%201h1v1h-1zM41%201h2v1h-2zM35%202h2v1h-2zM42%202h3v1h-3zM44%203h2v1h-2zM35%204h1v1h-1zM45%204h2v1h-2zM33%205h1v1h-1zM45%205h2v1h-2zM34%206h1v1h-1zM33%207h1v1h-1zM46%207h2v1h-2zM33%209h1v1h-1zM46%209h1v1h-1zM45%2010h1v1h-1zM34%2011h1v1h-1zM44%2011h3v1h-3zM36%2012h1v1h-1zM43%2012h2v1h-2zM35%2013h4v1h-4zM42%2013h1v1h-1zM44%2013h1v1h-1zM38%2014h1v1h-1zM40%2014h1v1h-1zM43%2014h1v1h-1z'/%3E%3Cpath%20fill='%23d8342a'%20d='M40%201h1v1h-1zM37%202h5v1h-5zM35%203h5v1h-5zM41%203h3v1h-3zM36%204h2v1h-2zM41%204h4v1h-4zM34%205h2v1h-2zM43%205h2v1h-2zM35%206h1v1h-1zM44%206h2v1h-2zM34%207h1v1h-1zM36%207h1v1h-1zM45%207h1v1h-1zM33%208h2v1h-2zM44%208h2v1h-2zM34%209h2v1h-2zM44%209h2v1h-2zM34%2010h2v1h-2zM42%2010h3v1h-3zM35%2011h2v1h-2zM40%2011h1v1h-1zM42%2011h2v1h-2zM37%2012h3v1h-3zM41%2012h2v1h-2zM39%2013h3v1h-3z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M40%203h1v1h-1zM38%204h3v1h-3zM36%205h4v1h-4zM41%205h2v1h-2zM36%206h2v1h-2zM42%206h2v1h-2zM35%207h1v1h-1zM37%207h2v1h-2zM43%207h2v1h-2zM35%208h3v1h-3zM42%208h2v1h-2zM36%209h3v1h-3zM41%209h3v1h-3zM36%2010h6v1h-6zM37%2011h3v1h-3zM41%2011h1v1h-1zM40%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ffd95a'%20d='M40%205h1v1h-1zM38%206h4v1h-4zM39%207h4v1h-4zM38%208h4v1h-4zM39%209h2v1h-2z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M54%200h1v1h-1zM56%200h1v1h-1zM58%200h1v1h-1zM54%201h1v1h-1zM58%201h1v1h-1zM60%201h1v1h-1zM50%202h3v1h-3zM58%202h3v1h-3zM60%203h2v1h-2zM49%204h2v1h-2zM61%204h2v1h-2zM48%205h1v1h-1zM61%205h2v1h-2zM48%206h2v1h-2zM62%206h1v1h-1zM49%207h1v1h-1zM63%207h1v1h-1zM48%208h1v1h-1zM62%208h1v1h-1zM49%209h1v1h-1zM62%209h1v1h-1zM49%2010h1v1h-1zM61%2010h2v1h-2zM49%2011h1v1h-1zM62%2011h1v1h-1zM49%2012h3v1h-3zM60%2012h3v1h-3zM51%2013h1v1h-1zM53%2013h1v1h-1zM58%2013h3v1h-3zM51%2014h1v1h-1zM53%2014h3v1h-3zM57%2014h3v1h-3zM56%2015h1v1h-1z'/%3E%3Cpath%20fill='%23d8342a'%20d='M56%203h1v1h-1zM54%204h3v1h-3zM52%205h4v1h-4zM57%205h2v1h-2zM52%206h2v1h-2zM58%206h2v1h-2zM51%207h1v1h-1zM53%207h2v1h-2zM59%207h2v1h-2zM51%208h3v1h-3zM58%208h2v1h-2zM52%209h3v1h-3zM57%209h3v1h-3zM52%2010h6v1h-6zM53%2011h3v1h-3zM57%2011h1v1h-1zM56%2012h1v1h-1z'/%3E%3Cpath%20fill='%23ff8a1c'%20d='M56%205h1v1h-1zM54%206h4v1h-4zM55%207h4v1h-4zM54%208h4v1h-4zM55%209h2v1h-2z'/%3E%3Cpath%20fill='%236b6f78'%20d='M53%201h1v1h-1zM55%201h3v1h-3zM53%202h5v1h-5zM51%203h5v1h-5zM57%203h3v1h-3zM51%204h3v1h-3zM57%204h4v1h-4zM49%205h3v1h-3zM59%205h2v1h-2zM50%206h2v1h-2zM60%206h2v1h-2zM50%207h1v1h-1zM52%207h1v1h-1zM61%207h2v1h-2zM49%208h2v1h-2zM60%208h2v1h-2zM50%209h2v1h-2zM60%209h2v1h-2zM50%2010h2v1h-2zM58%2010h3v1h-3zM50%2011h3v1h-3zM56%2011h1v1h-1zM58%2011h4v1h-4zM52%2012h4v1h-4zM57%2012h3v1h-3zM52%2013h1v1h-1zM54%2013h4v1h-4zM56%2014h1v1h-1z'/%3E%3Cpath%20fill='%233a2a2a'%20d='M71%204h2v1h-2zM71%205h1v1h-1zM74%205h1v1h-1zM68%207h1v1h-1zM75%207h1v1h-1zM69%2010h1v1h-1zM74%2010h1v1h-1zM71%2011h2v1h-2z'/%3E%3C/svg%3E");
+  background-size: 500% 100%;
+  animation: arena-explode calc(560ms * var(--motion)) steps(5, jump-none) calc(120ms * var(--motion));
+}
+
+.arena--replay .arena-mark.arena-mark--shown {
+  z-index: 7;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--color-outline) 85%, transparent);
+  font-size: clamp(1.4rem, 7dvh, 2.4rem);
+}
+
+@keyframes arena-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-90%) scale(1.45) rotate(-6deg);
+    animation-timing-function: ease-out;
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(-75%) scale(1.4) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+
+  50% {
+    transform: translateY(4%) scale(1.12, 0.86);
+    animation-timing-function: ease-out;
+  }
+
+  72% {
+    transform: translateY(-3%) scale(0.96, 1.06);
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes arena-lunge {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+
+  24%,
+  34% {
+    transform: translate(calc(var(--lunge-x) * -0.24), calc(var(--lunge-y) * -0.24)) scale(1.06, 0.88) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+
+  46%,
+  56% {
+    transform: translate(var(--lunge-x), var(--lunge-y)) scale(1.18);
+    animation-timing-function: ease-out;
+  }
+
+  72% {
+    transform: translate(calc(var(--lunge-x) * -0.06), calc(var(--lunge-y) * -0.06)) scale(0.97);
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes arena-swords {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-40deg);
+  }
+
+  18% {
+    opacity: 1;
+    transform: scale(0.85) rotate(6deg);
+  }
+
+  32% {
+    transform: scale(1.1) rotate(0deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes arena-explode {
+  0% {
+    opacity: 1;
+    background-position: 0% 0;
+  }
+
+  100% {
+    opacity: 1;
+    background-position: 100% 0;
+  }
+}
+
+@keyframes arena-struck {
+  0%,
+  100% {
+    filter: none;
+    transform: none;
+  }
+
+  8% {
+    filter: brightness(3) saturate(0);
+    transform: translateX(-9%) scale(0.9, 1.08) rotate(-4deg);
+  }
+
+  28% {
+    filter: brightness(1.2) sepia(1) hue-rotate(-40deg) saturate(4);
+    transform: translateX(8%) rotate(3deg);
+  }
+
+  48% {
+    transform: translateX(-5%) rotate(-2deg);
+  }
+
+  68% {
+    filter: none;
+    transform: translateX(2%);
+  }
+}
+
+@keyframes arena-unlock {
+  0% {
+    border-color: var(--arena-gold);
+    box-shadow: 0 0 26px var(--arena-gold);
+    scale: 1.12;
+  }
+
+  40% {
+    scale: 0.96;
+  }
+
+  100% {
+    box-shadow: 0 0 0 transparent;
+    scale: 1;
+  }
+}
+
+@keyframes arena-draw {
+  0% {
+    opacity: 0;
+    filter: brightness(1.8);
+    translate: var(--from-x, 0) var(--from-y, 60%);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  50% {
+    filter: none;
+    translate: calc(var(--from-x, 0) * 0.45) calc(var(--from-y, 60%) * 0.45 - 40px);
+  }
+
+  82% {
+    translate: 0 -10px;
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes arena-deal {
+  0% {
+    opacity: 0;
+    filter: brightness(1.8);
+    translate: var(--from-x, 0) var(--from-y, 60%);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  50% {
+    filter: none;
+    translate: calc(var(--from-x, 0) * 0.45) calc(var(--from-y, 60%) * 0.45 - 40px);
+  }
+
+  82% {
+    translate: 0 -10px;
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* ---- A power playing: its card flares under its name, then the cards it boosts glow. ---- */
+
+.arena--replay .arena-slot--powering > .arena-slot__card {
+  position: relative;
+  z-index: 4;
+  animation: arena-power calc(1150ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-slot--boosted > .arena-slot__card {
+  animation: arena-boost calc(650ms * var(--motion)) ease-out;
+}
+
+.arena--replay .arena-mark--power.arena-mark--shown,
+.arena--replay .arena-mark--upkeep.arena-mark--shown {
+  top: -18%;
+  z-index: 8;
+  border: 2px solid currentcolor;
+  font-size: clamp(0.9rem, 4dvh, 1.5rem);
+  white-space: nowrap;
+  animation-duration: calc(1700ms * var(--motion));
+}
+
+@keyframes arena-power {
+  0%,
+  100% {
+    filter: none;
+    scale: 1;
+    rotate: 0deg;
+  }
+
+  15% {
+    scale: 0.9;
+  }
+
+  32% {
+    filter: drop-shadow(0 0 18px var(--color-rarity-legendaire)) brightness(1.6);
+    scale: 1.24;
+    rotate: -3deg;
+  }
+
+  45%,
+  72% {
+    filter: drop-shadow(0 0 10px var(--color-rarity-legendaire)) brightness(1.2);
+    scale: 1.14;
+    rotate: 0deg;
+  }
+}
+
+@keyframes arena-boost {
+  0%,
+  100% {
+    filter: none;
+    scale: 1;
+  }
+
+  30% {
+    filter: drop-shadow(0 0 14px var(--color-lime)) brightness(1.5);
+    scale: 1.14;
+  }
+
+  55% {
+    scale: 0.97;
+  }
+}
+
+/* ---- The points a card scores fly from it into the bar. ---- */
+
+.arena--replay .arena-mark--points,
+.arena--replay .arena-mark--bonus {
+  top: 4%;
+}
+
+.arena--replay .arena-mark.arena-mark--flying {
+  z-index: 9;
+  animation: arena-points-fly calc(600ms * var(--motion)) cubic-bezier(0.5, 0, 0.8, 0.6) forwards;
+}
+
+@keyframes arena-points-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  18% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  30% {
+    transform: scale(1.1);
+  }
+
+  92% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0)) scale(0.4);
+  }
+}

@@ -61,7 +61,7 @@ module Game
 
     def war_ended?(now) = challenge? && @duel.squad_war_id.present? && @duel.squad_war.ends_at <= now
 
-    def lanes_turn? = @duel.state == "active" && @duel.lanes?
+    def lanes_turn? = @duel.state == "active" && @duel.turns?
 
     def turn_deadline(now) = absent_seats(now).map { expiry(it) }.min || @duel.move_deadline_at
 

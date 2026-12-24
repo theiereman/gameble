@@ -140,13 +140,13 @@
    chosen cards slide aside to make its room, the cards that only fill in
    fade back, and a tag names the place it would take. */
 .profile-stage__slot[data-stage-order-target="slot"] > .card-link {
-  cursor: grab;
+  cursor: var(--cursor-grab);
   -webkit-touch-callout: none;
 }
 
 .profile-stage__fan[data-sorting],
 .profile-stage__fan[data-sorting] .card-link {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 
 .profile-stage__fan[aria-busy="true"] .card-link {
