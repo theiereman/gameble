@@ -40,11 +40,11 @@ class Game::GuidedDuelTest < ActiveSupport::TestCase
     summoned = play(duel)
     assert_equal 2, summoned.turns.last.events.count { it.kind == :summon }
     assert_equal 3, Game::DuelRules.arena::Families.counts(summoned.slots(:challenger), ->(unit) { summoned.unit_card(:challenger, unit) })[:fps]
-    assert summoned.slots(:opponent)[4]
+    assert_equal [ [ :challenger, 3, 4 ], [ :opponent, 4, 3 ] ], summoned.turns.last.events.select { it.kind == :hit && it.slot != 2 }.map { [ it.role, it.slot, it.by ] }
 
     play(duel)
     legendary = play(duel)
-    assert_equal [ 1, 4 ], legendary.turns.last.events.select { it.role == :opponent && it.kind == :hit }.map(&:slot)
+    assert_equal [ 1, 4 ], legendary.turns.last.events.select { it.role == :opponent && it.kind == :hit && it.by.nil? }.map(&:slot)
     assert_operator attack(legendary, 2), :>, 6
 
     play(duel)

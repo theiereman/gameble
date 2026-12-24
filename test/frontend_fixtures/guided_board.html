@@ -33,11 +33,11 @@
         <span class="arena-chip__count">0<small>/3</small></span>
 </button>      <template data-duel-arena-target="detail" data-key="family-theirs-rpg" data-title="RPG">
         <div class="arena-synergy arena-family--rpg">
-          <p class="arena-synergy__text">Your RPG cards gain defence.</p>
+          <p class="arena-synergy__text">Your RPG cards gain HP.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: +1 defence</span></li>
-              <li class=""><b>4</b><span>4 cards: +2 defence</span></li>
-              <li class=""><b>5</b><span>5 cards: +3 defence</span></li>
+              <li class=""><b>3</b><span>3 cards: +1 HP</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 HP</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 HP</span></li>
           </ol>
         </div>
       </template>
@@ -51,23 +51,23 @@
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>2</b><span>2 cards: 2 points per card</span></li>
-              <li class=""><b>4</b><span>4 cards: 4 points per card</span></li>
+              <li class=""><b>2</b><span>2 cards: 5 points per card</span></li>
+              <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
           </ol>
         </div>
       </template>
     </li>
     <li>
-      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-theirs-survival" aria-label="Survival: 0 of 4, see the synergy">
+      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-theirs-survival" aria-label="Survival: 0 of 3, see the synergy">
         <img alt="" class="arena-icon arena-icon--family" src="/assets/family-survival.svg">
         <span class="arena-chip__name">Survival</span>
-        <span class="arena-chip__count">0<small>/4</small></span>
+        <span class="arena-chip__count">0<small>/3</small></span>
 </button>      <template data-duel-arena-target="detail" data-key="family-theirs-survival" data-title="Survival">
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>4</b><span>4 cards: 4 points</span></li>
-              <li class=""><b>5</b><span>5 cards: 6 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 4 points</span></li>
+              <li class=""><b>5</b><span>5 cards: 8 points</span></li>
           </ol>
         </div>
       </template>
@@ -81,7 +81,7 @@
         <div class="arena-synergy arena-family--management">
           <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: +1 attack per turn</span></li>
+              <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
               <li class=""><b>5</b><span>5 cards: +3 attack per turn</span></li>
           </ol>
         </div>
@@ -97,7 +97,7 @@
           <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
-              <li class=""><b>4</b><span>4 cards: 2 splash damage</span></li>
+              <li class=""><b>5</b><span>5 cards: 2 splash damage</span></li>
           </ol>
         </div>
       </template>
@@ -134,11 +134,10 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--right"><path d="M17 7 7 17M7 9v8h8"></path></svg>
 </div>
   </div>
-  <details class="arena-pile arena-pile--theirs">
+  <details class="arena-pile arena-pile--theirs" data-side="theirs">
   <summary class="arena-pile__summary" aria-label="Your opponent's deck">
       <img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png">
       <b class="arena-pile__count">11</b>
-    
   </summary>
   <p class="arena-pile__tip">
     11 cards left in your opponent's deck
@@ -179,11 +178,10 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-slot__arrow arena-slot__arrow--right"><path d="M17 17 7 7M15 7H7v8"></path></svg>
 </div>
   </div>
-  <details class="arena-pile arena-pile--mine">
+  <details class="arena-pile arena-pile--mine" data-side="mine">
   <summary class="arena-pile__summary" aria-label="Your deck">
       <img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png"><img alt="" class="arena-back" src="/assets/back-standard-m.png">
       <b class="arena-pile__count">11</b>
-    
   </summary>
   <p class="arena-pile__tip">
     11 cards left in your deck
@@ -223,11 +221,11 @@
         <span class="arena-chip__count">0<small>/3</small></span>
 </button>      <template data-duel-arena-target="detail" data-key="family-mine-rpg" data-title="RPG">
         <div class="arena-synergy arena-family--rpg">
-          <p class="arena-synergy__text">Your RPG cards gain defence.</p>
+          <p class="arena-synergy__text">Your RPG cards gain HP.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: +1 defence</span></li>
-              <li class=""><b>4</b><span>4 cards: +2 defence</span></li>
-              <li class=""><b>5</b><span>5 cards: +3 defence</span></li>
+              <li class=""><b>3</b><span>3 cards: +1 HP</span></li>
+              <li class=""><b>4</b><span>4 cards: +2 HP</span></li>
+              <li class=""><b>5</b><span>5 cards: +3 HP</span></li>
           </ol>
         </div>
       </template>
@@ -241,23 +239,23 @@
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>2</b><span>2 cards: 2 points per card</span></li>
-              <li class=""><b>4</b><span>4 cards: 4 points per card</span></li>
+              <li class=""><b>2</b><span>2 cards: 5 points per card</span></li>
+              <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
           </ol>
         </div>
       </template>
     </li>
     <li>
-      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-mine-survival" aria-label="Survival: 0 of 4, see the synergy">
+      <button type="button" class="arena-chip arena-family--survival" data-action="duel-arena#showDetail" data-detail-key="family-mine-survival" aria-label="Survival: 0 of 3, see the synergy">
         <img alt="" class="arena-icon arena-icon--family" src="/assets/family-survival.svg">
         <span class="arena-chip__name">Survival</span>
-        <span class="arena-chip__count">0<small>/4</small></span>
+        <span class="arena-chip__count">0<small>/3</small></span>
 </button>      <template data-duel-arena-target="detail" data-key="family-mine-survival" data-title="Survival">
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>4</b><span>4 cards: 4 points</span></li>
-              <li class=""><b>5</b><span>5 cards: 6 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 4 points</span></li>
+              <li class=""><b>5</b><span>5 cards: 8 points</span></li>
           </ol>
         </div>
       </template>
@@ -271,7 +269,7 @@
         <div class="arena-synergy arena-family--management">
           <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: +1 attack per turn</span></li>
+              <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
               <li class=""><b>5</b><span>5 cards: +3 attack per turn</span></li>
           </ol>
         </div>
@@ -287,7 +285,7 @@
           <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
-              <li class=""><b>4</b><span>4 cards: 2 splash damage</span></li>
+              <li class=""><b>5</b><span>5 cards: 2 splash damage</span></li>
           </ol>
         </div>
       </template>
@@ -315,7 +313,7 @@
     <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
     <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
   <div class="arena-hand__fan" aria-label="Your hand" data-duel-arena-target="fan" data-count="4">
-      <button type="button" class="arena-hand__card" aria-label="Squad, FPS, Uncommon, cost 2, attack 3, defence 2" aria-pressed="false" data-duel-arena-target="handCard" data-index="0" data-cost="2" data-detail-key="hand-0" data-title="Squad" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+      <button type="button" class="arena-hand__card" aria-label="Squad, FPS, Uncommon, cost 2, attack 3, 2 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="0" data-cost="2" data-detail-key="hand-0" data-title="Squad" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -331,7 +329,7 @@
   <span class="arena-card__cost">2</span>
   <span class="arena-card__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -347,7 +345,7 @@
   <span class="arena-card__cost">3</span>
   <span class="arena-card__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 4, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 4, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--epic arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -363,7 +361,7 @@
   <span class="arena-card__cost">4</span>
   <span class="arena-card__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="Ready or Not, FPS, Uncommon, cost 3, attack 3, defence 5" aria-pressed="false" data-duel-arena-target="handCard" data-index="3" data-cost="3" data-detail-key="hand-3" data-title="Ready or Not" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Ready or Not, FPS, Uncommon, cost 3, attack 3, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="3" data-cost="3" data-detail-key="hand-3" data-title="Ready or Not" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -401,7 +399,7 @@
       <p class="arena-detail__meta">
         FPS · Uncommon · costs 2 energy
       </p>
-      <p class="arena-detail__stats">Attack 3, defence 2 out of 2</p>
+      <p class="arena-detail__stats">Attack 3, 2 HP out of 2</p>
       <p class="arena-detail__family">Your FPS cards gain attack.</p>
     </div>
   </div>
@@ -428,8 +426,8 @@
       <p class="arena-detail__meta">
         FPS · Rare · costs 3 energy
       </p>
-      <p class="arena-detail__stats">Attack 3, defence 5 out of 5</p>
-        <p class="arena-detail__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</p>
+      <p class="arena-detail__stats">Attack 3, 5 HP out of 5</p>
+        <p class="arena-detail__power"><b>Link</b> +1 attack and +1 HP for each FPS card next to it.</p>
       <p class="arena-detail__family">Your FPS cards gain attack.</p>
     </div>
   </div>
@@ -456,7 +454,7 @@
       <p class="arena-detail__meta">
         FPS · Epic · costs 4 energy
       </p>
-      <p class="arena-detail__stats">Attack 4, defence 5 out of 5</p>
+      <p class="arena-detail__stats">Attack 4, 5 HP out of 5</p>
         <p class="arena-detail__power"><b>Squad</b> Summons 2 Recruits 1/1 next to it.</p>
       <p class="arena-detail__family">Your FPS cards gain attack.</p>
     </div>
@@ -484,7 +482,7 @@
       <p class="arena-detail__meta">
         FPS · Uncommon · costs 3 energy
       </p>
-      <p class="arena-detail__stats">Attack 3, defence 5 out of 5</p>
+      <p class="arena-detail__stats">Attack 3, 5 HP out of 5</p>
       <p class="arena-detail__family">Your FPS cards gain attack.</p>
     </div>
   </div>

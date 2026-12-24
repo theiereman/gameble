@@ -9,7 +9,7 @@
         <span class="lanes-result__versus"><%= t("duels.lanes.result.versus.#{board.result_look}", name:) %></span>
       </span>
     </h2>
-    <p class="lanes-result__how"><%= t("duels.arena.result.ending.#{board.ending}", lead: board.signed(board.lead)) %></p>
+    <p class="lanes-result__how"><%= t("duels.arena.result.ending.#{board.ending}", lead: board.signed(board.lead), limit: Game::SeasonDuels.turn_limit) %></p>
     <% if (change = board.rating_change) %>
       <p class="arena-result__rating">
         <span class="arena-result__rating-label"><%= t("duel_rankings.show.rating") %></span>

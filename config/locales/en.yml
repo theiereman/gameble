@@ -2767,11 +2767,11 @@ en:
         power: "Play %{card}: its power, Squad, summons two Recruits beside it."
         summons: "End the turn to see the Recruits arrive."
         family: "Three FPS cards are in play: their family is active and they all gain attack."
-        edge: "%{foe} is on the edge: it strikes diagonally, and no card can strike it."
+        edge: "%{foe} was on the edge: it struck %{card} diagonally, and %{card} hit it back."
         two_cards: "You have %{energy} energy, enough for two cards: play %{card} in the centre first."
         own_edge: "Then play %{card} on the edge."
         legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
-        fatigue: "You draw a card each turn: once your pile is empty, fatigue costs you points every turn."
+        fatigue: "You draw a card each turn: once your pile is empty, every card you draw costs you points, one more each time."
         close: "End the turn."
         win: "The bar is almost there: end the turn to win."
         next: "Continue"
@@ -2796,7 +2796,7 @@ en:
       bar:
         label: Points lead, first to %{goal} wins
         value: "%{lead} out of %{goal}"
-      card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, defence %{defence}"
+      card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, %{defence} HP"
       cost:
         one: costs %{count} energy
         other: costs %{count} energy
@@ -2827,8 +2827,8 @@ en:
           tier: "%{cards} cards: +%{value} attack per turn"
         rpg:
           name: RPG
-          synergy: Your RPG cards gain defence.
-          tier: "%{cards} cards: +%{value} defence"
+          synergy: Your RPG cards gain HP.
+          tier: "%{cards} cards: +%{value} HP"
         strategy:
           name: Strategy
           synergy: Every turn, each of your Strategy cards in play scores points.
@@ -2844,7 +2844,7 @@ en:
       hand: Your hand
       link:
         name: Link
-        text: "+1 attack and +1 defence for each %{family} card next to it."
+        text: "+1 attack and +1 HP for each %{family} card next to it."
       opens_on: Opens on turn %{turn}
       pile:
         count:
@@ -2855,8 +2855,8 @@ en:
             one: "%{count} card left in your opponent's deck"
             other: "%{count} cards left in your opponent's deck"
         fatigue:
-          mine: Your deck is empty. Fatigue costs you %{count} next turn.
-          theirs: Your opponent's deck is empty. Fatigue costs them %{count} next turn.
+          mine: Your deck is empty. The next card you draw will cost you %{count}.
+          theirs: Your opponent's deck is empty. The next card they draw will cost them %{count}.
         label:
           mine: Your deck
           theirs: Your opponent's deck
@@ -2893,10 +2893,10 @@ en:
           text: Summons Mugman 2/2 next to it.
         elden_lord:
           name: Elden Lord
-          text: Summons 2 Ashen spirits 2/3. Your RPG cards gain +1 attack and +1 defence for the game. It rises once.
+          text: Summons 2 Ashen spirits 2/3. Your RPG cards gain +1 attack and +1 HP for the game. It rises once.
         endurance:
           name: Endurance
-          text: While it is in play, fatigue does not wear your cards.
+          text: While it is in play, fatigue costs you half as many points.
         escape:
           name: Escape from the Underworld
           text: Deals 3 damage to its target and the cards next to it. The first time it falls, it goes back to your hand with +2 attack.
@@ -2911,22 +2911,22 @@ en:
           text: Fills every free slot of yours with Zombies 2/1.
         infirmary:
           name: Infirmary
-          text: Every turn, gives 1 defence back to your Management cards.
+          text: Every turn, gives 1 HP back to your Management cards.
         overwatch:
           name: Overwatch
           text: Deals 2 damage to the enemy cards in the 3 centre slots.
         puppeteer:
           name: Puppeteer
-          text: Your other RPG cards gain +2 defence for the game.
+          text: Your other RPG cards gain +2 HP for the game.
         remedy:
           name: Remedy
-          text: Gives your Survival cards all their defence back.
+          text: Gives your Survival cards all their HP back.
         roller_coaster:
           name: Roller coaster
           text: Scores 2 points every turn.
         second_life:
           name: Second life
-          text: The first time it falls, it rises with all its defence.
+          text: The first time it falls, it rises with all its HP.
         squad:
           name: Squad
           text: Summons 2 Recruits 1/1 next to it.
@@ -2951,13 +2951,13 @@ en:
           absence: The duel ended because a player stayed away. Final lead %{lead}.
           points: The bar reached its end. Final lead %{lead}.
           removed: The duel ended with the new rules. Final lead %{lead}.
-          spent: Both decks and boards ran out. Final lead %{lead}.
+          spent: "No cards left, or turn %{limit} reached: the final lead decides. %{lead}."
         lost: Defeat
         won: Victory
       rows:
         mine: Your slots
         theirs: Your opponent's slots
-      stats: Attack %{attack}, defence %{defence} out of %{full}
+      stats: Attack %{attack}, %{defence} HP out of %{full}
       title: Season duel against %{name}
       tokens:
         ant: Ant
@@ -2994,20 +2994,20 @@ en:
         caption: "You have %{first} energy on the first turn, then one more each turn, up to %{most}."
         energy: Its price in energy
         attack: The damage it deals
-        defence: The damage it can take
+        defence: "Its HP: it falls at 0"
       strike:
         title: Striking
         caption: "At the end of the turn, cards strike the slot facing them, from left to right: damage no card takes becomes points."
       edges:
         title: The slots
-        caption: A card on an edge strikes diagonally and cannot be hit.
+        caption: A card on an edge strikes diagonally, and the card it strikes hits it back.
         turn: Turn %{number}
       families:
         title: Families
         caption: Several cards of one family in play unlock its bonus.
       fatigue:
         title: Fatigue
-        caption: "Once your draw pile is empty, you lose points and your cards wear down, a little more each turn."
+        caption: "Once your draw pile is empty, every card you draw costs you points, one more each time. At turn %{limit}, whoever leads wins."
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"

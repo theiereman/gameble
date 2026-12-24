@@ -9,10 +9,10 @@ module Game
         SYNERGIES = {
           fps: Synergy.new(family: :fps, tiers: [ 3, 4, 5 ], values: [ 1, 2, 3 ]),
           rpg: Synergy.new(family: :rpg, tiers: [ 3, 4, 5 ], values: [ 1, 2, 3 ]),
-          strategy: Synergy.new(family: :strategy, tiers: [ 2, 4 ], values: [ 2, 4 ]),
-          survival: Synergy.new(family: :survival, tiers: [ 4, 5 ], values: [ 4, 6 ]),
-          management: Synergy.new(family: :management, tiers: [ 3, 5 ], values: [ 1, 3 ]),
-          arcade: Synergy.new(family: :arcade, tiers: [ 3, 4 ], values: [ 1, 2 ])
+          strategy: Synergy.new(family: :strategy, tiers: [ 2, 4 ], values: [ 5, 8 ]),
+          survival: Synergy.new(family: :survival, tiers: [ 3, 5 ], values: [ 4, 8 ]),
+          management: Synergy.new(family: :management, tiers: [ 3, 5 ], values: [ 2, 3 ]),
+          arcade: Synergy.new(family: :arcade, tiers: [ 3, 5 ], values: [ 1, 2 ])
         }.freeze
 
         MANAGEMENT_TURNS = 3

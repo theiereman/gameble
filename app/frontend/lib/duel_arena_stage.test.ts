@@ -108,7 +108,7 @@ describe("the playback of a revealed turn on the board", () => {
     expect(520 + 1060).toBeLessThan(length - 1300)
   })
 
-  it("lets a card that tired fall as the turn settles", () => {
+  it("lets a card that lost what held it up fall as the turn settles", () => {
     const root = board()
     root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
     root.querySelector('[data-side="mine"]')!.append(mark("out", {}))
@@ -227,6 +227,40 @@ describe("the playback of a revealed turn on the board", () => {
       expect(lead()).toBe("2")
       expect(root.querySelector('[data-side="mine"][data-slot="1"]')!.classList).not.toContain("arena-slot--strike")
     })
+  })
+
+  it("lets an edge card strike, then takes back the hit of the card it struck, which kills it", () => {
+    const edge = slot("mine", 4).replace("arena-slot", "arena-slot arena-slot--edge")
+    document.body.replaceChildren(serverTemplate(`<div class="arena">${edge}${slot("theirs", 3)}</div>`).content)
+    const root = document.querySelector<HTMLElement>(".arena")!
+    root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
+    root.querySelector('[data-side="mine"]')!.append(mark("hit", { by: 3, amount: 6 }), mark("out", { by: 3 }))
+    new TurnStage(root, undefined).play()
+
+    vi.advanceTimersByTime(1440 + 499)
+    expect(classes("mine")).toContain("arena-slot--strike")
+    expect(classes("mine")).not.toContain("arena-slot--struck")
+    vi.advanceTimersByTime(1)
+    expect(classes("mine")).toContain("arena-slot--struck")
+    vi.advanceTimersByTime(540)
+    expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__fallen--gone")
+  })
+
+  it("sends what fatigue costs from the pile into the bar as the turn settles", () => {
+    const root = board()
+    root.append(
+      serverTemplate(
+        `<div data-side="theirs" class="arena-pile"></div>
+         <div class="arena-bar" aria-valuenow="3" aria-valuemax="100"><span class="arena-bar__fill"></span><span class="arena-bar__lead"></span></div>`,
+      ).content,
+    )
+    root.querySelector(".arena-pile")!.append(mark("fatigue", { amount: 3 }))
+    const length = new TurnStage(root, { lead: 0, goal: 100 }).play()
+
+    vi.advanceTimersByTime(length - 1300)
+    expect(root.querySelector('[data-kind="fatigue"]')!.classList).toContain("arena-mark--flying")
+    vi.advanceTimersByTime(560)
+    expect(root.querySelector(".arena-bar__lead")!.textContent).toBe("3")
   })
 
   it("gives a card a strike killed its full life back as it revives", () => {

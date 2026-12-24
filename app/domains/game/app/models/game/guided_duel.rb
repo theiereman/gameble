@@ -9,9 +9,9 @@ module Game
     SQUAD, DOOM, APEX, READY_OR_NOT, ION_FURY, COUNTER_STRIKE = 393380, 782330, 1172470, 1144200, 562860, 730
     DECK = [ SQUAD, DOOM, APEX, READY_OR_NOT, 594650, ION_FURY, 581320, COUNTER_STRIKE, 1237970, 1229490, 964800, 397540, 1328350, 359550, 2005010 ].freeze
 
-    THYMESIA, TYRANNY, HELLPOINT, WASTELAND = 1343240, 362960, 628670, 719040
-    BOT_DECK = [ THYMESIA, TYRANNY, 987840, 617480, HELLPOINT, WASTELAND, 1731070, 435150, 649950, 283640, 606880, 1374930, 957710, 421170, 1110910 ].freeze
-    BOT_TURNS = [ {}, { THYMESIA => 2 }, { TYRANNY => 4 }, { WASTELAND => 2 }, { HELLPOINT => 1 }, {} ].freeze
+    THYMESIA, TYRANNY, TOWER_OF_TIME, HELLPOINT, WASTELAND = 1343240, 362960, 617480, 628670, 719040
+    BOT_DECK = [ THYMESIA, TYRANNY, 987840, TOWER_OF_TIME, HELLPOINT, WASTELAND, 1731070, 435150, 649950, 283640, 606880, 1374930, 957710, 421170, 1110910 ].freeze
+    BOT_TURNS = [ {}, { THYMESIA => 2 }, { TYRANNY => 4 }, { WASTELAND => 2 }, { HELLPOINT => 1, TOWER_OF_TIME => 4 }, {} ].freeze
 
     def self.read(key, spot, **) = Step.new(key:, act: :read, spot:, **)
 
@@ -26,7 +26,7 @@ module Game
       [ read(:goal, :bar), play(:first_card, SQUAD, 2), close(:nothing_left) ],
       [ read(:unopposed, :bar, card: DECK.index(SQUAD)), play(:linked, DOOM, 3, beside: SQUAD), close(:blind) ],
       [ read(:clash, :slot, side: :theirs, slot: 2, card: DECK.index(SQUAD), foe: BOT_DECK.index(THYMESIA)), play(:power, APEX, 1), close(:summons) ],
-      [ read(:family, :family), read(:edge, :slot, side: :theirs, slot: 4, foe: BOT_DECK.index(TYRANNY)),
+      [ read(:family, :family), read(:edge, :slot, side: :mine, slot: 3, card: DECK.index(DOOM), foe: BOT_DECK.index(TYRANNY)),
         play(:two_cards, READY_OR_NOT, 2), play(:own_edge, ION_FURY, 4), close(:close) ],
       [ play(:legendary, COUNTER_STRIKE, 2), read(:fatigue, :pile), close(:close) ],
       [ close(:win) ]

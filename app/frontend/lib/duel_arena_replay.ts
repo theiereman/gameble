@@ -20,6 +20,10 @@ export function target(slot: number): number {
   return slot
 }
 
+export function edge(slot: number): boolean {
+  return target(slot) !== slot
+}
+
 // The order a revealed turn is shown in: the new cards land one at a time, slot by slot, their powers play in the
 // order they fired, every column strikes from left to right (an edge card on its own), the powers acting each turn play, then the fallen leave.
 export function beats(arrivals: Spot[], fighters: Spot[], powers: Power[] = []): Beat[] {
@@ -47,7 +51,7 @@ function volleys(strikers: Spot[], column: number): Beat[] {
     strikers: together,
     struck: together.map((spot) => ({ side: foe(spot.side), slot: target(column) })),
   })
-  if (target(column) === column) return [strike(strikers)]
+  if (!edge(column)) return [strike(strikers)]
   return [...strikers]
     .sort((a, b) => (a.side === "theirs" ? -1 : 1) - (b.side === "theirs" ? -1 : 1))
     .map((spot) => strike([spot]))

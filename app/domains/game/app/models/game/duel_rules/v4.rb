@@ -15,7 +15,7 @@ module Game
       HAND_LIMIT = 5
       FIRST_ENERGY = 2
       MOST_ENERGY = 8
-      TURN_LIMIT = 200
+      TURN_LIMIT = 30
       FAMILIES = %i[fps rpg strategy survival management arcade].freeze
       RARITIES = %i[common uncommon rare epic legendary].freeze
 
@@ -52,6 +52,7 @@ module Game
         def scores = ROLES.index_with { side(it)[:score] }
         def lead(role) = scores.fetch(role) - scores.fetch(V4.other(role))
         def fatigue(role) = side(role)[:fatigue]
+        def next_fatigue(role) = Powers.fatigue_cost(fatigue(role) + 1, slots(role).compact.map { unit_card(role, it).power })
         def unit_card(role, unit) = unit[:token] ? Tokens.card(unit[:token]) : card(role, unit[:card])
         def placed(role) = turns.flat_map { (it.placements.fetch(role) || []).map(&:card) }
         def cards_out(role) = DECK_SIZE - deck(role).size - hand(role).size - slots(role).compact.count { it[:card] }
@@ -118,7 +119,8 @@ module Game
 
       def standing(board, role) = Resolution.new(board, {}).then { |at| SLOTS.map { at.standing(role, it) } }
 
-      def replay(board, turns) = turns.reduce(board) { |played, turn| reveal(played, **turn) }
+      # A duel played before a change to these rules may now end sooner than it did.
+      def replay(board, turns) = turns.reduce(board) { |played, turn| played.over? ? played : reveal(played, **turn) }
 
       def lose(board, roles, ending)
         losers = Array(roles)

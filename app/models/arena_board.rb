@@ -71,7 +71,11 @@ class ArenaBoard
 
   def opening?(slot) = last_turn.present? && !finished? && slot.open && slot.face.nil? && slot.opens_on == turn
 
-  def fatigue_events(side) = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
+  # What drawing from an empty pile cost, by the power that drew; nil for the card drawn as the turn ends.
+  def fatigue_costs(side)
+    events = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
+    events.group_by(&:cause).transform_values { |drawn| drawn.sum(&:amount) }
+  end
 
   private
 

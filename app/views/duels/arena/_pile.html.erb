@@ -1,7 +1,6 @@
 <%# locals: (board:, side:) %>
 <% state = side == :mine ? board.mine : board.theirs %>
-<% tired = board.fatigue_events(side).first %>
-<details class="<%= class_names("arena-pile", "arena-pile--#{side}", "arena-pile--empty": state.deck_count.zero?) %>">
+<details class="<%= class_names("arena-pile", "arena-pile--#{side}", "arena-pile--empty": state.deck_count.zero?) %>" data-side="<%= side %>">
   <summary class="arena-pile__summary" aria-label="<%= t("duels.arena.pile.label.#{side}", count: state.deck_count) %>">
     <% if state.deck_count.positive? %>
       <% arena_pile_layers(state.deck_count).times do %><%= arena_back_image(board.players.fetch(side).back, :m) %><% end %>
@@ -9,7 +8,9 @@
     <% else %>
       <span class="arena-pile__fatigue">−<%= state.fatigue %></span>
     <% end %>
-    <% if tired %><span class="arena-mark arena-mark--fatigue" data-kind="fatigue">−<%= tired.amount %></span><% end %>
+    <% board.fatigue_costs(side).each do |cause, points| %>
+      <%= tag.span "−#{points}", class: "arena-mark arena-mark--fatigue", data: { kind: "fatigue", amount: points, cause: }, aria: { hidden: true } %>
+    <% end %>
   </summary>
   <p class="arena-pile__tip">
     <%= state.deck_count.positive? ? t("duels.arena.pile.count.#{side}", count: state.deck_count) : t("duels.arena.pile.fatigue.#{side}", count: state.fatigue) %>

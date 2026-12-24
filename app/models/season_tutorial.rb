@@ -25,7 +25,7 @@ class SeasonTutorial
 
   def families = Game::SeasonDuels.families
 
-  def figures = { goal: Game::SeasonDuels.goal, first: Game::SeasonDuels.energy.first, most: Game::SeasonDuels.energy.last }
+  def figures = { goal: Game::SeasonDuels.goal, first: Game::SeasonDuels.energy.first, most: Game::SeasonDuels.energy.last, limit: Game::SeasonDuels.turn_limit }
 
   private
     def hurt(token, by:)

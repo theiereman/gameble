@@ -36,7 +36,7 @@ module Game
           turn_powers
           settle
           ROLES.each { @sides[it][:score] += @gains[it] }
-          ROLES.each { draw_or_tire(it) }
+          ROLES.each { draw(it, 1) }
           self
         end
 
@@ -111,9 +111,9 @@ module Game
 
         def draw(role, count)
           count.times do
-            break if side(role)[:deck].empty? || side(role)[:hand].size >= HAND_LIMIT
+            next tire(role) if side(role)[:deck].empty?
 
-            side(role)[:hand] << side(role)[:deck].shift
+            side(role)[:hand] << side(role)[:deck].shift if side(role)[:hand].size < HAND_LIMIT
           end
         end
 
@@ -185,20 +185,30 @@ module Game
           counts = counts_now
           shown = ROLES.index_with { |role| SLOTS.map { standing(role, it) } }
           SLOTS.each do |slot|
-            blows = ROLES.select { slots(it)[slot] }.flat_map { blows_of(it, slot, shown.fetch(it)[slot][:attack], counts.fetch(it)) }
+            blows = ROLES.select { slots(it)[slot] }.flat_map { [ *blows_of(it, slot, shown, counts), *answer_to(it, slot, shown) ] }
             blows.select { it.amount.positive? }.each { land(it, shown, counts) }
           end
         end
 
-        def blows_of(role, slot, attack, counts)
+        def blows_of(role, slot, shown, counts)
           card = card_of(role, slots(role)[slot])
+          attack = shown.fetch(role)[slot][:attack]
           foe = V4.other(role)
           aim = V4.target(slot)
           aimed = Blow.new(role: foe, slot: aim, by: slot, amount: Powers.strikes_twice?(card.power) ? attack * 2 : attack)
           return [ aimed ] unless card.family == :arcade
 
           splashed = [ aim - 1, aim + 1 ].select { SLOTS.cover?(it) && !V4.edge?(it) && slots(foe)[it] }
-          [ aimed, *splashed.map { aimed.with(slot: it, amount: Families.bonus(:arcade, counts)) } ]
+          [ aimed, *splashed.map { aimed.with(slot: it, amount: Families.bonus(:arcade, counts.fetch(role))) } ]
+        end
+
+        # No card faces an edge card, so the one it strikes hits it back at once.
+        def answer_to(role, slot, shown)
+          aim = V4.target(slot)
+          foe = V4.other(role)
+          return [] unless V4.edge?(slot) && slots(foe)[aim]
+
+          [ Blow.new(role:, slot:, by: aim, amount: shown.fetch(foe)[aim][:attack]) ]
         end
 
         # What a blow takes beyond a card's defence scores for the striker, as does all of it when no card stands there.
@@ -292,29 +302,12 @@ module Game
           side(role)[:deck] << unit[:card]
         end
 
-        def draw_or_tire(role)
-          return draw(role, 1) if side(role)[:deck].any?
-
+        # Drawing from an empty deck costs points, one more each time; the cards in play feel nothing of it.
+        def tire(role)
           side(role)[:fatigue] += 1
-          tired = side(role)[:fatigue]
+          tired = Powers.fatigue_cost(side(role)[:fatigue], slots(role).compact.map { card_of(role, it).power })
           side(role)[:score] -= tired
           @events << Event.new(role:, slot: nil, kind: :fatigue, amount: tired, card: nil)
-          wear_out(role, tired) unless slots(role).compact.any? { Powers.shields_from_fatigue?(card_of(role, it).power) }
-        end
-
-        def wear_out(role, tired)
-          now = counts(role)
-          SLOTS.each do |slot|
-            unit = slots(role)[slot]
-            next unless unit
-
-            unit[:worn] += tired
-            note(role, slot, :hit, tired, unit)
-            next if defence_left(role, unit, now).positive?
-
-            slots(role)[slot] = nil
-            note(role, slot, :out, nil, unit)
-          end
         end
       end
     end

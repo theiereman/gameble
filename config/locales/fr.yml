@@ -6264,11 +6264,11 @@ fr:
         power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
         summons: "Finissez le tour pour voir arriver les Recrues."
         family: "Trois cartes FPS sont en jeu : leur famille est active et elles gagnent toutes de l'attaque."
-        edge: "%{foe} est au bord : elle frappe en diagonale, et aucune carte ne peut la frapper."
+        edge: "%{foe} était au bord : elle a frappé %{card} en diagonale, et %{card} lui a rendu le coup."
         two_cards: "Vous avez %{energy} énergies, de quoi jouer deux cartes : posez d'abord %{card} au centre."
         own_edge: "Posez ensuite %{card} au bord."
-        legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même au bord."
-        fatigue: "Vous piochez une carte par tour : une fois la pioche vide, la fatigue vous coûte des points à chaque tour."
+        legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même celles du bord."
+        fatigue: "Vous piochez une carte par tour : une fois la pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois."
         close: "Finissez le tour."
         win: "La barre est presque au bout : finissez le tour pour gagner."
         next: "Continuer"
@@ -6294,7 +6294,7 @@ fr:
       bar:
         label: Avance aux points, le premier à %{goal} gagne
         value: "%{lead} sur %{goal}"
-      card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, défense %{defence}"
+      card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, %{defence} PV"
       cost:
         one: coûte %{count} énergie
         other: coûte %{count} énergie
@@ -6326,8 +6326,8 @@ fr:
           tier: "%{cards} cartes : +%{value} ATQ par tour"
         rpg:
           name: RPG
-          synergy: Vos cartes RPG gagnent de la défense.
-          tier: "%{cards} cartes : +%{value} DÉF"
+          synergy: Vos cartes RPG gagnent des PV.
+          tier: "%{cards} cartes : +%{value} PV"
         strategy:
           name: Stratégie
           synergy: À chaque tour, chacune de vos cartes Stratégie en jeu rapporte des points.
@@ -6343,7 +6343,7 @@ fr:
       hand: Votre main
       link:
         name: Lien
-        text: "+1 ATQ et +1 DÉF pour chaque carte %{family} voisine."
+        text: "+1 ATQ et +1 PV pour chaque carte %{family} voisine."
       opens_on: S'ouvre au tour %{turn}
       pile:
         count:
@@ -6356,8 +6356,8 @@ fr:
             other: "%{count} cartes dans la pioche adverse"
             zero: La pioche adverse est vide
         fatigue:
-          mine: Votre pioche est vide. La fatigue vous coûte %{count} au prochain tour.
-          theirs: La pioche adverse est vide. La fatigue lui coûte %{count} au prochain tour.
+          mine: Votre pioche est vide. La prochaine carte à piocher vous coûtera %{count}.
+          theirs: La pioche adverse est vide. La prochaine carte à piocher lui coûtera %{count}.
         label:
           mine: Votre pioche
           theirs: Pioche adverse
@@ -6394,10 +6394,10 @@ fr:
           text: Invoque Mugman 2/2 à côté d'elle.
         elden_lord:
           name: Seigneur d'Elden
-          text: Invoque 2 Esprits cendrés 2/3. Vos cartes RPG gagnent +1 ATQ et +1 DÉF pour la partie. Elle se relève une fois.
+          text: Invoque 2 Esprits cendrés 2/3. Vos cartes RPG gagnent +1 ATQ et +1 PV pour la partie. Elle se relève une fois.
         endurance:
           name: Endurance
-          text: Tant qu'elle est en jeu, la fatigue n'use pas vos cartes.
+          text: Tant qu'elle est en jeu, la fatigue vous coûte moitié moins de points.
         escape:
           name: Fuite des Enfers
           text: Inflige 3 dégâts à la carte visée et à ses voisines. La première fois qu'elle tombe, elle revient dans votre main avec +2 ATQ.
@@ -6412,22 +6412,22 @@ fr:
           text: Remplit tous vos emplacements libres de Zombies 2/1.
         infirmary:
           name: Infirmerie
-          text: À chaque tour, rend 1 DÉF à vos cartes Gestion.
+          text: À chaque tour, rend 1 PV à vos cartes Gestion.
         overwatch:
           name: Overwatch
           text: Inflige 2 dégâts aux cartes adverses des 3 emplacements du centre.
         puppeteer:
           name: Marionnettiste
-          text: Vos autres cartes RPG gagnent +2 DÉF pour la partie.
+          text: Vos autres cartes RPG gagnent +2 PV pour la partie.
         remedy:
           name: Remède
-          text: Rend toute leur DÉF à vos cartes Survie.
+          text: Rend tous leurs PV à vos cartes Survie.
         roller_coaster:
           name: Grand huit
           text: Rapporte 2 points à chaque tour.
         second_life:
           name: Résurrection
-          text: La première fois qu'elle tombe, elle se relève avec toute sa DÉF.
+          text: La première fois qu'elle tombe, elle se relève avec tous ses PV.
         squad:
           name: Escouade
           text: Invoque 2 Recrues 1/1 à côté d'elle.
@@ -6452,13 +6452,13 @@ fr:
           absence: Le duel s'est terminé parce qu'un joueur ne jouait plus. Avance finale %{lead}.
           points: La barre est arrivée au bout. Avance finale %{lead}.
           removed: Le duel s'est terminé avec les nouvelles règles. Avance finale %{lead}.
-          spent: Les deux pioches et les deux plateaux sont vides. Avance finale %{lead}.
+          spent: "Plus de cartes, ou tour %{limit} atteint : l'avance finale décide. %{lead}."
         lost: Défaite
         won: Victoire
       rows:
         mine: Vos emplacements
         theirs: Emplacements adverses
-      stats: Attaque %{attack}, défense %{defence} sur %{full}
+      stats: Attaque %{attack}, %{defence} PV sur %{full}
       title: Duel de saison contre %{name}
       tokens:
         ant: Fourmi
@@ -6495,20 +6495,20 @@ fr:
         caption: "Vous avez %{first} énergies au premier tour, puis une de plus par tour, jusqu'à %{most}."
         energy: Son prix en énergie
         attack: Les dégâts qu'elle inflige
-        defence: Les dégâts qu'elle encaisse
+        defence: "Ses PV : elle tombe à 0"
       strike:
         title: Frapper
         caption: "À la fin du tour, les cartes frappent en face, de gauche à droite : les dégâts qu'aucune carte n'encaisse deviennent des points."
       edges:
         title: Les emplacements
-        caption: Une carte au bord frappe en diagonale et ne peut pas être touchée.
+        caption: Une carte au bord frappe en diagonale, et la carte frappée lui rend le coup.
         turn: Tour %{number}
       families:
         title: Les familles
         caption: "Plusieurs cartes d'une même famille en jeu débloquent son bonus."
       fatigue:
         title: La fatigue
-        caption: "Une fois votre pioche vide, vous perdez des points et vos cartes s'usent, un peu plus à chaque tour."
+        caption: "Une fois votre pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois. Au tour %{limit}, le meneur gagne."
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

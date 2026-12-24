@@ -30,7 +30,8 @@ module Game
 
         def self.strikes_twice?(power) = power == :dash
 
-        def self.shields_from_fatigue?(power) = power == :endurance
+        # The nth card drawn from an empty deck costs n points, half as many when a power softens it.
+        def self.fatigue_cost(times, powers) = powers.include?(:endurance) ? times.ceildiv(2) : times
 
         def self.play(turn, role, slot, unit, power)
           return turn.summon(role, slot, *SUMMONS.fetch(power)) if SUMMONS.key?(power)

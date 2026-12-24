@@ -78,7 +78,7 @@ module Game
           face: shown, **(standing.fetch(number) || { attack: nil, defence: nil, full: nil }))
       end
       Side.new(role:, hand: (hand ? board.hand(role).map { face.call(role, it) } : []), hand_count: board.hand(role).size,
-        deck_count: board.deck(role).size, fatigue: (board.fatigue(role) + 1 if board.deck(role).empty?), score: board.scores.fetch(role),
+        deck_count: board.deck(role).size, fatigue: (board.next_fatigue(role) if board.deck(role).empty?), score: board.scores.fetch(role),
         slots:, families: families(rules, board, role))
     end
 

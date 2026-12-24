@@ -13,6 +13,8 @@ module Game
 
     def self.goal = rules::GOAL
 
+    def self.turn_limit = rules::TURN_LIMIT
+
     def self.hand_limit = rules::HAND_LIMIT
 
     def self.starting_hand = rules::STARTING_HAND

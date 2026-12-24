@@ -83,13 +83,19 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal 1, board.slots(:challenger)[2][:worn]
   end
 
-  test "an edge card strikes the slot one step toward the centre and cannot be struck" do
+  test "an edge card strikes the slot one step toward the centre, and the card it strikes hits it back" do
     board = skip_turns(start(challenger: deck(card(4, 3)), opponent: deck(card(2, 9))), 2)
     board = play(board, challenger: at([ 0, 0 ]), opponent: at([ 0, 1 ]))
 
     assert_equal 4, board.slots(:opponent)[1][:worn]
-    assert_equal 0, board.slots(:challenger)[0][:worn]
+    assert_equal 2, board.slots(:challenger)[0][:worn]
     assert_equal 2, board.scores.fetch(:opponent)
+  end
+
+  test "an edge card striking an empty slot scores and takes nothing back" do
+    board = play(skip_turns(start(challenger: deck(card(4, 3))), 2), challenger: at([ 0, 4 ]))
+
+    assert_equal [ 4, 0 ], [ board.scores.fetch(:challenger), board.slots(:challenger)[4][:worn] ]
   end
 
   test "damage beyond a card's defence scores" do
@@ -110,18 +116,53 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal [ :points, :challenger ], [ board.ending, board.result ]
   end
 
-  test "an empty deck tires its side more every turn and wears its cards" do
+  test "a duel still undecided at the turn limit goes to the leader" do
+    board = skip_turns(play(start(challenger: deck(card(1, 99))), challenger: at([ 0, 2 ])), rules::TURN_LIMIT - 1)
+
+    assert_equal [ :spent, :challenger ], [ board.ending, board.result ]
+  end
+
+  test "a replay stops where the duel ends, even with turns left over" do
+    giant = card(60, 60, cost: 2)
+    turns = [ { challenger: at([ 0, 2 ]), opponent: [] }, *[ { challenger: [], opponent: [] } ] * 4 ]
+
+    assert_equal [ :points, 2 ], rules.replay(start(challenger: deck(giant)), turns).then { [ it.ending, it.revealed_turns ] }
+  end
+
+  test "drawing from an empty deck costs points, one more each time, and wears no card" do
     board = play(without_deck(start(challenger: deck(card(0, 30))), :challenger), challenger: at([ 0, 2 ]))
     board = skip_turns(board, 1)
 
     assert_equal [ 2, -3 ], [ board.fatigue(:challenger), board.scores.fetch(:challenger) ]
-    assert_equal 3, board.slots(:challenger)[2][:worn]
+    assert_equal 0, board.slots(:challenger)[2][:worn]
+  end
+
+  test "a power that draws from an empty deck tires its side once a card, and points back at the power" do
+    expansion = card(0, 5, rarity: :legendary, power: :expansion)
+    board = play(without_deck(start(challenger: deck(expansion)), :challenger), challenger: at([ 0, 2 ]))
+    tired = board.turns.last.events.select { it.kind == :fatigue && it.role == :challenger }
+
+    assert_equal [ [ 1, 0 ], [ 2, 0 ], [ 3, nil ] ], tired.map { [ it.amount, it.cause ] }
+    assert_equal(-6, board.scores.fetch(:challenger))
+  end
+
+  test "a full hand draws nothing from a deck that still holds cards" do
+    board = skip_turns(start, 3)
+
+    assert_equal [ 5, 10, 0 ], [ board.hand(:challenger).size, board.deck(:challenger).size, board.fatigue(:challenger) ]
+  end
+
+  test "endurance halves what fatigue costs while it is in play" do
+    lasting = card(0, 30, rarity: :epic, power: :endurance)
+    board = play(without_deck(start(challenger: deck(lasting)), :challenger), challenger: at([ 0, 2 ]))
+
+    assert_equal(-(1 + 1 + 2 + 2), skip_turns(board, 3).scores.fetch(:challenger))
   end
 
   test "two sides that run out of cards end the duel on the lead" do
-    board = start(challenger: deck(card(1, 1)))
-    sides = { challenger: board.side(:challenger).merge(deck: [], hand: [ 0 ]), opponent: board.side(:opponent).merge(deck: [], hand: []) }
-    board = play(board.with(sides:), challenger: at([ 0, 2 ]))
+    board = start(challenger: deck(card(3, 2)), opponent: deck(card(2, 2)))
+    sides = rules::ROLES.index_with { board.side(it).merge(deck: [], hand: [ 0 ]) }
+    board = play(board.with(sides:), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
 
     assert_equal [ :spent, :challenger ], [ board.ending, board.result ]
     assert_equal({ challenger: 0, opponent: -1 }, board.scores)
