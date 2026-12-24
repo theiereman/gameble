@@ -45,7 +45,7 @@ describe("the unveil of a finished game", () => {
 
   it("steps through the pixel sizes, then lands on the art of the card and hides the victory", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      return this === cardArt() ? new DOMRect(40, 90, 218, 224) : new DOMRect(0, 0, 760, 800)
+      return this === cardArt() ? new DOMRect(40, 90, 176, 196) : new DOMRect(0, 0, 760, 800)
     })
     await mount(unveiled, controllers)
     cardArt().dataset.art = "drawn"
@@ -58,14 +58,14 @@ describe("the unveil of a finished game", () => {
     const sizes = JSON.parse(reveal().dataset.dailyPixelUnveilSizesValue!) as number[]
     await vi.advanceTimersByTimeAsync(LIFT_MS + STEP_MS * sizes.length)
     expect(draws.filter((draw) => draw.length === 8 && draw[6] !== FULL).map((draw) => draw[6])).toEqual(sizes)
-    expect([canvas().width, canvas().height]).toEqual([109, 112])
+    expect([canvas().width, canvas().height]).toEqual([88, 98])
     expect(victory().hidden).toBe(false)
 
     await vi.advanceTimersByTimeAsync(SETTLE_MS + VICTORY_HOLD_MS)
     expect(reveal().classList.contains("is-returning")).toBe(true)
     expect(stage().classList.contains("is-lifted")).toBe(true)
     const { left, top, width, height } = stage().style
-    expect([left, top, width, height]).toEqual(["40px", "90px", "218px", "224px"])
+    expect([left, top, width, height]).toEqual(["40px", "90px", "176px", "196px"])
 
     await vi.advanceTimersByTimeAsync(LIFT_MS)
     expect(stage().classList.contains("is-lifted")).toBe(false)

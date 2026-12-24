@@ -89,9 +89,8 @@
 
 .archive-offer__card .card {
   box-shadow:
-    0 0 0 3px var(--color-outline),
-    0 0 0 5px var(--color-archives),
-    var(--card-face-bevel);
+    0 0 0 4px var(--color-outline),
+    0 0 0 6px var(--color-archives);
 }
 
 .archive-offer__tags {

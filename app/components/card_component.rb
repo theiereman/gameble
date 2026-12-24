@@ -10,6 +10,14 @@ class CardComponent < ViewComponent::Base
     grid: { width: 72, height: 74 }
   }.freeze
 
+  CARTRIDGE_ART = {
+    s: { width: 41, height: 46 },
+    m: { width: 58, height: 65 },
+    l: { width: 76, height: 85 },
+    xl: { width: 88, height: 98 },
+    grid: { width: 58, height: 65 }
+  }.freeze
+
   PALETTE = ART.fetch(:xl)
 
   TILT_MAX = 10
@@ -50,13 +58,17 @@ class CardComponent < ViewComponent::Base
     def goal_bookmark_size = large? ? :large : nil
 
     def classes
-      [ "card", "card--#{size}", "card--rarity-#{card.rarity}", ("card--booster" if booster), ("card--not-owned" unless owned) ]
+      [ "card", ("card--cartridge" if cartridge?), "card--#{size}", "card--rarity-#{card.rarity}", ("card--booster" if booster), ("card--not-owned" unless owned) ]
         .compact.join(" ")
     end
 
     def tilt_max = booster ? TILT_MAX_BOOSTER : TILT_MAX
 
-    def art = ART.fetch(size)
+    def cartridge? = !duel
+
+    def family = (CardFamily.for(card) if cartridge? && size != :s)
+
+    def art = (cartridge? ? CARTRIDGE_ART : ART).fetch(size)
 
     def iridescent? = IRIDESCENT.include?(card.rarity)
 

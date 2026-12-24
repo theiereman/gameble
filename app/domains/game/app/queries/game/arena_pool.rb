@@ -17,6 +17,12 @@ module Game
 
     def self.by_card_id = call.index_by(&:card_id)
 
+    def self.family(source_key)
+      return unless source_key.to_s.start_with?(SOURCE_PREFIX)
+
+      DuelRules.arena::Pool.of(source_key.delete_prefix(SOURCE_PREFIX).to_i)&.family
+    end
+
     def self.source_key(appid) = "#{SOURCE_PREFIX}#{appid}"
   end
 end

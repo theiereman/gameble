@@ -412,10 +412,10 @@
   --card-lock-width: round(down, calc(var(--card-art-width) / 3), 10px);
 
   position: absolute;
-  left: 50%;
+  left: calc(var(--card-frame-left, var(--card-frame)) + var(--card-padding) + var(--card-art-width) / 2);
   bottom: calc(
-    var(--card-frame) + var(--card-padding) + var(--card-rarity-line-height) + 2 * var(--card-gap) +
-      var(--card-line-height) + var(--card-art-height) / 2
+    var(--card-frame-bottom, var(--card-frame)) + var(--card-padding) + var(--card-rarity-line-height) + 2 *
+      var(--card-gap) + var(--card-line-height) + var(--card-art-height) / 2
   );
   transform: translate(-50%, 50%);
   color: var(--color-text-bright);

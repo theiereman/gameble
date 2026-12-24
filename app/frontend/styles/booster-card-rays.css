@@ -25,8 +25,11 @@
 /* On the stage the face drops its dark pixel outline: over the rays and
    the glows it read as a black box around the card. The rarity's frame
    sits on them directly. */
-.booster-card__front .card {
-  box-shadow: var(--card-face-bevel);
+.booster-card__front .card::before {
+  inset: 0;
+  background-position: center;
+  background-size: calc(100% + 4 * var(--card-unit)) calc(100% + 4 * var(--card-unit));
+  clip-path: var(--card-clip);
 }
 
 .booster:not([data-layout="phone"]) .booster-card__glow {
