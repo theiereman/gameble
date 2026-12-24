@@ -682,7 +682,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
       author_id: @other.id, partner_id: nil, kind: "thumb", sender_id: @player.id, viewer_id: @player.id, visited_id: @other.id,
       buyer_id: @other.id, challenger_id: @player.id, opponent_id: @other.id, sales: [ { buyer_id: @other.id } ] }
 
-    assert_enqueued_jobs 33, only: Game::GrantAchievementsJob do
+    assert_enqueued_jobs 34, only: Game::GrantAchievementsJob do
       Game::Handlers::Achievements::EVENTS.each_key { Game::Handlers::Achievements.call(it.new(data:)) }
       market_core_events(:achievements).each { market_core_handler(:achievements).call(it.new(data:)) }
     end

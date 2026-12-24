@@ -22,7 +22,6 @@ module Game
         ConversationRead.where(player_id: player.id).delete_all
         Message.where(author_id: player.id).delete_all
         DuelNotice.where(player_id: player.id).delete_all
-        DuelSeum.where(player_id: player.id).or(DuelSeum.where(opponent_id: player.id)).delete_all
         FeedReaction.where(player_id: player.id).delete_all
         ReactionNotice.where(reactor_id: player.id).delete_all
         TradeView.where(player_id: player.id).delete_all
@@ -48,6 +47,7 @@ module Game
         Fortune.where(player_id: player.id).delete_all
         ShowcaseEntry.where(player_id: player.id).delete_all
         Goal.where(player_id: player.id).delete_all
+        CustomSetFollow.where(player_id: player.id).delete_all
         CustomSet.where(player_id: player.id).delete_all
         Deck.where(player_id: player.id).delete_all
         ArenaDeck.where(player_id: player.id).delete_all

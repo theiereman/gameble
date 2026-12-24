@@ -213,7 +213,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   test "the friend sees the challenger's cards sorted by cost, never in queue order or with a deck name" do
     duel = challenge
 
-    view = Game::DuelView.for(duel, duel.seats.find_by(role: "opponent"), locale: :en)
+    view = Game::ChallengeView.for(duel, duel.seats.find_by(role: "opponent"), locale: :en)
 
     assert_instance_of Game::ChallengeView, view
     costs = view.theirs.map { it.attack + it.defence }
@@ -221,6 +221,6 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_equal [ nil ], view.theirs.map(&:index).uniq
     assert_equal 8, view.theirs.size
     assert_not_includes view.to_h.to_s, "Lea deck"
-    assert_empty Game::DuelView.for(duel, duel.seats.find_by(role: "challenger"), locale: :en).theirs
+    assert_empty Game::ChallengeView.for(duel, duel.seats.find_by(role: "challenger"), locale: :en).theirs
   end
 end

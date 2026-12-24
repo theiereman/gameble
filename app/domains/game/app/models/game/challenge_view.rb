@@ -1,6 +1,10 @@
 module Game
   class ChallengeView < Data.define(:token, :stream_key, :state, :move_number, :role, :theirs)
+    Face = Data.define(:index, :attack, :defence, :card)
+
     def self.for(duel, seat, locale: nil)
+      raise ArgumentError, "the seat is not at this duel" unless seat.duel_id == duel.id
+
       foe = DuelRules.other(seat.role)
       rows = %w[challenged accepted].include?(duel.state) ? (duel[:"#{foe}_cards"] || []).map { it.symbolize_keys } : []
       cards = locale ? Catalog::CardViews.call(rows.map { it[:card_season_id] }, locale:) : {}
@@ -10,7 +14,7 @@ module Game
     end
 
     def self.face(row, cards)
-      DuelView::Face.new(index: nil, attack: row[:attack], defence: row[:defence], card: cards[row[:card_season_id]])
+      Face.new(index: nil, attack: row[:attack], defence: row[:defence], card: cards[row[:card_season_id]])
     end
 
     def self.sorted(faces, duel)

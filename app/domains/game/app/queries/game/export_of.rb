@@ -20,24 +20,22 @@ module Game
     Invitations = Data.define(:received, :sent)
     SquadRow = Data.define(:name, :role, :joined_at, :visibility, :crest)
     SquadInvitationRow = Data.define(:direction, :squad_name, :status, :sent_at, :expires_at)
-    CustomSetRow = Data.define(:token, :name, :kind, :created_at, :card_ids)
+    CustomSetRow = Data.define(:token, :name, :kind, :created_at, :shared_at, :card_ids)
+    FollowedSetRow = Data.define(:token, :name, :followed_at)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
     GoalRow = Data.define(:position, :set_kind, :set_key, :custom_set_token, :created_at)
     DeckRow = Data.define(:name, :card_season_ids)
     DuelRoundRow = Data.define(:number, :called, :card_season_id, :opponent_card_season_id, :stat, :direction, :value, :opponent_value,
       :outcome, :automatic, :opponent_automatic)
-    DuelShotRow = Data.define(:number, :by_you, :passed, :card_season_id, :target_card_season_id, :attack, :defence, :seum, :roll, :hit, :damage,
-      :riposte, :your_life, :opponent_life)
     DuelStakeRow = Data.define(:by_you, :card_season_id, :quantity)
     DuelPlacementRow = Data.define(:card_season_id, :lane)
     # `yours` and `theirs` are nil for a seat that placed nothing before the turn closed.
     DuelTurnRow = Data.define(:number, :yours, :theirs) do
       def card_season_ids = (yours.to_a + theirs.to_a).map(&:card_season_id)
     end
-    DuelRow = Data.define(:ended_at, :score, :opponent_score, :result, :rounds, :rules_version, :mode, :ending, :shots, :turns, :stakes) do
+    DuelRow = Data.define(:ended_at, :score, :opponent_score, :result, :rounds, :rules_version, :mode, :ending, :turns, :stakes) do
       def card_season_ids
-        rounds.flat_map { [ it.card_season_id, it.opponent_card_season_id ] } + shots.flat_map { [ it.card_season_id, it.target_card_season_id ] }.compact +
-          turns.flat_map(&:card_season_ids) + stakes.map(&:card_season_id)
+        rounds.flat_map { [ it.card_season_id, it.opponent_card_season_id ] } + turns.flat_map(&:card_season_ids) + stakes.map(&:card_season_id)
       end
     end
     OngoingDuel = Data.define(:view, :cards, :stakes) do
@@ -53,7 +51,7 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -87,6 +85,7 @@ module Game
         squad_invitations: squad_invitations(player),
         trades: trades(player, now),
         custom_sets: custom_sets(player),
+        followed_sets: followed_sets(player),
         steam_library: steam_library(player),
         goals: goals(player),
         markers: markers(player),
@@ -223,11 +222,16 @@ module Game
     end
 
     def self.custom_sets(player)
-      rows = CustomSet.custom.where(player_id: player.id).order(:id).pluck(:id, :token, :name, :kind, :created_at)
+      rows = CustomSet.custom.where(player_id: player.id).order(:id).pluck(:id, :token, :name, :kind, :created_at, :shared_at)
       games = CustomSetCardIds.call(rows.map(&:first))
-      rows.map do |id, token, name, kind, created_at|
-        CustomSetRow.new(token:, name:, kind:, created_at:, card_ids: games.fetch(id, []))
+      rows.map do |id, token, name, kind, created_at, shared_at|
+        CustomSetRow.new(token:, name:, kind:, created_at:, shared_at:, card_ids: games.fetch(id, []))
       end
+    end
+
+    def self.followed_sets(player)
+      FollowedCustomSets.of(player).joins(:follows).where(game_custom_set_follows: { player_id: player.id }).order("game_custom_set_follows.id")
+        .pluck(:token, :name, "game_custom_set_follows.created_at").map { FollowedSetRow.new(*it) }
     end
 
     def self.steam_library(player)
@@ -257,7 +261,7 @@ module Game
 
     def self.duels(player)
       seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "finished" }).where.not(game_duels: { mode: "practice" })
-        .includes(duel: [ :rounds, :shots, :placements, :stakes ]).order("game_duels.ended_at", :id)
+        .includes(duel: [ :rounds, :placements, :stakes ]).order("game_duels.ended_at", :id)
       seats.map { |seat| duel_row(seat.duel, seat.role) }
     end
 
@@ -289,8 +293,7 @@ module Game
       result = duel.result == "draw" ? "draw" : (duel.result == role ? "win" : "loss")
       rounds = duel.rounds.map { duel_round(it, role) }
       DuelRow.new(ended_at: duel.ended_at, score: duel[:"#{role}_score"], opponent_score: duel[:"#{other}_score"], result:, rounds:,
-        rules_version: duel.rules_version, mode: duel.mode, ending: duel.ending, shots: duel.shots.map { duel_shot(duel, it, role) },
-        turns: duel_turns(duel, role), stakes: stakes(duel, role))
+        rules_version: duel.rules_version, mode: duel.mode, ending: duel.ending, turns: duel_turns(duel, role), stakes: stakes(duel, role))
     end
 
     def self.duel_turns(duel, role)
@@ -308,16 +311,6 @@ module Game
       rows&.reject(&:no_card?)&.map { DuelPlacementRow.new(card_season_id: duel.snapshot(role).fetch(it.card_index)[:card_season_id], lane: it.lane) }
     end
 
-    def self.duel_shot(duel, shot, role)
-      foe = role == "challenger" ? "opponent" : "challenger"
-      by_you = shot.shooter == role
-      shooter, target = by_you ? [ role, foe ] : [ foe, role ]
-      card = ->(side, index) { index && duel.snapshot(side).fetch(index)[:card_season_id] }
-      DuelShotRow.new(number: shot.number, by_you:, passed: shot.passed, card_season_id: card.call(shooter, shot.card_index),
-        target_card_season_id: card.call(target, shot.target_index), attack: shot.attack, defence: shot.defence, seum: shot.seum, roll: shot.roll,
-        hit: shot.hit, damage: shot.damage, riposte: shot.riposte, your_life: shot[:"#{role}_life_after"], opponent_life: shot[:"#{foe}_life_after"])
-    end
-
     def self.duel_round(round, role)
       called = round.caller == role
       mine, theirs = called ? %w[caller answer] : %w[answer caller]
@@ -328,6 +321,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :squad_invitations, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :squad_invitations, :set_refs, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_turns, :placements_of
   end
 end

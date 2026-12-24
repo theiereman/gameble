@@ -101,6 +101,8 @@ Rails.application.routes.draw do
     resource :staff_queue, path: "staff-queue", only: :show
     post "staff-queue/names/:token/keep" => "staff_queue_names#keep", as: :staff_queue_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "staff-queue/names/:token/refuse" => "staff_queue_names#decline", as: :staff_queue_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "staff-queue/set-names/:token/keep" => "staff_queue_set_names#keep", as: :staff_queue_set_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "staff-queue/set-names/:token/refuse" => "staff_queue_set_names#decline", as: :staff_queue_set_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     %w[linked unlinked].each do |decision|
       post "staff-queue/ties/:account_token/:other_token/#{decision}" => "staff_queue_ties##{decision}", as: :"staff_queue_tie_#{decision}",
         constraints: { account_token: /[1-9A-HJ-NP-Za-km-z]{24}/, other_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
@@ -123,11 +125,7 @@ Rails.application.routes.draw do
     get "inventory(/*rest)" => redirect(status: 301) { |params, request|
       [ "/#{params[:locale]}/brotherhood", params[:rest] ].compact.join("/") + (request.query_string.present? ? "?#{request.query_string}" : "")
     }
-    # The sets a player gathers themselves, by token; the editor's games
-    # arrive page by page in a frame, searched and filtered.
-    get "library/custom-sets/games" => "custom_sets#games", as: :custom_set_games
-    resources :custom_sets, path: "library/custom-sets", only: %i[create show update destroy], param: :token,
-      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    draw :custom_sets
     # The Duels screen: the player's decks.
     get "duels" => "duels#show", as: :duels
     # What a player writes about a feature staff asked them to test.

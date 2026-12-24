@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { sendSeen } from "../lib/seen"
-import { isAtBottom, isSendShortcut, isShown } from "../lib/trade_thread"
+import { isAtBottom, isSendShortcut } from "../lib/trade_thread"
 
 export default class extends Controller<HTMLElement> {
   static targets = ["messages", "form", "field", "unsent"]
@@ -17,6 +17,8 @@ export default class extends Controller<HTMLElement> {
 
   private following = true
   private watcher?: MutationObserver
+  private sight?: IntersectionObserver
+  private lastRead?: Element
   private draft = ""
 
   connect(): void {
@@ -24,13 +26,18 @@ export default class extends Controller<HTMLElement> {
     this.messagesTarget.addEventListener("scroll", this.noteScroll)
     this.watcher = new MutationObserver(this.follow)
     this.watcher.observe(this.messagesTarget, { childList: true })
-    this.markRead()
+    this.sight = new IntersectionObserver(this.seen)
+    document.addEventListener("visibilitychange", this.watchLastMessage)
+    this.watchLastMessage()
   }
 
   disconnect(): void {
     this.messagesTarget.removeEventListener("scroll", this.noteScroll)
     this.watcher?.disconnect()
     this.watcher = undefined
+    document.removeEventListener("visibilitychange", this.watchLastMessage)
+    this.sight?.disconnect()
+    this.sight = undefined
   }
 
   keepDraft(event: Event): void {
@@ -60,10 +67,20 @@ export default class extends Controller<HTMLElement> {
 
   private readonly follow = (): void => {
     if (this.following) this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
-    this.markRead()
+    this.watchLastMessage()
   }
 
-  private markRead(): void {
-    if (document.visibilityState === "visible" && isShown(this.element)) void sendSeen(this.readUrlValue)
+  private readonly watchLastMessage = (): void => {
+    this.sight?.disconnect()
+    const last = this.messagesTarget.lastElementChild
+    if (last && last !== this.lastRead && document.visibilityState === "visible") this.sight?.observe(last)
+  }
+
+  private readonly seen = (entries: Array<Pick<IntersectionObserverEntry, "isIntersecting" | "target">>): void => {
+    const last = entries.find((entry) => entry.isIntersecting)?.target
+    if (!last || document.visibilityState !== "visible") return
+    this.lastRead = last
+    this.sight?.disconnect()
+    void sendSeen(this.readUrlValue)
   }
 }

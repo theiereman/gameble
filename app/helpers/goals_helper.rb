@@ -6,6 +6,8 @@ module GoalsHelper
   end
 
   def goal_album_path(target)
+    return brother_custom_set_path(target.custom_set_owner_token, target.custom_set_token) if target.custom_set_owner_token
+
     target.custom? ? custom_set_path(token: target.custom_set_token) : library_set_path(kind: target.kind, key: target.key)
   end
 

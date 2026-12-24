@@ -47,6 +47,8 @@ class ShowcasesController < ApplicationController
     end
 
     def changed(fallback: card_path)
+      return redirect_to(card_path, status: :see_other) if turbo_frame_request_id == "card-facts"
+
       respond_to do |format|
         format.turbo_stream { redirect_back_or_to fallback, status: :see_other }
         format.html { redirect_back_or_to fallback, status: :see_other }

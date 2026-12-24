@@ -187,7 +187,7 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
     assert_not Game::CustomSet.exists?(custom_set.id)
     assert_not Game::CustomSetGame.exists?(custom_set_id: custom_set.id)
     assert Game::CustomSetGame.exists?(custom_set_id: kept.id)
-    assert_equal [ { player_id: @player.id, custom_set_id: custom_set.id } ], game_events(@player, Game::CustomSetDeleted).map(&:data)
+    assert_equal [ { player_id: @player.id, custom_set_id: custom_set.id, goal_player_ids: [] } ], game_events(@player, Game::CustomSetDeleted).map(&:data)
   end
 
   test "every refusal has a message in both locales" do

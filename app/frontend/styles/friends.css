@@ -116,7 +116,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .friends__chip {
@@ -130,117 +130,6 @@
   margin: 0 0 var(--space-3);
   font: var(--font-screen-title);
   letter-spacing: var(--tracking-screen-title);
-}
-
-.friends__friend {
-  display: grid;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-panel);
-  box-shadow: var(--panel-border);
-}
-
-@container friends-main (width < 560px) {
-  .friends__friend {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name more"
-      "presence more"
-      "trade trade";
-  }
-
-  .friends__friend > .friends__who-row {
-    grid-area: name;
-  }
-
-  .friends__friend > .friends__presence {
-    grid-area: presence;
-  }
-
-  .friends__friend > .friends__trade {
-    grid-area: trade;
-  }
-
-  .friends__friend > .friends__more {
-    grid-area: more;
-  }
-}
-
-@container friends-main (width >= 560px) {
-  .friends__roster {
-    display: grid;
-    grid-template-columns: minmax(12ch, 1fr) fit-content(14rem) fit-content(20rem) auto;
-  }
-
-  .friends__friend {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-}
-
-.friends__who-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-self: start;
-  gap: var(--space-3);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.friends__name {
-  justify-self: start;
-  max-width: 100%;
-  min-height: var(--space-touch-min);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-max);
-  font: var(--font-menu);
-  letter-spacing: var(--tracking-menu);
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: var(--cursor-point);
-}
-
-.friends__name:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.friends__squad-line {
-  display: flex;
-  flex-basis: 100%;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.friends__squad-name {
-  min-width: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body-small);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.friends__squad-name:hover,
-.friends__squad-name:focus-visible {
-  text-decoration: underline;
-}
-
-.friends__trade {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.friends__trade .button {
-  margin: 0;
 }
 
 .friends__more-button {
@@ -295,7 +184,7 @@
   border: 0;
   background: var(--color-panel);
   box-shadow: var(--control-border);
-  color: var(--color-alert);
+  color: var(--color-danger-link);
   font: var(--font-menu);
   letter-spacing: var(--tracking-menu);
   text-align: left;
@@ -303,13 +192,21 @@
   cursor: var(--cursor-point);
 }
 
-.friends__menu-item + .friends__menu-item {
+.friends__menu > * + * {
   margin-top: var(--space-2);
 }
 
+.friends__menu-item--plain {
+  color: var(--color-text-bright);
+}
+
 .friends__menu-item:hover {
-  background: var(--color-alert);
+  background: var(--color-danger-link);
   color: var(--color-on-accent);
+}
+
+.friends__menu-item--plain:hover {
+  background: var(--color-accent);
 }
 
 .friends__menu-item:focus-visible {

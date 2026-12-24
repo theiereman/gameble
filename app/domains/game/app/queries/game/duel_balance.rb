@@ -1,7 +1,6 @@
 module Game
   module DuelBalance
-    Figures = Data.define(:finished, :shots, :ko, :own_riposte_ko, :first_shooter_wins, :draws, :passed_turns, :absence_losses, :staked,
-      :long_shots, :long_shots_landed)
+    Figures = Data.define(:finished, :ko, :own_riposte_ko, :first_shooter_wins, :draws, :absence_losses, :staked)
     LanesFigures = Data.define(:finished, :draws, :on_points, :points_scored, :points_gap, :seat_turns, :empty_turns, :absence_losses,
       :staked, :challenger_wins)
     Pairs = Data.define(:pairs, :capsules, :most_capsules)
@@ -11,27 +10,15 @@ module Game
 
     REGULAR_DUELS = 5
 
-    CHANCE_UNDER_30 = "roll IS NOT NULL AND attack * 100 < 30 * (attack + defence)".freeze
-
     FIGURES_SQL = <<~SQL.squish.freeze
       SELECT (duel.mode = 'practice') AS practice, COUNT(*) AS finished,
-             COALESCE(SUM(shot.total), 0)::bigint AS shots,
              COUNT(*) FILTER (WHERE duel.ending = 'ko') AS ko,
              COUNT(*) FILTER (WHERE duel.ending = 'own_riposte_ko') AS own_riposte_ko,
              COUNT(*) FILTER (WHERE duel.result = duel.first_caller) AS first_shooter_wins,
              COUNT(*) FILTER (WHERE duel.result = 'draw') AS draws,
-             COALESCE(SUM(shot.passes), 0)::bigint AS passed_turns,
              COUNT(*) FILTER (WHERE duel.ending = 'absence') AS absence_losses,
-             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM game_duel_stakes AS stake WHERE stake.duel_id = duel.id)) AS staked,
-             COALESCE(SUM(shot.long_total), 0)::bigint AS long_shots,
-             COALESCE(SUM(shot.long_landed), 0)::bigint AS long_shots_landed
+             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM game_duel_stakes AS stake WHERE stake.duel_id = duel.id)) AS staked
         FROM game_duels AS duel
-        LEFT JOIN LATERAL (
-          SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE passed) AS passes,
-                 COUNT(*) FILTER (WHERE #{CHANCE_UNDER_30}) AS long_total,
-                 COUNT(*) FILTER (WHERE #{CHANCE_UNDER_30} AND hit) AS long_landed
-            FROM game_duel_shots WHERE duel_id = duel.id
-        ) AS shot ON TRUE
        WHERE duel.state = 'finished' AND duel.rules_version = :rules_version
        GROUP BY 1
     SQL

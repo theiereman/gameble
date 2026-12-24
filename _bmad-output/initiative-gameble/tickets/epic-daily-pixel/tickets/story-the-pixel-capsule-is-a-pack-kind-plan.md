@@ -3,7 +3,7 @@ title: 'The Pixel capsule is a pack kind'
 type: 'feature'
 ticket: '4'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: '8eda0748d8387843ada65ae2d8c618d586371775'
 route: 'full'
 route_source: 'auto'

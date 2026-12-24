@@ -39,6 +39,7 @@ import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { FAMILY_ICONS } from "./family_icons.mjs"
 import { feedDecors } from "./feed_decors.mjs"
 import { crestPieces } from "./crest.mjs"
+import { actionIcons } from "./action_icons.mjs"
 import { AVATAR_ANIMATIONS, avatarOverlays } from "./avatar_animations.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
@@ -476,43 +477,6 @@ const ICONS = {
       "..c.c..",
       ".c...c.",
       "c.....c",
-    ],
-  },
-  // ↪ repost into the feed
-  repost: {
-    grid: [
-      ".....c..",
-      ".....cc.",
-      "..cccccc",
-      ".c...cc.",
-      "c....c..",
-      "c.......",
-      "c.......",
-    ],
-  },
-  // a vault, entrusting the card to the Brotherhood
-  entrust: {
-    grid: [
-      "cccccccc",
-      "c......c",
-      "c..cc..c",
-      "c.c..c.c",
-      "c..cc..c",
-      "c......c",
-      "cccccccc",
-      ".c....c.",
-    ],
-  },
-  // a price tag, selling the card on the market
-  sell: {
-    grid: [
-      "....cccc",
-      "...ccc.c",
-      "..cccccc",
-      ".cccccc.",
-      "cccccc..",
-      ".cccc...",
-      "..cc....",
     ],
   },
   // ⋯ more actions
@@ -1188,20 +1152,6 @@ const ICONS = {
       ".ccc....",
       ".cc.....",
       "c.......",
-    ],
-  },
-  // The showcase's flip button: a card an arrow turns around, coming from behind it and passing in front (11 × 9, text colour).
-  "flip-card": {
-    grid: [
-      "...ccccc...",
-      "...c...c...",
-      ".c.c...c...",
-      "c........c.",
-      ".cccccccccc",
-      ".........c.",
-      "...c...c...",
-      "...c...c...",
-      "...ccccc...",
     ],
   },
   // Phone tab bar (11 × 11).
@@ -1883,6 +1833,8 @@ const FEED_DECORS = feedDecors(random)
 for (const [file, svg] of FEED_DECORS.files) files.set(file, svg)
 const CREST = crestPieces()
 for (const [file, svg] of CREST.files) files.set(file, svg)
+const ACTION_ICONS = actionIcons()
+for (const [file, svg] of ACTION_ICONS.files) files.set(file, svg)
 files.set("nebula.png", drawNebula())
 for (const { name, tones } of BASE_BACK_DESIGNS) {
   for (const [size, [w, h]] of Object.entries(CARD_SIZES)) files.set(`back-${name}-${size}.png`, baseBack(w / 2 | 0, h / 2 | 0, tones))
@@ -1934,9 +1886,6 @@ const DESCRIPTIONS = {
   "close.svg": "✕ close and remove (text colour)",
   "check.svg": "✓ check mark (text colour)",
   "plus.svg": "+ add mark, the new set tile's, 8 × 8 (text colour)",
-  "repost.svg": "↪ repost into the feed, the opened capsule's card badge, 8 × 7 (text colour)",
-  "entrust.svg": "A vault, entrusting to the Brotherhood, the opened capsule's card badge, 8 × 8 (text colour)",
-  "sell.svg": "A price tag, selling on the market, the opened capsule's card badge, 8 × 7 (text colour)",
   "more.svg": "⋯ more actions, the menu of a row's rarer actions (text colour)",
   "info.svg": "An \"i\" in a rounded frame, the info mark beside a heading, 9 × 9 (text colour)",
   "rank-novice.svg": "Novice rank mark: one chevron, 9 × 5 (text colour)",
@@ -1975,7 +1924,6 @@ const DESCRIPTIONS = {
   "avatar-owl.svg": "Avatar: the owl, brown with ear tufts and round yellow eyes, 16 × 16",
   ...Object.fromEntries(Object.entries(AVATAR_ANIMATIONS).map(([key, { look }]) => [`avatar-${key}-animated.svg`, `Avatar in motion, for a VIP player: ${look}, 16 × 16`])),
   "pencil.svg": "✎ pencil on the player's own portrait, choose an avatar, 8 × 8 (text colour)",
-  "flip-card.svg": "The showcase's flip button: a card an arrow turns around, 11 × 9 (text colour)",
   "capsule-standard.svg": "The merged counter's standard capsule: a blue pill, 7 × 11",
   "capsule-special.svg": "The merged counter's special capsule: a lime pill with a spark, 7 × 11",
   "tab-hub.svg": "Phone tab bar icon: PONT (text colour)",
@@ -2007,6 +1955,7 @@ const DESCRIPTIONS = {
   "favicon.png": "Home-screen icon: the wordmark's gold G, 20 screen pixels per glyph pixel, 180 × 180",
   ...FEED_DECORS.descriptions,
   ...CREST.descriptions,
+  ...ACTION_ICONS.descriptions,
   ...Object.fromEntries(Object.entries(AVATARS).map(([key, colour]) => [`avatar-${colour}.png`, `Avatar, ${colour} palette (“${key}” in the prototype), 16 × 16`])),
 }
 for (const file of files.keys()) if (!DESCRIPTIONS[file]) throw new Error(`${file}: no description in DESCRIPTIONS`)

@@ -33,8 +33,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
 
   def shooting_duel(challenger: @lea, opponent: @hugo, result: "challenger", ending: "life", mode: "live")
     duel = Game::Duel.create!(state: "challenged", rules_version: 2, mode:, challenger_cards: cards(@card_ids), opponent_cards: cards(@card_ids))
-    duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger",
-      shooter: "challenger", challenger_life: 1, opponent_life: 0)
+    duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger")
     seated(duel, challenger, opponent, nil)
   end
 

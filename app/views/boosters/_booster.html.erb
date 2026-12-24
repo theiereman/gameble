@@ -10,7 +10,7 @@
     <%= render("boosters/stage", season:, available: booster_reserve_size(bank, reserve), reserve:, origin: booster_origin(bank, reserve), next_size:, market_open:) %>
     <div class="booster__phone-actions" data-booster-target="phoneActions"></div>
   </div>
-  <%= render("boosters/zoom", season:) %>
+  <%= render "boosters/zoom" %>
   <div class="visually-hidden" role="status" aria-live="polite" data-booster-target="live"></div>
   <template data-booster-target="announcement"><span></span></template>
   <% booster_rarities.each do |rarity| %>

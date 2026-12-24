@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge report — Personal missions</title>
+<style>
+  :root { --ink:#1d1b26; --paper:#f6f1e6; --wax:#8c1c24; --muted:#6b6577; --line:#d9cfbb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width:860px; margin:0 auto; padding:48px 24px 72px; }
+  header { display:flex; flex-wrap:wrap; gap:28px; align-items:center; border-bottom:2px solid var(--ink); padding-bottom:24px; }
+  header > div { flex:1 1 320px; }
+  h1 { margin:0; font-size:2.2rem; }
+  header p { margin:.3rem 0 0; color:var(--muted); }
+  h2 { font-size:1.15rem; text-transform:uppercase; letter-spacing:.12em; margin:36px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  ul { padding-left:1.4rem; margin:0; }
+  li { margin:.35rem 0; }
+  .lock li::marker { content:"🔒 "; } .kill li::marker { content:"✕ "; color:var(--wax); } .watch li::marker { content:"⚠ "; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .cast { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .cast div { border:1px solid var(--line); background:#fffaf0; padding:10px 12px; border-radius:6px; }
+  .cast b { display:block; } .cast span { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Seal: hardened">
+    <path d="M75 6 C92 10 98 2 112 14 C126 24 140 26 142 44 C146 60 150 70 142 86 C138 102 144 116 130 128 C116 140 102 136 88 144 C72 150 60 142 46 140 C30 136 18 128 12 112 C4 96 8 84 6 70 C4 52 12 40 22 28 C34 14 52 4 75 6 Z" fill="#8c1c24"/>
+    <circle cx="75" cy="75" r="54" fill="none" stroke="#f3d7c9" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M58 50 l6 6 l12 -13 M58 68 l6 6 l12 -13" transform="translate(8 -3)" fill="none" stroke="#f3d7c9" stroke-width="4"/>
+    <text x="75" y="95" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#f3d7c9" letter-spacing="1">HARDENED</text>
+    <text x="75" y="111" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#f3d7c9" letter-spacing="1">2026 · 12 · 23</text>
+  </svg>
+  <div>
+    <h1>Personal missions</h1>
+    <p>Three easy missions a day and two harder ones a week, each paying a capsule of its own.</p>
+    <p><b>Outcome: hardened.</b> Ready for mockups, which the author validates before any integration.</p>
+  </div>
+</header>
+
+<h2>What pays what</h2>
+<div class="scroll"><table>
+<tr><th>Mission</th><th>Target</th><th>Reward</th></tr>
+<tr><td>Daily, 3 a day</td><td>Open 20 capsules, make a trade, finish a duel, entrust 5 cards, put a card up for sale, answer the Daily Pixel, finish a practice duel</td><td>One mission capsule each: 3 cards, no Commune, 1.9 % Épique, 0.1 % Légendaire per card</td></tr>
+<tr><td>Weekly, solo</td><td>Open 350 capsules</td><td>3 cards, one Épique or better guaranteed</td></tr>
+<tr><td>Weekly, social</td><td>Alternating: trade with 3 different friends, or finish 5 duels</td><td>3 cards, one Épique or better guaranteed</td></tr>
+</table></div>
+
+<h2>Locked</h2>
+<ul class="lock">
+<li>The same missions for everyone. Any action can be one, and a player skips what they do not want.</li>
+<li>Each mission pays on its own. A daily one always pays one capsule.</li>
+<li>Claimed by one click on the hub, with 14 days to do it.</li>
+<li>The community goal becomes “Quota de la semaine”, its reward “capsule de quota”. “Missions” now means the player's own.</li>
+<li>One Missions panel on the hub takes in the daily capsule as its first line.</li>
+<li>The Daily Pixel panel gets shorter once the game is found.</li>
+<li>Achievements still never pay.</li>
+</ul>
+
+<h2>Rejected</h2>
+<ul class="kill">
+<li>One capsule for the whole set: the author wants each mission to pay.</li>
+<li>The daily bonus odds for each daily mission: worth 36 standard capsules a day in Légendaires.</li>
+<li>A hard daily mission paying double: the day stays easy.</li>
+<li>Three weekly missions: too many guaranteed Épiques. A single one: all or nothing.</li>
+<li>Missions drawn per player: more machinery, then a reroll button.</li>
+<li>Buying a card from the Brotherhood: removed by the author.</li>
+<li>Trading with 10 people: players had about 5 friends each.</li>
+</ul>
+
+<h2>Still standing</h2>
+<ul class="watch">
+<li>The effect on supply is an estimate, about 22 % more Épiques for a median player who finishes everything. It was not simulated.</li>
+<li>The capsule targets rest on one week's ranking of 19 players.</li>
+<li>Putting a card up for sale needs a Rare or better and costs a stamp.</li>
+<li>Casual players will miss the 350 capsules; accepted.</li>
+</ul>
+
+<h2>Who pressed on it</h2>
+<div class="cast">
+<div><b>🪵 Splinter</b><span>Contradicted the capsule inflation</span></div>
+<div><b>📋 John</b><span>Defended the daily bonus's standing</span></div>
+<div><b>🎯 Sofia</b><span>Counted the guaranteed Épiques</span></div>
+<div><b>🏗️ Winston</b><span>Argued for one draw for everyone</span></div>
+<div><b>📏 Level</b><span>Brought the friendship figures</span></div>
+<div><b>😤 Grumbal</b><span>Saw the daily and weekly overlap</span></div>
+<div><b>🎨 Sally</b><span>Names and the claim moment</span></div>
+<div><b>🃏 Wildcard</b><span>Folded the daily capsule into the missions</span></div>
+<div><b>🎭 Voices made for the session</b><span>Maud, Achille, Noé, Rachida, Fennec, Iris, Orme, Basile and Colette: players of every pace, a cheat and an archivist</span></div>
+</div>
+</main>
+</body>
+</html>

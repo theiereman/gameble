@@ -8,5 +8,6 @@
     <p class="set-entry__loading"><%= t("library.entry.loading") %></p>
   <% end %>
   <%= render("library/custom_sets", tiles: custom_set_tiles, slots: custom_set_slots, offer: custom_set_slot, goals:) %>
+  <%= render("library/followed_sets", **followed_sets, goals:) %>
   <%= render("library/steam_library", tile: steam_library_tile) if steam_library_tile %>
 </div>

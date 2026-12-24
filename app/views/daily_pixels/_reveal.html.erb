@@ -1,23 +1,19 @@
 <%# locals: (frame:, game:, numbers:) %>
-<% reveal = game.reveal %>
+<% card = game.reveal %>
 <div class="daily-pixel__left">
-  <div class="daily-pixel__picture" data-controller="daily-pixel-unveil" data-daily-pixel-unveil-sizes-value="<%= daily_pixel_unveil_sizes.to_json %>"
+  <div class="daily-pixel__reveal" data-controller="daily-pixel-unveil" data-daily-pixel-unveil-sizes-value="<%= daily_pixel_unveil_sizes.to_json %>"
     data-daily-pixel-unveil-anchor-value="<%= CardShareImage::Art::ANCHOR %>" data-daily-pixel-unveil-animate-value="<%= flash[:unveil].present? && turbo_frame_request? %>">
-    <div class="daily-pixel__stage" data-daily-pixel-unveil-target="stage">
-      <canvas class="daily-pixel__unveil" width="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" height="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" aria-hidden="true" hidden data-daily-pixel-unveil-target="canvas"></canvas>
-      <span class="daily-pixel__cover" role="img" aria-label="<%= t("daily_pixels.show.cover_alt", title: reveal.title) %>" data-controller="card-art"
-        data-card-art-url-value="<%= reveal.cover %>" data-card-art-width-value="<%= DailyPixelsHelper::REVEAL_ART %>" data-card-art-height-value="<%= DailyPixelsHelper::REVEAL_ART %>"
-        data-card-art-palette-width-value="<%= CardComponent::PALETTE[:width] %>" data-card-art-palette-height-value="<%= CardComponent::PALETTE[:height] %>" data-card-art-fluid-value="true">
-        <canvas class="daily-pixel__cover-art" width="<%= DailyPixelsHelper::REVEAL_ART %>" height="<%= DailyPixelsHelper::REVEAL_ART %>" aria-hidden="true" data-card-art-target="canvas"></canvas>
-      </span>
-      <%= image_tag reveal.cover, class: "daily-pixel__source", alt: "", data: { daily_pixel_unveil_target: "cover" } %>
+    <div class="daily-pixel__card" role="img" aria-label="<%= t("daily_pixels.show.card_alt", title: card.title) %>"><%= render CardComponent.new(card:, size: :xl) %></div>
+    <div class="daily-pixel__stage" aria-hidden="true" data-daily-pixel-unveil-target="stage">
+      <canvas class="daily-pixel__unveil" width="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" height="<%= DailyPixelsHelper::UNVEIL_CANVAS %>" data-daily-pixel-unveil-target="canvas"></canvas>
+      <%= image_tag card.image_url, class: "daily-pixel__source", alt: "", data: { daily_pixel_unveil_target: "cover" } %>
       <% if game.found? %>
-        <p class="daily-pixel__victory" aria-hidden="true" hidden data-daily-pixel-unveil-target="victory"><%= t("daily_pixels.show.victory") %></p>
+        <p class="daily-pixel__victory" hidden data-daily-pixel-unveil-target="victory"><%= t("daily_pixels.show.victory") %></p>
       <% end %>
     </div>
   </div>
   <p class="daily-pixel__clock">
-    <span class="daily-pixel__now"><%= t("daily_pixels.show.cover_revealed") %></span>
+    <span class="daily-pixel__now"><%= t("daily_pixels.show.card_revealed") %></span>
     <span class="daily-pixel__next"><%= daily_pixel_next_puzzle_line(frame) %></span>
   </p>
 </div>
@@ -25,9 +21,9 @@
   <div class="daily-pixel__result-block">
     <p class="daily-pixel__identity">
       <span class="daily-pixel__result kicker"><%= daily_pixel_result_line(game) %></span>
-      <span class="daily-pixel__title"><%= reveal.title %></span>
-      <span class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year) %>
-        <span class="daily-pixel__game-rarity" data-rarity="<%= reveal.rarity %>"><%= CardStrings.new.rarity_name(reveal.rarity) %></span></span>
+      <span class="daily-pixel__title"><%= card.title %></span>
+      <span class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: card.publisher, year: card.year) %>
+        <span class="daily-pixel__game-rarity" data-rarity="<%= card.rarity %>"><%= CardStrings.new.rarity_name(card.rarity) %></span></span>
     </p>
     <%= render "daily_pixels/capsule", game: %>
   </div>

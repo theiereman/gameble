@@ -12,7 +12,9 @@ module Game
         step lock_bank(player)
         custom_set = step locked_custom_set(player, token)
         step name_free(player, name, except: custom_set)
-        custom_set.update!(name:)
+        custom_set.name = name
+        custom_set.shared_at = nil if custom_set.name_refused?
+        custom_set.save!
         CustomSetGame.where(custom_set_id: custom_set.id).delete_all
         insert_games(custom_set, card_ids)
         step published(CustomSetEdited, player, custom_set)

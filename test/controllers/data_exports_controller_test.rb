@@ -41,6 +41,7 @@ class DataExportsControllerTest < ActionDispatch::IntegrationTest
 
     exported = response.parsed_body["customSets"].sole
     assert_equal [ custom_set.token, "Mes favoris", "custom" ], exported.values_at("token", "name", "kind")
+    assert_nil exported["sharedAt"]
     assert_equal card_ids.map { Catalog::CardFacts.call.find(it).slug }, exported["games"].map { it["slug"] }
   end
 

@@ -40,7 +40,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     role = seat.role.to_sym
     other = Game::DuelRules.other(role)
     seen = nil
-    assert_no_queries { seen = Game::DuelView.for(duel, seat) }
+    assert_no_queries { seen = Game::VersionOneDuelView.for(duel, seat) }
 
     assert_plain(seen)
     assert_equal [ role, other ], [ seen.mine.role, seen.theirs.role ]
@@ -104,7 +104,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     duel.assign_attributes(state: "finished", ended_at: Time.current, result: rules.result.to_s)
     duel_seats.each do |seat|
       assert_seat_view(duel, seat)
-      seen = Game::DuelView.for(duel, seat)
+      seen = Game::VersionOneDuelView.for(duel, seat)
       assert_equal :finished, seen.state
       assert_includes %i[challenger opponent draw], seen.result
       assert_equal [ 10, [], [] ], [ seen.rounds.size, seen.mine.stats_left, seen.theirs.stats_left ]
@@ -116,8 +116,8 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     challenger, opponent = seats(duel)
     lock_call(duel, 2012, :rating, :low)
 
-    assert_equal [ :rating, :low ], Game::DuelView.for(duel, opponent).current_call.to_h.values_at(:stat, :direction)
-    assert_equal [ 2012, nil, nil ], Game::DuelView.for(duel, challenger).current_call.then { [ it.card.card_season_id, it.stat, it.direction ] }
+    assert_equal [ :rating, :low ], Game::VersionOneDuelView.for(duel, opponent).current_call.to_h.values_at(:stat, :direction)
+    assert_equal [ 2012, nil, nil ], Game::VersionOneDuelView.for(duel, challenger).current_call.then { [ it.card.card_season_id, it.stat, it.direction ] }
     [ challenger, opponent ].each { assert_seat_view(duel, it) }
   end
 
@@ -128,7 +128,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
       duel.state = state
 
       seats(duel).each do |seat|
-        seen = Game::DuelView.for(duel, seat)
+        seen = Game::VersionOneDuelView.for(duel, seat)
 
         assert_plain(seen)
         assert_equal [ state.to_sym, nil, nil, nil, nil, [], [] ],
@@ -153,7 +153,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     duel.save!
 
     seen = nil
-    assert_no_queries_match(/\b(INSERT|UPDATE|DELETE)\b/i) { seen = Game::DuelView.for(Game::Duel.find(duel.id), seat) }
+    assert_no_queries_match(/\b(INSERT|UPDATE|DELETE)\b/i) { seen = Game::VersionOneDuelView.for(Game::Duel.find(duel.id), seat) }
     assert_equal [ [ 1, :challenger, :challenger, 20 ] ], seen.rounds.map { [ it.number, it.caller, it.winner, it.margin ] }
     assert_equal [ 1, 20, [ portal ], [ common ] ], [ seen.mine.score, seen.mine.margin, seen.mine.played, seen.theirs.played ]
   end
@@ -162,7 +162,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     duel = Game::Duel.create!
     seat = Game::DuelSeat.create!(duel: Game::Duel.create!, role: "challenger", status: "seated", player_id: accounts_players(:player).id)
 
-    assert_raises(ArgumentError) { Game::DuelView.for(duel, seat) }
+    assert_raises(ArgumentError) { Game::VersionOneDuelView.for(duel, seat) }
   end
 
   test "the view carries the move's deadline and the server's time while the duel is open, and no deadline once it is over" do
@@ -172,11 +172,11 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     seat = seats(duel).first
 
     travel_to(now) do
-      seen = Game::DuelView.for(duel, seat)
+      seen = Game::VersionOneDuelView.for(duel, seat)
       assert_equal [ now + 45.seconds, now ], [ seen.deadline, seen.server_time ]
 
       duel.assign_attributes(state: "lapsed")
-      assert_nil Game::DuelView.for(duel, seat).deadline
+      assert_nil Game::VersionOneDuelView.for(duel, seat).deadline
     end
   end
 
@@ -186,17 +186,17 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     mine, other = seats(duel)
 
     travel_to(now) do
-      assert_nil Game::DuelView.for(duel, mine).away_until
+      assert_nil Game::VersionOneDuelView.for(duel, mine).away_until
 
       other.present_until = now + 5.seconds
-      assert_nil Game::DuelView.for(duel, mine).away_until
+      assert_nil Game::VersionOneDuelView.for(duel, mine).away_until
 
       other.present_until = now - 5.seconds
-      assert_equal now + 55.seconds, Game::DuelView.for(duel, mine).away_until
-      assert_nil Game::DuelView.for(duel, other).away_until, "the seat's own lapse is not shown to it"
+      assert_equal now + 55.seconds, Game::VersionOneDuelView.for(duel, mine).away_until
+      assert_nil Game::VersionOneDuelView.for(duel, other).away_until, "the seat's own lapse is not shown to it"
 
       duel.assign_attributes(state: "finished")
-      assert_nil Game::DuelView.for(duel, mine).away_until
+      assert_nil Game::VersionOneDuelView.for(duel, mine).away_until
     end
   end
 end

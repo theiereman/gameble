@@ -17,7 +17,8 @@
       <% if holder.asked %>
         <span class="card-trade__asked"><%= t("card_details.trade.asked") %></span>
       <% else %>
-        <%= render ButtonComponent.new(variant: (secondary ? :secondary : :primary), size: :small, href: new_trade_path(friend: holder.player.token, ask: trade_edition_key(holder.edition))) do %><%= t("card_details.trade.propose") %><% end %>
+        <%= render ButtonComponent.new(variant: (secondary ? :secondary : :primary), size: :small, href: new_trade_path(friend: holder.player.token, ask: trade_edition_key(holder.edition)),
+              icon: "trade", tip: t("card_details.trade.propose"), aria_label: t("card_details.trade.propose_to", name: friend_name(holder.player))) %>
       <% end %>
     </li>
   <% end %>

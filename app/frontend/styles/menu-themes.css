@@ -16,6 +16,7 @@
   --color-lanes-track: var(--color-panel-raised);
   --color-chart-floor: var(--color-muted);
   --color-chart-threshold: var(--color-alert);
+  --color-danger-link: var(--color-live-red-hi);
   --top-bar-rule: 0 2px 0 0 var(--color-line);
   --ticker-rule: 0 -2px 0 0 var(--color-line);
   --panel-border: inset 0 0 0 2px var(--color-line);

@@ -19,8 +19,8 @@
               <li class="friends__row friends__invitation">
                 <span class="friends__who"><%= t(".invites_you", name: friend_name(invitation.player)) %></span>
                 <span class="friends__actions">
-                  <%= render ButtonComponent.new(href: accept_invitation_path(token: invitation.token), method: :post, size: :small) do %><%= t(".accept") %><% end %>
-                  <%= render ButtonComponent.new(variant: :secondary, href: ignore_invitation_path(token: invitation.token), method: :post, size: :small) do %><%= t(".ignore") %><% end %>
+                  <%= render ButtonComponent.new(href: accept_invitation_path(token: invitation.token), method: :post, size: :small, icon: "accept", tip: t(".accept")) %>
+                  <%= render ButtonComponent.new(variant: :danger, href: ignore_invitation_path(token: invitation.token), method: :post, size: :small, icon: "close", tip: t(".ignore")) %>
                 </span>
               </li>
             <% end %>
@@ -30,7 +30,7 @@
                 <span class="friends__who"><%= t(".sent_to", name: invited) %></span>
                 <span class="friends__actions">
                   <span class="friends__chip"><%= t(".pending") %></span>
-                  <%= render ButtonComponent.new(variant: :secondary, href: cancel_invitation_path(token: invitation.token), method: :post, size: :small, aria_label: t(".cancel_invitation_to", name: invited)) do %><%= t(".cancel") %><% end %>
+                  <%= render ButtonComponent.new(variant: :secondary, href: cancel_invitation_path(token: invitation.token), method: :post, size: :small, icon: "close", tip: t(".cancel"), aria_label: t(".cancel_invitation_to", name: invited)) %>
                 </span>
               </li>
             <% end %>
@@ -42,19 +42,18 @@
     </div>
 
     <div class="friends__main">
-      <%= render PanelComponent.new(tag: :section, class: "friends__squad", aria: { labelledby: "friends-squad-heading" }) do %>
-        <h2 id="friends-squad-heading" class="friends__heading kicker"><%= t(".squad") %></h2>
-        <% if @squad %>
-          <p class="friends__empty"><%= t(".squad_line_html", squad: link_to(squad_name(@squad), squad_path(token: @squad.token))) %></p>
-        <% else %>
-          <p class="friends__empty"><%= t(".no_squad_html", directory: link_to(t(".directory"), squads_path)) %></p>
-        <% end %>
-        <% if @squadmates.any? %>
-          <ul class="friends__list friends__roster">
-            <% @squadmates.each do |squadmate| %>
-              <%= render "friends/friend_row", friend: squadmate, supporters: @supporters, removable: @friend_ids.include?(squadmate.player.id) %>
-            <% end %>
-          </ul>
+      <% if @squad.nil? || @squadmates.any? %>
+        <%= render PanelComponent.new(tag: :section, class: "friends__squad", aria: { labelledby: "friends-squad-heading" }) do %>
+          <h2 id="friends-squad-heading" class="friends__heading kicker"><%= t(".squad") %></h2>
+          <% if @squad.nil? %>
+            <p class="friends__empty"><%= t(".no_squad_html", directory: link_to(t(".directory"), squads_path)) %></p>
+          <% else %>
+            <ul class="friends__list friends__roster">
+              <% @squadmates.each do |squadmate| %>
+                <%= render "friends/friend_row", friend: squadmate, supporters: @supporters, removable: false %>
+              <% end %>
+            </ul>
+          <% end %>
         <% end %>
       <% end %>
       <h2 class="visually-hidden"><%= t(".friends") %></h2>

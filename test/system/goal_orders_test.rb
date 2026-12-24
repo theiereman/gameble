@@ -39,7 +39,7 @@ class GoalOrdersTest < ApplicationSystemTestCase
     assert_selector "#goals .goal-orders", text: "2 cartes à commander : Profondeurs bleues · Portal"
 
     visit library_set_path(locale: :fr, kind: "theme", key: "roguelike")
-    find("#set-album-goal a", text: /passer des ordres · 2/i).click
+    find("#set-album-goal a[aria-label^='Passer des ordres']", text: "2").click
 
     assert_selector "h1#order-form-heading", text: "Profondeurs bleues"
     place_order("100")
@@ -50,7 +50,7 @@ class GoalOrdersTest < ApplicationSystemTestCase
 
     assert_selector "#set-album-heading:focus"
     assert_selector "#toasts", text: "Carte 2 sur 2."
-    assert_no_selector "#set-album-goal a", text: /passer des ordres/i
+    assert_no_selector "#set-album-goal a[aria-label^='Passer des ordres']"
 
     visit library_path(locale: :fr)
     assert_selector "#goals .goal-row"

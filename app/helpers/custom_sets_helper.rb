@@ -13,6 +13,27 @@ module CustomSetsHelper
     t("library.entry.custom_sets.kind", count: custom_set.total, games: number_with_delimiter(custom_set.total))
   end
 
+  def shared_custom_set_path(owner_token, token, author_cards:, **query)
+    author_cards ? brother_author_custom_set_path(owner_token, token, **query) : brother_custom_set_path(owner_token, token, **query)
+  end
+
+  def custom_set_followers(count)
+    t("custom_sets.followers", count:, number: number_with_delimiter(count))
+  end
+
+  def published_set_credit(followers)
+    safe_join([ tag.span(t("custom_sets.album.public"), class: "set-album__public"), custom_set_followers(followers) ], " · ")
+  end
+
+  def custom_set_author(owner)
+    t("public_profiles.custom_set.by", name: public_profile_title(owner))
+  end
+
+  def custom_set_credit(owner, followers)
+    link = link_to(public_profile_title(owner), brother_path(token: owner.token), class: "player-name player-name--linked")
+    safe_join([ t("public_profiles.custom_set.by_html", name: link), custom_set_followers(followers) ], " · ")
+  end
+
   def own_set_kind_line(own_set)
     own_set.custom? ? custom_set_kind_line(own_set) : steam_library_kind_line(own_set)
   end

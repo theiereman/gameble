@@ -3,7 +3,7 @@ title: 'A Claude client writes announcement drafts from game facts'
 type: 'feature'
 ticket: '1'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: 'c301f29b8704055685eede1d6072245f48fea938'
 route: 'full'
 route_source: 'pinned'

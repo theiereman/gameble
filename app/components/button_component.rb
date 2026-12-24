@@ -1,14 +1,17 @@
 # class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
-  VARIANTS = %i[primary secondary quiet danger beta link ready].freeze
-  SIZES = %i[default small].freeze
+  VARIANTS = %i[primary secondary quiet danger beta link danger_link ready].freeze
+  SIZES = %i[default small touch].freeze
+  LOOKS = { danger_link: "button--link button--danger-link" }.freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
     size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, formmethod: nil, formnovalidate: false, form: nil, turbo_frame: nil,
-    autofocus: false, aria_pressed: nil, aria_current: nil, hidden: false, form_class: nil, class: nil, data: {})
+    autofocus: false, aria_pressed: nil, aria_current: nil, hidden: false, form_class: nil, tip: nil, class: nil, data: {})
     placement = binding.local_variable_get(:class)
     raise ArgumentError, "unknown button variant: #{variant.inspect}" unless VARIANTS.include?(variant)
     raise ArgumentError, "unknown button size: #{size.inspect}" unless SIZES.include?(size)
+    raise ArgumentError, "a tip names a button that shows only its icon" if tip && icon.nil?
+    raise ArgumentError, "only a button that shows only its icon keeps its touch size on a wide screen" if size == :touch && tip.nil?
     raise ArgumentError, "a form button needs an href" if method && href.nil?
     raise ArgumentError, "only a form button can ask for confirmation" if confirm && method.nil?
     raise ArgumentError, "a dialog opener is a plain button" if opens && (href || disabled)
@@ -51,15 +54,17 @@ class ButtonComponent < ViewComponent::Base
     @form_class = form_class
     @placement = placement
     @turbo_frame = turbo_frame
-    @data = data
+    @tip = tip
+    @data = tip ? data.merge(tip:) : data
   end
 
   private
     def classes
-      [ "button", "button--#{@variant}", ("button--small" if @size == :small), @placement ].compact.join(" ")
+      [ "button", LOOKS.fetch(@variant, "button--#{@variant}"), ("button--#{@size}" unless @size == :default), ("button--icon" if @tip), @placement ].compact.join(" ")
     end
 
     def label
+      return helpers.icon_button_face(@icon, @tip) if @tip
       return content unless @icon
 
       safe_join([ helpers.pixel_icon(@icon, class: "button__icon"), tag.span(content, class: "button__label") ])

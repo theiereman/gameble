@@ -28,7 +28,7 @@ module SquadWars
     finished = state == "finished"
     cards, order = rules_version < 3 ? [ [], [] ] : [ Array.new(8) { {} }, (0...8).to_a ]
     duel = Game::Duel.create!(rules_version:, state:, result: (result if finished), ending: (ending if finished), mode:, squad_war_id: war&.id,
-      started_at: at - 1.hour, first_caller: "challenger", challenger_life: 3, opponent_life: 0, ended_at: at, shot_days: (1 if mode == "deferred"),
+      started_at: at - 1.hour, first_caller: "challenger", ended_at: at,
       challenger_cards: cards, opponent_cards: cards, challenger_draw_order: order, opponent_draw_order: order)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: winner.id, status: "left")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: loser.id, status: "left")

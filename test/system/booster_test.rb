@@ -314,7 +314,6 @@ class BoosterTest < ApplicationSystemTestCase
     within("dialog.booster-zoom[open]") { click_on "Repost" }
 
     assert_selector "#toasts .toast--notice", text: /card reposted to the feed\./i
-    assert_selector "dialog.booster-zoom[open] .booster-zoom__status[role=status]", text: "Card reposted to the feed.", visible: :all
     page.document.synchronize { raise Capybara::ExpectationNotMet, "the toast is drawn under the card zoom" unless evaluate_script("window.toastsShownOverModal") }
     assert_equal card_ids(:rare_card_one), reposts
   end

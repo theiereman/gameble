@@ -18,12 +18,12 @@ class DuelChallenge
     @duel = duel
     @seat = seat
     @locale = locale
-    @view = Game::DuelView.for(duel, seat, locale:)
+    @view = Game::ChallengeSeatView.call(duel, seat, locale:)
   end
 
   def deferred? = @duel.deferred?
 
-  def days_per_move = @duel.days_per_move
+  def days_per_move = @duel.turn_days
 
   def challenger? = @seat.role == "challenger"
 

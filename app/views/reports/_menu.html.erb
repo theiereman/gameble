@@ -1,0 +1,9 @@
+<%# locals: (menu_id:, dialog_id:, label:) %>
+<div class="friends__more">
+  <button type="button" class="friends__more-button" popovertarget="<%= menu_id %>" aria-label="<%= t("reports.menu") %>">
+    <%= pixel_icon("more", class: "friends__more-icon") %>
+  </button>
+  <div id="<%= menu_id %>" class="friends__menu" popover role="group" aria-label="<%= t("reports.menu") %>">
+    <%= tag.button t("reports.open"), type: :button, class: "friends__menu-item", **dialog_opener_attributes(dialog_id, label:) %>
+  </div>
+</div>

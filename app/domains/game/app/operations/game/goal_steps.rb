@@ -9,10 +9,10 @@ module Game
     end
 
     def custom_set_aim(player, token)
-      custom_set = own_custom_set(player, token)
+      custom_set = own_or_followed(player, token)
       return Failure(:custom_set_not_found) if custom_set.nil?
 
-      standing = CustomSetStandings.call(player, tokens: [ token ]).sole
+      standing = CustomSetStandings.measured(player, CustomSet.where(id: custom_set.id)).sole
       return Failure(:library_set_empty) if custom_set.steam_library? && standing.total.zero?
 
       Success(Aim.new(columns: { custom_set_id: custom_set.id }, complete: standing.complete?))
@@ -45,15 +45,17 @@ module Game
 
     def goal_columns(player, kind:, key:, custom_set:)
       if !custom_set.nil?
-        custom_set_id = own_custom_set(player, custom_set)&.id
+        custom_set_id = CustomSet.where(token: custom_set).pick(:id) if custom_set.is_a?(String)
         { custom_set_id: } if custom_set_id
       elsif kind.is_a?(String) && key.is_a?(String)
         { set_kind: kind, set_key: key }
       end
     end
 
-    def own_custom_set(player, token)
-      CustomSet.find_by(player_id: player.id, token:) if token.is_a?(String)
+    def own_or_followed(player, token)
+      return unless token.is_a?(String)
+
+      CustomSet.find_by(player_id: player.id, token:) || FollowedCustomSets.of(player).find_by(token:)
     end
 
     def goal_published(event, player, goal)

@@ -3,7 +3,7 @@ title: 'A player answers in five attempts'
 type: 'feature'
 ticket: '3'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: '0db9348804d33b1caa20a397a492e40e93255e42'
 route: 'full'
 route_source: 'auto'

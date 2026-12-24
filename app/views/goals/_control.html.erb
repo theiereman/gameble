@@ -5,21 +5,21 @@
   data-controller="<%= class_names("goal-control", "purchase-dialog": offered) %>" data-action="submit->goal-control#remember"<% if bought %> data-goal-control-bought-value="true"<% end %>>
   <% if goal %>
     <div class="goal-control__buttons">
-      <%= button_to library_goals_path, method: :delete, params: aim, class: "button button--small goal-button", form_class: "button-form",
+      <%= button_to library_goals_path, method: :delete, params: aim, class: "button button--small button--icon goal-button keypad__key--on", form_class: "button-form", data: { tip: t("goals.button.remove_tip") },
         aria: { label: t("goals.button.remove_label", number: goal.position, set: goal_set_name(goal)) } do %>
-        <%= goal_bookmark(goal.position, size: :small) %><span><%= t("goals.button.remove", number: goal.position) %></span>
+        <%= goal_bookmark(goal.position) %><span class="visually-hidden"><%= t("goals.button.remove", number: goal.position) %></span>
       <% end %>
       <% if orders.any? %>
-        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: new_market_card_order_path(slug: orders.first.id, goal: goal.position, of: orders.size),
-          aria_label: t("goals.orders.label", count: orders.size)) do %><%= t("goals.orders.button", count: orders.size) %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "goal-control__orders keypad__key", data: { tip: t("goals.orders.label", count: orders.size) }, href: new_market_card_order_path(slug: orders.first.id, goal: goal.position, of: orders.size),
+          aria_label: t("goals.orders.label", count: orders.size)) do %><%= action_icon("order") %><%= tag.span orders.size, class: "button__label" %><% end %>
       <% end %>
     </div>
   <% elsif offered %>
-    <%= link_to t("goals.button.add"), slot_purchase_opener_path(offer, aim), class: "button button--secondary button--small goal-button",
-      aria: { haspopup: "dialog", describedby: "goal-slot-price" }, data: { action: "purchase-dialog#open" } %>
+    <%= link_to icon_button_face("goal", t("goals.button.add")), slot_purchase_opener_path(offer, aim), class: "button button--secondary button--small button--icon goal-button",
+      aria: { haspopup: "dialog", describedby: "goal-slot-price" }, data: { action: "purchase-dialog#open", tip: t("goals.button.add") } %>
     <%= slot_price_line(offer, id: "goal-slot-price", class: "goal-control__price") %>
   <% elsif !complete %>
-    <%= button_to t("goals.button.add"), library_goals_path, method: :post, params: aim, class: "button button--secondary button--small goal-button", form_class: "button-form" %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "goal", tip: t("goals.button.add"), href: library_goals_path, method: :post, params: aim, class: "goal-button") %>
   <% end %>
   <p class="<%= class_names("goal-control__refusal", "goal-control__refusal--bought": bought) %>" role="status"><% if bought %><%= goal_bought_status(goal) %><% elsif refused && !offered %><span class="goal-control__limit"><%= t("goals.full.limit") %></span> · <%= t("goals.full.hint") %><%= link_to library_path(anchor: "goals"), class: "goal-control__link" do %><%= t("goals.full.link") %><%= chevron_icon %><% end %><% end %></p>
   <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if offered %>

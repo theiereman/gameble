@@ -23,7 +23,7 @@ module Accounts
     def self.active_at(time)
       ExceptionalCommunication.published.to_a
         .filter_map { |communication| (activation = communication.activation_at(time)) && [ activation, communication ] }
-        .max_by { |activation, communication| [ activation, communication.id ] }
+        .max_by { |activation, communication| [ communication.generated? ? 0 : 1, activation, communication.id ] }
         &.last
     end
   end

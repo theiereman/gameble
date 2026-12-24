@@ -57,6 +57,6 @@ module Game
       Committee.call(ServiceSeat.maximum(:season_number), viewer:).presence ||
         Services::KEYS.map { Committee::Member.new(service: it, player: nil, held: false) }
     end
-    private_class_method :groups, :committee
+    private_class_method :post, :groups, :committee
   end
 end

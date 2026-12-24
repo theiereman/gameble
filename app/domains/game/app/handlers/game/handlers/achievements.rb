@@ -16,6 +16,7 @@ module Game
         Game::ShowcaseCardRemoved => [ :player_id ],
         Game::CustomSetCreated => [ :player_id ],
         Game::CustomSetEdited => [ :player_id ],
+        Game::CustomSetFollowed => [ :author_id ],
         Game::AvatarChosen => [ :player_id ],
         Game::LinkOpened => [ :player_id ],
         Game::CodeContributionGranted => [ :player_id ],

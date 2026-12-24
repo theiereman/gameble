@@ -221,6 +221,15 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "each app ships with the path configuration the server serves" do
+    {
+      "ios_v1" => "mobile/ios/Gameble/path-configuration.json",
+      "android_v1" => "mobile/android/app/src/main/assets/json/path-configuration.json"
+    }.each do |name, bundled|
+      assert_equal JSON.parse(Rails.public_path.join("configurations/#{name}.json").read), JSON.parse(Rails.root.join(bundled).read), name
+    end
+  end
+
   private
 
   def pulls_to_refresh?(rules, path)

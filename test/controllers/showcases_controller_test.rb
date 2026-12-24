@@ -51,6 +51,17 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     assert_empty chosen
   end
 
+  test "from the card's facts, wherever they are shown, the change leads to the card's own page, which holds that frame" do
+    hold(@player, @portal)
+    sign_in(@player)
+
+    post showcase_path, as: :turbo_stream, headers: { "HTTP_REFERER" => booster_path(locale: :en), "Turbo-Frame" => "card-facts" }
+    assert_redirected_to detail_path
+
+    get detail_path, headers: { "Turbo-Frame" => "card-facts" }
+    assert_select "turbo-frame#card-facts button.card-detail__showcase", "Remove from showcase"
+  end
+
   test "from Turbo the change leads back to the detail; in JSON it answers no content" do
     hold(@player, @portal)
     sign_in(@player)

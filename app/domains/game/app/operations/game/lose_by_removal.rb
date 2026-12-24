@@ -45,11 +45,9 @@ module Game
       return Success() unless %w[challenged accepted active].include?(duel.state)
       return lapse(player, duel, seats) unless duel.state == "active"
 
-      case duel.kind
-      when :rounds then @end_version_one_duel.call(token: duel.token)
-      when :shooting then EndSupersededDuel.new.call(token: duel.token)
-      when :lanes then end_lanes_duel(duel, seats, seats.find { |_role, seat| seat.player_id == player.id }.first)
-      end
+      return @end_version_one_duel.call(token: duel.token) if duel.kind == :rounds
+
+      end_lanes_duel(duel, seats, seats.find { |_role, seat| seat.player_id == player.id }.first)
     end
 
     def end_lanes_duel(duel, seats, removed)

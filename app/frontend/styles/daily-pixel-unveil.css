@@ -1,12 +1,19 @@
-.daily-pixel__picture {
+.daily-pixel__reveal {
   position: relative;
-  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-2);
 }
 
 .daily-pixel__stage {
   position: absolute;
   inset: 0;
+  display: none;
   overflow: hidden;
+}
+
+.daily-pixel__reveal.is-unveiling .daily-pixel__stage {
+  display: block;
 }
 
 .daily-pixel__stage.is-lifted {
@@ -18,33 +25,27 @@
 .daily-pixel__unveil {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
+  object-fit: cover;
   image-rendering: pixelated;
 }
 
-.daily-pixel__unveil[hidden],
+.daily-pixel__source,
 .daily-pixel__victory[hidden] {
   display: none;
 }
 
-.daily-pixel__stage .daily-pixel__cover,
-.daily-pixel__stage .daily-pixel__source,
-.daily-pixel__stage .daily-pixel__unveil {
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-}
-
-.daily-pixel__picture.is-unveiling .daily-pixel__cover,
-.daily-pixel__picture.is-unveiling .daily-pixel__source {
-  position: absolute;
-  inset: 0;
+.daily-pixel__reveal.is-unveiling .daily-pixel__card {
   opacity: 0;
 }
 
-.daily-pixel__picture.is-settling .daily-pixel__cover,
-.daily-pixel__picture.is-settling .daily-pixel__source {
+.daily-pixel__reveal.is-returning .daily-pixel__card {
   opacity: 1;
+  transition: opacity 420ms ease-out;
+}
+
+.daily-pixel__reveal.is-returning .daily-pixel__stage:not(.is-lifted) {
+  opacity: 0;
   transition: opacity 420ms ease-out;
 }
 

@@ -127,7 +127,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
     assert_equal [ slug(members[9]), latest ], [ showcase.last_gained.card.id, showcase.last_gained.gained_at ]
   end
 
-  test "a Steam library set shows the same way; another player's set shows nothing; any number of own sets costs two queries" do
+  test "a Steam library set shows the same way; another player's set shows the viewer's cards; any number of own sets costs two queries" do
     members = take(4)
     library = create_library_set(@player, card_ids: card_ids(members))
     others = create_custom_set(accounts_players(:moderator), name: "Le sien", card_ids: card_ids(take(3)))
@@ -136,7 +136,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
 
     assert_queries_count(2) { assert_equal 4, own_showcases([ library.token, *sets.map(&:token) ]).size }
     assert_equal [ true, false, false, false ], own_showcases([ library.token ]).fetch(library.token).slots.map(&:owned?)
-    assert_equal({}, own_showcases([ others.token ]))
+    assert_equal [ false, false, false ], own_showcases([ others.token ]).fetch(others.token).slots.map(&:owned?)
     assert_queries_count(0) { assert_equal({}, own_showcases([ library.token ], player: nil)) }
     assert_queries_count(0) { assert_equal({}, own_showcases([])) }
   end

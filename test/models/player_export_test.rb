@@ -32,7 +32,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements serviceGrades serviceStandings
-    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations squad squadWars messages squadInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
+    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations squad squadWars messages squadInvitations trades customSets followedSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue grade figure percentile].freeze
@@ -164,7 +164,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal SECTIONS, hash.keys
     %i[collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers firstDiscoveries feedEntries
-       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays squadWars messages
+       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets followedSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays squadWars messages
        reportsFiled reportsReceived moderationDecisions].each { assert_equal [], hash[it], it }
     assert_equal 0, hash[:goalsCompleted]
     assert_equal [ 0, 0 ], hash.values_at(:profilesViewed, :profileVisitsReceived)
@@ -214,6 +214,10 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal library.token, hash[:steamLibrary][:token]
     assert_not_includes hash[:customSets].to_json, library.token
     assert_not_includes hash.to_json, theirs.token
+
+    Game::ShowCustomSet.new.call(player: @friend, token: theirs.token).value!
+    Game::FollowCustomSet.new.call(player: @player, token: theirs.token).value!
+    assert_equal [ theirs.token ], export.to_h[:followedSets].map { it[:token] }
     assert_not_includes hash.to_json, "Secret garden"
     assert_no_database_id(hash)
   end

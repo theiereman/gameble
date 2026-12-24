@@ -186,9 +186,9 @@ class BellHelperTest < ActionView::TestCase
     assert_equal squad_path(token: "s" * 24), line.href
     assert_match Game::MarkBellRead::KEY_FORMAT, line.key
     assert_equal "You are no longer in Les Pixels Errants.", bell_squad_line(removal).sentence
-    assert_equal "After careful analysis, Management sets your squad against Les Pixels Errants this week. May the best contributor win.", bell_squad_line(pairing).sentence
+    assert_equal "Management sets your squad against Les Pixels Errants this week.", bell_squad_line(pairing).sentence
     I18n.with_locale(:fr) do
-      assert_equal "Après une analyse rigoureuse, la Direction oppose votre escouade à Les Pixels Errants cette semaine. Que le meilleur contributeur l'emporte.", bell_squad_line(pairing).sentence
+      assert_equal "La Direction oppose votre escouade à Les Pixels Errants cette semaine.", bell_squad_line(pairing).sentence
       assert_equal "Thomas vous invite dans l'escouade Les Pixels Errants.", bell_squad_line(invitation).sentence
       assert_equal "Le nom de votre escouade est masqué en attendant une vérification.", bell_squad_line(hidden).sentence
     end
@@ -202,14 +202,14 @@ class BellHelperTest < ActionView::TestCase
     tied = won.with(result: result.with(won: false, ours: 1, theirs: 1, decided_by: "capsules", capsule: false))
 
     assert_equal squad_record_path(token: "s" * 24), bell_squad_line(won).href
-    assert_equal "Victory against Cellule Bêta-Test, 2 fronts to 1. Management reminds you that merit always pays off in the end. A war capsule joins your reserve.", bell_squad_line(won).sentence
+    assert_equal "Victory against Cellule Bêta-Test, 2 fronts to 1. Merit always pays off in the end. A war capsule joins your reserve.", bell_squad_line(won).sentence
     assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided by capsules.", bell_squad_line(tied).sentence
     assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided on sales revenue.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
     averaged = won.with(result: result.with(ours: 57, theirs: 43, by_share: true, decided_by: "average", capsule: false))
     assert_match "Victory against Cellule Bêta-Test, 57% to 43%.", bell_squad_line(averaged).sentence
     I18n.with_locale(:fr) do
-      assert_equal "Victoire contre Cellule Bêta-Test, 2 fronts à 1. La Direction rappelle que le mérite finit toujours par payer. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
-      assert_equal "Victoire contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules. La Direction rappelle que le mérite finit toujours par payer.", bell_squad_line(tied.with(result: tied.result.with(won: true))).sentence
+      assert_equal "Victoire contre Cellule Bêta-Test, 2 fronts à 1. Le mérite finit toujours par payer. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
+      assert_equal "Victoire contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules. Le mérite finit toujours par payer.", bell_squad_line(tied.with(result: tied.result.with(won: true))).sentence
       assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules.", bell_squad_line(tied).sentence
       assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée au chiffre d'affaires.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
       assert_equal "Guerre perdue contre Cellule Bêta-Test, 0 front à 3.", bell_squad_line(tied.with(result: tied.result.with(ours: 0, theirs: 3, decided_by: "fronts"))).sentence

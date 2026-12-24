@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Personal communications from the Direction"
 parent: initiative-gameble
+status: done
 covers: []
 after: []
 assignee: ""

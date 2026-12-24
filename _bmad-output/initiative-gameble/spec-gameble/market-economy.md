@@ -27,7 +27,6 @@ PiCoins are minted only when a card is entrusted. Stamps, commissions and PiCoin
 | Entrustment pays | 10 | 20 | 50 | 150 | 1,000 |
 | Listing stamp | 2 | 20 | 40 | 100 | 50 |
 | Minimum price | 15 | 45 | 100 | 280 | 70,000 |
-| Archive price | 50 | 100 | 500 | 1,500 | not sold |
 | Target for a standard player | minutes | minutes | a few hours | 1 to 2 days | about 40 days |
 
 - The rarity is the one minted on the copy, whatever its edition.
@@ -81,7 +80,7 @@ Per exact edition (game + season); auction sales count, and so do the direct sal
 
 | Item | Price |
 |---|---|
-| An Archive card | 5x its rarity's entrustment value for Common and Uncommon, 10x for Rare and Epic (Values by rarity); above a player's usual offer and never below the rarity's player minimum price. Légendaire not sold at launch; 140,000 (2x its minimum) if opened later |
+| An Archive card | A weekly coefficient (from 2, between 1 and 10) times the rarity's reference, never under 5x its entrustment value; the coefficient follows the share of the week's list that sold (CAP-48). Épique and Légendaire are auctioned from their reference (author, 2026-12-23) |
 | Goals 6 to 10, custom sets 6 to 10, open sales 6 to 10 | 500, 1,000, 2,000, 3,000, 5,000; bought in context only, never in the shop. Sale slots start at the goal prices and are edited in the back office like the others (author, 2026-12-08) |
 | Decks 4 and 5 | 1,000, 2,000; bought in context only |
 
@@ -136,6 +135,7 @@ Near-maximum capsule opening (about 144 a day is possible, a standard player ope
 
 - The duel capsule (CAP-42) adds at most one capsule a day per player, 3 cards at the daily bonus odds (about 0.03 Légendaire), as much again as the daily bonus for a player who wins a real duel each day; it was not simulated, and the Légendaire backlog indicator watches it.
 - The Daily Pixel capsule (CAP-60) adds at most one more capsule a day per player, 3 cards from standard odds up to about 3 % Légendaire for an early first-try answer (about 0.09 Légendaire), the third free daily capsule after the bonus and the duel capsule. Answers leak between players by design. It was not simulated; the Légendaire backlog indicator watches it, and the top odds are a setting to lower.
+- The personal missions (CAP-61) add up to three 3-card mission capsules a day and two capsules a week with an Épique or better guaranteed. Finishing everything adds about 22 % more Épiques for a median player: an estimate, not simulated. The Légendaire backlog indicator watches them.
 - About 1,800 Legendaries may wait for a buyer at a 70,000 minimum with 30% resellers (3 months of sales). Raising the minimum clogs the market further.
 - The Legendary price depends on resale: 25 days of income with no minimum and 30% resellers, about 4 days at 60%.
 - Epic resellers were not simulated, and the simulation does not test the sale format. It rests on assumed behaviour: prices are orders of magnitude.

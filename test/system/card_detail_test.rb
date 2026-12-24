@@ -36,7 +36,7 @@ class CardDetailTest < ApplicationSystemTestCase
 
   def action_buttons
     evaluate_script(<<~JS)
-      [ ...document.querySelectorAll(".card-detail__actions .button") ]
+      [ ...document.querySelectorAll(".card-window__foot .button") ]
         .map((button) => [ button.textContent.replace(/\\s+/g, " ").trim(), button.classList.contains("button--primary") ])
     JS
   end
@@ -78,15 +78,14 @@ class CardDetailTest < ApplicationSystemTestCase
     assert_selector ".card-detail h1", text: title(ids[3])
     # The sub-view opened: its heading has the focus.
     assert_focused ".card-detail h1"
-    assert_selector ".card-detail__position", text: "· 4 / 16 · SWIPE TO BROWSE"
-    assert_no_selector ".card-detail__number"
+    assert_selector ".card-detail__position", text: "4 / 16 · SWIPE TO BROWSE"
     assert_selector ".top-bar__phone-back", text: "GRID"
     assert_selector ".top-bar__start > a.top-bar__bridge[href='/en'] .top-bar__back-g"
-    assert_equal [ [ "Repost", true ], [ "Add to showcase", false ], [ "Share", false ], [ "See on Steam (new tab)", false ] ], action_buttons
+    assert_equal [ [ "Repost", true ], [ "Add to showcase", false ], [ "Share", false ], [ "Steam (new tab)", false ] ], action_buttons
     assert_art_loader_only_while_drawing
 
     find(".card-detail__nav--next").click
-    assert_selector ".card-detail__position", text: "· 5 / 16 ·"
+    assert_selector ".card-detail__position", text: "5 / 16 ·"
     assert_current_path in_set_path(ids[4], season)
     # The page's title follows the card.
     assert_selector ".card-detail h1", text: title(ids[4])
@@ -105,7 +104,7 @@ class CardDetailTest < ApplicationSystemTestCase
 
     # Browser Back from the detail does the same: the step replaced its entry.
     go_forward
-    assert_selector ".card-detail__position", text: "· 5 / 16 ·"
+    assert_selector ".card-detail__position", text: "5 / 16 ·"
     go_back
     assert_current_path grid_path
     assert_focused ".collection-grid > li:nth-child(5) a.card-link"
@@ -128,16 +127,16 @@ class CardDetailTest < ApplicationSystemTestCase
 
     assert_selector ".card-detail h1"
     assert_match %r{\A/en/cards/#{shown[59]}/seasons/#{season.number}\?grid}, current_url_path
-    assert_selector ".card-detail__position", text: "· 60 / 83 ·"
+    assert_selector ".card-detail__position", text: "60 / 83 ·"
     assert_selector ".top-bar__phone-back", text: "GRID"
     find(".card-detail__nav--next").click
-    assert_selector ".card-detail__position", text: "· 61 / 83 ·"
+    assert_selector ".card-detail__position", text: "61 / 83 ·"
     page.document.synchronize { raise Capybara::ExpectationNotMet unless current_url_path.start_with?("/en/cards/#{shown[60]}/") }
     assert_no_selector "html[data-sub-view-step]", visible: :all
     # The way back follows the card to the grid's second page.
     assert_selector ".top-bar__phone-back[href*='page=2']"
     find(".card-detail__nav--previous").click
-    assert_selector ".card-detail__position", text: "· 60 / 83 ·"
+    assert_selector ".card-detail__position", text: "60 / 83 ·"
     assert_no_selector "html[data-sub-view-step]", visible: :all
 
     # The grid, an earlier entry, is restored with its filters.
@@ -152,7 +151,7 @@ class CardDetailTest < ApplicationSystemTestCase
     find(".card-detail__nav--next").execute_script("this.focus()")
     find(".card-detail__nav--next").send_keys(:enter)
 
-    assert_selector ".card-detail__position", text: "· 3 / 16 ·"
+    assert_selector ".card-detail__position", text: "3 / 16 ·"
     assert_focused ".card-detail__nav--next"
   end
 end

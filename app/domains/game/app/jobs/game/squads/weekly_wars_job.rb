@@ -29,7 +29,7 @@ module Game
       end
 
       def regrant_missing_capsules(now)
-        SquadWar.settled.where.not(winner_side_id: nil).find_each do |war|
+        SquadWar.settled.where(settled_at: (now - CAPSULE_CATCH_UP)..).where.not(winner_side_id: nil).find_each do |war|
           SquadWarMember.where(side_id: war.winner_side_id, left_at: nil, capsule_pack_id: nil).pluck(:player_id).each do |player_id|
             GrantWarCapsuleJob.perform_later(war.token, player_id)
           end

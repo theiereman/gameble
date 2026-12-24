@@ -73,6 +73,7 @@ describe("cardFrom", () => {
       tier: "epic",
       coverUrl: "/portal.jpg",
       title: "Portal",
+      number: "S1 · #4",
       year: "2007",
       label: "Portal — Valve, 2007",
       goals: "goal 2: Valve",

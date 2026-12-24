@@ -195,11 +195,18 @@ class Game::Squads::NameReviewTest < ActiveSupport::TestCase
     assert_nil report.reload.handled_at
   end
 
-  test "a name staff confirmed hidden cannot be renamed away from review" do
-    @squad.update_columns(name_review: "confirmed")
+  test "a leader replaces a name staff refused with another, hidden until it is checked, and never with the same one" do
+    refused = @squad.name
+    record(:suspicious)
+    confirm.value!
 
-    assert_equal :squad_name_hidden, rename("Garde Noire").failure
-    assert_equal [ "confirmed", @squad.name ], @squad.reload.then { [ it.name_review, it.name ] }
+    assert_equal :squad_name_hidden, rename(refused.upcase).failure
+    assert_equal [ "confirmed", refused ], @squad.reload.then { [ it.name_review, it.name ] }
+
+    assert rename("Garde Noire").success?
+    assert_equal [ "pending", "Garde Noire" ], @squad.reload.then { [ it.name_review, it.name ] }
+    assert_equal I18n.t("squads.hidden_name", serial: @squad.serial), shown_to(@world.public_members.second)
+    assert_empty Game::SquadNotices.call(@leader)
   end
 
   test "a squad that dissolves closes the open reports about its name" do

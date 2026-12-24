@@ -1,0 +1,25 @@
+<% owner_name = public_profile_title(@owner) %>
+<% content_for :back_button, true %>
+<% content_for :phone_back do %><%= phone_back_link owner_name, brother_path(token: @owner.token) %><% end %>
+<% content_for :screen_title, owner_name %>
+<% content_for :title, t("public_profiles.set.title", set: @custom_set.name, name: owner_name) %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<% follow_path = brother_custom_set_follow_path(@owner.token, @custom_set.token) %>
+<% cards_of = { cards_of: ("author" if @author_cards) }.compact %>
+<% actions = capture do %>
+  <% if @followable %>
+    <% if @followed %>
+      <%= render "goals/control", aim: @goal_aim, goal: @goal, offer: @goal_slot, refused: flash[:goal_refused].present?, complete: @goal_complete, orders: @goal_orders %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "unfollow", tip: t("public_profiles.custom_set.unfollow"), href: follow_path, method: :delete, params: cards_of) %>
+    <% else %>
+      <%= render ButtonComponent.new(size: :small, icon: "follow", tip: t("public_profiles.custom_set.follow"), href: follow_path, method: :post, params: cards_of) %>
+    <% end %>
+    <%= render "reports/menu", menu_id: "custom-set-actions", dialog_id: "custom-set-report-dialog", label: t("reports.custom_set_dialog.title") %>
+  <% elsif current_player.nil? %>
+    <%= render ButtonComponent.new(size: :small, icon: "follow", tip: t("public_profiles.custom_set.follow"), disabled: true) %>
+  <% end %>
+<% end %>
+<%= render "library/album", standing: @standing, heading: @custom_set.name, slots: @album_slots, pagy: @album_pagy, filters: @album_filters,
+  context: { custom_set: @custom_set.token, brother: @owner.token, **cards_of }, actions: actions.presence, keypad: @followable && @followed, credit: custom_set_credit(@owner, @followers),
+  goals: goal_marks.without(@goal) %>
+<%= render "reports/custom_set_dialog", owner: @owner, custom_set: @custom_set if @followable %>

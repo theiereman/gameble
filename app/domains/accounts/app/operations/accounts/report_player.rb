@@ -2,6 +2,7 @@ module Accounts
   class ReportPlayer < ApplicationOperation
     LIMIT = 5
     PERIOD = 1.day
+    RENAMEABLE = %w[squad_name custom_set_name].freeze
 
     def call(reporter:, reported:, reason:, subject_kind: "profile", subject_token: nil, subject_text: nil)
       reporter = step require_reporter(reporter)
@@ -59,7 +60,7 @@ module Accounts
     end
 
     def renamed_since(existing, subject)
-      subject[:subject_kind] == "squad_name" && existing.subject_text != subject[:subject_text]
+      RENAMEABLE.include?(subject[:subject_kind]) && existing.subject_text != subject[:subject_text]
     end
 
     def reopen(existing, reported, reason, subject)

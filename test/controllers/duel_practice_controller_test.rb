@@ -14,11 +14,7 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     deck_of(@lea, values: Array.new(8) { [ 5, 3 ] })
   end
 
-  def shooting_practice
-    duel = as_shooting(start_practice(@lea))
-    duel.update!(opponent_cards: duel.snapshot(:opponent).map { it.merge(attack: 1, defence: 1) })
-    duel
-  end
+  def shooting_practice = as_shooting(start_practice(@lea))
 
   test "the Duels screen offers practice with a deck, and the reason without one" do
     sign_in(@lea)
@@ -71,24 +67,16 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to duels_path(locale: :en)
   end
 
-  test "a finished duel reads its verdict, both lives over one column per shot, its best shot and three tally tiles" do
-    duel = play_out(shooting_practice)
+  test "a finished version-2 practice duel says it counts for nothing and offers to play again" do
+    duel = finish_shooting(shooting_practice)
     sign_in(@lea)
 
     get duel_path(token: duel.token, locale: :en)
 
-    assert_select "#duel-result-heading .duel-result__verdict", "VICTORY!"
-    assert_select "#duel-result .duel-thread__shot", duel.shots.where(passed: false).count
-    assert_select "#duel-result svg.duel-thread__chart path.duel-thread__line", 2
-    assert_select "#duel-result .duel-thread__shot[data-best=true] .duel-thread__best", "Best shot"
-    assert_select "#duel-result .duel-tally__tile", 3
-    assert_select ".duel-result__tag", "Practice"
-    assert_select ".duel-result__versus strong", "Bot"
-    assert_select ".duel-thread__shot .duel-thread__foe", duel.shots.where(passed: false).count
-    assert_select ".duel-thread__shot .duel-thread__after", "After the shot"
-    assert_select ".duel-thread__shot .duel-thread__lives [data-owner=theirs] .duel-thread__owner", "Bot"
-    assert_equal [ "Hits", "Average chance", "HP taken off" ], css_select(".duel-tally__label").map { it.text.strip }
-    assert_select ".duel-tally__row[data-owner=mine] .duel-tally__value", text: %r{\A(\d+) / \1\z}
-    assert_select "#duel-result a.button--danger[href='#{duels_path(locale: :en)}']", "Leave"
+    assert_select "#duel-result-heading .duel-result__verdict", I18n.t("duels.board.verdict.win", locale: :en)
+    assert_select "#duel-result .duel-result__versus", /Bot/
+    assert_select "#duel-result .duel-result__margin", I18n.t("duels.shooting.practice_counts_nothing", locale: :en)
+    assert_select "#duel-result form[action='#{duel_practice_path(locale: :en)}']"
+    assert_select "#duel-result a[href='#{duels_path(locale: :en)}']", "Leave"
   end
 end

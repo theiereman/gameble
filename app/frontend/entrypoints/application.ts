@@ -23,6 +23,8 @@ refreshScreenWhenItComesBack(window.Turbo)
 keepLocaleOnReturn()
 keepMenuThemeOnEveryPage()
 holdFrameHeightWhileRendering()
+// iOS shows :active on a tap only when the page listens for touches.
+document.addEventListener("touchstart", () => undefined, { passive: true })
 
 connectControllersInLinearTime()
 const application = Application.start()

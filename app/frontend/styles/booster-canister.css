@@ -37,31 +37,27 @@
   margin: 0;
 }
 
-/* A tier's colours, on a card and on the phone's tray slots, zoom and
-   tray sparks. */
-.booster-tray__slot,
-.booster-zoom {
+/* A tier's colours, on a card and on the phone's tray slots and
+   sparks. */
+.booster-tray__slot {
   --booster-tier: var(--color-rarity-commune);
   --booster-tier-hi: var(--color-rarity-commune-hi);
 }
 
 .booster-card[data-tier="uncommon"],
-.booster-tray__slot[data-tier="uncommon"],
-.booster-zoom[data-tier="uncommon"] {
+.booster-tray__slot[data-tier="uncommon"] {
   --booster-tier: var(--color-rarity-peu-commune);
   --booster-tier-hi: var(--color-rarity-peu-commune-hi);
 }
 
 .booster-card[data-tier="rare"],
-.booster-tray__slot[data-tier="rare"],
-.booster-zoom[data-tier="rare"] {
+.booster-tray__slot[data-tier="rare"] {
   --booster-tier: var(--color-rarity-rare);
   --booster-tier-hi: var(--color-rarity-rare-hi);
 }
 
 .booster-card[data-tier="epic"],
 .booster-tray__slot[data-tier="epic"],
-.booster-zoom[data-tier="epic"],
 .booster-fx--epic {
   --booster-tier: var(--color-rarity-epique);
   --booster-tier-hi: var(--color-rarity-epique-hi);
@@ -69,7 +65,6 @@
 
 .booster-card[data-tier="legendary"],
 .booster-tray__slot[data-tier="legendary"],
-.booster-zoom[data-tier="legendary"],
 .booster-fx--legendary {
   --booster-tier: var(--color-rarity-legendaire);
   --booster-tier-hi: var(--color-rarity-legendaire-hi);

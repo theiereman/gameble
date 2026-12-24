@@ -3,7 +3,7 @@ title: 'A correct answer grants the Pixel capsule'
 type: 'feature'
 ticket: '5'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: '54575cb546b8f8dd5fcd112351afe60d188d192b'
 route: 'full'
 route_source: 'auto'

@@ -2,7 +2,6 @@ module Game
   module DailyPixel
     module Progress
       Attempt = Data.define(:title, :hit)
-      Reveal = Data.define(:title, :studio, :year, :rarity, :cover)
       PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids, :capsule_legendary_odds, :capsule_collected) do
         def capsule_won? = !capsule_legendary_odds.nil?
         def capsule_collected? = capsule_collected
@@ -25,7 +24,7 @@ module Game
         attempts = tried.filter_map { views[it] }.map { Attempt.new(title: it.title, hit: it.card_id == answer&.card_id) }
         state = state_of(play)
 
-        PixelGame.new(attempts:, state:, found_at: play&.found_at, reveal: (reveal_of(answer) if state != :playing),
+        PixelGame.new(attempts:, state:, found_at: play&.found_at, reveal: (answer if state != :playing),
           tried_card_ids: tried.filter_map { views[it]&.card_id }, capsule_legendary_odds: capsule_legendary_odds(play),
           capsule_collected: play&.capsule_pack_id.present?)
       end
@@ -42,11 +41,6 @@ module Game
         play.found_at ? :found : :failed
       end
       private_class_method :state_of
-
-      def self.reveal_of(view)
-        Reveal.new(title: view.title, studio: view.publisher, year: view.year, rarity: view.rarity, cover: view.image_url)
-      end
-      private_class_method :reveal_of
     end
   end
 end

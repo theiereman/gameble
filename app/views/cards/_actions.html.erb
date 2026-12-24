@@ -1,0 +1,41 @@
+<%# locals: (detail:, share_url:, signed_in:, editions:, showcase:, entrustment:, wanted:, orderable:) %>
+<% view = detail.view %>
+<% repostable = share_url && editions.any? { |_, season_number, _| season_number == view.season_number } %>
+<% listable = editions.any? { |rarity, _season, _copies| Game::Market::SoldRarities.rarity?(rarity) } %>
+<% reserved = entrustment&.free&.zero? && !orderable %>
+<% notes = capture do %>
+  <% if (entrustment || orderable) && wanted.any? && !reserved %><%= render "cards/wanted_line", copies: wanted, card_season_id: detail.card_season_id %><% end %>
+  <% if reserved %><p class="card-window__note"><%= t("card_details.entrust.reserved", count: entrustment.reserved) %></p><% end %>
+  <% if showcase&.action == :full %>
+    <p class="card-window__note"><%= t("showcases.full") %> <%= link_to t("showcases.open"), edit_showcase_path, data: { turbo_prefetch: false } %></p>
+  <% end %>
+<% end %>
+<% if notes.present? %><div class="card-window__notes"><%= notes %></div><% end %>
+<div class="card-window__foot keypad keypad--wide">
+  <% if repostable || showcase %>
+    <div class="card-window__actions keypad__group card-detail__holder-actions">
+      <% if repostable %>
+        <%= render ButtonComponent.new(size: :small, href: card_repost_path(slug: view.id, number: view.season_number), method: :post, icon: "repost", tip: t("reposts.button")) %>
+      <% end %>
+      <%= render("cards/showcase_action", view:, showcase:) if showcase %>
+    </div>
+  <% end %>
+  <% if orderable %>
+    <div class="card-window__actions keypad__group card-detail__market">
+      <%= render ButtonComponent.new(size: :small, href: (new_market_card_order_path(slug: view.id, from: "card") if signed_in), disabled: !signed_in, icon: "order", tip: t("card_details.order.button")) %>
+    </div>
+  <% elsif entrustment %>
+    <div class="card-window__actions keypad__group card-detail__market">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: (new_market_card_entrustment_path(slug: view.id) unless reserved), disabled: reserved, icon: "entrust", tip: t("card_details.entrust.button")) %>
+      <% if listable %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: (new_market_card_sale_path(slug: view.id) unless reserved), disabled: reserved, icon: "sell", tip: t("card_details.list.button")) %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="card-window__actions keypad__group card-detail__card-links">
+    <% if share_url %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "share-sheet", icon: "share", tip: t("card_details.share.button"), class: "card-detail__share-button", data: { action: "share#copy" }) %>
+    <% end %>
+    <%= external_link_to "Steam", card_detail_store_url(detail.store_url), button: true, icon: action_icon("external"), class: "button button--secondary button--small keypad__key card-detail__store" %>
+  </div>
+</div>

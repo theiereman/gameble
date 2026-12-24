@@ -1031,7 +1031,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1.visually-hidden", "Collection"
     assert_select ".top-bar__title", "Collection"
     assert_select ".top-bar .collection-status", false
-    assert_equal [ "Goals", "My sets" ], css_select(".set-entry h2").map(&:text)
+    assert_equal [ "Goals", "My sets", "Followed sets" ], css_select(".set-entry h2").map(&:text)
     assert_select ".set-entry form[role=search]", false
     assert_select "a.all-cards-tile[href='/en/library/cards']" do
       assert_select ".all-cards-tile__title", "All my cards"
@@ -1369,7 +1369,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_path(locale: :fr)
 
-    assert_equal [ "Objectifs", "Mes sets" ], css_select(".set-entry h2").map(&:text)
+    assert_equal [ "Objectifs", "Mes sets", "Sets suivis" ], css_select(".set-entry h2").map(&:text)
     assert_select "a.all-cards-tile[href='/fr/library/cards']" do
       assert_select ".all-cards-tile__title", "Toutes mes cartes"
       assert_select ".all-cards-tile__count", "0/300"
@@ -1831,8 +1831,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_path(locale: :fr)
 
-    assert_select ".set-entry > turbo-frame#set-entry-in-progress + section.custom-sets + section.steam-library[aria-labelledby=steam-library-title]"
-    assert_equal [ "Objectifs", "Mes sets", "Ma bibliothèque Steam" ], css_select(".set-entry h2").map(&:text)
+    assert_select ".set-entry > turbo-frame#set-entry-in-progress + section.custom-sets + section.followed-sets + section.steam-library[aria-labelledby=steam-library-title]"
+    assert_equal [ "Objectifs", "Mes sets", "Sets suivis", "Ma bibliothèque Steam" ], css_select(".set-entry h2").map(&:text)
     assert_equal 1, css_select(".custom-sets a.set-tile").size
     within_section = steam_library_section
     head = within_section.at_css("> div.steam-library__head")

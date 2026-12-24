@@ -1,0 +1,18 @@
+<%# locals: (listed:, count:, goals: []) %>
+<section class="set-entry__section followed-sets" aria-labelledby="followed-sets-title">
+  <div class="custom-sets__head">
+    <h2 id="followed-sets-title" class="set-entry__title kicker"><%= t("library.entry.followed_sets.title") %></h2>
+    <p class="custom-sets__note"><%= t("library.entry.followed_sets.count", sets: count, max: Game::FollowedCustomSets::LIMIT) %></p>
+  </div>
+  <% if listed.any? %>
+    <ul class="set-tiles"><%= render "player_sets/items", listed:, goals:, marked: false %></ul>
+  <% else %>
+    <%= render EmptyStateComponent.new(line: t("library.entry.followed_sets.empty")) %>
+  <% end %>
+  <div class="followed-sets__links">
+    <% if count > listed.size %>
+      <%= render ButtonComponent.new(variant: :link, href: player_sets_path(followed: 1)) do %><%= t("library.entry.followed_sets.see_all") %><% end %>
+    <% end %>
+    <%= render ButtonComponent.new(variant: :link, href: player_sets_path) do %><%= t("library.entry.followed_sets.all") %><% end %>
+  </div>
+</section>

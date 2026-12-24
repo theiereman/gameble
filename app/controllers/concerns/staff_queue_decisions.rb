@@ -6,7 +6,7 @@ module StaffQueueDecisions
   private
     def answer_decision(outcome)
       respond_to do |format|
-        format.turbo_stream { outcome.is_a?(String) ? show_refusal(outcome) : render(outcome == :decided ? "staff_queues/decided" : outcome) }
+        format.turbo_stream { outcome.is_a?(String) ? show_refusal(outcome) : render("staff_queues/#{outcome}") }
         format.html { redirect_back_or_to back_office_path, status: :see_other, **(outcome.is_a?(String) ? { alert: outcome } : {}) }
       end
     end

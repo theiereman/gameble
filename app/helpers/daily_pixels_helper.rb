@@ -1,7 +1,5 @@
 module DailyPixelsHelper
   UNVEIL_CANVAS = 336
-  CARD_CSS_PIXELS_PER_ART_PIXEL = 2
-  REVEAL_ART = UNVEIL_CANVAS / CARD_CSS_PIXELS_PER_ART_PIXEL
 
   def daily_pixel_hour(time) = t("daily_pixels.clock.hour", hour: Game::DailyPixel::ParisTime.call(time).hour)
 

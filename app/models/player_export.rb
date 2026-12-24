@@ -56,6 +56,7 @@ class PlayerExport
       end,
       trades:,
       customSets: custom_sets,
+      followedSets: game.followed_sets.map { { token: it.token, name: it.name, followedAt: time(it.followed_at) } },
       steamLibrary: steam_library,
       goals: game.goals.map do
         { position: it.position, setKind: it.set_kind, setKey: it.set_key, customSet: it.custom_set_token, createdAt: time(it.created_at) }.compact
@@ -144,14 +145,8 @@ class PlayerExport
       game.duels.map do |duel|
         { endedAt: time(duel.ended_at), score: duel.score, opponentScore: duel.opponent_score, result: duel.result,
           rounds: duel.rounds.map { duel_round(it) }, rulesVersion: duel.rules_version, mode: duel.mode, ending: duel.ending,
-          shots: duel.shots.map { duel_shot(it) }, turns: duel.turns.map { duel_turn(it) }, stakes: duel_stakes(duel.stakes) }
+          turns: duel.turns.map { duel_turn(it) }, stakes: duel_stakes(duel.stakes) }
       end
-    end
-
-    def duel_shot(shot)
-      { number: shot.number, byYou: shot.by_you, passed: shot.passed, card: card(shot.card_season_id), target: card(shot.target_card_season_id),
-        attack: shot.attack, defence: shot.defence, seum: shot.seum, roll: shot.roll, hit: shot.hit, damage: shot.damage, riposte: shot.riposte,
-        yourLife: shot.your_life, opponentLife: shot.opponent_life }
     end
 
     def duel_turn(turn)
@@ -201,7 +196,7 @@ class PlayerExport
     def custom_sets
       game.custom_sets.map do |custom_set|
         { token: custom_set.token, name: custom_set.name, kind: custom_set.kind, createdAt: time(custom_set.created_at),
-          games: set_games(custom_set.card_ids) }
+          sharedAt: time(custom_set.shared_at), games: set_games(custom_set.card_ids) }
       end
     end
 

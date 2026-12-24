@@ -275,7 +275,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail__share-button", "Share"
     assert_select "#share-sheet input[value=?]", season_url
     # The card's own page shows the face to a viewer who does not hold it.
-    assert_select ".card-detail__card .card.card--l"
+    assert_select ".card-detail__card .card.card--xl"
     assert_equal "Blue Depths — Rare", og("title")
     delete session_path(locale: :en)
 

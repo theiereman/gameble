@@ -10,7 +10,6 @@ module Game
       transaction do
         duel, seats = lock_duel(duel)
         step open_superseded(duel)
-        free_seum(duel, seats)
         step ReleaseStakes.new.call(player: nil, duel:)
         cancel_duelled_trade(duel)
         duel.update!(state: ENDINGS.fetch(duel.state), ended_at: Time.current, move_number: next_move(duel))
@@ -24,13 +23,8 @@ module Game
 
     private
 
-    def free_seum(duel, seats)
-      DuelSeum.where(held_by_id: duel.id).order(:id).lock.each { it.update!(held_by_id: nil) }
-      seats.each_value { it.update!(seum_ready: false) if it.seum_ready }
-    end
-
     def open_superseded(duel)
-      superseded = duel && duel.kind != :rounds && !duel.current_rules? && ENDINGS.key?(duel.state)
+      superseded = duel&.turns? && !duel.current_rules? && ENDINGS.key?(duel.state)
       superseded ? Success(duel) : Failure(:not_superseded)
     end
 

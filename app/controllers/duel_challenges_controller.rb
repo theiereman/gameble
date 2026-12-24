@@ -1,7 +1,7 @@
 class DuelChallengesController < ApplicationController
   def create
     authorize :duel, :challenge?, policy_class: DuelPolicy
-    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], days: shot_days,
+    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], days: days_per_turn,
       deck_token: params[:deck_token].presence)
     return failed(Game::ChallengeFriend, result, duels_path) if result.failure?
 
@@ -42,7 +42,7 @@ class DuelChallengesController < ApplicationController
   end
 
   private
-    def shot_days
+    def days_per_turn
       return if params[:mode] == "live" || params[:days].blank?
 
       Integer(params[:days].to_s, exception: false).to_i

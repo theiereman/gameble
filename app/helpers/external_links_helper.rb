@@ -4,11 +4,11 @@ module ExternalLinksHelper
   COMMUNITY_URL = "https://discord.gg/B5utMfwEN".freeze
   NEW_TAB = { rel: "noopener noreferrer external", target: "_blank" }.freeze
 
-  def external_link_to(name, url, button: false, hint: nil, **options)
+  def external_link_to(name, url, button: false, icon: nil, hint: nil, **options)
     content = safe_join([
       tag.span(name, class: ("button__label" if button)),
       new_tab_hint(hint),
-      (pixel_icon("external", class: "button__icon") if button)
+      (icon || pixel_icon("external", class: "button__icon") if button)
     ].compact)
     link_to content, url, **NEW_TAB, **options
   end

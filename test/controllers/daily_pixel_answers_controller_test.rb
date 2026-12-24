@@ -101,12 +101,12 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.daily-pixel__attempt--miss", 1
   end
 
-  test "the right game reveals the game and its cover and closes the search" do
+  test "the right game reveals the game as a card and closes the search" do
     travel_to(NOW) { pick(@card.id, season: @card.season_number) }
     at_now { follow_redirect! }
 
     assert_select "li.daily-pixel__attempt", 0
-    assert_select ".daily-pixel__cover[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
+    assert_select ".daily-pixel__card .card__art[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
     assert_select ".daily-pixel__title", @card.title
     assert_select ".daily-pixel__result", "Found! · 1/5 · 10:00"
     assert_select ".daily-pixel__count", "Found · 1/5"
@@ -118,7 +118,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   test "the end of a found game shows the capsule with the Legendary odds it was drawn at, and nothing of it before" do
     page
     assert_select ".daily-pixel__capsule", 0
-    assert_select ".daily-pixel__cover", 0
+    assert_select ".daily-pixel__card", 0
     assert_select ".daily-pixel__studio", 0
 
     travel_to(NOW) { pick(@card.id, season: @card.season_number) }
@@ -245,7 +245,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.daily-pixel__attempt", 0
     assert_select ".daily-pixel__result", "Raté · ✕/5"
     assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /la Confrérie ne laisse aucun membre repartir les mains vides/
-    assert_select ".daily-pixel__cover[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
+    assert_select ".daily-pixel__card .card__art[data-controller=card-art][data-card-art-url-value=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end
 

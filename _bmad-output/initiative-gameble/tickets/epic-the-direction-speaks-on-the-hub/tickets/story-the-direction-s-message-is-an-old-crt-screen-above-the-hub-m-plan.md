@@ -3,7 +3,7 @@ title: "The Direction's message is an old CRT screen above the hub menu that typ
 type: feature
 ticket: '5'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: '873a67679cbd70d324b747d352b62630c5963a38'
 route: full
 route_source: pinned

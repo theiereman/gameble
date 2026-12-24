@@ -41,6 +41,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_service_seats" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_seat_notices" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_set_tiers" => { fr: [ "vos paliers de sets" ], en: [ "your set tiers" ] },
+    "game_custom_set_follows" => { fr: [ "vos sets suivis" ], en: [ "your followed sets" ] },
     "game_custom_sets" => { fr: [ "vos sets perso" ], en: [ "your custom sets" ] },
     "game_decks" => { fr: [ "vos decks" ], en: [ "your decks" ] },
     "game_arena_decks" => { fr: [ "vos decks de saison" ], en: [ "your season decks" ] },
@@ -67,7 +68,6 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_referrals" => { fr: [ "vos parrainages" ], en: [ "your referrals" ] },
     "game_daily_pixel_plays" => { fr: [ "vos parties du Daily Pixel" ], en: [ "your Daily Pixel games" ] },
-    "game_duel_seum" => { fr: [ "vos jauges de seum" ], en: [ "your seum gauges" ] },
     "game_friend_codes" => { fr: [ "votre code ami" ], en: [ "your friend code" ] },
     "game_feed_entries" => { fr: [ "vos entrées du fil d'activité\u202F: tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment" ],
                              en: [ "your activity feed entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you" ] },
@@ -82,6 +82,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
 
   KEPT = {
     "game_trades" => { fr: [ "vos échanges passés" ], en: [ "your past trades" ] },
+    "game_duel_seum" => { fr: [], en: [] },
     "game_duel_seats" => { fr: [ "vos duels passés" ], en: [ "your past duels" ] },
     "game_duel_notices" => { fr: [ "vos duels passés" ], en: [ "your past duels" ] },
     "game_squad_war_members" => { fr: [ "vos guerres d'escouade" ], en: [ "your squad wars" ] },

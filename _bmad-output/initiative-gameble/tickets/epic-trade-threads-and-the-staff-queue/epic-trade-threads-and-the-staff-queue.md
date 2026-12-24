@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Trade threads and the staff queue"
 parent: initiative-gameble
+status: done
 covers: ["CAP-57", "CAP-58", "CAP-15", "CAP-14", "CAP-13", "CAP-10"]
 after: []
 assignee: ""

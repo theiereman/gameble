@@ -184,10 +184,7 @@
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-}
-
-.market-row__action .button {
-  min-height: var(--space-touch-min);
+  justify-self: end;
 }
 
 .market-dialog__form {
@@ -219,10 +216,6 @@
 @media (min-width: 1000px) {
   .market-row {
     grid-template-columns: 40px minmax(0, 1fr) 10rem;
-  }
-
-  .market-row__action {
-    justify-self: end;
   }
 
   .market-row__main {

@@ -137,6 +137,22 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a capsule won on an earlier day and never collected is offered beside today's puzzle until it is collected" do
+    yesterday = Game::DailyPixel::Draw.new(random: Random.new(2)).call(date: NOW.to_date - 1).value!
+    daily_pixel_play!(yesterday, @player, attempts: 1, found: true).update!(capsule_odds: { "5" => 10_000 })
+
+    hub(:fr)
+    assert_select "#{panel_selector} .daily-pixel-panel__state", "Jouer"
+    assert_select "#{panel_selector} .daily-pixel-panel__capsule--earlier" do
+      assert_select ".daily-pixel-panel__capsule-name", "Capsule d'un jour précédent"
+      assert_select "form[action=?][method=post] button", daily_pixel_capsule_path(locale: :fr), "Récupérer"
+    end
+
+    travel_to(NOW) { post daily_pixel_capsule_path(locale: :fr) }
+    hub(:fr)
+    assert_select "#{panel_selector} .daily-pixel-panel__capsule--earlier", 0
+  end
+
   test "failed: five squares and the cross score, in English" do
     wrong_slugs.first(5).each { answer(it) }
 

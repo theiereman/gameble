@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -214,7 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_and_reported_profile", unique: true, where: "((subject_kind)::text = 'profile'::text)"
     t.index ["reporter_id", "subject_kind", "subject_token"], name: "index_accounts_reports_on_reporter_and_subject", unique: true, where: "(subject_token IS NOT NULL)"
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
-    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text", name: "accounts_reports_subject_kind_check"
+    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text OR subject_kind::text = 'custom_set_name'::text", name: "accounts_reports_subject_kind_check"
   end
 
   create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
@@ -574,6 +574,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.check_constraint "kind::text = 'trade'::text", name: "game_conversations_kind_check"
   end
 
+  create_table "game_custom_set_follows", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.bigint "custom_set_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["custom_set_id"], name: "index_game_custom_set_follows_on_custom_set_id"
+    t.index ["player_id", "custom_set_id"], name: "index_game_custom_set_follows_on_player_id_and_custom_set_id", unique: true
+  end
+
   create_table "game_custom_set_games", force: :cascade do |t|
     t.bigint "custom_set_id", null: false
     t.bigint "card_id", null: false
@@ -592,6 +601,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.datetime "library_private_since"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "shared_at"
+    t.string "refused_name"
     t.index "player_id, lower((name)::text)", name: "index_game_custom_sets_on_player_id_and_lower_name", unique: true, where: "((kind)::text = 'custom'::text)"
     t.index ["player_id"], name: "index_game_custom_sets_on_player_id"
     t.index ["player_id"], name: "index_game_custom_sets_one_library_per_player", unique: true, where: "((kind)::text = 'steam_library'::text)"
@@ -599,6 +610,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.check_constraint "kind::text <> 'custom'::text OR name IS NOT NULL AND char_length(name::text) >= 1 AND char_length(name::text) <= 40", name: "game_custom_sets_name_check"
     t.check_constraint "kind::text <> 'custom'::text OR synced_at IS NULL AND library_private_since IS NULL", name: "game_custom_sets_sync_check"
     t.check_constraint "kind::text = 'custom'::text OR kind::text = 'steam_library'::text", name: "game_custom_sets_kind_check"
+    t.check_constraint "kind::text = 'custom'::text OR shared_at IS NULL AND refused_name IS NULL", name: "game_custom_sets_sharing_check"
   end
 
   create_table "game_daily_bonus_claims", force: :cascade do |t|
@@ -861,9 +873,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.check_constraint "(rules_version = 4 OR challenger_score >= 0 AND opponent_score >= 0) AND (rules_version <> 1 OR challenger_score <= 10 AND opponent_score <= 10 AND (challenger_score + opponent_score) <= 10)", name: "game_duels_scores_by_rules_check"
     t.check_constraint "(state::text = 'challenged'::text OR state::text = 'accepted'::text OR state::text = 'active'::text) = (ended_at IS NULL)", name: "game_duels_ended_check"
     t.check_constraint "(state::text = 'finished'::text) = (result IS NOT NULL)", name: "game_duels_finished_check"
-    t.check_constraint "NOT rules_version = 1 OR challenger_life IS NULL AND opponent_life IS NULL AND shooter IS NULL AND ending IS NULL AND shot_days IS NULL", name: "game_duels_version_1_check"
+    t.check_constraint "NOT rules_version = 1 OR ending IS NULL", name: "game_duels_version_1_ending_check"
     t.check_constraint "NOT rules_version = 1 OR state::text = 'cancelled'::text OR (state::text = 'active'::text OR state::text = 'finished'::text) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND opponent_cards IS NOT NULL AND challenger_draw_order IS NOT NULL AND opponent_draw_order IS NOT NULL)", name: "game_duels_started_v1_check"
-    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (state::text <> 'active'::text AND state::text <> 'finished'::text OR challenger_life IS NOT NULL AND opponent_life IS NOT NULL) AND (state::text <> 'active'::text OR shooter IS NOT NULL) AND (ending IS NULL OR ending::text = 'ko'::text OR ending::text = 'own_riposte_ko'::text OR ending::text = 'life'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND (shooter IS NULL OR shooter::text = 'challenger'::text OR shooter::text = 'opponent'::text) AND (mode::text = 'deferred'::text) = (shot_days IS NOT NULL) AND (shot_days IS NULL OR shot_days >= 1 AND shot_days <= 3) AND forfeited_by IS NULL", name: "game_duels_version_2_shape_check"
+    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND (ending IS NULL OR ending::text = 'ko'::text OR ending::text = 'own_riposte_ko'::text OR ending::text = 'life'::text OR ending::text = 'absence'::text OR ending::text = 'removed'::text) AND forfeited_by IS NULL", name: "game_duels_version_2_row_check"
     t.check_constraint "NOT rules_version = 2 OR state::text = 'cancelled'::text OR (state::text = 'active'::text OR state::text = 'finished'::text) = (started_at IS NOT NULL AND first_caller IS NOT NULL)", name: "game_duels_started_v2_check"
     t.check_constraint "bot_archetype IS NULL OR bot_archetype::text = 'coverage'::text OR bot_archetype::text = 'popularity'::text OR bot_archetype::text = 'rating'::text OR bot_archetype::text = 'release'::text OR bot_archetype::text = 'discovery'::text OR bot_archetype::text = 'circulation'::text OR bot_archetype::text = 'two_stats'::text OR bot_archetype::text = 'trumps'::text OR bot_archetype::text = 'random'::text", name: "game_duels_bot_archetype_check"
     t.check_constraint "capsule IS NULL OR state::text = 'finished'::text", name: "game_duels_capsule_finished_check"
@@ -1018,7 +1030,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.bigint "custom_set_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["custom_set_id"], name: "index_game_goals_on_custom_set_id", unique: true, where: "(custom_set_id IS NOT NULL)"
+    t.index ["custom_set_id"], name: "index_game_goals_by_custom_set", where: "(custom_set_id IS NOT NULL)"
+    t.index ["player_id", "custom_set_id"], name: "index_game_goals_on_player_id_and_custom_set_id", unique: true, where: "(custom_set_id IS NOT NULL)"
     t.index ["player_id", "position"], name: "index_game_goals_on_player_id_and_position", unique: true
     t.index ["player_id", "set_kind", "set_key"], name: "index_game_goals_on_player_id_and_game_set", unique: true, where: "(set_kind IS NOT NULL)"
     t.check_constraint "(custom_set_id IS NULL) = (set_kind IS NOT NULL) AND (set_kind IS NULL) = (set_key IS NULL)", name: "game_goals_target_check"
@@ -1449,9 +1462,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.string "active_card_back"
     t.integer "allocation_received_season"
     t.integer "allocation_seen_season"
-    t.string "active_title_kind"
-    t.string "active_title_key"
-    t.string "active_title_rank"
     t.integer "active_card_back_season"
     t.string "active_avatar"
     t.string "exchanges_tab"
@@ -1468,7 +1478,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
     t.string "title_display", default: "post", null: false
     t.datetime "services_rebalanced_at"
     t.index ["player_id"], name: "index_game_player_states_on_player_id", unique: true
-    t.check_constraint "(active_title_kind IS NULL) = (active_title_key IS NULL) AND (active_title_key IS NULL) = (active_title_rank IS NULL)", name: "game_player_states_active_title_whole_check"
     t.check_constraint "exchanges_tab::text = 'friends'::text OR exchanges_tab::text = 'market'::text", name: "game_player_states_exchanges_tab_check"
     t.check_constraint "title_display::text = 'post'::text OR title_display::text = 'none'::text OR title_display::text = 'staff'::text", name: "game_player_states_title_display_check"
     t.check_constraint "worn_service::text = 'archives'::text OR worn_service::text = 'bourse'::text OR worn_service::text = 'exchanges'::text OR worn_service::text = 'exploration'::text OR worn_service::text = 'strategy'::text", name: "game_player_states_worn_service_check"
@@ -1940,6 +1949,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
   add_foreign_key "game_conversation_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_conversation_reads", "game_conversations", column: "conversation_id"
   add_foreign_key "game_conversations", "game_trades", column: "trade_id"
+  add_foreign_key "game_custom_set_follows", "accounts_players", column: "player_id"
+  add_foreign_key "game_custom_set_follows", "game_custom_sets", column: "custom_set_id", on_delete: :cascade
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"
   add_foreign_key "game_custom_set_games", "game_custom_sets", column: "custom_set_id", on_delete: :cascade
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"

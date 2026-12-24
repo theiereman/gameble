@@ -24,10 +24,6 @@
     letter-spacing: var(--tracking-public-title-phone);
   }
 
-  .profile-band__meta .button--link {
-    min-height: var(--space-touch-min);
-  }
-
   .profile-band__keys {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

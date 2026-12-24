@@ -89,7 +89,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     in_set = "?custom_set=#{custom_set.token}"
     assert_equal [ [ :missing, "/en/cards/#{slug(:portal)}/seasons/2#{in_set}" ], [ :owned, "/en/cards/#{slug(:common_card)}/seasons/1#{in_set}" ],
       [ :missing, "/en/cards/#{slug(:rare_card)}/seasons/2#{in_set}" ] ], slots
-    assert_select ".set-album__title .set-album__actions" do
+    assert_select ".set-album__title .set-album__actions.keypad" do
       assert_select "button.button[type=button][aria-haspopup=dialog][data-dialog-opener-dialog-value=custom-set-editor]", "Edit"
       assert_select "button.button[type=button][aria-haspopup=dialog][data-dialog-opener-dialog-value=delete-custom-set]", "Delete"
     end
@@ -285,7 +285,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     get library_path(locale: :en)
     assert_select "section.custom-sets[aria-labelledby=custom-sets-title]" do
       assert_select "h2#custom-sets-title", "My sets"
-      assert_select ".custom-sets__note", "Visible to you only · 1 / 5"
+      assert_select ".custom-sets__note", "1 / 5"
       assert_select "ul.set-tiles > li > a.set-tile[href='/en/library/custom-sets/#{custom_set.token}']" do
         assert_select ".set-tile__face--recto .set-tile__name", "Mes favoris"
         assert_select ".set-tile__face--recto .set-tile__kind", "Custom set · 3 games"
@@ -330,14 +330,14 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_refusal "10 SETS AU PLUS · Retirez un set pour en créer un autre."
 
     get library_path(locale: :en)
-    assert_select ".custom-sets__note", "Visible to you only · 5 / 5 · remove a set to create another"
+    assert_select ".custom-sets__note", "5 / 5 · remove a set to create another"
     assert_select ".custom-sets a.set-tile", 5
     assert_select ".new-set-tile, #custom-set-editor", false
 
     own_slots(@player, kind: :custom_set, bought: 1)
     create_custom_set(@player, name: "Set 5")
     get library_path(locale: :en)
-    assert_select ".custom-sets__note", "Visible to you only · 6 / 6 · remove a set to create another"
+    assert_select ".custom-sets__note", "6 / 6 · remove a set to create another"
     assert_select ".custom-sets a.set-tile", 6
   end
 
@@ -349,7 +349,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     get library_path(locale: :fr)
 
     assert_select "section.custom-sets[data-controller='set-fold purchase-dialog'] dialog#slot-purchase-dialog"
-    assert_select ".custom-sets__note", "Visibles par vous seul · 5 / 5"
+    assert_select ".custom-sets__note", "5 / 5"
     assert_select "#custom-set-slot-price", text: /\AEmplacements gratuits pris\u202F: le suivant coûte\s+500\s*\.\z/
     assert_select "a.new-set-tile[href='/fr/slots/custom-sets/6'][aria-haspopup=dialog][aria-describedby=custom-set-slot-price]", /Nouveau set/i
     assert_select "#custom-set-editor", false
@@ -462,7 +462,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
     get library_path(locale: :en)
 
-    assert_select ".custom-sets__note", "Visible to you only · 1 / 5"
+    assert_select ".custom-sets__note", "1 / 5"
     assert_equal [ "/en/library/custom-sets/#{custom_set.token}" ], css_select(".custom-sets a.set-tile").map { it["href"] }
   end
 

@@ -1,0 +1,195 @@
+/* A row of three actions or more: thick keys side by side on one base.
+   The face of a key (its ::before) travels, the button does not: the press never slips off its edge. */
+.keypad {
+  --key-size: 40px;
+  --key-travel: 6px;
+  --key-move: 130ms linear(0, 0 25%, 1.34 25%, 1.34 60%, 1 60%);
+  --key-fade: 220ms steps(4);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key) {
+  --key-face: var(--color-line);
+  --key-light: color-mix(in srgb, var(--key-face), #fff 24%);
+  --key-glow: color-mix(in srgb, var(--key-face), #fff 9%);
+  --key-shade: color-mix(in srgb, var(--key-face), #000 38%);
+  --key-sunk: color-mix(in srgb, var(--key-face), #000 28%);
+  --key-icon: var(--color-text-bright);
+  --key-flash: #c9ecff;
+  --key-halo: #3fb2ff;
+  --key-drop: 0px;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--key-size);
+  min-width: 0;
+  height: calc(40px + var(--key-travel));
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 var(--key-travel);
+  vertical-align: top;
+  background: var(--color-outline);
+  box-shadow: 0 0 0 2px var(--color-outline);
+  color: var(--key-icon);
+  transform: none;
+  transition: none;
+  touch-action: manipulation;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--key-travel);
+  z-index: -1;
+  background: var(--key-face);
+  box-shadow:
+    inset 2px 2px 0 var(--key-light),
+    inset -2px -2px 0 var(--key-glow),
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+  translate: 0 var(--key-drop);
+  transition:
+    translate var(--key-move),
+    box-shadow var(--key-move),
+    background-color var(--key-move);
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key) > * {
+  translate: 0 var(--key-drop);
+  transition:
+    translate var(--key-move),
+    color var(--key-fade),
+    filter var(--key-fade);
+}
+
+.keypad .keypad__key {
+  gap: var(--space-3);
+  width: auto;
+  padding: 0 12px var(--key-travel);
+}
+
+.keypad .button--primary {
+  --key-face: var(--color-primary);
+  --key-icon: var(--color-on-lime);
+  --key-flash: #fff;
+  --key-halo: #f2ffb8;
+}
+
+.keypad .button--danger {
+  --key-face: var(--color-danger-bg);
+  --key-icon: var(--color-danger-text);
+  --key-flash: #fff;
+  --key-halo: #ff6a3d;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):hover {
+  background: var(--color-outline);
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):hover::before {
+  background: var(--key-glow);
+}
+
+/* The tip of a key opens over what follows the keypad. */
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):is(:hover, :focus-visible) {
+  z-index: 5;
+}
+
+/* Held down for as long as what it does is on, or its menu is open. */
+.keypad .keypad__key--on.button,
+.keypad .friends__more:has(.friends__menu:popover-open) .friends__more-button {
+  background: var(--color-outline);
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+.keypad .keypad__key--on:not(:active),
+.keypad .friends__more:has(.friends__menu:popover-open) .friends__more-button:not(:active) {
+  --key-drop: 4px;
+}
+
+.keypad .keypad__key--on.button::before,
+.keypad .friends__more:has(.friends__menu:popover-open) .friends__more-button::before,
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active:not(:disabled)::before {
+  background: var(--key-sunk);
+  box-shadow:
+    inset 2px 2px 0 var(--key-face),
+    inset -2px -2px 0 var(--key-sunk),
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+}
+
+/* Pressed: down at once, and its drawing lights up. */
+.keypad .friends__more .friends__more-button:active,
+.keypad :is(.button--icon, .keypad__key):active:not(:disabled) {
+  --key-drop: var(--key-travel);
+  --key-move: 0s;
+  --key-fade: 0s;
+}
+
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active:not(:disabled) > :not(.button__label) {
+  color: var(--key-flash);
+  filter: drop-shadow(0 0 2px var(--key-halo)) drop-shadow(0 0 5px var(--key-halo));
+}
+
+.keypad .button:disabled {
+  --key-face: var(--color-disabled-bg);
+  --key-icon: var(--color-disabled-text);
+}
+
+.keypad .button:disabled::before {
+  background: var(--key-face);
+}
+
+.keypad__group {
+  display: contents;
+}
+
+.keypad .button-form {
+  display: flex;
+  margin: 0;
+}
+
+/* Over the whole width: the keys widen, they never drift apart. */
+.keypad--wide :is(.button-form, .friends__more) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.keypad--wide :is(.button--icon, .friends__more-button) {
+  flex: 1 1 0;
+  width: 100%;
+}
+
+.keypad--wide .keypad__key {
+  flex: 1.8 1 0;
+}
+
+@media (max-width: 719px) {
+  .keypad {
+    --key-size: calc(var(--space-touch-min) - 2px);
+  }
+
+  .keypad--wide .keypad__key {
+    flex-grow: 1;
+    gap: 0;
+    padding: 0 0 var(--key-travel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .keypad {
+    --key-move: 0s;
+    --key-fade: 0s;
+  }
+}
+
+html[data-motion="reduced"] .keypad {
+  --key-move: 0s;
+  --key-fade: 0s;
+}

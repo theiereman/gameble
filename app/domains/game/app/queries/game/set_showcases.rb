@@ -33,7 +33,7 @@ module Game
                COUNT(*) OVER (PARTITION BY games.custom_set_id) AS size
           FROM game_custom_set_games AS games
           JOIN game_custom_sets AS custom_sets ON custom_sets.id = games.custom_set_id
-         WHERE custom_sets.player_id = :player_id AND custom_sets.token IN (:tokens)
+         WHERE custom_sets.token IN (:tokens)
       )
     SQL
 

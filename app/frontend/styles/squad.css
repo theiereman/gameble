@@ -94,6 +94,7 @@
 .squad__answer {
   flex-direction: row;
   flex-wrap: wrap;
+  gap: var(--space-4);
   justify-content: flex-end;
 }
 

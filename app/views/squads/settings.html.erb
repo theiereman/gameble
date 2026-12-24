@@ -32,7 +32,7 @@
         <% if leader && others.any? %>
           <p class="squad__note"><%= t("squads.leave.hand_over_first") %></p>
         <% else %>
-          <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("leave")) do %><%= t("squads.leave.button") %><% end %>
+          <%= render ButtonComponent.new(variant: :danger, size: :small, opens: squad_dialog_id("leave")) do %><%= t("squads.leave.button") %><% end %>
         <% end %>
       </dd>
     </div>

@@ -330,6 +330,17 @@ button.menu-item:focus-visible:hover {
   padding-top: var(--space-3);
 }
 
+.hub-showcase__card {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hub-showcase__card:is(:hover, :focus-visible) {
+  outline: var(--space-unit) solid var(--color-accent);
+  outline-offset: 4px;
+}
+
 .hub-showcase__ground {
   width: 200px;
   height: 10px;

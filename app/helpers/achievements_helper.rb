@@ -15,6 +15,7 @@ module AchievementsHelper
     entrusted_100: "archive", entrusted_1000: "archive", entrusted_5000: "archive", entrusted_10000: "archive",
     employee_of_the_week: "crown", room_for_improvement: "anchor", sustained_growth: "sun", turnaround_plan: "rain",
     statement_of_requirements: "quill", delivered_on_schedule: "binder",
+    licence_granted: "duplicate", franchise_network: "duplicate", industry_standard: "duplicate",
     packaging_irregularity: "duplicate", excellence_in_mediocrity: "tokens", historical_asset_management: "hourglass",
     luck_is_a_marketing_concept: "clover", leave_request_denied: "refused",
     streamlined_opening_procedure: "skip", diligence_beyond_the_call_of_duty: "revealed",

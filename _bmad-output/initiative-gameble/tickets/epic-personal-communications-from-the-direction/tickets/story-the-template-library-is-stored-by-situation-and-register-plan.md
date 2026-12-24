@@ -3,7 +3,7 @@ title: 'The template library is stored by situation and register'
 type: feature
 ticket: '3'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: '467353408bd005082f028360658846357b03827f'
 route: full
 route_source: pinned

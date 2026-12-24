@@ -1,5 +1,5 @@
 class ReportsController < ApplicationController
-  throttle_player to: 10, only: %i[create squad message], path: -> { home_path }, alert: "reports.create.throttled"
+  throttle_player to: 10, only: %i[create squad message custom_set], path: -> { home_path }, alert: "reports.create.throttled"
 
   def create
     authorize :report, :create?
@@ -21,6 +21,19 @@ class ReportsController < ApplicationController
     result = Accounts::ReportPlayer.new.call(reporter: current_player, reported: named.player, reason: "inappropriate_name",
       subject_kind: "squad_name", subject_token: named.token, subject_text: named.text)
     answer_report(result, squad_path(token: named.token), t("reports.create.squad_sent"))
+  end
+
+  def custom_set
+    authorize :report, :create?
+
+    owner = Accounts::PlayerByToken.call(params[:token])
+    subject = Game::CustomSetNameForReport.call(current_player, owner, params[:set_token])
+    raise ActiveRecord::RecordNotFound if subject.failure?
+
+    named = subject.value!
+    result = Accounts::ReportPlayer.new.call(reporter: current_player, reported: named.player, reason: "inappropriate_name",
+      subject_kind: "custom_set_name", subject_token: named.token, subject_text: named.text)
+    answer_report(result, brother_custom_set_path(params[:token], named.token), t("reports.create.custom_set_sent"))
   end
 
   def message

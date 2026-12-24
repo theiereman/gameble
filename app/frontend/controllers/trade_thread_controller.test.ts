@@ -22,10 +22,30 @@ const addMessage = async () => {
   await Promise.resolve()
 }
 
+type Sight = (entries: Array<Pick<IntersectionObserverEntry, "isIntersecting" | "target">>) => void
+
+let watched: Element | undefined
+let sight: Sight
+
+class FakeIntersectionObserver {
+  constructor(callback: Sight) {
+    sight = callback
+  }
+  observe(element: Element): void {
+    watched = element
+  }
+  disconnect(): void {
+    watched = undefined
+  }
+}
+
+const scrollIntoSight = () => sight([{ isIntersecting: true, target: watched! }])
+
 describe("the thread under a trade on the server markup", () => {
   let calls: Request[]
 
   beforeEach(async () => {
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver)
     ;({ calls } = fakeFetch({ "POST /en/trades/TOKEN/messages/read": { status: 204 } }))
     await mount(thread, { "trade-thread": TradeThreadController })
     form().requestSubmit = vi.fn()
@@ -33,6 +53,7 @@ describe("the thread under a trade on the server markup", () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it("sends with Ctrl or Cmd and Enter and leaves a plain Enter to add a line", () => {
@@ -64,31 +85,33 @@ describe("the thread under a trade on the server markup", () => {
     expect(list().scrollTop).toBe(40)
   })
 
-  it("tells the server the thread was read when it opens and when a message arrives", async () => {
+  it("tells the server the thread was read once its last message is on screen, then for each new one", async () => {
+    expect(watched).toBe(list().lastElementChild)
+    sight([{ isIntersecting: false, target: watched! }])
+    expect(calls).toHaveLength(0)
+
+    scrollIntoSight()
     await vi.waitFor(() => expect(calls).toHaveLength(1))
     expect(calls[0].method).toBe("POST")
+    expect(watched).toBeUndefined()
 
     await addMessage()
+    expect(watched).toBe(list().lastElementChild)
+    scrollIntoSight()
 
     await vi.waitFor(() => expect(calls).toHaveLength(2))
   })
 
-  it("reads nothing while the page is hidden", async () => {
-    await vi.waitFor(() => expect(calls).toHaveLength(1))
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
-
+  it("reads a message that arrived while the page was hidden once the reader comes back", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
     await addMessage()
+    expect(watched).toBeUndefined()
 
-    expect(calls).toHaveLength(1)
-  })
+    visibility.mockReturnValue("visible")
+    document.dispatchEvent(new Event("visibilitychange"))
+    scrollIntoSight()
 
-  it("reads nothing while the thread is not on screen", async () => {
     await vi.waitFor(() => expect(calls).toHaveLength(1))
-    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([] as unknown as DOMRectList)
-
-    await addMessage()
-
-    expect(calls).toHaveLength(1)
   })
 
   it("keeps the typed text through a refresh", () => {

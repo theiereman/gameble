@@ -11,6 +11,7 @@ companions:
   - duel-rules.md
   - squad-wars.md
   - daily-pixel.md
+  - personal-missions.md
   - ../ux-gameble/DESIGN.md
   - ../ux-gameble/EXPERIENCE.md
   - ../ux-gameble/ux-gameble.md
@@ -27,6 +28,7 @@ sources:
   - ../forge-duel-lanes/forge-duel-lanes.md
   - ../change-lanes-duel/change-lanes-duel.md
   - ../forge-daily-pixel/forge-daily-pixel.md
+  - ../forge-personal-missions/forge-personal-missions.md
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
@@ -64,7 +66,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - No pack promises a rarity. The only guarantee: a new player gets a Rare or better by their 10th pack, with no visible sign.
     - Pack credit is computed server-side. Opening without a banked pack is refused, whatever the client does.
     - Packs accrue while the player is away, up to a cap of 10 standard packs.
-    - Every pack that is not a standard pack (today the daily bonus, the weekly goal reward, from the duels beta the duel capsule, CAP-42, and the Daily Pixel capsule, CAP-60) waits in a special reserve with no cap, counted as one total apart from the standard reserve; the hub shows both counts, and the pack screen switches between the two reserves. A special pack shows its origin, by name and colour, wherever it is opened; within a reserve the oldest pack opens first, whatever its origin (author, 2026-10-28).
+    - Every pack that is not a standard pack (today the daily bonus, the weekly goal reward, from the duels beta the duel capsule, CAP-42, the war capsule, CAP-56, the Daily Pixel capsule, CAP-60, and the mission capsules, CAP-61) waits in a special reserve with no cap, counted as one total apart from the standard reserve; the hub shows both counts, and the pack screen switches between the two reserves. A special pack shows its origin, by name and colour, wherever it is opened; within a reserve the oldest pack opens first, whatever its origin (author, 2026-10-28).
     - Draws pick a rarity tier first, then a card within it.
     - Opened cards are added to the player's collection, each copy carrying its minted rarity and season.
 - **CAP-5**
@@ -244,7 +246,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - A player creates, renames, edits and deletes custom sets: 3 to 50 games of the catalog each, owned or not, 5 per player for free and up to 10 with slots bought with PiCoins (CAP-49); the one player who held 6 keeps the sixth for free.
     - A custom set shows owned / total distinct cards and opens as an album with an empty slot naming each missing game; a copy counts whatever edition it was minted in.
     - It has no tiers: it shows owned / total and a gauge up to complete, and earns no reward: no title, back, celebration, feed line or seasonal allocation. The Steam library set has no tiers either (author, 2026-10-30).
-    - Only its author sees a custom set or its name (author, 2026-10-30).
+    - A custom set is private until its author shows it (author, 2026-12-22, replacing 2026-10-30). A shown set appears on the author's profile, has a link to its album with the author's progress, follows the profile's visibility, and another player can copy it into a private set of their own that takes one of their slots and never follows the original, once per set while they keep their copy; every copy keeps its link to the first set and its author, whom a shown copy names, and three achievements reward an author whose sets are copied: 1, 5 and 10, the most custom sets a player can hold (author, 2026-12-22). Its name can be reported; staff keep or refuse it, and a refused name makes the set private until it changes. The Steam library set is never shown.
     - A player with a Steam identity has one Steam library set, created automatically, with no action of theirs (author, 2026-10-30): the catalog games they own on Steam, with no size cap, synced with their library once a day. It is a special set, apart from the custom sets and their limit: it cannot be an active goal (CAP-28) and never feeds trade suggestions (CAP-11). It grants no card. When Steam does not share the library (game details not public), the screen says so (author, 2026-10-30).
 - **CAP-28**
   - **intent:** A player picks a few sets to aim at, and the game keeps their progress and missing cards in front of them.
@@ -407,10 +409,10 @@ gameble is an open-source passion project, and the game its author wants to play
 - **CAP-48**
   - **intent:** The Brotherhood's shop destroys PiCoins by selling, at a dear price, the entrusted cards players look for.
   - **success:**
-    - The shop's measure is PiCoins destroyed over minted (market and shop, rolling 4 weeks), set point 60 %.
+    - The shop's price follows its own sales, not the PiCoins the game destroys: with few buyers the former thermostat raised prices each week, up to 10 times the reference (author, 2026-12-23). The destroyed-to-minted ratio stays an indicator with its alert.
     - Every Monday 00:00 UTC the Brotherhood lists the same editions for every player, 20 by default (settings): up to 10 wanted cards (CAP-44), most sought first, then Rares up to 10, then Uncommons and Commons drawn for the week. A player buys one copy, which keeps its minted rarity and season. Archive offers also appear in market search results next to player listings.
-    - An edition keeps one price all week: a coefficient times its rarity's reference, the median auction sale of the rarity over 90 days (top and bottom tenth left out) from 5 sales, else a free back-office reference. Each Monday the coefficient moves toward the set point by at most 20 %, from 6, between 2 and 10, and a price never falls under 5 times the entrustment value; at 10 with the ratio under the set point, the economy alert proposes lowering entrustment amounts (author, 2026-11-24).
-    - Epics (up to 5 a week) and the Legendary (1 a week) are sold as Brotherhood auctions on the market, reserve at twice the reference, payment destroyed.
+    - An edition keeps one price all week: a coefficient times its rarity's reference, the median auction sale of the rarity over 90 days (top and bottom tenth left out) from 5 sales, else a free back-office reference. The coefficient starts at 2 and stays between 1 and 10. Each Monday it drops 20 % when under a quarter of the previous week's list found a buyer, rises 20 % when over half did, and otherwise holds; the first week judged is that of 2026-12-28. A price never falls under 5 times the entrustment value; at 10 with the destroyed-share alert raised, the alert proposes lowering entrustment amounts (author, 2026-12-23).
+    - Epics (up to 5 a week) and the Legendary (1 a week) are sold as Brotherhood auctions on the market, reserve at the reference and never under 5 times the entrustment value, payment destroyed (author, 2026-12-23).
     - A player buys an edition once a week and at most 5 Archive cards a week. Every open market and shop page shows a purchase at once.
     - An Archive purchase never makes a feed entry. Staff keep which account entrusted each Archive copy; players never see it.
 - **CAP-49**
@@ -487,27 +489,35 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - One puzzle a day, the same for every player, starts at the daily reset with no hand intervention: a Légendaire or Épique of the published season, never a game of the Adult theme, with no game repeated until the pool is used up.
     - Only the Paris clock sharpens the cover, from 7:00 to 21:00, the same for everyone; a player has five attempts, each a card picked from an autocomplete over the whole published catalog, and progress survives a reload.
-    - A correct answer gives one Pixel capsule of 3 cards in the special reserve (CAP-4); its odds go from the top (no Commune, about 3 % Légendaire) to standard capsule odds as the clock runs from 7:00 to 21:00 and fall by a further quarter of that range at each wrong answer; five wrong answers give nothing.
+    - A correct answer gives one Pixel capsule of 3 cards in the special reserve (CAP-4); its odds go from the top (no Commune, about 3 % Légendaire) to standard capsule odds as the clock runs from 7:00 to 21:00 and fall by a further quarter of that range at each wrong answer; five wrong answers give one at the standard capsule's odds.
     - The page never receives the cover's address, appid or card id before the player's game ends: the server serves only the current pixelated step.
     - The hub panel, the modal (desktop) or screen (phone), the share text without spoiler and the community numbers behave as in `daily-pixel.md`, in French and English.
+- **CAP-61**
+  - **intent:** A player has a few personal missions each day and each week, made of what they already do in the game, and each one completed pays a capsule.
+  - **success:**
+    - Three daily missions, new at midnight UTC, and two weekly missions, new on Monday 00:00 UTC, are the same for every player and count each player's own actions; the lists, targets and rotation are in `personal-missions.md`.
+    - Each mission pays on its own: a daily one gives one mission capsule of 3 cards (each Peu commune 80 %, Rare 18 %, Épique 1.9 %, Légendaire 0.1 %, no Commune), a weekly one gives one capsule of 3 cards with at least one Épique or better, at the war capsule's odds. Both join the special reserve (CAP-4).
+    - Finishing a mission shows a short notice wherever the player is; one click on the hub collects its capsule, once. A capsule not collected waits 14 days, and one click collects all those waiting. An unfinished mission goes at the change with no failure message.
+    - Trades and duels with an account tied to the player's never count, and a duel counts only when played to its end, for daily and weekly missions alike (author, 2026-12-23).
+    - The hub shows one Missions panel, whose first line is the daily capsule (CAP-16), as in `personal-missions.md`, in French and English.
 
 ## Constraints
 
 - **No real money**, anywhere: no purchases, no ads, no cash-out. PiCoins are never purchasable or withdrawable, and nothing touching capsules, PiCoins or auctions is ever sold.
-- **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published, the Pixel capsule's top and floor odds and how the clock and wrong answers move between them included (CAP-60).
+- **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published, the Pixel capsule's top and floor odds and how the clock and wrong answers move between them included (CAP-60), and the odds of both mission capsules (CAP-61).
 - **An alpha, not a switch:** duels ship to every player labelled ALPHA, then BETA with the shooting duel and the lanes duel that replaces it; no feature is hidden behind a runtime switch (author, 2026-11-20).
-- **Duels move cards only through stakes:** cards change hands in a duel only through the stake of a trade both friends accepted to play (CAP-53), with no stamp or commission; duels never move or mint PiCoins, and the duel capsule is their only minted reward (CAP-42).
+- **Duels move cards only through stakes:** cards change hands in a duel only through the stake of a trade both friends accepted to play (CAP-53), with no stamp or commission; duels never move or mint PiCoins, and the duel capsule is their only minted reward (CAP-42), apart from a mission that counts duels (CAP-61).
 - **Honest odds:** nothing is rolled in a duel: the shuffle of each deck is the only chance, and the server draws it, with no hidden smoothing or help. Balance is tuned through the price of a card and the budgets, each tuning being a new rules version (`duel-rules.md`).
 - **Neutral PiCoin spending:** PiCoins buy cards that already exist (market, orders, Archives) and capacity slots (CAP-49), never capsules or new cards, a duel advantage, trade capacity or cosmetics, which stay earned through achievements.
 - **Friend trades stay free:** no stamp, commission, floor or levy, ever.
 - **Money integrity:** entrustment is the only way PiCoins are created; only the stamp, the commission, PiCoins spent on Archive cards and slots (CAP-48, CAP-49) and a deleted account's balance destroy them. Every PiCoin movement is kept in a permanent record that balances can be rebuilt from. PiCoin amounts are integers. The 100-6-Tron is the Mint in code, since "bank" means the capsule reserve.
 - **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, their decks, duel history and stakes, their squad and their trade messages. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
 - **French and English UI**, both complete at launch. Card text is available in every UI language. The English copy is translated by AI from the French. All repo text (code, comments, docs) is in English.
-- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha (rules version 1). The duels beta replaced it with the shooting duel (rules version 2, in production since 2026-12-04): CAP-39 to CAP-42 and CAP-50 to CAP-53 (author, 2026-12-01). The lanes duel (rules version 3) replaces the shooting duel under the same capabilities and CAP-59, in one switch, with no flag and no release until it is whole, as release 1.5.0 (author, 2026-12-08). The author locked its mode on 2026-12-09, after playing the mockup, so its build may start; until the switch the shooting duel stays the live duel. CAP-54 (seum) is retired with the shooting duel and its id is not reused; CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced. CAP-60 (Daily Pixel) ships in release 1.6.x, after squad wars (author, 2026-12-14). The social release (CAP-55 to CAP-58) follows the lanes duel on the 1.5 line.
+- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha (rules version 1). The duels beta replaced it with the shooting duel (rules version 2, in production since 2026-12-04): CAP-39 to CAP-42 and CAP-50 to CAP-53 (author, 2026-12-01). The lanes duel (rules version 3) replaces the shooting duel under the same capabilities and CAP-59, in one switch, with no flag and no release until it is whole, as release 1.5.0 (author, 2026-12-08). The author locked its mode on 2026-12-09, after playing the mockup, so its build may start; until the switch the shooting duel stays the live duel. CAP-54 (seum) is retired with the shooting duel and its id is not reused; CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced. CAP-60 (Daily Pixel) ships in release 1.6.x, after squad wars (author, 2026-12-14). CAP-61 (personal missions) has no release set yet; it ships together with the weekly goal's new name. The social release (CAP-55 to CAP-58) follows the lanes duel on the 1.5 line.
 - **Landing ship conditions:** CAP-24 and CAP-25 go live only once the lore text exists in French and English (`lore.md`), the pioneer (CAP-13) is built, the repository is public with a license file, the roadmap's milestones are created from the initiative's epics and curated by staff in the back-office, and the app uses JetBrains Mono.
 - **Player-written text:** squad names and trade messages are covered by reports (CAP-15), export and erasure with the account (CAP-14), bans and rate limits.
 - **Steam profile data:** only the persona name is stored, as personal data covered by export, deletion and reports, and, for a player with a Steam identity, the catalog games of their library (CAP-27), covered by export and by account deletion.
-- **Player-facing words:** the interface says "capsule" for pack (French and English), "réserve" for bank and "mission hebdo" / "weekly mission" for the weekly goal, so "objectif" / "goal" names only a player's goals (CAP-28) (author, 2026-10-30), and keeps "carte" / "card" (in the lore, an archive card: `lore.md`). The spec, the code, the database, stored events and URLs keep pack, bank and weekly goal. The market's words are in `market-economy.md`; a player "confie" / "entrusts" a card (author, 2026-11-09). The interface never says "Top Trumps", a trademark; "Top Trump duel" names release 1.4's alpha rules only.
+- **Player-facing words:** the interface says "capsule" for pack (French and English), "réserve" for bank and "quota de la semaine" / "weekly quota" for the weekly goal, whose reward is the "capsule de quota" / "quota capsule" (author, 2026-12-23, in place of "mission hebdo"), so "mission" names only a player's own missions (CAP-61) and "objectif" / "goal" only their goals (CAP-28) (author, 2026-10-30), and keeps "carte" / "card" (in the lore, an archive card: `lore.md`). The spec, the code, the database, stored events and URLs keep pack, bank and weekly goal. The market's words are in `market-economy.md`; a player "confie" / "entrusts" a card (author, 2026-11-09). The interface never says "Top Trumps", a trademark; "Top Trump duel" names release 1.4's alpha rules only.
 - **Cards are only pulled, traded or bought on the market.** Owning a game on Steam never grants its card.
 - **Card copies:** a player can own several copies of a card. Copies are counted per card and season, so each keeps the rarity and season it was minted with, and a V2 market needs no migration. The minted season is the copy's edition. Draws give only the published season's cards; earlier editions change hands by trade or on the market.
 - **Forkable engine:** the game engine (packs, rarity tiers, collection, trades, goals, feed) is independent of the catalog source. Steam is one adapter.
@@ -541,6 +551,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - Comments on feed events (later).
 - Sign-in methods other than Steam.
 - Daily Pixel extras (CAP-60): a capsule themed on the answer's game (later), a leaderboard, an account-age rule on the top odds, the player's local time, a gauge drawn on screen.
+- Personal mission extras (CAP-61): a reward for finishing the whole set of the day, missions drawn per player, a reroll, a gauge under each mission, PiCoins as a reward, a mission that buys from the Brotherhood.
 - Catalogs other than Steam.
 - Back-office features beyond moderation and the market economy (CAP-35 to CAP-38); set creation is V3.
 - Squads larger than 5, leagues of all squads, squad-to-squad challenges, stakes on a war, and uploaded crest images (`squad-wars.md`).
@@ -559,7 +570,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - Promoting the market to a main tab as a volume lever; the DUELS tab keeps the fifth tab (author, 2026-12-01).
 - Capsules for PiCoins (past-season capsules are later, `later-roadmap.md`).
 - Seekers' names on a wanted card.
-- Custom sets seen by other players, and a Brotherhood sets page to publish and adopt them (later, `later-roadmap.md`).
+- A custom set followed by several players together, goals on custom sets shown on a profile, and a Brotherhood sets page to publish and adopt them (later, `later-roadmap.md`).
 
 ## Success signal
 
@@ -576,6 +587,8 @@ For the duels beta, read on the lanes duel: 30 days after it ships, at least 5 d
 For squads (the social release): four weeks after it ships, the author reads how many squads were paired each week and how many war duels were played; no threshold is set, the author decides on that reading.
 
 For Daily Pixel (CAP-60): four weeks after it ships, the author reads how many players play each day, the share who find the game and the Légendaire backlog; no threshold is set, the author decides on that reading.
+
+For personal missions (CAP-61): four weeks after they ship, the author reads the share of active players who complete each mission, the 350 capsules above all, and the Épique and Légendaire supply; no threshold is set, the author decides on that reading.
 
 ## Assumptions
 

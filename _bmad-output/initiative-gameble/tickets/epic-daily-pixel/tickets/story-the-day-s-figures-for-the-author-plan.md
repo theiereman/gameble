@@ -3,7 +3,7 @@ title: 'The day''s figures for the author'
 type: 'feature'
 ticket: '9'
 created: '2026-12-15'
-status: 'built'
+status: done
 baseline_revision: '62cbdda87144e05e06a22369b6d9971566025e2d'
 route: 'full'
 route_source: 'auto'

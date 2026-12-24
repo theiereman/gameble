@@ -1,0 +1,31 @@
+<%# locals: (custom_set:, standing:) %>
+<dialog id="share-set-sheet" class="modal" aria-labelledby="share-set-sheet-title" data-controller="dialog" data-action="click->dialog#closeOnScrim">
+  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="share-set-sheet-title" class="modal__title kicker"><%= t(".title") %></p>
+      <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="dialog#close">
+        <%= pixel_icon("close", class: "modal__close-icon") %>
+      </button>
+    </div>
+    <div class="share-sheet__body">
+      <div>
+        <p class="share-sheet__name"><%= custom_set.name %></p>
+        <p class="share-sheet__line"><%= set_album_value_text(standing) %></p>
+      </div>
+      <div class="share-sheet__field">
+        <label class="share-sheet__label" for="share-set-sheet-url"><%= t(".url") %></label>
+        <div class="share-sheet__row">
+          <input type="text" id="share-set-sheet-url" class="share-sheet__url" value="<%= public_url_for(brother_custom_set_path(current_player.token, custom_set.token)) %>" readonly data-share-target="url">
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, autofocus: true, icon: "copy", tip: t(".copy"), data: { action: "share#copy" }) %>
+        </div>
+      </div>
+      <p class="share-sheet__status" role="status" data-share-target="status"></p>
+      <% if current_player.visibility_friends_only? %>
+        <p class="share-sheet__note"><%= t(".friends_only") %></p>
+      <% elsif current_player.visibility_private? %>
+        <p class="share-sheet__note"><%= t(".private") %></p>
+      <% end %>
+    </div>
+  <% end %>
+</dialog>

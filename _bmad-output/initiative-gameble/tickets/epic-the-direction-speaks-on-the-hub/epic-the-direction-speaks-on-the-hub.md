@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The Direction speaks on the hub"
 parent: initiative-gameble
+status: done
 covers: []
 after: []
 assignee: ""

@@ -28,9 +28,6 @@ en:
     duel_your_turn:
       body: "Your turn against %{name} is waiting."
       title: "Your turn"
-    duel_your_shot:
-      body: "%{name} has shot. It is your turn."
-      title: "Your turn"
     invitation_sent:
       body: "%{name} wants to be your friend."
       title: Friend request
@@ -93,9 +90,9 @@ en:
       market_html: "Your balance of %{balance} PiCoins is destroyed without refund once your running listings are withdrawn, your bids released and your open buy orders withdrawn."
       note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
-        your collection, your showcase, your set tiers, your custom sets, your decks, your season decks, your season Elo ratings, your bought slots, your goals, your achievements, your
+        your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your season decks, your season Elo ratings, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
-        your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
+        your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled. If you lead a squad, its leadership passes to the member who joined first, or the squad dissolves if you are its last member.'
       submit: Delete for good
@@ -204,6 +201,9 @@ en:
       room_for_improvement: Finish a week in last place on the Flukeometer
       sustained_growth: End 3 weeks in a row with luck above zero on the Flukeometer
       turnaround_plan: End 3 weeks in a row with luck below zero on the Flukeometer
+      franchise_network: Have 5 of your custom sets followed by other players
+      industry_standard: Have 10 of your custom sets followed by other players
+      licence_granted: Have one of your custom sets followed by another player
       statement_of_requirements: Create a custom set of 10 games or more
       delivered_on_schedule: Complete a custom set of 10 games or more
       avatar_changed: Choose an avatar
@@ -289,6 +289,9 @@ en:
       room_for_improvement: Room for Improvement
       sustained_growth: Sustained Growth
       turnaround_plan: Turnaround Plan
+      franchise_network: Franchise Network
+      industry_standard: Industry Standard
+      licence_granted: Licence Granted
       statement_of_requirements: Statement of Requirements
       delivered_on_schedule: Delivered on Schedule
       avatar_changed: ID Photo
@@ -457,7 +460,6 @@ en:
           mean_score: Over the duels ended on points.
           mean_gap: Over the duels ended on points.
           empty_turns: A seat that placed nothing and confirmed nothing on a revealed turn.
-          long_shots: A shot under 30 % to land.
         columns:
           absence_losses: "Lost by absence"
           bot_wins: "Won by the player"
@@ -466,12 +468,9 @@ en:
           finished: "Duels finished"
           first_shooter_wins: "First shooter wins"
           ko: "Ended by a KO"
-          long_shots: "Long shots landed"
           mean_gap: "Mean gap"
           mean_score: "Mean score"
           own_riposte_ko: "Ended by the loser's own riposte"
-          passed_turns: "Passed turns per duel"
-          shots_per_duel: "Shots per duel"
           staked: "Staked"
         heading: "How duels play"
         live:
@@ -479,7 +478,6 @@ en:
           empty: "No duel against a player has finished under these rules."
           heading: "Duels against players"
           regulars: "Players with %{duels} finished duels against players: %{players}."
-        long_shots_value: "%{landed} of %{total}"
         pairs:
           heading: "Capsules per friend pair"
           summary: "%{pairs} pairs have played; %{capsules} duel capsules were granted, at most %{most} to one pair."
@@ -832,7 +830,7 @@ en:
           alert_picoins_per_player: "The health page compares it with the PiCoins in circulation per active player. Over it, an alert offers to raise the Rare stamp by half and its minimum price to match. Lowering it alerts sooner; blank switches the alert off."
           alert_top_share_basis_points: "The health page compares it with the share of the circulating PiCoins held by the richest player. Over it, an alert offers to raise the Legendary stamp by half and its minimum price to match. Lowering it alerts sooner; blank switches the alert off."
           archive_list_size: "How many editions the Archives put on sale each week: the most wanted first, then Rares, then Uncommons and Commons, drawn on Monday and fixed for the week. A longer list offers more ways to spend PiCoins; a shorter one makes each edition scarcer. A change redraws the current week's list."
-          archive_price: "The rarity's reference price while it has fewer than five auction sales in 90 days; past that, the median of those sales replaces it. The Archives sell at this reference times a coefficient that moves each Monday, never under five times the entrustment pay, and their own auctions open at twice it. Blank uses the default reference."
+          archive_price: "The rarity's reference price while it has fewer than five auction sales in 90 days; past that, the median of those sales replaces it. The Archives sell at this reference times a coefficient that moves each Monday, never under five times the entrustment pay, and their own auctions open at it. Blank uses the default reference."
           average_sale_count: "How many of an edition's latest sales make up its average price, the highest and lowest left out from three sales on. It is the price players see for the edition on its card, in their collection, on listings and in trades. More sales give a steadier average that follows the market slower; fewer make it react faster."
           average_window_days: "How far back a sale still counts in an edition's average price, its sales chart and each rarity's daily average on the health page. A longer window keeps rare editions priced; a shorter one forgets old prices sooner."
           commission_basis_points: "The share of the sale price taken from the seller when an auction closes or a buy order is served; those PiCoins are destroyed. It also raises the no-loss floor under every minimum price. Raising it destroys more PiCoins and pays sellers less."
@@ -1155,6 +1153,7 @@ en:
         latest_at: Latest report
         player: Player
         subject: Reported
+        subject_custom_set_name: 'Set name: %{text}'
         subject_profile: Profile
         subject_squad_name: 'Squad name: %{text}'
         total: Total
@@ -1357,7 +1356,6 @@ en:
       reward: GOAL
       war: WAR CAPSULE
     card_label: "%{title} — %{details}"
-    close: Close
     continue: Continue
     daily:
       collect: Collect
@@ -1383,7 +1381,6 @@ en:
       empty_special: No special capsule yet
       empty_standard: No standard capsule yet
       label: Capsule reserves
-    repost: Repost
     repost_tip: Repost to the feed
     entrust_tip: Entrust to the Brotherhood
     sell_tip: Sell on the market
@@ -1393,7 +1390,6 @@ en:
     reserve_full: Reserve full
     result: Capsule result
     reveal_all: Reveal all
-    see_card: See the card
     skip: Skip
     strings:
       announce_card: 'Card %{position}: %{card}. %{rarity}.'
@@ -1486,14 +1482,10 @@ en:
       tray_count: "%{n} / %{total}"
       tray_slot: "%{card}, %{rarity}. Enlarge."
       tray_slot_goals: "%{card}, %{rarity}, %{goals}. Enlarge."
-      zoom_line: "%{rarity} · %{year}"
     strip_title: Season %{number} · %{name}
     title: Grand catalogue
     tray: Stored cards
     tray_label: Card
-    zoom_next: Next card
-    zoom_previous: Previous card
-    zoom_tip: Hold the card to tilt it
   boosters:
     show:
       title: Capsule opening
@@ -1547,10 +1539,7 @@ en:
       line_no_order: "%{seekers} · no buy order"
     order:
       button: Place an order
-    actions:
-      collection: Collection
-      links: Links
-      market: Market
+    close: Close
     copies:
       one: "%{count} copy"
       other: "%{count} copies"
@@ -1635,6 +1624,7 @@ en:
         other: "%{count} copies"
       intro: These friends have a free copy. The trade opens with this card already asked for, and you can add or change cards before you send it.
       propose: Propose
+      propose_to: Propose a trade to %{name}
       show_more:
         one: Show %{count} more friend
         other: Show %{count} more friends
@@ -1932,7 +1922,7 @@ en:
         last_of_the_ranking:
           direction:
             case_follow_up: "File update: your Flukeometer of %{chattometre} has been read, reread, then filed. At the very bottom of the pile, for consistency."
-            committee: "The Management Committee met to discuss your rank, %{rang}. It mostly checked that there was no place behind it."
+            committee: "The Executive Committee met to discuss your rank, %{rang}. It mostly checked that there was no place behind it."
             department_reorganisation: "Reorganization of services: the rank of %{rang} now reports to the Future Prospects unit. It has no shortage of them."
             evaluation_grid: "Appraisal grid, under \"room for improvement\": with a rank of %{rang}, you receive the highest possible score."
             house_rules: "Internal regulations require one agent to bring up the rear each week. Your rank of %{rang} is therefore fully compliant."
@@ -1974,7 +1964,7 @@ en:
           direction:
             case_follow_up: "Now that you rank %{rang}, your file moves from the \"to watch\" pile to the \"to watch closely\" pile. It is our highest distinction."
             evaluation_grid: "Your Flukeometer of %{chattometre} runs off the appraisal grid. We have added a box marked \"too much\", which you are free to take as a compliment."
-            job_title_change: "A Flukeometer of %{chattometre} called for a new job title. After deliberation, the Management Committee settled on \"agent\", which already suited you so well."
+            job_title_change: "A Flukeometer of %{chattometre} called for a new job title. After deliberation, the Executive Committee settled on \"agent\", which already suited you so well."
             org_chart: "Your rank, %{rang}, puts you at the top of the org chart. We have printed it upside down so that the Direction stays above you."
             processing_delay: "The congratulations owed to an agent ranked %{rang} are being processed. The usual turnaround ends one week after they expire."
             seminar: "The seminar \"Succeeding with Modesty\" awaits you, ranked %{rang} as you are. The Direction will speak first, and then last."
@@ -2191,10 +2181,36 @@ en:
             selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of your absence, as people who are close do."
             tender_question: "One small question, asked fondly: these past days, was it us? Be honest, we have %{serie} of memories to console us."
             unrequested_apology: "About your absence: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
+  player_sets:
+    index:
+      empty: No set found.
+      filters: Filters
+      followed: Followed
+      friends: Friends
+      result:
+        one: "%{count} set"
+        other: "%{count} sets"
+        zero: No sets
+      search_label: Search for a set or a player
+      sort_prefix: 'Sort:'
+      sorts:
+        newest: Newest
+        popular: Popularity
+        progress: Progress
+      sorts_label: Sort the sets
+      title: Players' sets
   custom_sets:
+    followers:
+      one: "%{number} follower"
+      other: "%{number} followers"
+      zero: No followers
     album:
       delete: Delete
       edit: Edit
+      hide: Make private
+      public: Public
+      share: Share
+      show: Publish
     delete_dialog:
       cancel: Cancel
       close: Close
@@ -2241,6 +2257,15 @@ en:
       unowned: "%{title}, not owned"
     library:
       name: My Steam library
+    share_sheet:
+      close: Close
+      copied: Link copied.
+      copy: Copy
+      friends_only: Only your friends can open this link.
+      manual: 'Copy the link by hand: it is selected.'
+      private: 'Your profile is private: only you can open this link.'
+      title: Share the set
+      url: Link to the set
     throttled: Too many changes to your sets in a minute. Try again in a moment.
   daily_bonuses:
     create:
@@ -2272,6 +2297,7 @@ en:
       capsule_ready: Capsule ready
       capsule_where: "in your special capsules"
       capsule_consolation: "Consolation capsule"
+      capsule_earlier: "Capsule from an earlier day"
       capsule_won: "Pixel capsule won"
       cover_alt: "Today's cover, sharpness %{step} of %{count}"
       next_puzzle: Next puzzle
@@ -2315,11 +2341,11 @@ en:
         other: Pixel capsule · %{count} cards
       capsule_odds: "Drawn at the odds of your answer: %{odds} Legendary per card."
       capsule_open: Open the capsule
+      card_alt: Card of %{title}
+      card_revealed: Card revealed
       close: Close
       coming: Today's puzzle is on its way.
       launch: "The Brotherhood will assign your new daily mission from tomorrow, and thanks you for your patience."
-      cover_alt: Revealed cover of %{title}
-      cover_revealed: Cover revealed
       image_alt: Pixelated cover, sharpness %{step} of %{count}
       kicker: Daily Pixel · %{date}
       loading: Loading the puzzle
@@ -3189,59 +3215,9 @@ en:
         life: Out of cards, decided on life
         own_riposte_ko: K.O. on riposte
         removed: Opponent removed from the game
-      exposed: Exposed
-      exposed_target: the exposed side
-      figure:
-        chance: "%{percent}%"
-        hit_word: Hit
-        loss: "%{name} −%{amount}"
-        miss_word: Miss
-        no_loss: "%{name} 0"
-      final_lives: "Final life: %{mine} – %{theirs}"
-      journal:
-        exposed_short: HP
-        pass: "%{name} passes"
-        shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
-      life: "%{life} HP"
-      outcome:
-        hit: "Hit! −%{damage}"
-        hit_destroyed: Hit, card destroyed
-        miss: Miss
-        miss_riposte: "Miss · riposte −%{riposte}"
       practice_counts_nothing: "Practice: counts for nothing."
-      practice_tag: Practice
       result:
-        after_shot: After the shot
-        best: Best shot
-        chart_spoken: "Life over the shots: you from %{mine_start} to %{mine_end}, %{name} from %{theirs_start} to %{theirs_end}."
-        final_lives: Final life
-        kicker: End of the duel
-        legend:
-          mine: Your HP
-          theirs: "%{name}'s HP"
-        lives_after: "HP after the shot: you %{mine}, %{name} %{theirs}."
         replay: PLAY AGAIN
-        riposte: riposte
-        shooter: Shooter
-        start: Start
-        target: target
-        tally:
-          average_chance: Average chance
-          damage: HP taken off
-          heading: The duel in numbers
-          hits: Hits
-          hits_share: "%{percent}% of shots"
-          hits_value: "%{hits} / %{shots}"
-          per_shot: per shot
-          riposte:
-            zero: none on riposte
-            one: "including %{count} on riposte"
-            other: "including %{count} on riposte"
-          spoken: "%{label}: you %{mine}, %{name} %{theirs}"
-        thread:
-          one: "The duel shot by shot · %{count} shot"
-          other: "The duel shot by shot · %{count} shots"
-      you: You
     show:
       title: Duels
     tutorial:
@@ -3403,6 +3379,8 @@ en:
       already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
+      too_many_followed_sets: 50 FOLLOWED SETS AT MOST · Unfollow a set to follow another.
+      name_refused: 'NAME REFUSED · Rename the set to show it on your profile.'
       not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
       goal_not_reached: "The Brotherhood has not reached this week's goal."
@@ -3449,7 +3427,7 @@ en:
       invalid_squad_visibility: A squad is either public or private.
       squad_name_taken: Another squad already has that name.
       squad_rename_limit: A squad can be renamed 3 times a day.
-      squad_name_hidden: Staff hid this squad's name. It cannot be renamed.
+      squad_name_hidden: Staff refused this name. Choose another.
       name_changed: The squad was renamed since you looked at it.
       name_not_reviewable: This name is not waiting for a decision.
       staff_required: Only the moderation team can do that.
@@ -4266,7 +4244,6 @@ en:
         private: Private profile
       sent_to: Sent to %{name}
       squad: Squad
-      squad_line_html: "You are in the squad %{squad}. Its members are your friends with no invitation."
       title: Friends
     throttled: Too many removals in a minute. Try again in a moment.
   goal_rewards:
@@ -4279,6 +4256,7 @@ en:
     button:
       add: Mark as goal
       remove: Goal %{number} · Remove
+      remove_tip: Remove from goals
       remove_label: Goal %{number}, %{set}. Remove from goals
     bought:
       title: "%{ordinal} GOAL BOUGHT"
@@ -4291,7 +4269,6 @@ en:
       link: See my goals
     name: 'Goal %{number}: %{set}'
     orders:
-      button: Place orders · %{count}
       label:
         one: Place orders, %{count} missing card
         other: Place orders, %{count} missing cards
@@ -4601,14 +4578,15 @@ en:
           other: "completed sets"
           zero: "completed sets"
       custom_sets:
-        count: Visible to you only · %{sets} / %{max}
-        count_full: Visible to you only · %{sets} / %{max} · remove a set to create another
+        count: "%{sets} / %{max}"
+        count_full: "%{sets} / %{max} · remove a set to create another"
         kind:
           one: Custom set · %{games} game
           other: Custom set · %{games} games
           zero: Custom set · %{games} games
         new: New set
         new_rule: "%{min} to %{max} games · %{sets} sets at most"
+        on_profile: On your profile
         title: My sets
         unfold:
           one: and 1 more set · See all
@@ -4652,6 +4630,12 @@ en:
       none: No set found for “%{query}”.
       see_all: See all
       see_all_label: See all, sets in progress
+      followed_sets:
+        all: Players' sets
+        count: "%{sets} / %{max}"
+        empty: No followed set.
+        see_all: See all
+        title: Followed sets
       steam_library:
         kind:
           one: Steam · %{games} catalog game
@@ -4897,7 +4881,7 @@ en:
           items:
           - "Every Monday the Brotherhood puts up a list of %{size} cards players entrusted to it, the same for everyone: the most wanted first, then Rares, Uncommons and Commons."
           - "Each player buys a card of the list once a week, and at most %{purchases} cards a week."
-          - "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from twice their reference. A card nobody buys goes back to the Archives."
+          - "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from their reference. A card nobody buys goes back to the Archives."
     copy_filters:
       wanted: "WANTED BY OTHERS · %{count}"
       wanted_label:
@@ -5656,9 +5640,6 @@ en:
           one: "%{number} member"
           other: "%{number} members"
           zero: "%{number} members"
-        current_post: Current post
-        post: "%{post} · %{service}"
-        race_spoken: "You: %{figure}, the leader: %{leader}"
         spoken:
           one: "%{found} card discovered out of %{total}"
           other: "%{found} cards discovered out of %{total}"
@@ -5762,7 +5743,6 @@ en:
           text: Your finest card will show here.
           title: Open your first capsule
         kicker: Latest acquisition
-        see_card: View the card
       welcome:
         close: Close
         collection: All that remains is for you to build your collection.
@@ -5881,7 +5861,7 @@ en:
         pixel: 'The Pixel capsule, won by finding the game of the Daily Pixel, holds
           %{size} cards drawn from the whole published pool. At best it never holds
           a %{common} card:'
-        pixel_floor: 'At worst it has the standard capsule''s odds:'
+        pixel_floor: 'At worst, or after five wrong answers, it has the standard capsule''s odds:'
         pixel_rule: 'Between the two, the odds depend on the moment of the right answer,
           Paris time: they hold at their best until 7:00, fall until 21:00, and fall
           again with each wrong answer.'
@@ -5986,11 +5966,11 @@ en:
         rule: "A card is wanted when it is missing from another player's goals or a buy order targets it. You see how many players want it, never who."
         title: "Wanted cards"
       shop:
-        auctions: "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from twice their reference. Their price is destroyed too; a card nobody buys goes back to the Archives."
+        auctions: "Each Monday the Brotherhood also auctions up to %{epics} Epics and %{legendaries} Legendary on the market, for %{hours} hours, from their reference. Their price is destroyed too; a card nobody buys goes back to the Archives."
         destroyed: "The PiCoins spent at the shop are destroyed, which keeps the PiCoins in circulation in balance."
         list: "Every Monday at 00:00 UTC the Brotherhood puts up a list of %{size} cards players entrusted to it, the same for everyone: up to %{wanted} of the most wanted cards, then up to %{rares} Rares, then Uncommons and Commons."
         once: "Each player buys a card of the list once a week, and at most %{purchases} cards a week. A card leaves the list when its last copy is sold."
-        price: "A card keeps its price all week: a coefficient times the median auction price of its rarity over %{days} days (from %{sales} sales). Each Monday the coefficient moves by %{step}% at most so that the market and the shop destroy %{target}% of the PiCoins minted, between %{min} and %{max}."
+        price: "A card keeps its price all week: a coefficient times the median auction price of its rarity over %{days} days (from %{sales} sales). Each Monday the coefficient drops by %{step}% if under %{low}% of the previous week's list found a buyer, and rises by %{step}% if over %{high}% did, between %{min} and %{max}."
         title: "The Brotherhood's shop"
       orders:
         auction: "An auction opened at or below the orders turns each into a bid at its price; the best leads, the others are refunded. An order under the starting price stays open."
@@ -6022,7 +6002,7 @@ en:
           audience measurement trackers.'
         deletion: When you delete your account, your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address, which is deleted there too), your profile name,
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
-          your collection, your showcase, your set tiers, your custom sets, your decks, your season decks, your season Elo ratings, your bought slots, your Steam library list, your goals, your achievements, your
+          your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your season decks, your season Elo ratings, your bought slots, your Steam library list, your goals, your achievements, your
           card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
           your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, the Direction messages you saw, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns
@@ -6111,7 +6091,8 @@ en:
             downloads a copy of your data in a reusable file, your sign-in methods
             and your Steam library list, and your market data: your wallet, your PiCoin
             entries, your listings, your bids with your own maximums, your buy orders, your
-            sales to orders, your Archive purchases and your bought slots, and your finished Daily Pixel games, included;'
+            sales to orders, your Archive purchases and your bought slots, your finished Daily Pixel games
+            and your service records (grades, standings, seats and promotions), included;'
           authority: CNIL
           banned_html: 'suspended account: it can no longer sign in; the reason for
             the suspension is shown when you try to sign in; write to %{contact} to
@@ -6163,7 +6144,7 @@ en:
           steam: Steam (Valve) handles sign-in and provides your profile name and, once
             a day while the sync is on, the games of your Steam library;
         stored:
-          activity: 'your game activity: card collection, showcase, set tiers, custom sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
+          activity: 'your game activity: card collection, showcase, set tiers, custom sets, followed sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
             card back unlocks, active card back and active menu theme, capsules, daily bonuses, weekly
             mission rewards, trades, friendships, invitations, friend code, activity feed
             entries, your reactions to feed entries and latest activity;'
@@ -6197,8 +6178,9 @@ en:
         visibility: 'Your profile is public by default: your profile name, your collection
           and your activity feed entries are visible to everyone, including visitors
           who are not signed in. You can restrict it to your friends or make it private
-          in the settings. Gameble''s moderators can view any profile, whatever its
-          setting.'
+          in the settings. A custom set you show on your profile follows the same setting,
+          and other players can copy it. Gameble''s moderators can view any profile,
+          whatever its setting.'
       publisher:
         contact: Contact
         host: Host
@@ -6251,7 +6233,7 @@ en:
           that does so may be suspended.'
         title: Terms of use
       title: Legal notice and privacy
-      updated: 'Last updated: 7 December 2026'
+      updated: 'Last updated: 22 December 2026'
   own_metrics:
     career:
       seat_label: Seat
@@ -6596,6 +6578,12 @@ en:
       '5': Head of Strategy
       seat: Director of Strategy
   public_profiles:
+    custom_set:
+      by: By %{name}
+      by_html: By %{name}
+      follow: Follow
+      followed: Followed
+      unfollow: Unfollow
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
     card:
@@ -6617,6 +6605,8 @@ en:
       add_friend: ADD FRIEND
       add_friend_label: Add %{name} as a friend
       banned: 'Banned player: only staff can see this profile'
+      custom_sets:
+        title: Custom sets
       distinct_cards:
         one: "%{count} card collected"
         other: "%{count} cards collected"
@@ -6690,6 +6680,8 @@ en:
         other: "%{count} players"
   reports:
     create:
+      custom_set_sent: Thank you. The moderation team will review this name. The
+        player will not see who reported it.
       message_sent: Thank you. The moderation team will review this message. %{name}
         will not see who reported it.
       sent: Thank you. The moderation team will review this profile. The player will
@@ -6697,6 +6689,12 @@ en:
       squad_sent: Thank you. The moderation team will review this name. The squad's
         leader will not see who reported it.
       throttled: Too many attempts in a minute. Try again in a moment.
+    custom_set_dialog:
+      note: The moderation team will review this name. The player will not see who
+        reported it.
+      reason: Inappropriate set name
+      submit: SEND THE REPORT
+      title: Report this set name
     dialog:
       close: Close
       legend: Why are you reporting this profile?
@@ -6710,7 +6708,8 @@ en:
         who reported it.
       submit: SEND THE REPORT
       title: Report this message
-    open: REPORT
+    menu: More actions
+    open: Report
     reasons:
       cheating: Cheating or abuse
       harassment: Harassment
@@ -7016,7 +7015,6 @@ en:
       duel_reminder: "Two hours left to play your turn against %{name}."
       duel_resume: "Your duel against %{name} awaits your return."
       duel_your_turn: "It is your turn against %{name}."
-      duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
       squad_invitation: "%{name} invites you to join %{squad}."
@@ -7027,9 +7025,9 @@ en:
       squad_war_capsule: A war capsule joins your reserve.
       squad_war_lost: "War lost against %{squad}, %{score}."
       squad_war_lost_tiebreak: "War lost against %{squad}, %{score}, %{tiebreak}."
-      squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
-      squad_war_won: "Victory against %{squad}, %{score}. Management reminds you that merit always pays off in the end."
-      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Management reminds you that merit always pays off in the end."
+      squad_war_started: "Management sets your squad against %{squad} this week."
+      squad_war_won: "Victory against %{squad}, %{score}. Merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{score}, %{tiebreak}. Merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -7379,6 +7377,7 @@ en:
     keep: KEEP THE NAME
     kinds:
       accounts_tied: Tied accounts
+      custom_set_reported: Set name reported
       message_reported: Message reported
       profile_reported: Profile reported
       squad_flagged: Squad name flagged by Claude
@@ -7585,10 +7584,8 @@ en:
       draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
       draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
       called_off: 'The bet is off: nobody loses a card.'
-      final_lives: 'Final lives: you %{mine}, %{name} %{theirs}'
       final_scores: 'Final scores: you %{mine}, %{name} %{theirs}'
       final_score_caption: Final scores
-      left_html: "%{time} left to shoot"
       play_left_html: "%{time} left to play"
       lanes_turn:
         yours: 'Turn %{number}: your turn'
@@ -7599,7 +7596,6 @@ en:
       minutes_left:
         one: "%{count} min"
         other: "%{count} min"
-      lives: 'Lives: you %{mine}, %{name} %{theirs}'
       scores: 'Scores: you %{mine}, %{name} %{theirs}'
       score_caption: Scores
       offer_html:
@@ -7612,8 +7608,6 @@ en:
         won: Victory
       against_html: against %{name}
       you: You
-      life_caption: Lives
-      final_life_caption: Final lives
       pace_html: Deferred duel · %{days} per turn
       deck_fact_html: "Your deck: %{deck}"
       versus_mark: VS
@@ -7626,12 +7620,9 @@ en:
         lost: "%{name} wins the bet: your cards join their collection, and they keep their own."
         won: 'You win the bet: %{name}''s cards join your collection and you keep your own.'
       sheet_title: Propose a duel to %{name}
-      shot: Shot %{number}
-      their_turn: "%{name}'s turn"
       waiting_html: Waiting for %{name}'s answer. If they accept, the deferred duel starts and the trade settles at its end.
       withdraw_note: "%{name}'s offer comes back as it was: you can accept it, counter it or decline it."
       your_deck_html: You will play with your deck %{deck}.
-      your_turn: Your turn
     declined:
       text: Your answer was sent to %{name}.
       title: Trade declined

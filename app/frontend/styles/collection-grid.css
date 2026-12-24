@@ -294,6 +294,12 @@
   box-shadow: none;
 }
 
+.set-album__credit {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
 .set-album__count {
   margin-left: auto;
   color: var(--color-muted);

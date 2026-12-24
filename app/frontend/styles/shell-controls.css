@@ -96,6 +96,10 @@
   text-underline-offset: 6px;
 }
 
+.button--danger-link {
+  color: var(--color-danger-link);
+}
+
 a.button--link::after {
   content: "";
   flex: none;
@@ -118,6 +122,60 @@ a.button--link::after {
 
 .button--link:focus-visible {
   box-shadow: var(--focus-ring-gap);
+}
+
+/* The drawing of an action, in the one of its two sizes that suits the screen. */
+.action-icon,
+.action-icon .pixel-icon {
+  flex: none;
+  display: block;
+}
+
+.action-icon .action-icon__large {
+  display: none;
+}
+
+/* Only an icon: its tip says what it does. The icon is centred on the lit face, above the button's dark lower edge. */
+.button--icon {
+  flex: none;
+  width: var(--space-button-height-sm);
+  height: var(--space-button-height-sm);
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+}
+
+.button--icon:disabled,
+.button--icon[aria-disabled="true"] {
+  padding: 0;
+}
+
+.button--touch {
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+}
+
+.button--touch .action-icon__small {
+  display: none;
+}
+
+.button--touch .action-icon .action-icon__large {
+  display: block;
+}
+
+@media (max-width: 719px) {
+  .button--icon {
+    width: var(--space-touch-min);
+    height: var(--space-touch-min);
+  }
+
+  .action-icon .action-icon__small {
+    display: none;
+  }
+
+  .action-icon .action-icon__large {
+    display: block;
+  }
 }
 
 /* Disabled: greyed, no lift, no press; its reason is written beside it. */

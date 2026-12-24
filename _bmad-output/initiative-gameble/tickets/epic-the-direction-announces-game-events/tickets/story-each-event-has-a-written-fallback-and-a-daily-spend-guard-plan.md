@@ -3,7 +3,7 @@ title: 'Each event has a written fallback and a daily spend guard'
 type: feature
 ticket: '3'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: '45a056d8e9f59397fad1461b34cd01d0106ffff0'
 route: full
 route_source: pinned
