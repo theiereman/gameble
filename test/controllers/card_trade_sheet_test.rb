@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../../app/domains/accounts/test/support/player_records"
@@ -7,6 +8,7 @@ require_relative "../../app/domains/catalog/test/support/card_seasons"
 require_relative "../../app/domains/catalog/test/support/season_records"
 
 class CardTradeSheetTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include Holdings
   include SteamSignIn
   include PlayerRecords
@@ -67,7 +69,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@max, @portal.id, 3)
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_response :success
     assert_select "section.card-trade-section[aria-labelledby=card-trade-heading] h2#card-trade-heading", "Trade for this card"
@@ -86,14 +88,14 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     others = [ 3, 2 ].map.with_index { |copies, index| befriend_new("Friend #{index}").tap { hold(it, @portal.id, copies) } }
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_equal [ "Lea", "Max", "Friend 0" ], section_names
     assert_select ".card-trade-section a.card-trade-section__more[href='#card-trade-sheet'][aria-haspopup=dialog]", "Show 1 more friend"
     assert_equal [ "Lea", "Max", "Friend 0", "Friend 1" ], css_select("#card-trade-sheet .card-trade__name").map { it.text.strip }
     assert_includes css_select("#card-trade-sheet .card-trade__row a.button").map { it["href"] }, opener_for(others.last)
 
-    get card_path(locale: :fr)
+    get_card_window card_path(locale: :fr)
     assert_select ".card-trade-section__more", "Afficher 1 ami de plus"
   end
 
@@ -104,7 +106,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     sign_in @player
     holders = card_holders_path(slug: catalog_cards(:portal).slug, number: @portal.season.number, locale: :en)
 
-    get card_path, headers: { "User-Agent" => APP }
+    get_card_window card_path, headers: { "User-Agent" => APP }
     assert_select ".card-trade-section a.card-trade-section__more[href='#{holders}']", "Show 1 more friend"
 
     get holders, headers: { "User-Agent" => APP }
@@ -126,7 +128,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@lea, other, 1)
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_equal [ "Lea" ], section_names
     assert_select ".card-trade-section .card-trade__edition", "Rare: S2"
@@ -138,7 +140,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@lea, @portal.id, 2)
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_response :success
     assert_select ".card-trade-section", 0
@@ -147,7 +149,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   test "no friend holding the card, no section" do
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_select ".card-trade-section", 0
   end
@@ -155,7 +157,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   test "a visitor sees no trade section" do
     hold(@lea, @portal.id, 2)
 
-    get card_path
+    get_card_window card_path
 
     assert_select ".card-trade-section", 0
   end
@@ -166,7 +168,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     @lea.update_columns(visibility: "private")
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_select ".card-trade-section", 0
   end
@@ -177,7 +179,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     ask(@lea)
     sign_in @player
 
-    get card_path
+    get_card_window card_path
 
     assert_equal [ opener_for(@max) ], proposals
     assert_select ".card-trade-section .card-trade__row--asked", text: /Lea.*Already asked/m
@@ -186,7 +188,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   test "choosing a friend opens the trade board with the card asked for and sends nothing" do
     hold(@lea, @portal.id, 1)
     sign_in @player
-    get card_path
+    get_card_window card_path
     opener = proposals.sole
 
     assert_no_difference -> { trade_count } do
@@ -227,7 +229,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@lea, @portal.id, 2)
     sign_in @player
 
-    get card_path(locale: :fr)
+    get_card_window card_path(locale: :fr)
 
     assert_select "#card-trade-heading", "Échanger pour cette carte"
     assert_select ".card-trade-section .card-trade__copies", text: "2 exemplaires"

@@ -1,5 +1,5 @@
 /* A card's file in one window: its bar, the card on the stage's floor, then its facts over a foot of icon
-   actions. The page, the opened capsule and the hub share it; the last two in a dialog. */
+   actions. Every screen opens it in one dialog (shell/_card_window), the opened capsule in its own. */
 
 .card-window {
   container: card-window / inline-size;
@@ -163,6 +163,20 @@
   overflow: visible;
 }
 
+.card-window-dialog > turbo-frame,
+.card-window-dialog .card-detail {
+  display: contents;
+}
+
+/* While its card loads, the window holds its place. */
+.card-window-dialog:has(> turbo-frame:empty)::before {
+  content: "";
+  flex: 1 1 auto;
+  height: min(572px, calc(100dvh - 40px));
+  background: var(--color-panel);
+  box-shadow: var(--panel-border), var(--overlay-shadow);
+}
+
 .card-window-dialog::backdrop {
   background: rgb(4 7 10 / 88%);
 }
@@ -176,7 +190,7 @@
   animation: modal-fade 160ms linear;
 }
 
-.card-window-dialog > .card-window {
+.card-window-dialog .card-window {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
@@ -225,7 +239,7 @@
     overscroll-behavior: contain;
   }
 
-  .card-window-dialog > .card-window {
+  .card-window-dialog .card-window {
     height: max-content;
   }
 

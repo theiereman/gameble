@@ -1639,16 +1639,12 @@ en:
       no_duel_values: "—"
       worn_defence: "DEF %{left} of %{full}"
     show:
-      booster: Capsule
-      grid: Grid
       invitation: Open capsules, complete sets, trade with your friends.
       legal: Legal notice
       live:
         title: Right now on Gameble
       pitch_title: Your Steam games, as collectible cards.
-      profile: Profile
       sign_in: Open my first capsules
-      trade: Trade
       update_browser: Your browser is too old to sign in to Gameble. Update it to
         play.
   catalog:
@@ -3541,7 +3537,6 @@ en:
       title: The Brotherhood · Gameble
       heading: The Brotherhood
       season: "Season %{number} · %{name}"
-      back: The Brotherhood
       screen_tabs:
         label: Brotherhood views
         inventory: Inventory

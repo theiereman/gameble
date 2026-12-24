@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/second_season"
@@ -6,6 +7,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/market/test/support/market_prices"
 
 class CardsAveragePriceTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include Holdings
   include MarketSettings
   include SecondSeason
@@ -25,7 +27,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_equal "Average price S1", price_label
     assert_select ".card-detail__fact--price .picoin-amount[aria-label='15,000 PiCoins']"
@@ -37,7 +39,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "blue-depths")
+    get_card_window card_path(locale: :en, slug: "blue-depths")
 
     assert_select ".card-detail__fact--price .picoin-amount[aria-label='8,000 PiCoins']"
     assert_select ".card-detail__fact--price .average-price__few", "few sales"
@@ -48,7 +50,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
 
     assert_select ".card-detail__fact--price .average-price--none", "No sale"
     assert_select ".card-detail__fact--price .average-price__basis", false
@@ -68,7 +70,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__fact--price", false
   end
@@ -76,7 +78,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
   test "nothing shows before the market's first opening for a visitor" do
     open_market!
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".public-card__price", false
   end
@@ -86,7 +88,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     close_market!(first_opened_at: 2.days.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__fact--price"
   end
@@ -95,7 +97,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__card .picoin-amount", false
   end
@@ -112,7 +114,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     hold(player, second.id, 1)
     sign_in(player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 2)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 2)
 
     assert_equal [ "Epic · S2 40k", "Epic · S1 15k" ].sort, edition_lines.sort
     assert_select ".card-detail__editions .picoin-amount[aria-label='40,000 PiCoins']"
@@ -125,7 +127,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:common_card_one).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
 
     assert_select ".card-detail__editions li .average-price--none", "No sale"
   end
@@ -136,7 +138,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     hold(player, @priced.id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_equal [ "Epic: S1" ], edition_lines
     assert_select ".card-detail__editions .picoin-amount", false
@@ -146,7 +148,7 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { sort: "price_desc" })
+    get_card_window card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { sort: "price_desc" })
 
     assert_select ".card-detail__position", /2 \/ 5/
     assert_select ".card-detail__nav[href*='portal']"

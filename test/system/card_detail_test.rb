@@ -5,11 +5,9 @@ require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/holdings"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
-# A card's detail on a phone, the sub-view of a grid: its heading takes the
-# focus as it opens, ◀ ▶ step through the grid replacing the URL, and
-# "◀ Grille" and browser Back return to the grid with the focus on its link
-# to the card last shown; from a filtered, searched grid, ◀ ▶ walk that grid
-# across its pages and the way back keeps its filters.
+# A card's window over the screen it was opened from: the address stays, ◀ ▶
+# step through the grid across its pages, Escape gives the focus back to the
+# link; a visit to a card's address lands on its album with the window open.
 class CardDetailTest < ApplicationSystemTestCase
   include CatalogSeeds
   include SteamSignIn
@@ -32,14 +30,7 @@ class CardDetailTest < ApplicationSystemTestCase
 
   def in_set_path(id, season) = "/en/cards/#{slug(id)}/seasons/#{season.number}?set_key=horror&set_kind=theme"
 
-  def current_url_path = evaluate_script("location.pathname + location.search")
-
-  def action_buttons
-    evaluate_script(<<~JS)
-      [ ...document.querySelectorAll(".card-window__foot .button") ]
-        .map((button) => [ button.textContent.replace(/\\s+/g, " ").trim(), button.classList.contains("button--primary") ])
-    JS
-  end
+  def window = "dialog#card-window-dialog[open]"
 
   # Waits for the focus to be on an element matching `selector`.
   def assert_focused(selector)
@@ -62,96 +53,62 @@ class CardDetailTest < ApplicationSystemTestCase
     assert_no_selector "#{art} .card__loader"
   end
 
-  test "on a phone: ▶ steps through the theme's grid replacing the URL; ◀ Grille and Back return to the grid, the focus on the card last shown" do
+  test "on a phone: the window opens over the album, ▶ steps through it, Escape gives the focus back; a card's address opens the same window" do
     season = publish_sets_draft
     player = accounts_players(:player)
     ids = members(season, "horror")
     ids.first(6).each { hold(player, it) }
     sign_in(player)
     page.driver.browser.manage.window.resize_to(*PHONE)
-    grid_path = library_set_path(locale: :en, kind: "theme", key: "horror", state: %w[all])
+    grid_path = library_set_path(locale: :en, kind: "theme", key: "horror")
 
     visit grid_path
     find(".collection-grid > li:nth-child(4) a.card-link").click
 
-    assert_current_path in_set_path(ids[3], season)
-    assert_selector ".card-detail h1", text: title(ids[3])
-    # The sub-view opened: its heading has the focus.
-    assert_focused ".card-detail h1"
+    assert_selector "#{window} .card-detail h2", text: title(ids[3])
+    assert_current_path grid_path
+    assert_focused ".card-detail h2"
     assert_selector ".card-detail__position", text: "4 / 16 · SWIPE TO BROWSE"
-    assert_selector ".top-bar__phone-back", text: "GRID"
-    assert_selector ".top-bar__start > a.top-bar__bridge[href='/en'] .top-bar__back-g"
-    assert_equal [ [ "Repost", true ], [ "Add to showcase", false ], [ "Share", false ], [ "Steam (new tab)", false ] ], action_buttons
+    assert_selector "#{window} .card-window__foot .keypad__group .button", minimum: 3
+    foot = evaluate_script("document.querySelector('.card-window__foot').getBoundingClientRect().bottom")
+    assert_operator foot, :<=, evaluate_script("window.innerHeight")
     assert_art_loader_only_while_drawing
 
     find(".card-detail__nav--next").click
     assert_selector ".card-detail__position", text: "5 / 16 ·"
-    assert_current_path in_set_path(ids[4], season)
-    # The page's title follows the card.
-    assert_selector ".card-detail h1", text: title(ids[4])
-    assert_title(/\A#{title(ids[4])} — /)
+    assert_selector "#{window} .card-detail h2", text: title(ids[4])
     assert_no_selector "html[data-sub-view-step]", visible: :all
-    # Once the step is over, the page keeps its head: language, viewport,
-    # View Transitions (layouts/turbo_rails/frame.html.erb).
-    assert_equal [ "en", "same-origin", 1 ], evaluate_script(<<~JS)
-      [ document.documentElement.lang, document.querySelector("meta[name=view-transition]")?.content,
-        document.querySelectorAll("meta[name=viewport]").length ]
-    JS
-
-    find(".top-bar__phone-back").click
     assert_current_path grid_path
-    assert_focused ".collection-grid > li:nth-child(5) a.card-link"
 
-    # Browser Back from the detail does the same: the step replaced its entry.
-    go_forward
-    assert_selector ".card-detail__position", text: "5 / 16 ·"
-    go_back
+    page.send_keys(:escape)
+    assert_no_selector window
+    assert_focused ".collection-grid > li:nth-child(4) a.card-link"
+
+    visit in_set_path(ids[1], season)
     assert_current_path grid_path
-    assert_focused ".collection-grid > li:nth-child(5) a.card-link"
+    assert_selector "#{window} .card-detail h2", text: title(ids[1])
+    find(".card-window__close").click
+    assert_no_selector window
+    page.refresh
+    assert_selector ".collection-grid"
+    assert_no_selector window
   end
 
-  test "on a phone, from a filtered, searched collection ◀ ▶ walk it across its pages and ◀ Grille returns to it with its filters; a step from the keyboard keeps the focus on the same control" do
-    season = publish_sets_draft
-    page.driver.browser.manage.window.resize_to(*PHONE)
-    filters = { state: %w[missing], genre: %w[roguelike], q: "seed" }
-    # The 83 cards whose main theme is roguelike: two pages, the 61st on the second.
-    shown = (1..2).flat_map do |number|
-      visit library_cards_path(locale: :en, **filters, page: number)
-      all(".collection-grid a.card-link").map { URI(it[:href]).path[%r{\A/en/cards/([^/]+)/}, 1] }
-    end
-    assert_equal 83, shown.size
-    grid_path = library_cards_path(locale: :en, **filters)
-
-    visit grid_path
+  test "◀ ▶ walk a filtered collection across its pages, a step from the keyboard keeps the focus on its control, and a link out of the window closes it" do
+    publish_sets_draft
+    sign_in(accounts_players(:player))
+    visit library_cards_path(locale: :en, state: %w[missing], genre: %w[roguelike], q: "seed")
     find(".collection-grid > li:nth-child(60) a.card-link").click
 
-    assert_selector ".card-detail h1"
-    assert_match %r{\A/en/cards/#{shown[59]}/seasons/#{season.number}\?grid}, current_url_path
-    assert_selector ".card-detail__position", text: "60 / 83 ·"
-    assert_selector ".top-bar__phone-back", text: "GRID"
-    find(".card-detail__nav--next").click
-    assert_selector ".card-detail__position", text: "61 / 83 ·"
-    page.document.synchronize { raise Capybara::ExpectationNotMet unless current_url_path.start_with?("/en/cards/#{shown[60]}/") }
-    assert_no_selector "html[data-sub-view-step]", visible: :all
-    # The way back follows the card to the grid's second page.
-    assert_selector ".top-bar__phone-back[href*='page=2']"
-    find(".card-detail__nav--previous").click
-    assert_selector ".card-detail__position", text: "60 / 83 ·"
-    assert_no_selector "html[data-sub-view-step]", visible: :all
-
-    # The grid, an earlier entry, is restored with its filters.
-    find(".top-bar__phone-back").click
-    assert_current_path grid_path
-    assert_selector ".collection-grid"
-    assert_focused ".collection-grid > li:nth-child(60) a.card-link"
-    assert_equal "seed", find("#collection-search").value
-
-    ids = members(season, "horror")
-    visit in_set_path(ids[1], season)
+    assert_selector "#{window} .card-detail__position", text: "60 / 83", visible: :all
     find(".card-detail__nav--next").execute_script("this.focus()")
     find(".card-detail__nav--next").send_keys(:enter)
-
-    assert_selector ".card-detail__position", text: "3 / 16 ·"
+    assert_selector "#{window} .card-detail__position", text: "61 / 83", visible: :all
     assert_focused ".card-detail__nav--next"
+
+    find(".card-detail__sets a", match: :first).click
+    assert_current_path %r{\A/en/library/}
+    assert_selector "#set-album-heading"
+    assert_no_selector window
   end
 end

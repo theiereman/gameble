@@ -20,14 +20,14 @@
     <span class="feed__thumbs">
       <% [ card, partner_card ].each do |traded| %>
         <%= link_to card_path(slug: traded.id), class: "feed__thumb feed__thumb--framed feed__thumb--#{traded.rarity}",
-              aria: { label: traded.title }, data: { turbo_prefetch: false } do %>
+              aria: { label: traded.title }, data: card_window_link do %>
           <%= render CardComponent.new(card: traded, size: :s) %>
         <% end %>
       <% end %>
     </span>
   <% elsif !set_entry && !verdict && !announcement %>
     <%= link_to card_path(slug: card.id), class: class_names("feed__thumb", "feed__thumb--framed feed__thumb--#{card.rarity}": repost),
-          aria: { label: card.title }, data: { turbo_prefetch: false } do %>
+          aria: { label: card.title }, data: card_window_link do %>
       <%= render CardComponent.new(card:, size: :s) %>
     <% end %>
   <% end %>

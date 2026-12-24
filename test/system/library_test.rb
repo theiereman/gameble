@@ -114,10 +114,9 @@ class LibraryTest < ApplicationSystemTestCase
     assert_slots 120
 
     find(".collection-grid > li:nth-child(61) a.card-link").click
-    assert_selector ".card-detail h1"
-    assert_no_selector "html[aria-busy]", visible: :all
-
-    go_back
+    assert_selector "dialog#card-window-dialog[open] .card-detail h2"
+    page.send_keys(:escape)
+    assert_no_selector "dialog#card-window-dialog[open]"
 
     assert_current_path library_cards_path(locale: :en)
     assert_selector ".collection-grid > li:nth-child(120)", visible: :all

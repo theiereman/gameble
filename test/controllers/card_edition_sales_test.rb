@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/market"
 require_relative "../support/market_sales"
 require_relative "../support/steam_sign_in"
@@ -6,6 +7,7 @@ require_relative "../../app/domains/market/test/support/market_prices"
 require_relative "../../app/domains/market/test/support/market_notices"
 
 class CardEditionSalesTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include MarketSettings
   include MarketSales
   include SteamSignIn
@@ -34,7 +36,7 @@ class CardEditionSalesTest < ActionDispatch::IntegrationTest
     sell(2_400, 2_200, 3_000)
     sign_in(accounts_players(:player))
 
-    get @detail_path
+    get_card_window @detail_path
 
     assert_select ".card-detail__fact--price"
     assert_select "#card-edition-sales", false
@@ -46,7 +48,7 @@ class CardEditionSalesTest < ActionDispatch::IntegrationTest
     publish("edition_sales")
     sign_in(accounts_players(:player))
 
-    get @detail_path
+    get_card_window @detail_path
 
     assert_select "turbo-frame#card-edition-sales[loading=lazy][src=?]", edition_path
   end
@@ -55,7 +57,7 @@ class CardEditionSalesTest < ActionDispatch::IntegrationTest
     publish("edition_sales")
     sign_in(accounts_players(:player))
 
-    get @detail_path
+    get_card_window @detail_path
 
     assert_select "#card-edition-sales", false
   end
@@ -64,7 +66,7 @@ class CardEditionSalesTest < ActionDispatch::IntegrationTest
     sell(2_400, 2_200)
     sign_in(accounts_players(:moderator))
 
-    get @detail_path
+    get_card_window @detail_path
 
     assert_select "turbo-frame#card-edition-sales", false
     assert_select "figure#edition-sales h2 .chart__staff-flag", "VISIBLE TO STAFF"

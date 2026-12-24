@@ -74,9 +74,9 @@ class GrandInventoryTest < ApplicationSystemTestCase
     within("dialog#filters-state") { find("button.modal__close").click }
 
     find("#collection-slots .card-link[aria-label='Golden Crown, 1998, Legendary, to discover']").click
-    back = find(".top-bar__phone-back", visible: :all)
-    assert_equal "The Brotherhood", back.text(:all).squish
-    visit back[:href]
+    assert_selector "dialog#card-window-dialog[open] .card-detail h2", text: "Golden Crown"
+    find(".card-window__close").click
+    assert_no_selector "dialog#card-window-dialog[open]"
     assert_selector "[role=group] button[aria-pressed=true]", text: /\ACurrent season\z/i
 
     resize_to(390, 844)

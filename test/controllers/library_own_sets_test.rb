@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
@@ -13,6 +14,7 @@ require_relative "../../app/domains/game/test/support/holdings"
 # out of EN COURS, COMPLÉTÉS, the hub, the card detail, the grid's set
 # filter and every other player's pages.
 class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include CustomSets
   include GameSets
@@ -175,7 +177,10 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
 
     sign_in(@player)
     card = Catalog::CardSeasonFacts.call.find(members.first)
-    [ home_path(locale: :en), card_season_path(locale: :en, slug: card.card.slug, number: @season.number),
+    get_card_window card_season_path(locale: :en, slug: card.card.slug, number: @season.number)
+    assert_response :success
+    assert_not_includes response.body, "Mes secrets"
+    [ home_path(locale: :en),
       library_cards_path(locale: :en, set_kind: "studio") ].each do |path|
       get path
       assert_response :success

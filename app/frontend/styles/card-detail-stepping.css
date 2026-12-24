@@ -4,19 +4,6 @@
   .card-detail__position {
     display: block;
   }
-
-  /* A focused link is never hidden behind the pinned foot. */
-  html:has(.card-detail .card-window__foot) {
-    scroll-padding-bottom: calc(
-      var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-touch-min) + 2 * var(--space-5)
-    );
-  }
-
-  .card-detail .card-window__foot {
-    position: sticky;
-    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
-    z-index: 2;
-  }
 }
 
 /* ---- A step between cards (sub_view_controller.ts): only the card moves.

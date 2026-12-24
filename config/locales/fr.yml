@@ -3803,7 +3803,6 @@ fr:
       title: "La Confrérie · Gameble"
       heading: "La Confrérie"
       season: "Saison %{number} · %{name}"
-      back: "La Confrérie"
       screen_tabs:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
@@ -6723,10 +6722,6 @@ fr:
       pitch_title: "Vos jeux Steam, en cartes à collectionner."
       sign_in: "Ouvrir mes premières capsules"
       update_browser: "Votre navigateur est trop ancien pour se connecter à Gameble. Mettez-le à jour pour jouer."
-      grid: "Grille"
-      booster: "Capsule"
-      profile: "Profil"
-      trade: "Échange"
       live:
         title: "En ce moment sur Gameble"
       legal: "Mentions légales"

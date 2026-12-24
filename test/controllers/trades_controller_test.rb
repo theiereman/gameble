@@ -263,7 +263,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-side--friend .trade-card__quantity--all", count: 0
   end
 
-  test "a card of an open trade links to its detail, which links back to the trade" do
+  test "a card of an open trade opens its window over the trade" do
     sign_in @alice
     trade = propose(@bob, @alice, offer: { @depths => 1 }, request: { @soldier => 1 })
 
@@ -272,8 +272,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_includes link["href"], "trade=#{trade.token}"
 
     get link["href"]
-    assert_response :success
-    assert_select "a.top-bar__phone-back[href=?]", trade_path(token: trade.token, locale: :en), text: "Trade"
+    assert_redirected_to trade_path(token: trade.token, locale: :en)
   end
 
   test "the cards the friend gives say whether the player already owns them instead of showing the friend's stock" do

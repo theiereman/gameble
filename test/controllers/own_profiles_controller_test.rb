@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
@@ -7,6 +8,7 @@ require_relative "../../app/domains/game/test/support/set_tiers"
 require_relative "../../app/domains/game/test/support/cosmetics"
 
 class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include ActiveTitles
   include SteamSignIn
   include CatalogSets
@@ -353,12 +355,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal card_season_path(locale: :en, slug: "portal", number: 1, from: "me"), href
 
     get href
-    assert_response :success
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en), /My profile/
-
-    delete session_path(locale: :en)
-    get card_season_path(locale: :en, slug: "portal", number: 1, from: "me")
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en), false
+    assert_redirected_to me_path(locale: :en)
   end
 
   test "the old Personalization address redirects for good to Me in its locale" do

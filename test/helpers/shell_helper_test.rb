@@ -122,7 +122,6 @@ class ShellHelperTest < ActionView::TestCase
       assert_equal current.to_s, tabs_on(path, action)[:duels].to_s, "#{path}##{action}"
     end
     assert_equal({ hub: "page", booster: nil, sets: nil, trades: nil, duels: nil }, tabs_on("feeds", "show"))
-    assert_equal "page", tabs_on("cards", "show")[:sets]
     %w[grand_inventories pioneer_rankings brotherhood_sets].each { assert_equal "page", tabs_on(it, "show")[:sets], it }
     assert_equal "page", tabs_on("packs", "show")[:booster]
   end
@@ -131,7 +130,7 @@ class ShellHelperTest < ActionView::TestCase
     tabs = shell_tabs
     assert_equal %i[landing all_cards], tabs.map(&:first)
 
-    assert_equal({ landing: nil, all_cards: "page" }, tabs_on("cards", "show"))
+    assert_equal({ landing: nil, all_cards: "page" }, tabs_on("library", "cards"))
     assert_equal({ landing: "page", all_cards: nil }, tabs_on("pages", "home"))
   end
 

@@ -97,13 +97,8 @@ class ShellTest < ActionDispatch::IntegrationTest
     assert_select "#tab-trades-badge", false
   end
 
-  test "a visitor's every cards tab stays current on a card's detail; no tab is current on a profile or the feed" do
+  test "a visitor's every cards tab is current on every card; no tab is current on a profile or the feed" do
     get library_cards_path(locale: :fr)
-    get css_select("main a[href*='/fr/cards/']").first["href"]
-    assert_response :success
-    assert_select "a.tab-bar__tab[href='/fr/library/cards'][aria-current=page]"
-
-    get card_season_path(locale: :fr, slug: "portal", number: 1, set_kind: "studio", set_key: "valve")
     assert_select "a.tab-bar__tab[href='/fr/library/cards'][aria-current=page]"
 
     get brother_path(locale: :fr, token: accounts_players(:player).token)
@@ -123,9 +118,9 @@ class ShellTest < ActionDispatch::IntegrationTest
     create_pack(player, available_at: 125.seconds.from_now)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get library_path(locale: :en)
 
-    assert_select "header.top-bar[data-screen-label=Card]"
+    assert_select "header.top-bar[data-screen-label=Sets]"
     assert_select ".top-bar__start > a.top-bar__brand.top-bar__home:first-child[href='/en'][aria-label=?]", "Gameble, command bridge" do
       assert_select "svg.pixel-icon.top-bar__wordmark[aria-hidden=true]"
       assert_select ".top-bar__name", "Gameble"

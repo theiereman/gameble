@@ -25,12 +25,12 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
   end
 
   test "in the app, a screen names itself to the app and carries no way back of its own" do
-    get card_season_path(slug: catalog_cards(:portal).slug, number: catalog_card_seasons(:portal_one).season.number, locale: :en), headers: { "User-Agent" => APP_WITH_BAR }
+    get library_cards_path(locale: :en), headers: { "User-Agent" => APP_WITH_BAR }
 
     assert_select "[data-controller~='bridge--back']", 0
     assert_select "[data-controller~='previous-screen']", 0
     assert_select ".top-bar__previous, .top-bar__phone-back, .top-bar__bridge", 0
-    assert_select "div[hidden][data-controller~='bridge--screen'][data-bridge--screen-label-value=Card]"
+    assert_select "div[hidden][data-controller~='bridge--screen'][data-bridge--screen-label-value=Collection]"
 
     get home_path(locale: :fr), headers: { "User-Agent" => APP_WITH_BAR }
     assert_select "div[hidden][data-controller~='bridge--screen'][data-bridge--screen-label-value=Pont]"

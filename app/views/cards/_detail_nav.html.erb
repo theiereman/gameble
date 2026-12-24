@@ -2,7 +2,7 @@
 <% icon = pixel_icon(side == :previous ? "arrow-left" : "arrow-right", class: "card-detail__nav-icon") %>
 <% if path %>
   <%= link_to icon, path, class: "card-detail__nav card-detail__nav--#{side}", aria: { label: },
-    data: { turbo_frame: "card-detail", turbo_action: "replace", turbo_prefetch: false,
+    data: { **card_window_link,
       sub_view_target: side, sub_view_direction_param: side, action: "sub-view#step" } %>
 <% else %>
   <%= tag.button icon, type: :button, disabled: true, class: "card-detail__nav card-detail__nav--#{side}", aria: { label: },

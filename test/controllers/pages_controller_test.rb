@@ -256,14 +256,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select "h2.hub-showcase__name", "Portal"
       assert_select ".hub-showcase__rarity.hub-showcase__rarity--4 svg.pixel-icon"
       assert_select ".hub-showcase__rarity span", "#{epic_name(:fr)} · S1 · #4"
-      assert_select "a.hub-showcase__card[href='/fr/cards/portal/seasons/1'][aria-haspopup=dialog][data-dialog-opener-dialog-value=hub-card-window-portal-1] .card"
+      assert_select "a.hub-showcase__card[href='/fr/cards/portal/seasons/1'][aria-haspopup=dialog][data-turbo-frame=card-window] .card"
       assert_select ".button", false
-    end
-    assert_select "dialog#hub-card-window-portal-1.card-window-dialog .card-window" do
-      assert_select ".card-detail__number", "S1 · #4"
-      assert_select "h2", "Portal"
-      assert_select ".card-window__close", 1
-      assert_select "turbo-frame#card-facts[loading=lazy][src='/fr/cards/portal/seasons/1']", ""
     end
 
     # The daily panel, its button the view's one primary.
@@ -392,7 +386,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar .packs-chip__next[data-controller=countdown][data-countdown-refresh-value=true]"
     assert_select ".top-bar .packs-chip__next[data-countdown-refresh-url-value='/en/packs-chip']"
 
-    get card_path(locale: :en, slug: "portal")
+    get library_path(locale: :en)
     assert_select ".top-bar .packs-chip__next[data-controller=countdown][data-countdown-refresh-value=false][data-countdown-refresh-url-value='/en/packs-chip']"
   end
 

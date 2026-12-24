@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
@@ -11,6 +12,7 @@ require_relative "../../app/domains/catalog/test/support/season_records"
 # A card detail tells a player holding a free copy that other players want it, with the best order a copy of theirs can serve,
 # above CONFIER and METTRE EN VENTE.
 class CardWantedLineTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include Holdings
   include MarketAuctions
   include MarketOrders
@@ -40,7 +42,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     want_by_goal(accounts_players(:moderator))
     sign_in(@player)
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
 
     assert_select ".card-window__notes > .card-detail__wanted" do
       assert_select ".wanted-badge", "DEMANDÉE"
@@ -53,7 +55,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     want_by_goal(accounts_players(:moderator))
     sign_in(@player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__wanted-line", "1 player wants it · no buy order"
   end
@@ -66,7 +68,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     insert_wanted!([ { player_id: accounts_players(:administrator).id, card_id: @portal.card_id, reason: "order", rarities: [ 3 ] } ])
     sign_in(@player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
 
     assert_select ".card-detail__wanted-line", "1 player wants it · no buy order"
   end
@@ -77,7 +79,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     insert_wanted!([ { player_id: accounts_players(:moderator).id, card_id: common.card_id, reason: "goal", rarities: nil } ])
     sign_in(@player)
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
 
     assert_select ".card-detail__market a.button--secondary", 1
     assert_select ".card-detail__wanted", false
@@ -86,7 +88,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   test "nobody wanting the card draws no line" do
     sign_in(@player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__market a.button--secondary", 2
     assert_select ".card-detail__wanted", false

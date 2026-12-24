@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
@@ -10,6 +11,7 @@ require_relative "../../app/domains/catalog/test/support/catalog_cards"
 require_relative "../../app/domains/game/test/support/player_states"
 
 class LibrarySetTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include GameSets
   include LibraryRequests
@@ -185,12 +187,12 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     sign_in(player)
 
     get library_set_path(locale: :en, kind: "theme", key: "horror")
-    get css_select(".set-album__grid > li")[2].at_css("a.card-link")["href"]
+    get_card_window css_select(".set-album__grid > li")[2].at_css("a.card-link")["href"]
 
     assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Add S1 to showcase"
 
     Game::AddToShowcase.new.call(player:, card_season_id: earlier).value!
-    get card_season_path(locale: :en, slug: slug(members[2]), number: season.number)
+    get_card_window card_season_path(locale: :en, slug: slug(members[2]), number: season.number)
 
     assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Remove S1 from showcase"
   end

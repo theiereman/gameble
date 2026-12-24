@@ -10,6 +10,6 @@
     <p class="purchase-confirmation__text"><%= t("market.archive_purchases.result.paid", amount: picoins(@withdrawal.price)) %></p>
   </div>
   <div class="market-dialog__actions">
-    <%= render ButtonComponent.new(href: card_season_path(slug: @card.id, number: @card.season_number), turbo_frame: "_top") do %><%= t("market.archive_purchases.result.see_card") %><% end %>
+    <%= render ButtonComponent.new(href: card_season_path(slug: @card.id, number: @card.season_number), data: card_window_link) do %><%= t("market.archive_purchases.result.see_card") %><% end %>
   </div>
 </div>

@@ -1,22 +1,16 @@
-<% turbo_exempts_page_from_cache %>
-<% view = @detail.view %>
-<% title = card_preview_title(view) %>
-<% content_for :back_button, true unless @public %>
-<% content_for :public_page, true if @public %>
-<% content_for :title, title %>
-<% content_for :head do %>
-  <%= render "cards/share_tags", view:, title:, url: card_public_url(view),
-    image: @share_image_token && { url: card_share_image_url(@share_image_token), alt: card_share_image_alt(view) } %>
-<% end %>
-<% if @browse&.back %>
-  <% content_for :phone_back do %>
-    <%= phone_back_link @browse.back.label, @browse.back.path, data: { controller: "history-back", action: "history-back#back" } %>
-  <% end %>
-<% end %>
 <% if @public %>
+  <% turbo_exempts_page_from_cache %>
+  <% view = @detail.view %>
+  <% title = card_preview_title(view) %>
+  <% content_for :public_page, true %>
+  <% content_for :title, title %>
+  <% content_for :head do %>
+    <%= render "cards/share_tags", view:, title:, url: card_public_url(view),
+      image: @share_image_token && { url: card_share_image_url(@share_image_token), alt: card_share_image_alt(view) } %>
+  <% end %>
   <%= render "cards/public", detail: @detail, live: @live_strip, pioneer: @pioneer, price: @price %>
 <% else %>
-  <%= turbo_frame_tag "card-detail", target: "_top" do %>
+  <%= turbo_frame_tag CardDetailsHelper::CARD_WINDOW_FRAME, target: "_top" do %>
     <%= render "cards/detail", detail: @detail, copies: @copies, reserved: @reserved, editions: @editions, signed_in: current_player.present?, share_url: @share_url,
       set_url: @set_url, browse: @browse, showcase: @showcase, pioneer: @pioneer, goals: @goals, trade_holders: @trade_holders, entrustment: @entrustment, wanted: @wanted, price: @price, edition_prices: @edition_prices,
       edition_sales: @edition_sales, edition_sales_src: @edition_sales_src, orderable: @orderable %>

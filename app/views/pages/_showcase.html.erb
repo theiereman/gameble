@@ -5,7 +5,7 @@
     <p class="hub-showcase__kicker kicker"><span class="hub-showcase__light" aria-hidden="true"></span><%= t("pages.home.showcase.kicker") %></p>
     <div class="hub-showcase__stage">
       <%= link_to card_detail_path(card.id, card.season_number), class: class_names("hub-showcase__card", "card-float": card_top_rarity?(card.rarity)),
-            **dialog_opener_attributes(hub_card_window_id(card), label: card_detail_open_label(card, CardStrings.new)) do %>
+            aria: { haspopup: "dialog", label: card_detail_open_label(card, CardStrings.new) }, data: card_window_link do %>
         <%= card_rays(card.rarity) %>
         <%= render CardComponent.new(card:, size: :xl) %>
       <% end %>
@@ -17,7 +17,6 @@
       <span><%= line.join(" · ") %></span>
     </p>
   </section>
-  <%= render "cards/window_dialog", id: hub_card_window_id(card), card: %>
 <% else %>
   <section class="hub-showcase hub-showcase--empty" aria-labelledby="hub-showcase-name">
     <div class="hub-showcase__stage">

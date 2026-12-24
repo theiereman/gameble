@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
@@ -6,6 +7,7 @@ require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 class CardOrderButtonTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include Holdings
   include MarketSettings
   include SteamSignIn
@@ -18,7 +20,7 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "blue-depths")
+    get_card_window card_path(locale: :en, slug: "blue-depths")
 
     assert_equal [ new_market_card_order_path(locale: :en, slug: "blue-depths", from: "card") ], order_buttons.map { it["href"] }
     assert_equal 1, css_select(".card-detail .button--primary").size
@@ -33,7 +35,7 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     hold(friend, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "blue-depths")
+    get_card_window card_path(locale: :en, slug: "blue-depths")
 
     assert_select ".card-trade__row .button--secondary", 1
     assert_equal 1, css_select(".card-detail .button--primary").size
@@ -44,12 +46,12 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
     insert_set_memberships!([ { set_id:, card_season_id: catalog_card_seasons(:uncommon_card_one).id, position: 1 } ])
 
-    get card_season_path(locale: :en, slug: "green-hills", number: 1, set_kind: "theme", set_key: "puzzle")
+    get_card_window card_season_path(locale: :en, slug: "green-hills", number: 1, set_kind: "theme", set_key: "puzzle")
     assert_response :success
     assert_select ".card-detail__market .button", text: "Place an order", count: 0
 
     sign_in(accounts_players(:moderator))
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
     assert_response :success
     assert_empty order_buttons
     assert_select ".card-detail a[href*='/market/order/']", 0
@@ -60,11 +62,11 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(player)
     open_market!(first_opened_at: 1.day.ago)
-    get card_path(locale: :en, slug: "blue-depths")
+    get_card_window card_path(locale: :en, slug: "blue-depths")
     assert_empty order_buttons
 
     close_market!(first_opened_at: 1.day.ago)
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_empty order_buttons
   end
 
@@ -73,7 +75,7 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
     insert_set_memberships!([ { set_id:, card_season_id: catalog_card_seasons(:rare_card_one).id, position: 1 } ])
 
-    get card_season_path(locale: :en, slug: "blue-depths", number: 1, set_kind: "theme", set_key: "puzzle")
+    get_card_window card_season_path(locale: :en, slug: "blue-depths", number: 1, set_kind: "theme", set_key: "puzzle")
 
     assert_select ".card-detail__market button.button--primary[disabled]", "Place an order"
   end

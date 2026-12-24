@@ -2,10 +2,8 @@
 <% view = detail.view %>
 <% strings = CardStrings.new %>
 <% owned = !signed_in || copies.present? %>
-<% data = { controller: "sub-view", sub_view_title_value: card_preview_title(view) } %>
-<% data[:sub_view_back_value] = browse.back.path if browse&.back %>
-<%= tag.article class: "card-detail", aria: { labelledby: "card-detail-heading" }, data: do %>
-  <%= render CardWindowComponent.new(title: view.title, number: view.number_label, heading: :h1, heading_id: "card-detail-heading", heading_options: { data: { sub_view_target: "heading" } }) do |window| %>
+<%= tag.article class: "card-detail", data: { controller: "sub-view" } do %>
+  <%= render CardWindowComponent.new(title: view.title, number: view.number_label, heading_id: "card-detail-heading", closes: "dialog#close", heading_options: { data: { sub_view_target: "heading" } }) do |window| %>
     <% window.with_stage do %>
       <div class="card-detail__stage" data-sub-view-target="stage"
         data-action="pointerdown->sub-view#press pointermove->sub-view#drag pointerup->sub-view#release pointercancel->sub-view#cancel">
@@ -32,13 +30,11 @@
       <%= tag.div class: "card-window__share", data: (card_share_data if share_url) do %>
         <div class="card-window__details">
           <%= render "cards/facts", detail:, set_url:, signed_in:, editions:, pioneer:, goals:, price:, edition_prices:, copies:, reserved:, edition_sales:, edition_sales_src: %>
+          <%= render("cards/trade_section", holders: trade_holders, view:, strings:, secondary: orderable) if trade_holders.present? %>
         </div>
         <%= render "cards/actions", detail:, share_url:, signed_in:, editions:, showcase:, entrustment:, wanted: wanted || [], orderable: %>
         <%= render("cards/share_sheet", view:, share_url:, strings:) if share_url %>
       <% end %>
     <% end %>
-  <% end %>
-  <% if trade_holders.present? %>
-    <%= render "cards/trade_section", holders: trade_holders, view:, strings:, secondary: orderable %>
   <% end %>
 <% end %>

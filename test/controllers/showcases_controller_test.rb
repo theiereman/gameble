@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../../app/domains/game/test/support/showcases"
@@ -8,6 +9,7 @@ require_relative "../../app/domains/catalog/test/support/season_records"
 # Adding a card to the profile showcase and taking it out, from its detail:
 # the answers in Turbo Stream, HTML and JSON, and every refusal.
 class ShowcasesControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include Holdings
   include SteamSignIn
   include Showcases
@@ -167,14 +169,13 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
                    card_season_path(locale: :en, slug: "tin-soldier", number: 1, from: "me") ], hrefs
 
     get hrefs.first
-    assert_response :success
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en)
+    assert_redirected_to me_path(locale: :en)
   end
 
   test "the profile's own links keep their own context and the Me context is ignored without a session" do
     choose(:portal_one)
     get card_season_path(locale: :en, slug: "portal", number: 1, from: "me")
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en), false
+    assert_select ".public-card"
 
     sign_in(@player)
     get brother_path(locale: :en, token: @player.token)

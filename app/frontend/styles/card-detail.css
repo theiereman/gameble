@@ -1,18 +1,9 @@
 /*
- * A card's page: its window (card-window.css), then the trades that could bring it. Under 720px, the
- * phone sub-view, the position line shows. A step between cards (sub_view_controller.ts) slides the card
+ * What a card's window (card-window.css) holds. Under 720px the position line shows. A step between cards (sub_view_controller.ts) slides the card
  * out toward the step and the next one in, in a View Transition.
  *
  * Also the links leading to a card's detail from a face or an empty slot.
  */
-
-.card-detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  max-width: 942px;
-  margin: 0 auto;
-}
 
 .card-detail__kicker,
 .card-detail__number {

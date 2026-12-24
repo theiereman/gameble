@@ -1,10 +1,12 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../../app/domains/accounts/test/support/player_records"
 
 class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include SteamSignIn
   include Holdings
   include CustomSets
@@ -146,10 +148,10 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     show_set!
     sign_in(@friend)
 
-    get card_season_path(locale: :en, slug: slug(:common_card), number: 1, custom_set: @custom_set.token, brother: @owner.token)
+    get_card_window card_season_path(locale: :en, slug: slug(:common_card), number: 1, custom_set: @custom_set.token, brother: @owner.token)
 
     assert_response :success
-    assert_select "a[href=?]", album_path
+    assert_equal album_path, screen_behind
     %i[portal rare_card].each do |neighbour|
       assert_select "a[href^=?][href*=?]", "/en/cards/#{slug(neighbour)}/", "brother=#{@owner.token}&custom_set=#{@custom_set.token}"
     end
@@ -195,8 +197,8 @@ class SharedCustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".collection-slot__new", false
     card_path = css_select(".set-album__grid a.card-link").map { it["href"] }.find { it.include?(slug(:common_card)) }
 
-    get card_path
-    assert_select "a[href=?]", author_album_path
+    get_card_window card_path
+    assert_equal author_album_path, screen_behind
     assert_select "a[href*='custom_set='][href*='cards_of=author']"
 
     post follow_path, params: { cards_of: "author" }

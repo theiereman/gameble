@@ -176,7 +176,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style]", false
   end
 
-  test "the grid stands alone in the frame the filters reload, each slot a plain link to its card's own page" do
+  test "the grid stands alone in the frame the filters reload, each slot a link to its card's window" do
     publish_sets_draft
     sign_in(accounts_players(:player))
 
@@ -184,14 +184,13 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#collection-results[target=_top] > ol.collection-grid"
-    assert_select "turbo-frame#card-detail", false
     assert_select "[data-controller~=collection-detail]", false
     assert_select ".collection[data-controller], .collection[data-action]", false
     assert_select "a.card-link[aria-current]", false
     links = css_select(".collection-grid > li > a.card-link")
     assert_not_empty links
     assert links.all? { it["href"].start_with?("/en/cards/") }
-    assert links.none? { it["data-turbo-frame"] }
+    assert links.all? { it["data-turbo-frame"] == "card-window" }
     assert_select "[style]", false
   end
 

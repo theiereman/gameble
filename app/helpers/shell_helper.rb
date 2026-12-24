@@ -129,7 +129,7 @@ module ShellHelper
   end
 
   def visitor_tabs
-    on_all_cards = (controller_path == "library" && action_name == "cards") || controller_path == "cards"
+    on_all_cards = controller_path == "library" && action_name == "cards"
     [
       [ :landing, "tab-hub", home_path, ("page" if controller_path == "pages" && action_name == "home") ],
       [ :all_cards, "tab-collection", library_cards_path, ("page" if on_all_cards) ]
