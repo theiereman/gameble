@@ -2,18 +2,12 @@
 
 .button {
   gap: var(--space-3);
-  min-height: var(--space-button-height);
   margin: 0 var(--space-3) var(--space-3) 0;
   padding-inline: var(--space-5);
-  font: var(--font-button);
-  letter-spacing: var(--tracking-button);
 }
 
 .button--small {
-  min-height: var(--space-button-height-sm);
   padding-inline: var(--space-4);
-  font: var(--font-button-sm);
-  letter-spacing: var(--tracking-button-sm);
 }
 
 .button--primary {
@@ -47,8 +41,6 @@
   padding: 0;
   background: none;
   box-shadow: none;
-  font: var(--font-button-sm);
-  letter-spacing: var(--tracking-button-sm);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -96,32 +88,12 @@ a.button--link::after {
   --key-pad: 0px;
 
   flex: none;
-  width: var(--space-button-height-sm);
-  height: var(--space-button-height-sm);
-  min-height: 0;
+  width: var(--space-button-height);
   margin: 0;
   padding-inline: 0;
 }
 
-.button--touch {
-  width: var(--space-touch-min);
-  height: var(--space-touch-min);
-}
-
-.button--touch .action-icon__small {
-  display: none;
-}
-
-.button--touch .action-icon .action-icon__large {
-  display: block;
-}
-
 @media (max-width: 719px) {
-  .button--icon {
-    width: var(--space-touch-min);
-    height: var(--space-touch-min);
-  }
-
   .action-icon .action-icon__small {
     display: none;
   }
@@ -137,12 +109,13 @@ a.button--link::after {
   --key-face: var(--color-disabled-bg);
   --key-ink: var(--color-disabled-text);
   --key-glow: var(--color-disabled-bg);
+  --key-hover: var(--color-disabled-bg);
   --key-sunk: var(--color-disabled-bg);
   --key-drop: 0px;
 
   color: var(--key-ink);
   text-shadow: none;
-  cursor: not-allowed;
+  cursor: default;
 }
 
 /* Done, and nothing left to press: down and lit in lime. */
@@ -151,6 +124,7 @@ a.button--link::after {
   --key-face: color-mix(in srgb, var(--color-panel-sunken), var(--color-lime) 10%);
   --key-ink: var(--color-lime);
   --key-glow: var(--key-face);
+  --key-hover: var(--key-face);
   --key-sunk: var(--key-face);
   --key-drop: 4px;
 

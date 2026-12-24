@@ -161,6 +161,8 @@
   --tracking-publisher-xl: normal;
   --font-menu: 400 0.8125rem / normal var(--font-family-jetbrains-mono);
   --tracking-menu: 0.65px;
+  --font-key: 700 0.75rem / normal var(--font-family-jetbrains-mono);
+  --tracking-key: 0.5px;
   --font-button: 700 0.8125rem / normal var(--font-family-jetbrains-mono);
   --tracking-button: 1px;
   --font-button-sm: 700 0.6875rem / normal var(--font-family-jetbrains-mono);
@@ -223,15 +225,12 @@
   --space-menu-item-height: 50px;
   --space-plus-row-height: 52px;
   --space-button-height: 44px;
-  --space-button-height-sm: 34px;
-  --space-button-height-phone: 48px;
-  --space-button-height-sm-phone: 44px;
-  --space-button-height-lg: 52px;
   --space-chip-height: 34px;
   --space-chip-height-touch: 44px;
   --space-touch-min: 44px;
   --space-touch-gap: 8px;
   --key-gap: 2px;
+  --key-travel: 6px;
   --space-content-max: 1280px;
   --page-width-wide: 1280px;
   --page-width-regular: 960px;

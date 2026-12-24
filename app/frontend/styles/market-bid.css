@@ -40,7 +40,7 @@
   background: var(--color-disabled-bg);
   box-shadow: var(--pixel-outline-3);
   color: var(--color-disabled-text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .market-bid__field input[aria-invalid="true"] {
@@ -131,12 +131,6 @@
   gap: var(--space-3) var(--space-4);
 }
 
-.market-bid__submit .button,
-.market-answer .button,
-.market-bid__sign-in .button {
-  min-height: var(--space-touch-min);
-}
-
 .market-bid__sign-in {
   margin: 0;
 }
@@ -184,7 +178,7 @@
 }
 
 .market-bid__shortcut {
-  min-height: var(--space-chip-height);
+  min-height: var(--space-button-height);
   padding: 0 var(--space-4);
   border: 0;
   background: var(--color-panel-raised);

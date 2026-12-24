@@ -282,7 +282,6 @@
 
 .sale-durations__options .sale-durations__choice {
   min-width: 5.5rem;
-  min-height: calc(var(--space-touch-min) - 2 * var(--space-unit));
 }
 
 .sale-summary {
@@ -363,7 +362,7 @@
 }
 
 .sale-cell[aria-disabled="true"] {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .sale-cell__reserved {

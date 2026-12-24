@@ -176,10 +176,6 @@
     white-space: pre;
   }
 
-  .set-album__actions:not(.keypad) .friends__more-button {
-    height: var(--space-button-height-sm);
-  }
-
   .set-album__phone-menu {
     display: none;
   }

@@ -76,7 +76,7 @@
   background: var(--color-disabled-bg);
   box-shadow: none;
   color: var(--color-disabled-text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .card-detail__nav-icon {

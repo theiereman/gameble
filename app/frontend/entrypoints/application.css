@@ -213,6 +213,7 @@
 @import "../styles/booster-stage.css";
 @import "../styles/booster-phone-fit.css";
 @import "../styles/booster-daily.css";
+@import "../styles/key-stack.css";
 
 /* Read by screen readers, not shown. */
 .visually-hidden {
@@ -336,7 +337,7 @@
   box-sizing: border-box;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: var(--space-chip-height);
+  min-height: var(--space-button-height);
   padding: var(--space-1) var(--space-4);
   background: var(--color-panel-sunken);
   border: 0;

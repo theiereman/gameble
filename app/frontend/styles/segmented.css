@@ -6,10 +6,7 @@
 
 .segmented__option {
   flex: 1 1 auto;
-  min-height: var(--space-button-height-sm);
   padding-inline: var(--space-3);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
   white-space: nowrap;
 }
 
@@ -33,8 +30,9 @@
   --key-face: var(--color-disabled-bg);
   --key-ink: var(--color-disabled-text);
   --key-glow: var(--color-disabled-bg);
+  --key-hover: var(--color-disabled-bg);
 
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .segmented__option:has(:focus-visible) {
@@ -44,10 +42,6 @@
 }
 
 @media (max-width: 719px) {
-  .segmented__option {
-    min-height: var(--space-touch-min);
-  }
-
   .segmented--vertical-on-phone {
     display: flex;
     flex-direction: column;
@@ -56,7 +50,6 @@
 
   .segmented--vertical-on-phone .segmented__option {
     justify-content: space-between;
-    min-height: var(--space-touch-min);
     padding-inline: var(--space-4);
     white-space: normal;
   }

@@ -38,7 +38,7 @@
       <%= search_field_tag :q, "", id: "custom-set-search", class: "filters__search-field key-field custom-set-editor__search", autocomplete: "off",
             maxlength: Catalog::CollectionGrid::MAX_QUERY, placeholder: t(".placeholder"),
             data: { custom_set_editor_target: "search", action: "input->custom-set-editor#typed compositionend->custom-set-editor#typed" } %>
-      <fieldset class="key-row custom-set-editor__chips">
+      <fieldset class="key-row key-row--fit custom-set-editor__chips">
         <legend class="visually-hidden"><%= t(".filters") %></legend>
         <% CustomSetEditing::GAME_STATES.each do |state| %>
           <label class="filter-chip">

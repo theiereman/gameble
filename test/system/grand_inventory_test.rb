@@ -142,7 +142,10 @@ class GrandInventoryTest < ApplicationSystemTestCase
 
     resize_to(390, 844)
     stack = "#grand-inventory-sets-scopes, #grand-inventory-sets-search, .grand-inventory-sets__panel"
-    eventually("the switch, the search and the panel should stack") { rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] } }
+    key_side = 6
+    eventually("the switch, the search and the panel should stack, the search over the side of the switch's keys") do
+      rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] - key_side }
+    end
     assert_equal 1, rects(".grand-inventory-sets__module").map { it["left"] }.uniq.size
     assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the phone screen should not scroll sideways"
   end

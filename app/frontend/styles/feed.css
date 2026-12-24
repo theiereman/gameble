@@ -34,13 +34,12 @@
 
 .feed__tabs {
   display: flex;
-  flex: 1 1 auto;
   gap: var(--key-gap);
 }
 
 .feed__controls > .feed__type-opener,
 .feed__controls > .feed__filters--inline {
-  flex: 1 1 auto;
+  margin-left: auto;
 }
 
 .feed__filters {
@@ -89,7 +88,7 @@
 .feed__more {
   display: inline-flex;
   align-items: center;
-  min-height: var(--space-chip-height);
+  min-height: var(--space-button-height);
   padding: var(--space-1) var(--space-3);
   background: var(--color-panel);
   box-shadow: var(--control-border);

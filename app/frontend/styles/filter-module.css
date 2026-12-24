@@ -1,4 +1,4 @@
-/* A list's search, filters and sort: one block of keys, each line filled to its end. */
+/* A list's search, filters and sort: one block of keys, the filters stacked from the left, the sort on the right. */
 
 .key-field {
   position: relative;
@@ -29,6 +29,26 @@
   box-shadow: 0 0 0 2px var(--color-outline);
 }
 
+/* Clearing sits at the end of the search field: it comes and goes without moving the list. */
+.filters:has(> .filters__search),
+.filter-module {
+  position: relative;
+}
+
+.filters:has(> .filters__search) > .filters__clear:not([hidden]) {
+  position: absolute;
+  top: 0;
+  right: var(--space-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: var(--space-touch-min);
+}
+
+.filters__search:has(~ .filters__clear:not([hidden])) > .filters__search-field {
+  padding-right: 8rem;
+}
+
 .filters__search:has(+ .filter-row) {
   margin-bottom: calc(var(--key-gap) - var(--space-4));
 }
@@ -39,6 +59,7 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
   gap: var(--key-gap);
 }
 
@@ -68,26 +89,36 @@
   grid-area: var(--filter-line) / 2;
   gap: var(--key-gap);
   align-items: flex-start;
+  justify-content: flex-end;
 }
 
-.filter-module > .filters > .filters__clear,
+.filter-module:not(:has(> .filters > .filters__search)) > .filters > .filters__clear {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: var(--space-4);
+}
+
 .filter-module > turbo-frame > :not(.filter-module__sorts) {
   margin-top: calc(var(--space-5) - var(--key-gap));
 }
 
 @media (max-width: 719px) {
+  .filter-module:not(:has(> .filters > .filters__search)) > .filters > .filters__clear {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+
   .filter-module > turbo-frame > .filter-module__sorts {
     grid-area: calc(var(--filter-line) + 1) / 1 / auto / -1;
   }
 
-  .filter-module__sorts > .sort {
-    flex: 1 1 auto;
-    width: auto;
+  .filter-module__sorts > .sort:last-of-type .sort__menu {
+    right: 0;
+    left: auto;
   }
 
   .filter-module__sorts .sort__button {
-    justify-content: center;
-    width: 100%;
     padding-inline: var(--space-3);
     white-space: nowrap;
   }

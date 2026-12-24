@@ -39,7 +39,7 @@
 }
 
 .showcase-pick__toggle:disabled {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .showcase-pick:has(.showcase-pick__toggle:disabled) .showcase-pick__art {

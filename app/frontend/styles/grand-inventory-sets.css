@@ -7,7 +7,7 @@
 .grand-inventory-sets__scopes {
   display: flex;
   align-self: stretch;
-  margin-bottom: calc(var(--key-gap) - var(--space-stack-page));
+  margin-bottom: calc(var(--key-gap) - var(--key-travel) - var(--space-stack-page));
 }
 
 .grand-inventory-sets__scopes > .segmented__option {

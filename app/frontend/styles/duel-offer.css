@@ -324,5 +324,4 @@
 
 .duel-offer__answer .button {
   width: 100%;
-  min-height: calc(var(--space-touch-min) + var(--space-2));
 }

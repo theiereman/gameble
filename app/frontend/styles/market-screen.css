@@ -52,7 +52,7 @@ a.market-screen__chip:hover {
 
 .market-screen__chip--disabled {
   color: var(--color-disabled-text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .market-screen__empty-state {

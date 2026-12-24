@@ -1,10 +1,4 @@
 /* Filter chips: keys, the ones on held down and lit. */
-.filter-chip__text {
-  min-height: var(--space-button-height-sm);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
 .filter-chip__box:focus-visible + .filter-chip__text {
   z-index: 1;
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -12,15 +6,16 @@
 }
 
 .filter-chip:disabled {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .filter-chip:disabled .filter-chip__text {
   --key-face: var(--color-disabled-bg);
   --key-ink: var(--color-disabled-text);
   --key-glow: var(--color-disabled-bg);
+  --key-hover: var(--color-disabled-bg);
 
-  cursor: not-allowed;
+  cursor: default;
 }
 
 /* The search and the FILTRES zone: a search field
@@ -35,7 +30,7 @@
 .filters__search-field {
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--space-chip-height);
+  min-height: var(--space-button-height);
   padding: var(--space-1) var(--space-4);
   background: var(--color-panel-sunken);
   border: 0;
@@ -59,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: var(--space-chip-height);
+  min-height: var(--space-button-height);
   padding: var(--space-2) var(--space-5);
   cursor: pointer;
   list-style: none;
@@ -130,7 +125,8 @@
 .filter-chip {
   position: relative;
   display: inline-flex;
-  flex: 1 1 auto;
+  flex: none;
+  max-width: 100%;
   cursor: pointer;
 }
 
@@ -228,8 +224,8 @@ button.filter-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--space-chip-height);
-  min-height: var(--space-chip-height);
+  min-width: var(--space-button-height);
+  min-height: var(--space-button-height);
   padding: var(--space-1) var(--space-3);
   background: var(--color-panel);
   box-shadow: var(--control-border);

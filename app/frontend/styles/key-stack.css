@@ -1,0 +1,106 @@
+/* Keys on several lines: each line slides under the one below it, which hides its side as a real key would. Every key
+   gives up the height of its side, and the row gives it back once, under its last line. */
+:is(
+  .key-row,
+  .filter-row,
+  .filters__group:where(:has(> .filter-chip)),
+  .set-filter__kinds,
+  .set-filter__options,
+  .feed__filters,
+  .friend-profile__actions,
+  .deck-dock__actions,
+  .clerk-sign-in__providers,
+  .action-row,
+  .pack-end,
+  .clerk-sign-in__actions,
+  .duel-result__actions,
+  .friends__actions,
+  .hub-showcase__actions,
+  .lanes-result__actions,
+  .market-health__alert-actions,
+  .market-screen__actions,
+  .profile-band__actions,
+  .profile-stage__actions,
+  .roadmap-row__actions,
+  .squad__answer,
+  .staff-queue__actions,
+  .trade-board__actions,
+  .wanted-dock__actions
+) {
+  padding-bottom: var(--key-travel);
+}
+
+:is(
+    .key-row,
+    .filter-row,
+    .set-filter__kinds,
+    .set-filter__options,
+    .feed__filters,
+    .friend-profile__actions,
+    .deck-dock__actions,
+    .clerk-sign-in__providers
+  )
+  > :not([hidden], p, legend, dialog),
+.filters__group > .filter-chip {
+  margin-bottom: calc(-1 * var(--key-travel));
+}
+
+:is(
+    .action-row,
+    .pack-end,
+    .clerk-sign-in__actions,
+    .duel-result__actions,
+    .friends__actions,
+    .hub-showcase__actions,
+    .lanes-result__actions,
+    .market-health__alert-actions,
+    .market-screen__actions,
+    .profile-band__actions,
+    .profile-stage__actions,
+    .roadmap-row__actions,
+    .squad__answer,
+    .staff-queue__actions,
+    .wanted-dock__actions
+  )
+  > :is(.button:not(.button--link), .button-form) {
+  margin-bottom: calc(-1 * var(--key-travel));
+}
+
+.trade-board__actions .button:not(.button--link, dialog *) {
+  margin-bottom: calc(-1 * var(--key-travel));
+}
+
+/* A line of text in the place of the trade key hides under nothing. */
+.friend-profile__trade:not(:has(> .button)) {
+  margin-bottom: 0;
+}
+
+/* The feed's row keeps the room its focus rings take. */
+.feed__controls {
+  padding-bottom: calc(var(--feed-controls-ring) + var(--key-travel));
+}
+
+.feed__controls > * {
+  margin-bottom: calc(-1 * var(--key-travel));
+}
+
+/* Keys in one column. */
+.booster__open + .booster__actions-row,
+.duels__actions > .duel-practice + .duel-practice,
+.duels__actions > .duel-practice + .duel-tutorial {
+  margin-top: calc(-1 * var(--key-travel));
+}
+
+@media (max-width: 719px) {
+  .trade-board--shown .trade-board__actions {
+    padding-bottom: calc(var(--space-5) + var(--key-travel));
+  }
+
+  .segmented--vertical-on-phone > .segmented__option + .segmented__option {
+    margin-top: calc(-1 * var(--key-travel));
+  }
+
+  .filter-module > .filters > .filter-row {
+    margin-bottom: calc(-1 * var(--key-travel));
+  }
+}

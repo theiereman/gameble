@@ -62,10 +62,6 @@
     color: var(--color-accent);
   }
 
-  .duels__actions .button {
-    min-height: calc(var(--space-touch-min) + var(--space-2));
-  }
-
   .duels .duel-online__row {
     flex-wrap: nowrap;
     gap: var(--space-4);

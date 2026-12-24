@@ -192,14 +192,6 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
     white-space: nowrap;
   }
 
-  .button {
-    min-height: var(--space-button-height-phone);
-  }
-
-  .button--small {
-    min-height: var(--space-button-height-sm-phone);
-  }
-
   .rarity-counter__button,
   .packs-chip,
   .player-chip__button,

@@ -110,7 +110,7 @@
 }
 
 .trade-pick__toggle[aria-disabled="true"] {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .trade-pick__card--picked::after {

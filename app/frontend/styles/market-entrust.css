@@ -233,12 +233,12 @@
 .entrust-cell .stepper {
   display: flex;
   width: 100%;
-  height: var(--space-button-height-sm);
+  height: var(--space-button-height);
 }
 
 .entrust-cell .stepper__button {
   flex: none;
-  width: var(--space-button-height-sm);
+  width: var(--space-button-height);
   height: 100%;
 }
 
@@ -264,7 +264,7 @@
 }
 
 .entrust-cell__toggle[aria-disabled="true"] {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .entrust-grid__step {

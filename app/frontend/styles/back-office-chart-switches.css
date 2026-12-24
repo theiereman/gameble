@@ -58,7 +58,7 @@
 
 .chart-switch[aria-disabled="true"] {
   color: var(--color-disabled-text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .chart-switch[aria-disabled="true"]::before {

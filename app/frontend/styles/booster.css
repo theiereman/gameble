@@ -223,8 +223,6 @@
   flex: 1;
   min-width: 0;
   padding-inline: 10px;
-  font: var(--font-button-sm);
-  letter-spacing: var(--tracking-button-sm);
 }
 
 /* An opening refused: the reason, inline under the actions. */
@@ -378,7 +376,7 @@
 
 .booster-reserves__tab:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .booster__source[hidden],

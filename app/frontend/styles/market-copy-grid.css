@@ -1,5 +1,6 @@
 /* The filters, the match count and the page sentinel shared by the entrust and sale grids. */
 .copy-filters {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -10,9 +11,22 @@
 }
 
 .copy-filters__foot {
+  position: absolute;
+  top: 0;
+  right: var(--space-4);
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  min-height: var(--space-touch-min);
+}
+
+.copy-filters__foot > .filters__clear {
+  align-self: center;
+}
+
+.copy-filters:has(.filters__clear:not([hidden])) > .filters__search-field {
+  padding-right: 10rem;
 }
 
 .copy-grid__count {

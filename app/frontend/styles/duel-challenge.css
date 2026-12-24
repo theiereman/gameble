@@ -174,7 +174,7 @@
 }
 
 .duel-challenge__deck:has(input:disabled) {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .duel-challenge__deck:has(input:disabled) .duel-challenge__deck-name {
@@ -188,7 +188,7 @@
 
 .duel-challenge:has(input[name="mode"][value="live"]:checked) .duel-challenge__friend[data-reachable="false"] {
   .duel-choice {
-    cursor: not-allowed;
+    cursor: default;
   }
 
   .duel-choice__text {

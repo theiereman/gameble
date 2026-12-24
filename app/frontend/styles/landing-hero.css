@@ -76,7 +76,6 @@
 }
 
 .landing-hero__embark {
-  min-height: var(--space-button-height-lg);
   margin: 0;
   padding-inline: var(--space-7);
 }

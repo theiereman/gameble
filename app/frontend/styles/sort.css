@@ -7,9 +7,6 @@
 
 .sort__button {
   gap: var(--space-3);
-  min-height: var(--space-button-height-sm);
-  font: var(--font-button-sm);
-  letter-spacing: var(--tracking-button-sm);
   list-style: none;
 }
 

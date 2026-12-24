@@ -260,6 +260,5 @@ html[data-motion="reduced"] .custom-set-game--refused .custom-set-game__card::be
 
   .custom-set-editor__actions .button {
     flex: 1;
-    min-height: var(--space-button-height-phone);
   }
 }
