@@ -12,7 +12,7 @@
     <p class="entrust-result__copies"><%= t("market.entrustments.result.copies", count: entrusted.copies) %></p>
   </div>
   <button type="button" class="modal__close entrust-result__close" aria-label="<%= t("market.entrustments.result.close") %>" data-action="entrust-result#close">
-    <%= pixel_icon("close", class: "modal__close-icon") %>
+    <%= action_icon("close") %>
   </button>
   <% if entrusted.stayed.any? %>
     <%= render "market/entrustments/stayed", lines: entrust_stayed_lines(entrusted.stayed, @stayed_names), count: entrusted.stayed.size,

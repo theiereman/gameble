@@ -8,12 +8,12 @@ type Sheet = { open(opener: HTMLElement): void; close(): void }
 
 // A carousel of short videos in a bottom sheet, offered by itself until it has been shown once.
 export default class extends Controller<HTMLElement> {
-  static targets = ["opener", "step", "dot", "back", "next", "nextLabel", "doneLabel"]
+  static targets = ["opener", "step", "position", "back", "next", "nextLabel", "doneLabel"]
   static outlets = ["bottom-sheet"]
 
   declare readonly openerTarget: HTMLElement
   declare readonly stepTargets: HTMLElement[]
-  declare readonly dotTargets: HTMLElement[]
+  declare readonly positionTarget: HTMLElement
   declare readonly backTarget: HTMLButtonElement
   declare readonly nextTarget: HTMLButtonElement
 
@@ -62,7 +62,7 @@ export default class extends Controller<HTMLElement> {
     this.stop()
     this.index = index
     this.stepTargets.forEach((step, position) => (step.hidden = position !== index))
-    this.dotTargets.forEach((dot, position) => dot.toggleAttribute("data-current", position === index))
+    this.positionTarget.textContent = String(index + 1)
     this.backTarget.hidden = index === 0
     const last = index === this.stepTargets.length - 1
     this.nextLabelTarget.hidden = last

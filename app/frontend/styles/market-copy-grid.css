@@ -5,12 +5,8 @@
   gap: var(--space-4);
 }
 
-.copy-filters .filters__search-field {
-  max-width: 28rem;
-}
-
 .copy-filters__chips {
-  align-items: center;
+  margin-top: calc(var(--key-gap) - var(--space-4));
 }
 
 .copy-filters__foot {

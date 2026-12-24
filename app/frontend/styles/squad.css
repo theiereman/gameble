@@ -94,7 +94,7 @@
 .squad__answer {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   justify-content: flex-end;
 }
 
@@ -226,12 +226,6 @@
 .squad__dialog-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-}
-
-.squad__dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-5);
 }
 

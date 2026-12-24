@@ -6,10 +6,7 @@
     <%= render ButtonComponent.new(variant: :quiet, href: cancel_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.cancel") %><% end %>
   <% elsif challenge.deferred? %>
     <%= render PanelComponent.new(tag: :section, class: "duel-offer duel-offer--page", aria: { labelledby: "duel-offer-title" }) do %>
-      <div class="duel-offer__head">
-        <h2 id="duel-offer-title" class="duel-offer__title"><%= t("duels.challenge.received.title") %></h2>
-        <%= render("duels/challenge_mode", challenge:) %>
-      </div>
+      <%= render "duels/challenge_bar", challenge:, title_id: "duel-offer-title", heading: :h2 %>
       <%= render "duels/challenge_offer", challenge:, prefix: "duel-offer" %>
       <%= render("duels/challenge_answer", challenge:, prefix: "duel-offer") %>
     <% end %>

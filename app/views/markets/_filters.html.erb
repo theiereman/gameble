@@ -9,7 +9,7 @@
 } do %>
   <div class="filters__search">
     <label class="visually-hidden" for="market-search"><%= t("markets.filters.search_label") %></label>
-    <%= search_field_tag "q", filters.query, id: "market-search", class: "filters__search-field", autocomplete: "off",
+    <%= search_field_tag "q", filters.query, id: "market-search", class: "filters__search-field key-field", autocomplete: "off",
       maxlength: Game::Market::ListingFilters::MAX_QUERY, placeholder: t("markets.filters.search_placeholder"), data: { collection_filters_target: "search" } %>
   </div>
   <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
@@ -36,7 +36,8 @@
     <% end %>
   </ul>
   <% pastilles.each do |pastille| %>
-    <%= render BottomSheetComponent.new(id: filter_sheet_id(pastille), title: filter_sheet_title(pastille)) do %>
+    <%= render BottomSheetComponent.new(id: filter_sheet_id(pastille), title: filter_sheet_title(pastille)) do |sheet| %>
+      <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= results %></span><% end %>
       <div class="filter-sheet">
         <% case pastille %>
         <% when :rarity %>
@@ -69,7 +70,6 @@
             </fieldset>
           <% end %>
         <% end %>
-        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= results %></p>
       </div>
     <% end %>
   <% end %>

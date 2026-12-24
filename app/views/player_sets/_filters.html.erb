@@ -6,7 +6,7 @@
 } do %>
   <div class="filters__search">
     <label class="visually-hidden" for="collection-search"><%= t("player_sets.index.search_label") %></label>
-    <%= search_field_tag "q", filters.query, id: "collection-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
+    <%= search_field_tag "q", filters.query, id: "collection-search", class: "filters__search-field key-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
       placeholder: t("player_sets.index.search_label"), data: { collection_filters_target: "search" } %>
   </div>
   <fieldset class="filter-row" data-collection-filters-target="group" data-group="players">

@@ -2,17 +2,17 @@
 <% dialog_id = order_cancel_dialog_id(token) %>
 <dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title" aria-describedby="<%= dialog_id %>-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <h2 id="<%= dialog_id %>-title" class="modal__title kicker" tabindex="-1" autofocus><%= t("market.order_cancellations.dialog.title") %></h2>
       <button type="button" class="modal__close" aria-label="<%= t("market.order_cancellations.dialog.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: market_order_cancellation_path(token:), class: "market-dialog__form", data: { turbo: false } do %>
       <p id="<%= dialog_id %>-text" class="market-dialog__text"><%= t("market.order_cancellations.dialog.text", amount: picoins(price), card: card_title) %></p>
-      <div class="market-dialog__actions">
+      <div class="key-row market-dialog__actions">
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("market.order_cancellations.dialog.keep") %><% end %>
         <%= render ButtonComponent.new(type: :submit) do %><%= t("market.order_cancellations.dialog.confirm") %><% end %>
       </div>

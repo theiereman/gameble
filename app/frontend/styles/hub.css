@@ -336,7 +336,7 @@ button.menu-item:focus-visible:hover {
   text-decoration: none;
 }
 
-.hub-showcase__card:is(:hover, :focus-visible) {
+.hub-showcase__card:focus-visible {
   outline: var(--space-unit) solid var(--color-accent);
   outline-offset: 4px;
 }
@@ -437,7 +437,7 @@ button.menu-item:focus-visible:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   margin-top: var(--space-2);
 }
 

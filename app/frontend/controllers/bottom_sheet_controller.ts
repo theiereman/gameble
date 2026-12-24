@@ -1,16 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import { openDialog, takeOpener } from "../lib/dialog"
-import { dismisses, dragOffset, focusWrapTarget, visitLeavesPage } from "../lib/bottom_sheet"
+import { focusWrapTarget, visitLeavesPage } from "../lib/bottom_sheet"
 import { dispatchGameble } from "../lib/events"
 import "../lib/turbo"
 
 const FOCUSABLE =
   "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
-const DRAG_PROPERTY = "--sheet-drag"
 const OPENED_HERE = "bottomSheetOpenedHere"
 const ARRIVAL = "[data-bottom-sheet-arrival]"
-
-type Drag = { pointerId: number; startY: number }
 
 function isPlainClick(event: MouseEvent): boolean {
   return (
@@ -19,19 +16,15 @@ function isPlainClick(event: MouseEvent): boolean {
 }
 
 export default class extends Controller<HTMLDialogElement> {
-  static targets = ["panel", "body", "close", "frame"]
+  static targets = ["body", "close", "frame"]
 
-  declare readonly panelTarget: HTMLElement
   declare readonly bodyTarget: HTMLElement
   declare readonly closeTarget: HTMLButtonElement
   declare readonly frameTarget: HTMLElement
   declare readonly hasFrameTarget: boolean
 
-  private drag: Drag | undefined
-
   private readonly closed = (): void => {
     dispatchGameble("gameble:sheet-shown", { shown: false })
-    this.endDrag()
     delete this.element.dataset[OPENED_HERE]
     const opener = takeOpener(this.element)
     if (opener?.isConnected) opener.focus()
@@ -50,7 +43,6 @@ export default class extends Controller<HTMLDialogElement> {
   disconnect(): void {
     this.element.removeEventListener("close", this.closed)
     document.removeEventListener("turbo:before-cache", this.beforeCache)
-    this.endDrag()
     if (this.element.open) {
       this.element.close()
       dispatchGameble("gameble:sheet-shown", { shown: false })
@@ -94,37 +86,6 @@ export default class extends Controller<HTMLDialogElement> {
     if (!target) return
     event.preventDefault()
     target.focus()
-  }
-
-  grab(event: PointerEvent): void {
-    if (event.pointerType === "mouse" || !event.isPrimary || this.drag) return
-    this.drag = { pointerId: event.pointerId, startY: event.clientY }
-    this.element.dataset.dragging = ""
-  }
-
-  move(event: PointerEvent): void {
-    if (!this.drag || event.pointerId !== this.drag.pointerId) return
-    this.element.style.setProperty(DRAG_PROPERTY, `${dragOffset(this.drag.startY, event.clientY)}px`)
-  }
-
-  release(event: PointerEvent): void {
-    if (!this.drag || event.pointerId !== this.drag.pointerId) return
-    const offset = dragOffset(this.drag.startY, event.clientY)
-    if (dismisses(offset, this.panelTarget.getBoundingClientRect().height)) {
-      this.close()
-    } else {
-      this.endDrag()
-    }
-  }
-
-  cancelDrag(event: PointerEvent): void {
-    if (this.drag && event.pointerId === this.drag.pointerId) this.endDrag()
-  }
-
-  private endDrag(): void {
-    this.drag = undefined
-    delete this.element.dataset.dragging
-    this.element.style.removeProperty(DRAG_PROPERTY)
   }
 
   private focusFirstChoice(): void {

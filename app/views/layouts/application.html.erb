@@ -4,7 +4,7 @@
     <%= render "layouts/head" %>
   </head>
 
-  <body data-foreground-refresh="<%= "off" if content_for?(:foreground_refresh_off) %>" class="<%= class_names("is-back-office": back_office_page?, "is-public-page": content_for?(:public_page)) %>">
+  <body data-controller="sheet-drag" data-action="pointerdown->sheet-drag#grab" data-foreground-refresh="<%= "off" if content_for?(:foreground_refresh_off) %>" class="<%= class_names("is-back-office": back_office_page?, "is-public-page": content_for?(:public_page)) %>">
     <%= render "shell/atmosphere" unless back_office_page? %>
     <%= render "shell/top_bar" %>
     <%= render "shell/announcement" %>

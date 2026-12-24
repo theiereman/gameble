@@ -123,7 +123,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
     get library_sets_path(locale: :fr, q: "fav")
 
     assert_equal [ "Favorite Studio", "Favs", "Mes favoris" ], result_names
-    assert_equal "3 sets affichés.", found
+    assert_equal "3 sets affichés", found
     assert_equal "/fr/library/custom-sets/#{favs.token}", result_tiles[1]["href"]
     assert_equal [ "Set perso · 3 jeux", "0/3" ],
       [ result_tiles[1].at_css(".set-tile__kind").text, result_tiles[1].at_css(".set-tile__head > .set-tile__count").text.squish ]
@@ -153,7 +153,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
 
     unsync_library_sets!(@player)
     get library_sets_path(locale: :fr, q: "biblio")
-    assert_equal "Aucun set affiché.", found
+    assert_equal "Aucun set affiché", found
   end
 
   test "another player's own sets never show: not in a search, not on their profile, nor the owner's on the hub, a card or the grid" do

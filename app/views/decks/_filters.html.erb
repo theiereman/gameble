@@ -22,13 +22,14 @@
       </label>
     </li>
   </ul>
-  <%= render BottomSheetComponent.new(id: filter_sheet_id(:rarity), title: t("library.filters.groups.rarity")) do %>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(:rarity), title: t("library.filters.groups.rarity")) do |sheet| %>
+    <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></span><% end %>
     <div class="filter-sheet">
       <%= render "library/rarity_filter", chosen: filters.rarities, titled: true %>
-      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></p>
     </div>
   <% end %>
-  <%= render BottomSheetComponent.new(id: filter_sheet_id(:stats), title: t("decks.editor.filters.stats_title")) do %>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(:stats), title: t("decks.editor.filters.stats_title")) do |sheet| %>
+    <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></span><% end %>
     <div class="filter-sheet">
       <div class="filter-sheet" data-collection-filters-target="group" data-group="stats" data-deck-filters-target="values" data-action="input->deck-filters#valuesChanged">
         <% DeckFilters::STATS.each do |stat| %>
@@ -36,7 +37,6 @@
         <% end %>
       </div>
       <button type="button" class="filters__clear" data-deck-filters-target="valuesReset" data-action="deck-filters#resetValues" hidden><%= t("decks.editor.filters.reset_values") %></button>
-      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></p>
     </div>
   <% end %>
   <button type="button" class="filters__clear" data-collection-filters-target="clear" data-action="deck-filters#clear" hidden><%= t("library.filters.clear") %></button>

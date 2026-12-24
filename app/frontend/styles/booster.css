@@ -191,7 +191,7 @@
 .booster__actions {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--key-gap);
 }
 
 .booster__actions .button {
@@ -216,13 +216,13 @@
 
 .booster__actions-row {
   display: flex;
-  gap: 14px;
+  gap: var(--key-gap);
 }
 
 .booster__actions-row .button {
   flex: 1;
   min-width: 0;
-  padding: 0 10px;
+  padding-inline: 10px;
   font: var(--font-button-sm);
   letter-spacing: var(--tracking-button-sm);
 }

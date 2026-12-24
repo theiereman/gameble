@@ -10,7 +10,7 @@
 }
 
 .trade-picker__panel .modal__head {
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .trade-picker__title-short {
@@ -32,7 +32,7 @@
 .trade-picker__filters {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--key-gap);
   padding: var(--space-2) 0 var(--space-5);
 }
 
@@ -43,13 +43,18 @@
 .trade-picker__filter-foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--key-gap);
+}
+
+.trade-picker__filter-foot > .filter-chip {
+  flex: none;
+}
+
+.trade-picker__clear {
+  padding-inline: var(--space-4);
 }
 
 .trade-picker__results {
-  margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
 }
@@ -204,21 +209,6 @@
 .trade-picker__refusal b {
   font-weight: inherit;
   text-transform: uppercase;
-}
-
-.trade-picker__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-4);
-}
-
-.trade-picker__count {
-  flex: 1;
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
 }
 
 @container (max-width: 619px) {

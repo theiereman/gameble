@@ -2,11 +2,10 @@ class BottomSheetComponent < ViewComponent::Base
   ACTIONS = [
     "click@document->bottom-sheet#openFrom",
     "click->bottom-sheet#closeOnScrim",
-    "keydown->bottom-sheet#keydown",
-    "pointermove->bottom-sheet#move",
-    "pointerup->bottom-sheet#release",
-    "pointercancel->bottom-sheet#cancelDrag"
+    "keydown->bottom-sheet#keydown"
   ].join(" ").freeze
+
+  renders_one :info
 
   def initialize(id:, title:, open: false, wide: false, page: false)
     @id = id

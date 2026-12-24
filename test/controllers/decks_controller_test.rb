@@ -202,7 +202,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get deck_collection_path(locale: :en, rarity: [ "epic" ], sort: "cost"), headers: FRAME
     assert_equal [ ref_of(cards.last), ref_of(cards.first) ], collection_refs
-    assert_select "#collection-results-status", "2 cards shown."
+    assert_select "#collection-results-status", "2 cards shown"
 
     get deck_collection_path(locale: :en, min_attack: "9", max_defence: "10", min_cost: "", max_cost: "nope"), headers: FRAME
     assert_equal cards.last(2).map { ref_of(it) }.sort, collection_refs.sort
@@ -223,7 +223,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_collection_path(locale: :fr, min_cost: "99"), headers: FRAME
     assert_empty collection_refs
     assert_select ".empty-state, .deck-collection__none", text: /Aucune carte ne correspond à ces filtres/
-    assert_select "#collection-results-status", "Aucune carte affichée."
+    assert_select "#collection-results-status", "Aucune carte affichée"
   end
 
   test "the editor draws its filters with the credits left, outside the save form" do

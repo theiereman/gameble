@@ -1,7 +1,7 @@
 <%# locals: (filter:, form:, search_id:, wanted: nil, rarities: Catalog::Rarity::TIERS.values) %>
 <%= tag.div class: "copy-filters", role: "search", data: { controller: "copy-filters", copy_filters_form_value: form, action: "turbo:frame-load@document->copy-filters#reloaded" } do %>
   <label class="visually-hidden" for="<%= search_id %>"><%= t("market.copy_filters.search_label") %></label>
-  <%= search_field_tag "filter[query]", filter.query, id: search_id, form:, class: "filters__search-field", autocomplete: "off",
+  <%= search_field_tag "filter[query]", filter.query, id: search_id, form:, class: "filters__search-field key-field", autocomplete: "off",
         maxlength: Game::Market::CopyFilter::MAX_QUERY, placeholder: t("market.copy_filters.search_placeholder"),
         data: { copy_filters_target: "search", action: "input->copy-filters#typed compositionend->copy-filters#typed keydown.enter->copy-filters#submitNow" } %>
   <fieldset class="filters__group copy-filters__chips">

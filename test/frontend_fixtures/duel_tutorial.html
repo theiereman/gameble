@@ -1,17 +1,19 @@
 <div class="duel-tutorial" data-controller="tutorial" data-tutorial-bottom-sheet-outlet="#duel-tutorial" data-action="close-&gt;tutorial#stop:capture">
   <a href="#duel-tutorial" aria-haspopup="dialog" aria-controls="duel-tutorial" data-bottom-sheet-opens="duel-tutorial" data-tutorial-target="opener" data-action="tutorial#restart" class="button button--quiet duel-tutorial__opener">HOW TO PLAY</a>
-  <dialog id="duel-tutorial" class="modal bottom-sheet" aria-labelledby="duel-tutorial-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
-  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
-    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+  <dialog id="duel-tutorial" class="modal bottom-sheet" aria-labelledby="duel-tutorial-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown">
+  <div class="panel modal__panel bottom-sheet__panel">
+    <div class="bottom-sheet__grip">
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
         <p id="duel-tutorial-title" class="modal__title kicker">HOW TO PLAY</p>
+        <p class="modal__info"><span aria-hidden="true"><b data-tutorial-target="position">1</b> / 6</span></p>
         <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
-          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+          <span class="action-icon" aria-hidden="true"><svg class="pixel-icon action-icon__small" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H9V5H10V4H11V3H12V2H13V1H14V0H16V2H15V3H14V4H13V5H12V6H11V7H10V9H11V10H12V11H13V12H14V13H15V14H16V16H14V15H13V14H12V13H11V12H10V11H9V10H7V11H6V12H5V13H4V14H3V15H2V16H0V14H1V13H2V12H3V11H4V10H5V9H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg><svg class="pixel-icon action-icon__large" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H11V7H12V6H13V5H14V4H15V3H16V2H17V1H18V0H20V2H19V3H18V4H17V5H16V6H15V7H14V8H13V9H12V11H13V12H14V13H15V14H16V15H17V16H18V17H19V18H20V20H18V19H17V18H16V17H15V16H14V15H13V14H12V13H11V12H9V13H8V14H7V15H6V16H5V17H4V18H3V19H2V20H0V18H1V17H2V16H3V15H4V14H5V13H6V12H7V11H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg></span>
         </button>
       </div>
     </div>
     <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    
     <div class="duel-tutorial__steps" aria-live="polite">
         <section class="duel-tutorial__step" data-tutorial-target="step">
           <h3 class="duel-tutorial__title">
@@ -57,15 +59,7 @@
           <p class="duel-tutorial__caption">After 4 turns, the player with the most points wins.</p>
 </section>    </div>
     <div class="duel-tutorial__foot">
-      <p class="duel-tutorial__dots" aria-hidden="true">
-          <span class="duel-tutorial__dot" data-tutorial-target="dot" data-current="true"></span>
-          <span class="duel-tutorial__dot" data-tutorial-target="dot"></span>
-          <span class="duel-tutorial__dot" data-tutorial-target="dot"></span>
-          <span class="duel-tutorial__dot" data-tutorial-target="dot"></span>
-          <span class="duel-tutorial__dot" data-tutorial-target="dot"></span>
-          <span class="duel-tutorial__dot" data-tutorial-target="dot"></span>
-      </p>
-      <div class="duel-tutorial__actions">
+      <div class="key-row duel-tutorial__actions">
         <button type="button" class="button button--secondary" hidden="hidden" data-tutorial-target="back" data-action="tutorial#back">BACK</button>
 
         <button type="button" class="button button--primary duel-tutorial__next" data-tutorial-target="next" data-action="tutorial#next">

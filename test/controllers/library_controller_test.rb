@@ -565,7 +565,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
       [ "The Dark Pictures", "franchise:the-dark-pictures", false ] ], set_chips
     assert_equal "3 sets found", set_status
     assert_equal 60, slots.size
-    assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown."
+    assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown"
     assert_empty pastille_counts
     assert_select ".filters__clear[hidden]"
     assert_select ".collection-grid a.card-link[href*=set_]", false
@@ -625,7 +625,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_cards_path(locale: :en, genre: %w[rpg], rarity: %w[rare])
     assert_equal rare_rpg.size, slots.size
-    assert_select "turbo-frame#collection-results p[role=status]", "#{rare_rpg.size} cards shown."
+    assert_select "turbo-frame#collection-results p[role=status]", "#{rare_rpg.size} cards shown"
 
     get library_cards_path(locale: :en, sets: %w[theme:roguelike], rarity: %w[epic])
     assert_equal epic_roguelike.map { title(it) }.sort, slots.map(&:second).sort
@@ -915,12 +915,12 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-group=state]", false
     assert_empty pastille_counts
     assert_select "form.filters[role=search]"
-    assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown."
+    assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown"
 
     %w[owned missing new duplicates].each do |state|
       get library_cards_path(locale: :en, state: [ state ])
       assert_equal season_cards(season).first(60).map { [ :plain, title(it), year(it) ] }, slots
-      assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown."
+      assert_select "turbo-frame#collection-results p[role=status]", "150 cards shown"
       assert_empty pastille_counts
       assert_select ".filters__clear[hidden]"
       assert css_select(".collection-grid a.card-link").none? { it["href"].include?("state") }
@@ -940,7 +940,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_cards_path(locale: :en, state: %w[owned])
     assert_empty slots
-    assert_select "turbo-frame#collection-results p[role=status]", "No card shown."
+    assert_select "turbo-frame#collection-results p[role=status]", "No card shown"
   end
 
   test "a visitor's search, rarity and set filters narrow the grid as a player's do; an empty result shows the empty-filter line" do
@@ -1490,7 +1490,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[novice apprentice adept expert master], css_select("dialog#filters-tier [data-group=tier] input[name='tier[]']").map { it["value"] }
     assert_select "dialog#filters-state .filter-chip__text", "In progress"
     assert_select "dialog#filters-goals", false
-    assert_select "turbo-frame#collection-results[target=_top][data-controller=next-page][data-turbo-action=replace] > p#collection-results-status[role=status]", "5 sets shown."
+    assert_select "turbo-frame#collection-results[target=_top][data-controller=next-page][data-turbo-action=replace] > p#collection-results-status[role=status]", "5 sets shown"
     assert_select "#collection-pages", false
     assert_select "[style]", false
   end
@@ -1512,7 +1512,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog#filters-kind input[name='kind[]'][value=theme]:not([checked])"
     assert_equal %w[1 2], css_select("ul.filter-row .filter-row__count:not([hidden]) [data-pastille-number]").map(&:text)
     assert_select "a.filters__clear:not([hidden])"
-    assert_select "#collection-results-status", "2 sets shown."
+    assert_select "#collection-results-status", "2 sets shown"
 
     get library_sets_path(locale: :en, kind: [ "theme" ], state: [ "complete" ])
     assert_empty browser_tiles
@@ -1543,7 +1543,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=search][name=q][value=souls]"
     assert_equal [ [ "Souls-like", "Thème", "Bronze", "1/10" ] ], browser_rows
     assert_equal "/fr/library/theme/souls_like", browser_tiles.sole["href"]
-    assert_select "#collection-results-status", "1 set affiché."
+    assert_select "#collection-results-status", "1 set affiché"
 
     get library_sets_path(locale: :fr, q: "ZZZ")
     assert_empty browser_tiles
@@ -1598,7 +1598,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 24, browser_tiles.size
     assert_equal (1..24).map { "Page-#{format("%02d", it)}" }, browser_rows.map(&:first)
-    assert_select "#collection-results-status", "30 sets shown."
+    assert_select "#collection-results-status", "30 sets shown"
     assert_select "nav#collection-pages[aria-label='Pages of sets'][data-next-page-target=pages] a[rel=next][href*='page=2'][href*='q=page']"
 
     get library_sets_path(locale: :en, q: "page", page: 2)
@@ -1794,7 +1794,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_cards_path(locale: :en, state: %w[owned])
     assert_equal 30, slots.size
-    assert_select "turbo-frame#collection-results > p[role=status]", "30 cards shown."
+    assert_select "turbo-frame#collection-results > p[role=status]", "30 cards shown"
   end
 
   test "more games held than the season's cards fill the bar at most" do

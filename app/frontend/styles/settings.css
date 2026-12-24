@@ -132,57 +132,7 @@
   display: none;
 }
 
-/* A segmented group: one choice at a time, the chosen one filled with
-   accent. The current locale carries
-   aria-current, the pressed motion choice aria-pressed. */
-.segmented {
-  display: inline-flex;
-}
-
-.segmented__option {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-chip-height);
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  border: 0;
-  background: var(--color-panel);
-  box-shadow: var(--control-border);
-  color: var(--color-text-bright);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-decoration: none;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.segmented__option + .segmented__option {
-  margin-left: calc(-1 * var(--space-unit));
-}
-
-.segmented__option:hover {
-  box-shadow: inset 0 0 0 var(--space-unit) var(--color-accent);
-}
-
-.segmented__option[aria-pressed="true"],
-.segmented__option[aria-current="true"] {
-  background: var(--color-accent);
-  box-shadow: var(--control-border);
-  color: var(--color-on-accent);
-}
-
-.segmented__option:focus-visible {
-  position: relative;
-  z-index: 1;
-  box-shadow: var(--focus-ring-gap), var(--control-border);
-}
-
 @media (max-width: 719px) {
-  .segmented__option {
-    min-height: var(--space-chip-height-touch);
-  }
-
   .settings-row {
     min-height: var(--space-touch-min);
   }
@@ -202,24 +152,21 @@
   font: var(--font-body);
 }
 
-.private-dialog__actions,
-.library-sync-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
 /* The delete dialog: the title row in alert orange
    (.modal__title--alert), the note, the text field labelled with the word
    to type, the danger button (greyed while disabled, shell.css) and
    ANNULER, stacked on the phone. */
-.delete-dialog {
+.delete-dialog .modal__panel {
+  display: flex;
+  flex-direction: column;
   max-height: calc(100dvh - 2 * var(--space-gutter-phone));
-  padding: calc(-1 * var(--corner-brackets-offset));
-  overflow-y: auto;
 }
 
 .delete-dialog__form {
+  min-height: 0;
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -258,20 +205,9 @@
   outline-offset: 2px;
 }
 
-.delete-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
 @media (max-width: 719px) {
-  .delete-dialog {
+  .delete-dialog .modal__panel {
     max-height: 100dvh;
-    padding: 0;
-  }
-
-  .delete-dialog__actions {
-    flex-direction: column;
   }
 }
 

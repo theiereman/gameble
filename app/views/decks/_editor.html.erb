@@ -11,8 +11,10 @@
     <p class="deck-collection__drop" aria-hidden="true"><%= t("decks.editor.drop_to_remove") %></p>
     <% filters = DeckFilters.new %>
     <% page = editor.page(1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first, filters:) %>
-    <%= render "decks/filters", editor:, filters:, count: page.count %>
-    <%= render "decks/collection", editor:, page:, number: 1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first, filters: %>
+    <div class="filter-module">
+      <%= render "decks/filters", editor:, filters:, count: page.count %>
+      <%= render "decks/collection", editor:, page:, number: 1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first, filters: %>
+    </div>
   </section>
   <%= render "decks/dock" %>
   <% if deck %>

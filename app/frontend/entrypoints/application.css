@@ -7,6 +7,7 @@
 @import "../styles/shell-top-bar.css";
 @import "../styles/page.css";
 @import "../styles/tabs.css";
+@import "../styles/key.css";
 @import "../styles/sort.css";
 @import "../styles/dock.css";
 @import "../styles/empty-state.css";
@@ -15,6 +16,7 @@
 @import "../styles/shell-rarity-legend.css";
 @import "../styles/shell-status.css";
 @import "../styles/shell-controls.css";
+@import "../styles/window-bar.css";
 @import "../styles/shell-screens.css";
 @import "../styles/shell-header-phone.css";
 @import "../styles/shell-back.css";
@@ -43,6 +45,7 @@
 @import "../styles/collection-set-tiles-cards.css";
 @import "../styles/collection-filters.css";
 @import "../styles/collection-filter-row.css";
+@import "../styles/filter-module.css";
 @import "../styles/collection-grid.css";
 @import "../styles/collection-slot-reasons.css";
 @import "../styles/collection-custom-sets.css";
@@ -261,7 +264,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--key-gap);
 }
 
 /* In a table the row stays on one line; otherwise the column shrinks it to a stack. */
@@ -406,7 +409,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--key-gap);
 }
 
 .pack-end .button,

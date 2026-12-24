@@ -1,12 +1,3 @@
-.bottom-sheet {
-  translate: 0 var(--sheet-drag, 0);
-  transition: translate 180ms var(--ease-out);
-}
-
-.bottom-sheet[data-dragging] {
-  transition: none;
-}
-
 .bottom-sheet__panel {
   display: flex;
   flex-direction: column;
@@ -15,7 +6,6 @@
 
 .bottom-sheet__grip {
   flex: none;
-  touch-action: none;
 }
 
 .bottom-sheet__body {
@@ -45,16 +35,6 @@
     margin-bottom: 0;
     padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .bottom-sheet {
-    transition: none;
-  }
-}
-
-html[data-motion="reduced"] .bottom-sheet {
-  transition: none;
 }
 
 /* A sheet served on its own, which the app opens in a native sheet: the web sheet's grip and head over its body. */

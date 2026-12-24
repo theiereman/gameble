@@ -158,6 +158,8 @@
 /* ---- A challenge received: who and how long, their eight cards, then Refuse beside Accept ---- */
 
 .modal__panel.duel-offer {
+  --window-edge-inline: var(--space-unit);
+
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 2 * var(--space-8));
@@ -171,13 +173,7 @@
 }
 
 .duel-offer__head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  box-shadow: 0 2px 0 var(--color-line-soft);
+  margin-bottom: 0;
 }
 
 .duel-offer__body,
@@ -228,13 +224,12 @@
   font: var(--font-body-small);
 }
 
-.duel-offer__summary .duel-sent__clock {
-  align-items: flex-end;
+.duel-offer__time {
+  font: var(--font-button);
 }
 
-.duel-offer__summary .duel-sent__time {
-  font: var(--font-banner-small);
-  line-height: 1;
+.duel-offer__clock .duel-offer__time--live {
+  color: var(--color-gold);
 }
 
 .duel-offer__heading {
@@ -313,7 +308,7 @@
   flex: none;
   display: flex;
   flex-direction: row-reverse;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   padding-top: var(--space-4);
   box-shadow: 0 -2px 0 var(--color-line-soft);
 }

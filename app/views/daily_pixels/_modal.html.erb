@@ -1,7 +1,12 @@
 <dialog id="daily-pixel-modal" class="modal modal--wide daily-pixel-modal" aria-label="<%= t("daily_pixels.show.title") %>" data-turbo-permanent
   data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel daily-pixel daily-pixel--modal", data: daily_pixel_root_data) do %>
+  <%= render PanelComponent.new(class: "modal__panel daily-pixel daily-pixel--modal", data: daily_pixel_root_data) do %>
+    <span class="modal__handle" aria-hidden="true"></span>
     <%= turbo_frame_tag "daily-pixel", src: daily_pixel_path, loading: :lazy, data: { daily_pixel_target: "screen" } do %>
+      <header class="modal__head daily-pixel__head">
+        <h2 class="modal__title kicker daily-pixel__kicker"><%= t("daily_pixels.show.title") %></h2>
+        <%= render "daily_pixels/close" %>
+      </header>
       <p class="daily-pixel__loading" role="status"><%= t("daily_pixels.show.loading") %></p>
     <% end %>
   <% end %>

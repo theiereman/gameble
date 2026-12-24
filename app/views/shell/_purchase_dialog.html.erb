@@ -1,18 +1,24 @@
 <%# locals: (frame:, loading:, target: nil) %>
 <dialog id="<%= frame %>-dialog" class="modal purchase-dialog" aria-labelledby="<%= frame %>-title"
         data-controller="dialog" data-purchase-dialog-target="dialog" data-action="click->dialog#closeOnScrim close->purchase-dialog#closed">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <%= turbo_frame_tag frame, target:, data: { purchase_dialog_target: "frame" } %>
   <% end %>
   <template data-purchase-dialog-target="loading">
-    <p class="purchase-confirmation__loading" role="status"><%= loading %></p>
+    <div class="purchase-confirmation">
+      <%= render "shell/purchase_dialog_bar", frame: %>
+      <p class="purchase-confirmation__loading" role="status"><%= loading %></p>
+    </div>
   </template>
   <template data-purchase-dialog-target="failed">
-    <p class="purchase-confirmation__refusal" role="alert"><%= t("purchase_confirmation.failed") %></p>
-    <div class="market-dialog__actions">
-      <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("purchase_confirmation.cancel") %><% end %>
-      <button type="button" class="button" data-action="purchase-dialog#retry"><%= t("purchase_confirmation.retry") %></button>
+    <div class="purchase-confirmation">
+      <%= render "shell/purchase_dialog_bar", frame: %>
+      <p class="purchase-confirmation__refusal" role="alert"><%= t("purchase_confirmation.failed") %></p>
+      <div class="key-row market-dialog__actions">
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("purchase_confirmation.cancel") %><% end %>
+        <button type="button" class="button" data-action="purchase-dialog#retry"><%= t("purchase_confirmation.retry") %></button>
+      </div>
     </div>
   </template>
 </dialog>

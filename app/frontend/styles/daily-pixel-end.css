@@ -103,19 +103,6 @@
 .daily-pixel .button {
   min-height: var(--space-touch-min);
   margin: 0;
-  padding: var(--space-2) var(--space-6);
-  font-size: 0.8125rem;
-  line-height: 1;
-  letter-spacing: normal;
-}
-
-.daily-pixel .button:hover,
-.daily-pixel .button:active {
-  transform: none;
-}
-
-.daily-pixel .button:active {
-  box-shadow: var(--pixel-outline-3), var(--button-inset);
 }
 
 .daily-pixel__open,

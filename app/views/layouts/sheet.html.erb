@@ -4,7 +4,7 @@
     <%= render "layouts/head" %>
   </head>
 
-  <body class="sheet-body">
+  <body class="sheet-body" data-controller="sheet-drag" data-action="pointerdown->sheet-drag#grab">
     <main id="main" class="sheet-main">
       <%= yield %>
     </main>

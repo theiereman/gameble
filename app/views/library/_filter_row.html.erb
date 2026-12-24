@@ -13,7 +13,8 @@
   <% end %>
 </ul>
 <% pastilles.each do |pastille| %>
-  <%= render BottomSheetComponent.new(id: filter_sheet_id(pastille), title: filter_sheet_title(pastille)) do %>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(pastille), title: filter_sheet_title(pastille)) do |sheet| %>
+    <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count: results_count) %></span><% end %>
     <div class="filter-sheet">
       <% case pastille %>
       <% when :goals %>
@@ -32,7 +33,6 @@
           <%= render "library/genre_filter", genres: filters.genres, chosen: filters.chosen_genres %>
         <% end %>
       <% end %>
-      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count: results_count) %></p>
     </div>
   <% end %>
 <% end %>

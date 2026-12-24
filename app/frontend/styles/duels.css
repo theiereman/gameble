@@ -20,11 +20,15 @@
 .duels__actions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--key-gap);
 }
 
 .duels__actions .duel-practice {
   align-items: stretch;
+}
+
+.duels__actions .button {
+  margin: 0;
 }
 
 .duels__actions .duel-practice .button {

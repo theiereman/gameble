@@ -1,0 +1,94 @@
+/* A list's search, filters and sort: one block of keys, each line filled to its end. */
+
+.key-field {
+  position: relative;
+  min-width: 0;
+  min-height: var(--space-touch-min);
+  border: 0;
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    inset 0 2px 0 var(--color-outline),
+    inset 0 0 0 2px var(--color-line-soft);
+}
+
+.key-field:focus-visible {
+  z-index: 1;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* What the list counts, on the same base as its keys. */
+.key-note {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0 var(--space-4);
+  background: var(--color-panel-sunken);
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+.filters__search:has(+ .filter-row) {
+  margin-bottom: calc(var(--key-gap) - var(--space-4));
+}
+
+/* The sort comes with the reloaded list, the filters stay outside it: the grid sets them on one line. */
+.filter-module {
+  --filter-line: 2;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--key-gap);
+}
+
+.filter-module:not(:has(> .filters > .filters__search)) {
+  --filter-line: 1;
+}
+
+.filter-module > .filters,
+.filter-module > turbo-frame {
+  display: contents;
+}
+
+.filter-module > * > * {
+  grid-column: 1 / -1;
+}
+
+.filter-module > .filters > .filters__search {
+  margin-bottom: 0;
+}
+
+.filter-module > .filters > .filter-row {
+  grid-area: var(--filter-line) / 1;
+}
+
+.filter-module > turbo-frame > .filter-module__sorts {
+  display: flex;
+  grid-area: var(--filter-line) / 2;
+  gap: var(--key-gap);
+  align-items: flex-start;
+}
+
+.filter-module > .filters > .filters__clear,
+.filter-module > turbo-frame > :not(.filter-module__sorts) {
+  margin-top: calc(var(--space-5) - var(--key-gap));
+}
+
+@media (max-width: 719px) {
+  .filter-module > turbo-frame > .filter-module__sorts {
+    grid-area: calc(var(--filter-line) + 1) / 1 / auto / -1;
+  }
+
+  .filter-module__sorts > .sort {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .filter-module__sorts .sort__button {
+    justify-content: center;
+    width: 100%;
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+  }
+}

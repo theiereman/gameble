@@ -1,11 +1,11 @@
 <%= tag.dialog id: "private-dialog", class: "modal", open: shown, aria: { labelledby: "private-dialog-title", describedby: "private-dialog-text" },
       data: { controller: "dialog", action: "click->dialog#closeOnScrim" } do %>
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="private-dialog-title" class="modal__title kicker"><%= t("settings.private_dialog.title") %></p>
       <button type="submit" form="private-dialog-form" formmethod="dialog" class="modal__close" aria-label="<%= t("settings.private_dialog.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: settings_visibility_path, method: :patch, id: "private-dialog-form", class: "private-dialog__form", data: { turbo: false } do %>
@@ -15,7 +15,7 @@
         <p class="private-dialog__text"><%= t("settings.private_dialog.text", count: open_trades) %></p>
         <p class="private-dialog__text"><%= t("settings.show.summary.grand_inventory.signed") %></p>
       </div>
-      <div class="private-dialog__actions">
+      <div class="key-row private-dialog__actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("settings.private_dialog.confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, type: :submit, formmethod: :dialog, data: { action: "dialog#close" }) do %><%= t("settings.private_dialog.cancel") %><% end %>
       </div>

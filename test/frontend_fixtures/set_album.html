@@ -35,7 +35,7 @@
   <form class="filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-action="input-&gt;collection-filters#typed compositionend-&gt;collection-filters#typed change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load-&gt;collection-filters#setsLoaded turbo:frame-load@document-&gt;collection-filters#resultsLoaded click@document-&gt;collection-filters#clear" role="search" action="/en/library/custom-sets/TOKEN" accept-charset="UTF-8" method="get">
   <div class="filters__search">
     <label class="visually-hidden" for="collection-search">Search a game of this set by name</label>
-    <input type="search" name="q" id="collection-search" value="" class="filters__search-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-collection-filters-target="search">
+    <input type="search" name="q" id="collection-search" value="" class="filters__search-field key-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-collection-filters-target="search">
   </div>
     <details class="filters__zone">
       <summary class="filters__summary">
@@ -90,7 +90,7 @@
   <noscript><input type="submit" value="Apply" class="filters__apply" data-disable-with="Apply"></noscript>
 </form>
   <turbo-frame data-turbo-action="replace" id="collection-results" target="_top">
-    <p class="visually-hidden" role="status">3 cards shown.</p>
+    <p class="visually-hidden" role="status">3 cards shown</p>
       <ol class="collection-grid collection-grid--fill set-album__grid" aria-label="Cards in the set" data-controller="grid-keys" data-action="keydown-&gt;grid-keys#move focusin-&gt;grid-keys#remember">
           <li class="collection-slot">
               <a class="card-link" aria-label="Portal, 2007, Common, season 2, not owned" data-turbo-frame="card-window" data-turbo-prefetch="false" href="/en/cards/portal/seasons/2?custom_set=TOKEN"><span class="card card--grid card--rarity-common card--not-owned">

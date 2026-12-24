@@ -70,12 +70,6 @@
   font: var(--font-body);
 }
 
-.chart-switches__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
 @media (forced-colors: active) {
   .chart-switch::before {
     border: var(--space-unit) solid ButtonText;

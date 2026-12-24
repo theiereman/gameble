@@ -173,7 +173,7 @@ describe("the library filter row", () => {
 
     const statuses = document.querySelectorAll('[data-collection-filters-target="sheetStatus"]')
     expect(statuses.length).toBeGreaterThan(0)
-    for (const status of statuses) expect(status.textContent).toBe("No card shown.")
+    for (const status of statuses) expect(status.textContent).toBe("No card shown")
   })
 })
 

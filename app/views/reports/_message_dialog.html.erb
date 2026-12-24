@@ -1,11 +1,11 @@
 <%# locals: (id:, token:) %>
 <dialog id="<%= id %>" class="modal" aria-labelledby="<%= id %>-title" data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="<%= id %>-title" class="modal__title kicker modal__title--alert"><%= t("reports.message_dialog.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("reports.dialog.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: message_report_path(token:), class: "report-dialog__form" do %>

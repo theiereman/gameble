@@ -217,22 +217,6 @@
   margin: 0;
 }
 
-.market-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
 .market-dialog__actions .button {
   min-height: var(--space-touch-min);
-}
-
-@media (max-width: 719px) {
-  .market-dialog__actions {
-    flex-direction: column-reverse;
-  }
-
-  .market-dialog__actions .button {
-    width: 100%;
-  }
 }

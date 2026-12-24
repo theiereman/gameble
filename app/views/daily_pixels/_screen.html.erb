@@ -1,8 +1,8 @@
 <%# locals: (frame:, game:, now:, numbers: nil) %>
 <% if frame.nil? %>
   <%= render "daily_pixels/board_idle", puzzle: "", finished: false %>
-  <header class="daily-pixel__head">
-    <h2 class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.title") %></h2>
+  <header class="modal__head daily-pixel__head">
+    <h2 class="modal__title kicker daily-pixel__kicker"><%= t("daily_pixels.show.title") %></h2>
     <%= render "daily_pixels/close" %>
   </header>
   <p class="empty-state__line"><%= daily_pixel_coming_line %></p>
@@ -11,9 +11,9 @@
     data-daily-pixel-snapshot-misses-value="<%= daily_pixel_misses(game) %>" data-daily-pixel-snapshot-finished-value="<%= game.finished? %>"
     data-daily-pixel-snapshot-puzzle-value="<%= frame.token %>"></span>
   <%= render "daily_pixels/board_idle", puzzle: frame.token, finished: true if game.finished? %>
-  <header class="daily-pixel__head">
-    <h2 class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.kicker", date: daily_pixel_date(frame.date)) %></h2>
-    <p class="daily-pixel__count"><%= daily_pixel_count_line(game) %></p>
+  <header class="modal__head daily-pixel__head">
+    <h2 class="modal__title kicker daily-pixel__kicker"><%= t("daily_pixels.show.kicker", date: daily_pixel_date(frame.date)) %></h2>
+    <p class="modal__info daily-pixel__count"><b><%= daily_pixel_count_line(game) %></b></p>
     <%= render "daily_pixels/close" %>
   </header>
   <div class="daily-pixel__layout">

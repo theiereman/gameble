@@ -50,7 +50,7 @@ class LibraryFilterRowTest < ActionDispatch::IntegrationTest
     assert_equal [ %w[goals], %w[rarity], %w[state], %w[sets genre] ], %w[goals rarity state more].map { groups_in(it) }
     assert_equal [ "Goals", "Rarity", "State" ], css_select("form.filters > dialog legend.filters__legend.visually-hidden").map(&:text)
     assert_select "#{sheet(:more)} turbo-frame#collection-set-options"
-    assert_equal [ "150 cards shown." ] * 4, css_select("form.filters > dialog p.filter-sheet__status[role=status][data-collection-filters-target=sheetStatus]").map(&:text)
+    assert_equal [ "150 cards shown" ] * 4, css_select("form.filters > dialog .modal__info [role=status][data-collection-filters-target=sheetStatus]").map(&:text)
     assert_equal [ "rarity", "state", "goals", "sets genre" ].sort, css_select("[data-collection-filters-target=pastilleCount]").map { it["data-groups"] }.sort
     assert_select "form.filters > a.filters__clear[hidden]"
     assert_select "form.filters > noscript"

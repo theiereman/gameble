@@ -13,7 +13,6 @@
     margin-inline: calc(-1 * var(--space-3));
   }
 
-  .daily-pixel__head,
   .daily-pixel__left,
   .daily-pixel__reward,
   .daily-pixel__answer-block,
@@ -25,18 +24,19 @@
     box-shadow: var(--panel-border);
   }
 
-  .daily-pixel__head {
-    align-items: baseline;
-    justify-content: space-between;
+  .daily-pixel--page {
+    --window-edge: 0px;
+    --window-edge-inline: 0px;
+    --window-pad-block: 0px;
+    --window-pad-inline: 0px;
   }
 
-  .daily-pixel__head:has(+ .daily-pixel__layout) {
+  .daily-pixel--page .daily-pixel__head {
+    border: var(--space-unit) solid var(--color-line);
+  }
+
+  .daily-pixel--page .daily-pixel__head:has(+ .daily-pixel__layout) {
     margin-bottom: calc(-1 * var(--space-4));
-    padding-bottom: 0;
-    box-shadow:
-      inset 0 2px 0 var(--color-line),
-      inset 2px 0 0 var(--color-line),
-      inset -2px 0 0 var(--color-line);
   }
 
   .daily-pixel__left {

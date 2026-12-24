@@ -41,29 +41,6 @@
   background: var(--color-panel);
 }
 
-.duel-tutorial__dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-4);
-  padding-top: var(--space-2);
-}
-
-.duel-tutorial__dot {
-  width: var(--space-3);
-  height: var(--space-3);
-  background: var(--color-line);
-}
-
-.duel-tutorial__dot[data-current] {
-  background: var(--color-accent);
-}
-
-.duel-tutorial__actions {
-  display: flex;
-  gap: var(--space-4);
-}
-
 /* The button's own display would otherwise show it. */
 .duel-tutorial__actions [hidden] {
   display: none;

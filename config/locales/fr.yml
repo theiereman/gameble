@@ -1921,9 +1921,9 @@ fr:
       past_the_end: "Plus de sets ici : la liste s'arrête à une page précédente. Revenez à la dernière page."
       pages_label: "Pages de sets"
       result:
-        zero: "Aucun set affiché."
-        one: "1 set affiché."
-        other: "%{count} sets affichés."
+        zero: "Aucun set affiché"
+        one: "1 set affiché"
+        other: "%{count} sets affichés"
       shown:
         zero: "Plus aucun set affiché."
         one: "Set %{from} sur %{total} affiché."
@@ -2049,9 +2049,9 @@ fr:
       label: "Cartes"
       empty: "Aucune carte ne correspond à ces filtres."
       result:
-        zero: "Aucune carte affichée."
-        one: "1 carte affichée."
-        other: "%{count} cartes affichées."
+        zero: "Aucune carte affichée"
+        one: "1 carte affichée"
+        other: "%{count} cartes affichées"
       past_the_end: "Plus aucune carte ici : la grille s'arrête sur une page précédente. Revenez à la dernière page."
       new: "Nouveau"
       reserved:
@@ -4546,9 +4546,9 @@ fr:
         one: "%{count} exemplaire"
         other: "%{count} exemplaires"
       results:
-        zero: "Aucune carte affichée."
-        one: "1 carte affichée."
-        other: "%{count} cartes affichées."
+        zero: "Aucune carte affichée"
+        one: "1 carte affichée"
+        other: "%{count} cartes affichées"
   trades:
     rail:
       tip: "%{name} · %{status}"

@@ -146,16 +146,11 @@
   font: var(--font-menu);
 }
 
-.me-sheet__count,
 .me-sheet__note {
   margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
-}
-
-.me-sheet__count b {
-  color: var(--color-text-bright);
 }
 
 .me-sheet__heading {

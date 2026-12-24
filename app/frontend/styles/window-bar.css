@@ -1,0 +1,175 @@
+/* The bar of every modal, sheet and window: flush with the top edge, its title on the left, its cross on the
+   right. It spans the panel by undoing the padding its container declares in --window-pad-*. */
+
+.modal__panel,
+.sheet-main {
+  position: relative;
+}
+
+.modal__panel,
+.duel-offer--page {
+  --window-pad-block: 20px;
+  --window-pad-inline: 24px;
+  --window-edge: var(--space-unit);
+  --window-edge-inline: var(--space-unit);
+}
+
+.modal__panel {
+  padding: var(--window-pad-block) var(--window-pad-inline);
+}
+
+.sheet-main {
+  --window-edge: 0px;
+  --window-edge-inline: 0px;
+  --window-pad-block: var(--space-3);
+  --window-pad-inline: var(--space-gutter-phone);
+}
+
+.modal__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: calc(var(--window-edge) - var(--window-pad-block)) calc(var(--window-edge-inline) - var(--window-pad-inline))
+    var(--space-5);
+  padding: 3px 14px;
+  border-bottom: var(--space-unit) solid var(--color-line);
+  background: var(--color-panel-raised);
+}
+
+.modal__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal__info {
+  flex: none;
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.modal__info b {
+  color: var(--color-text-bright);
+}
+
+.modal__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 -10px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-bright);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  color: var(--color-accent);
+}
+
+.modal__close:focus-visible {
+  box-shadow: var(--focus-ring-gap);
+}
+
+/* The grip of a phone sheet, drawn on the bar. */
+.modal__handle {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .modal__panel {
+    --window-edge-inline: 0px;
+  }
+
+  .modal__head {
+    min-height: 48px;
+    padding-block: 0;
+  }
+
+  .modal__handle ~ .modal__head,
+  .modal__handle ~ * .modal__head {
+    padding-top: 10px;
+  }
+
+  .modal__title {
+    flex-basis: 40%;
+  }
+
+  .modal__info {
+    flex-shrink: 1;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .modal__close {
+    width: var(--space-touch-min);
+    height: var(--space-touch-min);
+    margin-right: -14px;
+  }
+
+  .modal__handle {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    z-index: 1;
+    display: block;
+    width: 44px;
+    height: 4px;
+    background: var(--color-line);
+    translate: -50%;
+  }
+
+  /* A sheet is pulled down by its bar (sheet_drag_controller.ts). */
+  .modal__handle,
+  .modal__handle ~ .modal__head,
+  .modal__handle ~ * .modal__head {
+    touch-action: none;
+  }
+
+  .modal {
+    translate: 0 var(--sheet-drag, 0);
+    transition: translate 180ms var(--ease-out);
+  }
+
+  .modal[data-dragging] {
+    transition: none;
+  }
+
+  .modal:not(:has(.modal__close)) .modal__handle {
+    visibility: hidden;
+  }
+
+  html[data-motion="reduced"] .modal {
+    transition: none;
+  }
+}
+
+@media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .modal {
+    transition: none;
+  }
+}
+
+/* A finger pulls the sheet down: its cross is left to screen readers. */
+@media (max-width: 719px) and (pointer: coarse) {
+  .modal__handle ~ .modal__head .modal__close,
+  .modal__handle ~ * .modal__head .modal__close {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

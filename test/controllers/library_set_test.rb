@@ -468,7 +468,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     assert_equal Catalog::Rarity::TIERS.values.map { [ it.to_s, false ] }, chips(:rarity)
     assert_select "[data-group=sets], [data-group=genre]", false
     assert_select ".set-album > turbo-frame#collection-results[target=_top][data-turbo-action=replace] > ol.set-album__grid > li", 40
-    assert_select "#collection-results [role=status]", "40 cards shown."
+    assert_select "#collection-results [role=status]", "40 cards shown"
     assert_select "[style]", false
   end
 
@@ -489,7 +489,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     assert_select "details.filters__zone[open] .filters__count:not([hidden])", "Active filters: 1"
     assert_equal [ [ "owned", false ], [ "all", false ], [ "missing", true ] ], chips(:state)
     assert_select ".filters__clear:not([hidden])"
-    assert_select "#collection-results [role=status]", "35 cards shown."
+    assert_select "#collection-results [role=status]", "35 cards shown"
 
     get roguelike(state: [ "owned", "missing" ])
     assert_equal 40, slots.size
@@ -516,7 +516,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     get roguelike(rarity: [ "epic" ])
     assert_empty slots
     assert_select ".collection-grid__empty", "Nothing matches these filters."
-    assert_select "#collection-results [role=status]", "No card shown."
+    assert_select "#collection-results [role=status]", "No card shown"
     assert_select ".collection-pages", false
   end
 

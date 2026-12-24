@@ -1,18 +1,18 @@
 <%# locals: (deck:) %>
 <dialog id="delete-deck" class="modal" aria-labelledby="delete-deck-title" aria-describedby="delete-deck-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="delete-deck-title" class="modal__title kicker" data-deck-editor-target="deleteTitle"><%= t("decks.editor.strings.delete_title", deck: deck.name) %></p>
       <button type="button" class="modal__close" aria-label="<%= t("decks.editor.delete_dialog.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: deck_path(token: deck.token), method: :delete, class: "delete-deck__form",
           data: { turbo: false, action: "submit->deck-editor#leave" } do %>
       <p id="delete-deck-text" class="delete-deck__text"><%= t("decks.editor.delete_dialog.text") %></p>
-      <div class="delete-deck__actions">
+      <div class="key-row delete-deck__actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("decks.editor.delete_dialog.confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("decks.editor.delete_dialog.cancel") %><% end %>
       </div>

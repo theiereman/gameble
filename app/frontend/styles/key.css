@@ -1,0 +1,177 @@
+/* The key: the one shape of every button, filter, sort and exclusive choice. Its face (the ::before) goes down
+   6px under the press while the key itself stays, so the press never slips off its edge. A component sets the
+   colours (--key-face, --key-ink) and the room above and below its words (--key-pad), never a background. */
+@property --key-drop {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button) {
+  --key-travel: 6px;
+  --key-pad: var(--space-1);
+  --key-face: var(--color-line);
+  --key-ink: var(--color-text-bright);
+  --key-light: color-mix(in srgb, var(--key-face), #fff 24%);
+  --key-glow: color-mix(in srgb, var(--key-face), #fff 9%);
+  --key-shade: color-mix(in srgb, var(--key-face), #000 38%);
+  --key-sunk: color-mix(in srgb, var(--key-face), #000 28%);
+  --key-drop: 0px;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: calc(var(--key-pad) + var(--key-drop)) var(--space-4)
+    calc(var(--key-pad) + var(--key-travel) - var(--key-drop));
+  border: 0;
+  background: var(--color-outline);
+  box-shadow: 0 0 0 2px var(--color-outline);
+  color: var(--key-ink);
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: --key-drop 130ms linear(0, 0 25%, 1.34 25%, 1.34 60%, 1 60%);
+}
+
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--key-travel);
+  z-index: -1;
+  background: var(--key-face);
+  box-shadow:
+    inset 2px 2px 0 var(--key-light),
+    inset -2px -2px 0 var(--key-glow),
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+  translate: 0 var(--key-drop);
+}
+
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(:hover)::before {
+  background: var(--key-glow);
+}
+
+:is(.button, .sort__button, .segmented__option, .friends__more-button):focus-visible {
+  z-index: 1;
+}
+
+/* Filters and sorts are quieter than the buttons beside them. */
+:is(.filter-chip__text, .sort__button) {
+  --key-face: color-mix(in srgb, var(--color-line), var(--color-panel-raised) 50%);
+}
+
+/* Held down for as long as what it does is on, or its menu is open. */
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
+  .button[aria-pressed="true"],
+  .keypad__key--on,
+  .sort[open] > *,
+  .friends__more:has(.friends__menu:popover-open) > *
+) {
+  --key-drop: 4px;
+}
+
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
+    :active,
+    .button[aria-pressed="true"],
+    .keypad__key--on,
+    .sort[open] > *,
+    .friends__more:has(.friends__menu:popover-open) > *
+  )::before {
+  background: var(--key-sunk);
+  box-shadow:
+    inset 2px 2px 0 var(--key-face),
+    inset -2px -2px 0 var(--key-sunk),
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+}
+
+/* A choice that is on: held down, lit, and ticked so that its colour is not alone to tell it. */
+:is(.filter-chip__text, .segmented__option):where(
+  .filter-chip__box:checked + *,
+  .filter-chip[aria-current="true"] > *,
+  .filter-chip:has(.filter-row__count:not([hidden])) > *,
+  .segmented__option:has(:checked),
+  .segmented__option[aria-pressed="true"],
+  .segmented__option:is([aria-current="true"], [aria-current="page"])
+) {
+  --key-drop: 4px;
+  --key-face: var(--color-accent);
+  --key-ink: var(--color-on-accent);
+}
+
+:is(.filter-chip__text, .segmented__option):where(
+    .filter-chip__box:checked + *,
+    .filter-chip[aria-current="true"] > *,
+    .segmented__option:has(:checked),
+    .segmented__option[aria-pressed="true"],
+    .segmented__option:is([aria-current="true"], [aria-current="page"])
+  )::after {
+  content: "\2713";
+  content: "\2713" / "";
+  order: -1;
+  font-weight: bold;
+}
+
+/* Pressed: down at once, and everything on it lights up white. */
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):active {
+  --key-drop: var(--key-travel);
+
+  color: #fff;
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 45%),
+    0 0 4px rgb(255 255 255 / 40%);
+  transition: none;
+}
+
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):active
+  :is(svg, .action-icon) {
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 45%)) drop-shadow(0 0 4px rgb(255 255 255 / 40%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"])
+    :is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button) {
+    transition: none;
+  }
+}
+
+html[data-motion="reduced"] :is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button) {
+  transition: none;
+}
+
+/* Keys that belong together touch: they fill their row, whatever its width. */
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--key-gap);
+}
+
+.key-row > * {
+  flex: 1 1 auto;
+}
+
+.key-row :is(.button, .button-form) {
+  margin: 0;
+}
+
+.key-row > .button-form {
+  display: flex;
+}
+
+.key-row > .button-form > .button {
+  flex: 1;
+}
+
+/* Each key at its own width, for a row on a page rather than at the foot of a window. */
+.key-row--fit > * {
+  flex: 0 1 auto;
+}
+
+.key-row--end {
+  justify-content: flex-end;
+}

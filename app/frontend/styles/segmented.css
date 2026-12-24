@@ -1,39 +1,16 @@
 /* Two or three exclusive choices side by side, one native radio each. */
 .segmented {
   display: inline-flex;
-  box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-deep);
-  padding: var(--space-unit);
-  gap: var(--space-unit);
-  background: var(--color-line-deep);
+  gap: var(--key-gap);
 }
 
 .segmented__option {
-  position: relative;
-  display: inline-flex;
   flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--space-8);
-  padding: 0 var(--space-3);
-  background: var(--color-panel-sunken);
-  color: var(--color-text-bright);
+  min-height: var(--space-button-height-sm);
+  padding-inline: var(--space-3);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   white-space: nowrap;
-  cursor: pointer;
-  margin: 0;
-  box-shadow: none;
-}
-
-.segmented__option + .segmented__option {
-  margin-left: 0;
-}
-
-.segmented__option[aria-pressed="true"],
-.segmented__option[aria-current="true"] {
-  box-shadow: none;
 }
 
 .segmented__input {
@@ -48,18 +25,15 @@
   content: "· ";
 }
 
-.segmented__option:has(:checked) {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 .segmented__option:has(:checked) .picoin-amount {
   color: inherit;
 }
 
 .segmented__option:has(:disabled) {
-  background: var(--color-disabled-bg);
-  color: var(--color-disabled-text);
+  --key-face: var(--color-disabled-bg);
+  --key-ink: var(--color-disabled-text);
+  --key-glow: var(--color-disabled-bg);
+
   cursor: not-allowed;
 }
 
@@ -70,6 +44,10 @@
 }
 
 @media (max-width: 719px) {
+  .segmented__option {
+    min-height: var(--space-touch-min);
+  }
+
   .segmented--vertical-on-phone {
     display: flex;
     flex-direction: column;
@@ -79,7 +57,7 @@
   .segmented--vertical-on-phone .segmented__option {
     justify-content: space-between;
     min-height: var(--space-touch-min);
-    padding: var(--space-2) var(--space-4);
+    padding-inline: var(--space-4);
     white-space: normal;
   }
 

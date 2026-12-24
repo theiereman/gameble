@@ -2,6 +2,11 @@
    actions. Every screen opens it in one dialog (shell/_card_window), the opened capsule in its own. */
 
 .card-window {
+  --window-edge: 0px;
+  --window-edge-inline: 0px;
+  --window-pad-block: 0px;
+  --window-pad-inline: 0px;
+
   container: card-window / inline-size;
   display: flex;
   flex-direction: column;
@@ -9,41 +14,11 @@
 }
 
 .card-window__bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-bottom: var(--space-unit) solid var(--color-line);
-  background: var(--color-panel-raised);
+  margin-bottom: 0;
 }
 
 .card-window__bar .card-detail__number {
   margin-left: auto;
-}
-
-.card-window__close {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin: 0 -10px 0 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-bright);
-  cursor: pointer;
-}
-
-.card-window__close:hover {
-  color: var(--color-accent);
-}
-
-.card-window__close:focus-visible {
-  box-shadow: var(--focus-ring-gap);
 }
 
 .card-window__main {
@@ -146,7 +121,7 @@
 }
 
 .card-window__foot .card-detail__showcase--in.button {
-  --key-icon: var(--color-lime);
+  --key-ink: var(--color-lime);
 }
 
 /* ---- In a dialog: the window keeps to the viewport, its facts scroll ---- */
@@ -251,16 +226,6 @@
 }
 
 @media (max-width: 719px) {
-  .card-window__bar {
-    min-height: 48px;
-  }
-
-  .card-window__close {
-    width: var(--space-touch-min);
-    height: var(--space-touch-min);
-    margin-right: -14px;
-  }
-
   .card-window .card-detail__title {
     padding: 16px 12px 0;
   }

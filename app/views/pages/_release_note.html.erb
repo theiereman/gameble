@@ -6,12 +6,12 @@
           data-controller="welcome seen" data-welcome-heading-value="hub-title"
           data-seen-url-value="<%= release_note_view_path(token: note.token) %>"
           data-action="click->welcome#closeOnScrim close->welcome#closed">
-    <%= render PanelComponent.new(brackets: true, class: "modal__panel release-note-dialog__panel") do %>
+    <%= render PanelComponent.new(class: "modal__panel release-note-dialog__panel") do %>
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head release-note-dialog__head">
         <%= render "release_notes/kicker", note: %>
         <button type="button" class="modal__close" aria-label="<%= t("release_notes.close") %>" data-action="welcome#close">
-          <%= pixel_icon("close", class: "modal__close-icon") %>
+          <%= action_icon("close") %>
         </button>
       </div>
       <div class="release-note-dialog__screen">

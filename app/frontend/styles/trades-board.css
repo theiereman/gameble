@@ -93,8 +93,8 @@
   display: contents;
 }
 
-.trade-board__actions:has(> .trade-board__decision) .button,
-.trade-board__actions:has(> .trade-board__decision) .button-form {
+.trade-board__actions .button,
+.trade-board__actions .button-form {
   margin: 0;
 }
 
@@ -104,7 +104,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-5);
+  gap: var(--key-gap);
   min-height: 48px;
 }
 

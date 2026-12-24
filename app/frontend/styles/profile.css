@@ -126,7 +126,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   margin: var(--space-3) 0 0;
 }
 

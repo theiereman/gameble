@@ -3,10 +3,11 @@
 <% content_for :title, t(".heading") %>
 <% tab = capture do %>
 <% results = @filters.any? ? market_found_note(@found.to_i) : market_found_note(@pulse.open) %>
+<div class="filter-module">
 <%= render "markets/filters", filters: @filters, options: @options, sort: @sort, results:, wanted_count: @wanted_count %>
 <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
 <p id="collection-results-status" class="visually-hidden" role="status"><%= results %></p>
-<%= render "markets/sorts", sort: @sort, filters: @filters %>
+<div class="filter-module__sorts"><%= render "markets/sorts", sort: @sort, filters: @filters %></div>
 
 <% if @pulse.soonest.any? && !@filters.any? %>
   <section class="market-soon" aria-labelledby="market-soon-heading">
@@ -32,6 +33,7 @@
 <% end %>
 <%= render "markets/pages", listings: @listings, sort: @sort, page: @page, filters: @filters %>
 <% end %>
+</div>
 <% end %>
 <%= render "exchanges/tabs", current: :market, keep: !@filters.any? %>
 <%= render "markets/tab", title: content_for(:title), current: :listings, pulse: @pulse, desk: @desk, suspended: @suspended,

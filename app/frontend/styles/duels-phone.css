@@ -21,6 +21,7 @@
 
   .duel-decks-link {
     display: flex;
+    margin-block: var(--space-4);
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-4);

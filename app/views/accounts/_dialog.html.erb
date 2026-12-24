@@ -1,12 +1,12 @@
 <%# locals: (deletion_note:) %>
 <% word = t("accounts.dialog.word") %>
 <dialog id="delete-dialog" class="modal delete-dialog" aria-labelledby="delete-dialog-title" data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="delete-dialog-title" class="modal__title kicker modal__title--alert"><%= t("accounts.dialog.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("accounts.dialog.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: account_path, method: :delete, class: "delete-dialog__form",
@@ -21,7 +21,7 @@
             autocomplete: "off", autocapitalize: "characters", spellcheck: false, autofocus: true,
             aria: { describedby: ["delete-dialog-note", ("delete-dialog-market" if deletion_note), "delete-dialog-kept"].compact.join(" ") },
             data: { confirm_word_target: "field", action: "input->confirm-word#check" } %>
-      <div class="delete-dialog__actions">
+      <div class="key-row delete-dialog__actions">
         <%= render ButtonComponent.new(variant: :danger, type: :submit, data: { confirm_word_target: "submit" }) do %><%= t("accounts.dialog.submit") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("accounts.dialog.cancel") %><% end %>
       </div>

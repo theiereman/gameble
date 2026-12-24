@@ -33,10 +33,10 @@
         </p>
       <% else %>
         <div class="duel-sent__clock" data-controller="countdown" data-countdown-seconds-value="<%= seconds %>" data-countdown-refresh-value="false"
-             data-countdown-total-value="<%= Game::DuelClock::ACCEPT.to_i %>" data-countdown-draining-value="true" data-countdown-bare-value="true">
+             data-countdown-total-value="<%= Game::PendingChallenge::ANSWER_SECONDS %>" data-countdown-draining-value="true" data-countdown-bare-value="true">
           <b class="duel-sent__time"><span data-countdown-target="clock"><%= seconds %></span> <%= t("duels.challenge.seconds") %></b>
           <span class="duel-sent__caption"><%= t("duels.challenge.sent.to_answer") %></span>
-          <%= render GaugeComponent.new(lit: GaugeComponent.lit(seconds, Game::DuelClock::ACCEPT.to_i, segments: 12), segments: 12,
+          <%= render GaugeComponent.new(lit: GaugeComponent.lit(seconds, Game::PendingChallenge::ANSWER_SECONDS, segments: 12), segments: 12,
                 class: "duel-sent__gauge", segment_data: { countdown_target: "segment" }) %>
         </div>
       <% end %>

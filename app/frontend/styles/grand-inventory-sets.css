@@ -5,7 +5,13 @@
 }
 
 .grand-inventory-sets__scopes {
-  align-self: flex-start;
+  display: flex;
+  align-self: stretch;
+  margin-bottom: calc(var(--key-gap) - var(--space-stack-page));
+}
+
+.grand-inventory-sets__scopes > .segmented__option {
+  flex: 1;
 }
 
 .grand-inventory-sets__results {
@@ -75,10 +81,6 @@
 }
 
 @media (max-width: 719px) {
-  .grand-inventory-sets__scopes {
-    align-self: stretch;
-  }
-
   .grand-inventory-sets__scopes .segmented__option {
     flex: 1;
     padding-inline: var(--space-2);

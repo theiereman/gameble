@@ -212,8 +212,7 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
     --player-chip-avatar-size: calc(var(--space-chip-height-touch) - 2 * var(--space-unit));
   }
 
-  .toast__close,
-  .modal__close {
+  .toast__close {
     width: var(--space-touch-min);
     height: var(--space-touch-min);
   }
@@ -233,19 +232,6 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
     box-shadow:
       inset 0 var(--space-unit) 0 0 var(--color-line),
       var(--overlay-shadow);
-  }
-
-  .modal__panel.panel--brackets::before,
-  .modal__panel.panel--brackets::after {
-    display: none;
-  }
-
-  .modal__handle {
-    display: block;
-    width: 44px;
-    height: 4px;
-    margin: 0 auto var(--space-4);
-    background: var(--color-line);
   }
 
   .atmosphere__vignette {
@@ -301,10 +287,6 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
     animation: none;
   }
 
-  html:not([data-motion="full"]) .button {
-    transition: none;
-  }
-
   html:not([data-motion="full"]) .toast {
     animation: none;
   }
@@ -316,11 +298,6 @@ html[data-sub-view-step] :is(.main, .tab-bar, .ticker, .toasts) {
   /* A dialog only crossfades. */
   html:not([data-motion="full"]) .modal[open] {
     animation-name: modal-fade;
-  }
-
-  html:not([data-motion="full"]) .button:hover,
-  html:not([data-motion="full"]) .button:active {
-    transform: none;
   }
 
   html:not([data-motion="full"])::view-transition-group(*),
@@ -342,10 +319,6 @@ html[data-motion="reduced"] .ticker[data-ticker-state] .ticker__track {
   animation: none;
 }
 
-html[data-motion="reduced"] .button {
-  transition: none;
-}
-
 html[data-motion="reduced"] .toast {
   animation: none;
 }
@@ -356,11 +329,6 @@ html[data-motion="reduced"] .wordmark-sweep__frames {
 
 html[data-motion="reduced"] .modal[open] {
   animation-name: modal-fade;
-}
-
-html[data-motion="reduced"] .button:hover,
-html[data-motion="reduced"] .button:active {
-  transform: none;
 }
 
 html[data-motion="reduced"]::view-transition-group(*),

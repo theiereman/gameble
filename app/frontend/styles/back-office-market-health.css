@@ -143,6 +143,6 @@
 .market-health__alert-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--key-gap);
   margin: 0;
 }

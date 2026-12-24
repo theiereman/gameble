@@ -1,94 +1,52 @@
-/* ---- Buttons ---- */
+/* ---- Buttons: keys (key.css) ---- */
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-3);
   min-height: var(--space-button-height);
   margin: 0 var(--space-3) var(--space-3) 0;
-  padding: var(--space-2) var(--space-5);
-  border: 0;
-  background: var(--color-line);
-  box-shadow: var(--pixel-outline-3), var(--button-inset);
-  color: var(--color-text-bright);
+  padding-inline: var(--space-5);
   font: var(--font-button);
   letter-spacing: var(--tracking-button);
-  text-align: center;
-  text-decoration: none;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 120ms var(--step-small);
 }
 
 .button--small {
   min-height: var(--space-button-height-sm);
-  padding: var(--space-1) var(--space-4);
+  padding-inline: var(--space-4);
   font: var(--font-button-sm);
   letter-spacing: var(--tracking-button-sm);
 }
 
-.button:hover {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  transform: translateY(-3px);
-}
-
-.button:active {
-  box-shadow: var(--pixel-outline-3), var(--button-inset-pressed);
-  transform: translateY(2px);
-}
-
-.button:focus-visible {
-  box-shadow: var(--focus-ring-gap), var(--button-inset);
-}
-
 .button--primary {
-  background: var(--color-primary);
-  color: var(--color-on-lime);
-}
-
-.button--primary:hover {
-  background: var(--color-primary-hover);
-  color: var(--color-on-lime);
+  --key-face: var(--color-primary);
+  --key-ink: var(--color-on-lime);
 }
 
 /* The way out of a choice, beside or under the action it declines. */
 .button--quiet {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--color-dim);
-  color: var(--color-text);
+  --key-face: var(--color-panel-raised);
+  --key-ink: var(--color-text);
 }
 
 .button--danger {
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-.button--danger:hover {
-  background: var(--color-alert);
-  color: var(--color-on-alert);
+  --key-face: var(--color-danger-bg);
+  --key-ink: var(--color-danger-text);
 }
 
 /* The feedback of a feature under test, in the beta banner's gold. */
 .button--beta {
-  background: var(--color-gold);
-  color: var(--color-on-gold);
-}
-
-.button--beta:hover {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  --key-face: var(--color-gold);
+  --key-ink: var(--color-on-gold);
 }
 
 /* A link, written for the eye: accent text underlined, and a chevron when it goes somewhere. */
 .button--link {
+  --key-ink: var(--color-accent);
+
   gap: var(--space-1);
   min-height: var(--space-touch-min);
   padding: 0;
   background: none;
   box-shadow: none;
-  color: var(--color-accent);
   font: var(--font-button-sm);
   letter-spacing: var(--tracking-button-sm);
   text-decoration: underline;
@@ -96,8 +54,12 @@
   text-underline-offset: 6px;
 }
 
+.button--link::before {
+  content: none;
+}
+
 .button--danger-link {
-  color: var(--color-danger-link);
+  --key-ink: var(--color-danger-link);
 }
 
 a.button--link::after {
@@ -109,15 +71,9 @@ a.button--link::after {
   mask: url("../images/lucide/chevron-right.svg") center / contain no-repeat;
 }
 
-.button--link:hover {
-  background: none;
+.button--link:is(:hover, :active) {
   color: var(--color-text-bright);
-  transform: none;
-}
-
-.button--link:active {
-  box-shadow: none;
-  transform: none;
+  text-shadow: none;
 }
 
 .button--link:focus-visible {
@@ -135,19 +91,16 @@ a.button--link::after {
   display: none;
 }
 
-/* Only an icon: its tip says what it does. The icon is centred on the lit face, above the button's dark lower edge. */
+/* Only an icon: its tip says what it does. */
 .button--icon {
+  --key-pad: 0px;
+
   flex: none;
   width: var(--space-button-height-sm);
   height: var(--space-button-height-sm);
   min-height: 0;
   margin: 0;
-  padding: 0 0 var(--space-2);
-}
-
-.button--icon:disabled,
-.button--icon[aria-disabled="true"] {
-  padding: 0;
+  padding-inline: 0;
 }
 
 .button--touch {
@@ -178,36 +131,32 @@ a.button--link::after {
   }
 }
 
-/* Disabled: greyed, no lift, no press; its reason is written beside it. */
+/* Disabled: greyed, no press; its reason is written beside it. */
 .button:disabled,
 .button[aria-disabled="true"] {
-  background: var(--color-disabled-bg);
-  box-shadow: var(--pixel-outline-3);
-  color: var(--color-disabled-text);
+  --key-face: var(--color-disabled-bg);
+  --key-ink: var(--color-disabled-text);
+  --key-glow: var(--color-disabled-bg);
+  --key-sunk: var(--color-disabled-bg);
+  --key-drop: 0px;
+
+  color: var(--key-ink);
+  text-shadow: none;
   cursor: not-allowed;
-  transform: none;
 }
 
-.button--link:disabled {
-  background: none;
-  box-shadow: none;
-}
-
+/* Done, and nothing left to press: down and lit in lime. */
 .button--ready,
-.button--ready:hover,
-.button--ready:active,
 .button--ready[aria-disabled="true"] {
-  background: var(--color-panel-sunken);
-  box-shadow: inset 0 0 0 2px var(--color-lime);
-  color: var(--color-lime);
-  cursor: default;
-  transform: none;
-}
+  --key-face: color-mix(in srgb, var(--color-panel-sunken), var(--color-lime) 10%);
+  --key-ink: var(--color-lime);
+  --key-glow: var(--key-face);
+  --key-sunk: var(--key-face);
+  --key-drop: 4px;
 
-.button--ready:focus-visible {
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 0 0 2px var(--color-lime);
+  color: var(--key-ink);
+  text-shadow: none;
+  cursor: default;
 }
 
 /* A one-button form (sign-out, the chest) sits inline like a link button. */
@@ -278,8 +227,7 @@ a.button--link::after {
   color: var(--color-accent-hi);
 }
 
-/* ---- Modal: a scrim, a bracketed
-   panel with an accent title row and a square close button. The panel
+/* ---- Modal: a scrim and a panel under the window bar (window-bar.css). The panel
    fills the dialog, so a click on the dialog itself is on the scrim. On the
    phone, a bottom sheet with a grab handle and a line on its top edge. ---- */
 
@@ -331,45 +279,6 @@ a.button--link::after {
   box-shadow: var(--panel-border), var(--overlay-shadow);
 }
 
-.modal__handle {
-  display: none;
-}
-
-.modal__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-5);
-}
-
-.modal__title {
-  margin: 0;
-}
-
-.modal__close {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: var(--color-panel-sunken);
-  box-shadow: var(--control-border);
-  color: var(--color-text-bright);
-  cursor: pointer;
-}
-
-.modal__close:hover {
-  color: var(--color-alert);
-}
-
-.modal__close:focus-visible {
-  box-shadow: var(--focus-ring-gap), var(--control-border);
-}
-
 .modal__body {
   display: flex;
   justify-content: center;
@@ -387,10 +296,4 @@ a.button--link::after {
   margin: 0;
   color: var(--color-text);
   font: var(--font-body);
-}
-
-.confirm-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
 }

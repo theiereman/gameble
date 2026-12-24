@@ -4417,9 +4417,9 @@ en:
           one: "%{count} on sale"
           other: "%{count} on sale"
       result:
-        one: 1 card shown.
-        other: "%{count} cards shown."
-        zero: No card shown.
+        one: 1 card shown
+        other: "%{count} cards shown"
+        zero: No card shown
     report:
       copies: Total cards
       copies_count:
@@ -4446,9 +4446,9 @@ en:
       past_the_end: 'No more sets here: the list ends on an earlier page. Go back
         to the last page.'
       result:
-        one: 1 set shown.
-        other: "%{count} sets shown."
-        zero: No set shown.
+        one: 1 set shown
+        other: "%{count} sets shown"
+        zero: No set shown
       search:
         label: Search by name or kind
         placeholder: Search a set by name or kind
@@ -7184,9 +7184,9 @@ en:
       quantity_label: Copies of %{title}
       remove: Remove %{title}
       results:
-        one: 1 card shown.
-        other: "%{count} cards shown."
-        zero: No card shown.
+        one: 1 card shown
+        other: "%{count} cards shown"
+        zero: No card shown
       value_text: "%{count} of %{max}"
     unavailable: none available
   trades:

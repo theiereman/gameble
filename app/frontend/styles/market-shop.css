@@ -230,7 +230,7 @@
 }
 
 .purchase-confirmation .modal__head {
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .purchase-confirmation__summary {
@@ -315,10 +315,4 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
-}
-
-.market-shop__sorts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }

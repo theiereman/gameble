@@ -1,13 +1,3 @@
-export const DISMISS_DISTANCE = 96
-
-export function dragOffset(startY: number, currentY: number): number {
-  return Math.max(0, currentY - startY)
-}
-
-export function dismisses(offset: number, sheetHeight: number): boolean {
-  return offset > 0 && offset >= Math.min(DISMISS_DISTANCE, sheetHeight / 3)
-}
-
 export function visitLeavesPage(visit: unknown): boolean {
   return !(typeof visit === "object" && visit !== null && "willRender" in visit && visit.willRender === false)
 }

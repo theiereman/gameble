@@ -99,9 +99,3 @@
   color: var(--color-text);
   font: var(--font-body);
 }
-
-.wanted-all-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
