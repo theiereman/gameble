@@ -1,5 +1,6 @@
 /* Keys on several lines: each line slides under the one below it, which hides its side as a real key would. Every key
-   gives up the height of its side, and the row gives it back once, under its last line. */
+   gives up the height of its side, and the row gives it back once, under its last line. The keys of a row share their
+   layers, so one held down below another shows that other key above it, not the dark of its own base. */
 :is(
   .key-row,
   .filter-row,
@@ -27,7 +28,37 @@
   .trade-board__actions,
   .wanted-dock__actions
 ) {
+  --key-layer: auto;
+
+  isolation: isolate;
   padding-bottom: var(--key-travel);
+}
+
+.booster__actions,
+.duels__actions,
+.feed__controls,
+.segmented--vertical-on-phone {
+  --key-layer: auto;
+
+  isolation: isolate;
+}
+
+/* The filters and the sort are two rows of one block. */
+.filter-module {
+  isolation: isolate;
+}
+
+.filter-module__sorts {
+  --key-layer: auto;
+}
+
+.filter-module > .filters > .filter-row,
+.feed__controls > .feed__filters {
+  isolation: auto;
+}
+
+:is(dialog, [popover]) {
+  --key-layer: isolate;
 }
 
 :is(

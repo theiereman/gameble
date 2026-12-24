@@ -20,7 +20,7 @@
   --key-drop: 0px;
 
   position: relative;
-  isolation: isolate;
+  isolation: var(--key-layer, isolate);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -30,8 +30,7 @@
   padding: calc(var(--key-pad) + var(--key-drop)) var(--space-4)
     calc(var(--key-pad) + var(--key-travel) - var(--key-drop));
   border: 0;
-  background: var(--color-outline);
-  box-shadow: 0 0 0 2px var(--color-outline);
+  background: none;
   color: var(--key-ink);
   font: var(--font-key);
   letter-spacing: var(--tracking-key);
@@ -52,9 +51,31 @@
   box-shadow:
     inset 2px 2px 0 var(--key-light),
     inset -2px -2px 0 var(--key-glow),
-    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade),
+    0 0 0 2px var(--color-outline);
   translate: 0 var(--key-drop);
   transition: background-color 200ms ease-out;
+}
+
+/* The dark base it sinks into, on its own layer: in a group of several lines it lies under every face. */
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
+    :not(.button--link, [data-tip])
+  )::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--color-outline);
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+/* A key with a tip draws its bubble there, and wears its base itself. */
+:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
+  [data-tip]:not(.button--link)
+) {
+  isolation: isolate;
+  background: var(--color-outline);
+  box-shadow: 0 0 0 2px var(--color-outline);
 }
 
 /* Fainter than its lit edges, so the relief stays, and faded, so a pointer crossing joined keys does not make them blink. */
@@ -95,7 +116,8 @@
   box-shadow:
     inset 2px 2px 0 var(--key-face),
     inset -2px -2px 0 var(--key-sunk),
-    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
+    0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade),
+    0 0 0 2px var(--color-outline);
 }
 
 /* A choice that is on: held down and lit. It keeps its width, so that nothing beside it moves. */

@@ -15,7 +15,8 @@
     box-shadow: none;
   }
 
-  .top-bar__start > .top-bar__bridge::before {
+  .top-bar__start > .top-bar__bridge::before,
+  .top-bar__start > .top-bar__bridge::after {
     content: none;
   }
 

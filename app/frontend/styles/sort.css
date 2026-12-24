@@ -14,12 +14,13 @@
   display: none;
 }
 
-.sort__button::after {
+.sort__current::after {
   content: "▾";
+  margin-left: var(--space-3);
+  line-height: 0;
 }
 
-.sort__button:not(:active) .sort__current,
-.sort__button:not(:active)::after {
+.sort__button:not(:active) .sort__current {
   color: var(--color-accent);
 }
 
