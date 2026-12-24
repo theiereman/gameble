@@ -19,8 +19,6 @@
   --key-shade: color-mix(in srgb, var(--key-face), #000 38%);
   --key-sunk: color-mix(in srgb, var(--key-face), #000 28%);
   --key-icon: var(--color-text-bright);
-  --key-flash: #c9ecff;
-  --key-halo: #3fb2ff;
   --key-drop: 0px;
 
   position: relative;
@@ -78,15 +76,11 @@
 .keypad .button--primary {
   --key-face: var(--color-primary);
   --key-icon: var(--color-on-lime);
-  --key-flash: #fff;
-  --key-halo: #f2ffb8;
 }
 
 .keypad .button--danger {
   --key-face: var(--color-danger-bg);
   --key-icon: var(--color-danger-text);
-  --key-flash: #fff;
-  --key-halo: #ff6a3d;
 }
 
 .keypad :is(.button--icon, .friends__more-button, .keypad__key):hover {
@@ -124,7 +118,7 @@
     0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade);
 }
 
-/* Pressed: down at once, and its drawing lights up. */
+/* Pressed: down at once, and everything on it lights up white. */
 .keypad .friends__more .friends__more-button:active,
 .keypad :is(.button--icon, .keypad__key):active:not(:disabled) {
   --key-drop: var(--key-travel);
@@ -132,9 +126,9 @@
   --key-fade: 0s;
 }
 
-.keypad :is(.button--icon, .friends__more-button, .keypad__key):active:not(:disabled) > :not(.button__label) {
-  color: var(--key-flash);
-  filter: drop-shadow(0 0 2px var(--key-halo)) drop-shadow(0 0 5px var(--key-halo));
+.keypad :is(.button--icon, .friends__more-button, .keypad__key):active:not(:disabled) > * {
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 45%)) drop-shadow(0 0 4px rgb(255 255 255 / 40%));
 }
 
 .keypad .button:disabled {
