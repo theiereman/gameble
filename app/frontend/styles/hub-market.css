@@ -97,7 +97,7 @@
 }
 
 .hub-market__time {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .hub-market__count {
@@ -152,7 +152,7 @@
 }
 
 .hub-volume__change--up {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .hub-volume__change--down {

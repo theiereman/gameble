@@ -60,21 +60,21 @@
 }
 
 .crest-swatch--lime {
-  color: var(--color-lime);
+  color: var(--color-crest-lime);
 }
 
 .crest-swatch--orange {
-  color: var(--color-alert);
+  color: var(--color-crest-orange);
 }
 
 .crest-swatch--glacier {
-  color: var(--color-capsule-duel);
+  color: var(--color-crest-glacier);
 }
 
 .crest-swatch--deep {
-  color: var(--color-line-deep);
+  color: var(--color-crest-deep);
 }
 
 .crest-swatch--night {
-  color: var(--color-panel-raised);
+  color: var(--color-crest-night);
 }

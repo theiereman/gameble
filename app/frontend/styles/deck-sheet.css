@@ -60,7 +60,7 @@
 }
 
 .deck-formation__budget {
-  --bar-colour: var(--color-accent);
+  --bar-colour: var(--color-middling);
 
   display: flex;
   align-items: center;
@@ -68,11 +68,11 @@
 }
 
 .deck-formation__budget:has([data-tone="over"]) {
-  --bar-colour: var(--color-live-red-hi);
+  --bar-colour: var(--color-loss);
 }
 
 .deck-formation__budget:has([data-tone="preview"]) {
-  --bar-colour: var(--color-lime);
+  --bar-colour: var(--color-preview);
 }
 
 .deck-formation__credits {
@@ -84,18 +84,18 @@
 }
 
 .deck-formation__credits > b {
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
   font: 400 2rem / 1 var(--font-family-vt323);
   letter-spacing: normal;
 }
 
 .deck-formation__credits[data-tone="preview"] > b {
-  color: var(--color-lime);
+  color: var(--color-preview);
 }
 
 .deck-formation__credits[data-tone="over"],
 .deck-formation__credits[data-tone="over"] > b {
-  color: var(--color-live-red-hi);
+  color: var(--color-loss);
 }
 
 .deck-formation__bar {

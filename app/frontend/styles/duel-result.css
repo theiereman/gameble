@@ -28,8 +28,8 @@
 }
 
 .duel-result[data-outcome="win"] .duel-result__verdict {
-  color: var(--color-gold);
-  text-shadow: 0 var(--space-1) 0 var(--color-rarity-legendaire-lo);
+  color: var(--color-gain-gold);
+  text-shadow: 0 var(--space-1) 0 var(--color-gain-gold-deep);
 }
 
 .duel-result[data-outcome="loss"] .duel-result__verdict {
@@ -75,11 +75,11 @@
 }
 
 .duel-result__pip[data-outcome="won"] {
-  background: var(--color-lime);
+  background: var(--color-gain);
 }
 
 .duel-result__pip[data-outcome="lost"] {
-  background: var(--color-live-red-hi);
+  background: var(--color-loss);
 }
 
 .duel-result__margin {
@@ -130,11 +130,11 @@
 }
 
 .duel-rounds__round[data-outcome="won"] {
-  box-shadow: inset var(--space-1) 0 0 var(--color-lime);
+  box-shadow: inset var(--space-1) 0 0 var(--color-gain);
 }
 
 .duel-rounds__round[data-outcome="lost"] {
-  box-shadow: inset var(--space-1) 0 0 var(--color-live-red-hi);
+  box-shadow: inset var(--space-1) 0 0 var(--color-loss);
 }
 
 .duel-rounds__mark {

@@ -1,6 +1,6 @@
 .market-listing__leader {
   margin: 0;
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
   font: var(--font-body);
 }
 
@@ -56,7 +56,7 @@
 .market-history__line:has(.market-history__leading) {
   padding-left: var(--space-4);
   box-shadow:
-    inset 3px 0 0 var(--color-gold),
+    inset 3px 0 0 var(--color-gain-gold),
     inset 0 var(--space-unit) 0 var(--color-line-soft);
 }
 
@@ -86,7 +86,7 @@
 }
 
 .market-history__leading {
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
   font: var(--font-label);
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
@@ -125,7 +125,7 @@
 }
 
 .market-outcome--success .market-outcome__title {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .market-outcome--alert .market-outcome__title {

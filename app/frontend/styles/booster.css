@@ -166,7 +166,7 @@
 }
 
 .booster__next--full {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .booster__pips {
@@ -344,7 +344,7 @@
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--color-text-max) 85%, var(--color-alert));
+  background: color-mix(in srgb, var(--color-text-max) 85%, var(--color-attention));
   opacity: 0;
   pointer-events: none;
 }

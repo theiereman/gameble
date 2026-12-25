@@ -219,7 +219,7 @@
 }
 
 .grand-inventory__module {
-  --rarity-edge: var(--color-alert);
+  --rarity-edge: var(--color-attention);
 
   display: flex;
   flex-direction: column;

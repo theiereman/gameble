@@ -236,7 +236,7 @@
   }
 
   .trade-duel__life--mine {
-    color: var(--color-lime);
+    color: var(--color-gain);
   }
 
   .trade-duel__life--theirs {

@@ -124,7 +124,7 @@
 }
 
 .market-row__chip--lime {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .market-row__chip--orange {
@@ -132,7 +132,7 @@
 }
 
 .market-row__chip--gold {
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
 }
 
 .market-row__chip--muted {

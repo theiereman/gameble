@@ -58,7 +58,7 @@
 }
 
 .invite-panel__status {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .invite-panel__message:empty,

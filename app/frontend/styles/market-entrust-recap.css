@@ -69,7 +69,7 @@
 
 .entrust-recap__line[data-state="stays"],
 .entrust-recap__line[data-state="partial"] {
-  border-left-color: var(--color-alert);
+  border-left-color: var(--color-attention);
 }
 
 .entrust-recap__name {
@@ -88,11 +88,11 @@
 
 .entrust-recap__stays {
   flex-basis: 100%;
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .entrust-recap__over {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .entrust-recap__total {
@@ -126,7 +126,7 @@
 }
 
 .entrust-recap__full {
-  color: var(--color-alert);
+  color: var(--color-attention);
   font-weight: 700;
 }
 
@@ -240,7 +240,7 @@
 [data-layout="wide"] .entrust-recap__line[data-state="stays"],
 [data-layout="wide"] .entrust-recap__line[data-state="partial"] {
   padding-left: var(--space-2);
-  border-left: 4px solid var(--color-alert);
+  border-left: 4px solid var(--color-attention);
 }
 
 [data-layout="wide"] .entrust-recap__amount {

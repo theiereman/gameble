@@ -51,7 +51,7 @@
 }
 
 .trade-board__expiry b {
-  color: var(--color-alert);
+  color: var(--color-attention);
   font-weight: inherit;
 }
 

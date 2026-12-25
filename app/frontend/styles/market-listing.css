@@ -73,11 +73,11 @@
 }
 
 .market-listing__progress--soon::-webkit-progress-value {
-  background: var(--color-alert);
+  background: var(--color-attention);
 }
 
 .market-listing__progress--soon::-moz-progress-bar {
-  background: var(--color-alert);
+  background: var(--color-attention);
 }
 
 .market-listing__title {
@@ -163,7 +163,7 @@
 }
 
 .market-listing__time--soon {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .market-listing__start,

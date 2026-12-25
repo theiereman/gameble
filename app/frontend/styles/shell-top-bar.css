@@ -247,7 +247,7 @@ a.top-bar__home {
   right: calc(-1 * var(--space-2));
   min-width: 18px;
   padding: 0 var(--space-1);
-  background: var(--color-alert);
+  background: var(--color-attention);
   color: var(--color-on-alert);
   font: var(--font-button-sm);
   letter-spacing: 0;

@@ -207,7 +207,7 @@
 }
 
 .menu-item__badge--alert {
-  background: var(--color-alert);
+  background: var(--color-attention);
   color: var(--color-on-alert);
 }
 

@@ -461,7 +461,7 @@
 }
 
 .squad__war-result--won {
-  box-shadow: inset 0 0 0 var(--space-unit) var(--color-lime);
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-gain);
 }
 
 .squad__war-fronts {

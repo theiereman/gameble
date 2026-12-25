@@ -17,7 +17,10 @@ const DEGREES_THAT_LOOK_ALIKE = 25
 const DEGREES_THAT_ARE_NEIGHBOURS = 40
 const TINTS_APART = 0.6
 const YELLOWS = { from: 85, to: 110 }
-const SIGNALS = ["--color-lime", "--color-gold", "--color-alert", "--color-danger-text", "--color-live-red-hi"]
+const SIGNALS = ["--color-lime", "--color-gold", "--color-attention", "--color-reserve-full", "--color-live-red-hi"]
+const GOOD_SIDE = ["--color-gain", "--color-gain-gold"]
+const BAD_SIDE = ["--color-alert", "--color-loss", "--color-danger-text"]
+const RED = 0
 const CONTRAST_BETWEEN_THE_TWO_HUES = 90
 const COLOURED = 0.04
 
@@ -77,13 +80,38 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("draw every light signal in one colour: success, gold, alert and danger are the same", () => {
+  it("draw every light signal in one colour: success, gold and attention are the same", () => {
     for (const key of keys) {
       const signal = colours(key)["--color-lime"]
 
       for (const token of SIGNALS) expect(colours(key)[token], `${key} ${token}`).toBe(signal)
       expect(degreesApart(hueOf(signal), scheme(key).button), key).toBeLessThan(4)
       expect(colours(key)["--color-primary"], key).not.toBe(signal)
+    }
+  })
+
+  it("give two opposite meanings one hue each, the bad side the one nearer to red", () => {
+    for (const key of keys) {
+      const [good] = GOOD_SIDE.map((token) => colours(key)[token])
+      const [bad] = BAD_SIDE.map((token) => colours(key)[token])
+
+      for (const token of GOOD_SIDE) expect(colours(key)[token], `${key} ${token}`).toBe(good)
+      for (const token of BAD_SIDE) expect(colours(key)[token], `${key} ${token}`).toBe(bad)
+      expect([good, bad].sort(), key).toEqual([colours(key)["--color-accent"], colours(key)["--color-lime"]].sort())
+      expect(degreesApart(hueOf(bad), RED), key).toBeLessThan(degreesApart(hueOf(good), RED))
+      expect(degreesApart(hueOf(colours(key)["--color-danger-bg"]), hueOf(bad)), key).toBeLessThan(6)
+      expect(degreesApart(hueOf(colours(key)["--color-gain-gold-deep"]), hueOf(good)), key).toBeLessThan(6)
+    }
+  })
+
+  it("tell apart the steps of a scale: the bronze, silver and gold tiers, a weak, a middling and a strong stat", () => {
+    for (const key of keys) {
+      const tiers = ["--color-tier-bronze", "--color-tier-silver", "--color-gold"].map((token) => colours(key)[token])
+      const stats = ["--color-alert", "--color-middling", "--color-gain"].map((token) => colours(key)[token])
+
+      expect(new Set(tiers).size, key).toBe(3)
+      expect(new Set(stats).size, key).toBe(3)
+      expect([colours(key)["--color-accent"], ...stats], key).not.toContain(colours(key)["--color-preview"])
     }
   })
 
@@ -126,14 +154,14 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("turn every colour of the interface with the theme, and leave the rarities and the goals alone", () => {
+  it("turn every colour of the interface with the theme, and leave the rarities, the goals and the crests alone", () => {
     const turned = Object.keys(colours("rpg"))
 
     expect(turned).toEqual(themedTokens(tokens))
     expect(turned).toEqual(
       expect.arrayContaining(["--color-lime", "--color-gold", "--color-alert", "--color-text", "--color-panel"]),
     )
-    expect(turned.filter((token) => /rarity|iridescence|legendaire|goal/.test(token))).toEqual([])
+    expect(turned.filter((token) => /rarity|iridescence|legendaire|goal|crest/.test(token))).toEqual([])
     expect(turned).not.toContain("--color-text-max")
   })
 
@@ -210,7 +238,7 @@ describe("the menu themes' stylesheet", () => {
       expect(shared).toContain(tokensCss.match(new RegExp(`${token}: .*;`))![0])
     }
     expect(shared).toContain(tokensCss.match(/--release-note-scanline: .*;/)![0])
-    expect(shared).toContain("--color-chart-threshold: var(--color-alert);")
+    expect(shared).toContain("--color-chart-threshold: var(--color-attention);")
     expect(shared).not.toMatch(/#[0-9a-f]{3,6}/)
   })
 
@@ -223,8 +251,8 @@ describe("the menu themes' stylesheet", () => {
     expect(stylesheet.trimEnd().endsWith(restored)).toBe(true)
   })
 
-  it("never states a rarity, an iridescence or a goal colour", () => {
-    expect(stylesheet).not.toMatch(/--color-(rarity|iridescence|goal|plate-legendaire)[\w-]*:/)
+  it("never states a rarity, an iridescence, a goal or a crest colour", () => {
+    expect(stylesheet).not.toMatch(/--color-(rarity|iridescence|goal|crest|plate-legendaire)[\w-]*:/)
   })
 
   it("refuses a theme set that has no scheme, naming it", () => {

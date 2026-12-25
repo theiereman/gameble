@@ -419,7 +419,7 @@ html[data-motion="reduced"] .claude-writer-status__waiting {
 }
 
 .release-note-review__source--kept {
-  box-shadow: inset 3px 0 0 var(--color-lime);
+  box-shadow: inset 3px 0 0 var(--color-gain);
 }
 
 .release-note-review__source--dropped {

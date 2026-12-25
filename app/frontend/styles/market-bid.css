@@ -111,7 +111,7 @@
 }
 
 .market-bid__available-amount {
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
   font: var(--font-number);
 }
 
@@ -162,7 +162,7 @@
 
 .market-answer--leading .market-answer__title,
 .market-answer--raised .market-answer__title {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .market-answer--beaten .market-answer__title,

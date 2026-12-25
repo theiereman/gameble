@@ -123,10 +123,10 @@
   --deck-row-tint: color-mix(in srgb, var(--color-gold) 8%, var(--color-ground));
   --deck-row-border: var(--color-gold);
   --deck-row-rule: color-mix(in srgb, var(--color-gold) 30%, var(--color-ground));
-  --deck-row-hover: var(--color-rarity-legendaire-hi);
+  --deck-row-hover: color-mix(in srgb, var(--color-gold) 32%, var(--color-text-max));
   --deck-row-slot-a: color-mix(in srgb, var(--color-gold) 14%, var(--color-ground));
   --deck-row-slot-b: var(--deck-row-tint);
-  --deck-row-slot-border: var(--color-rarity-legendaire-lo);
+  --deck-row-slot-border: var(--color-gold-deep);
 }
 
 .deck-row:hover {
@@ -187,7 +187,7 @@
 
 .deck-row__credits {
   margin-right: var(--space-2);
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
   font: var(--font-showcase-name);
   letter-spacing: var(--tracking-showcase-name);
   line-height: 1;

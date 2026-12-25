@@ -28,7 +28,7 @@
 }
 
 :is(.deck-face, .duel-face) .card__duel-value {
-  --value-colour: var(--color-alert);
+  --value-colour: var(--color-attention);
 
   display: flex;
   flex-direction: column;
@@ -44,7 +44,7 @@
 }
 
 :is(.deck-face, .duel-face) .card__duel-value--worn {
-  --value-colour: var(--color-alert);
+  --value-colour: var(--color-attention);
 }
 
 .card__duel-worn {

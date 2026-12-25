@@ -241,7 +241,7 @@ html:has(body > .ticker) {
 }
 
 .tab-bar__badge--alert {
-  background: var(--color-alert);
+  background: var(--color-attention);
   color: var(--color-on-alert);
 }
 
@@ -313,7 +313,7 @@ html:has(body > .ticker) {
 }
 
 .toast--alert .toast__light {
-  background: var(--color-alert);
+  background: var(--color-attention);
 }
 
 .toast__body {
@@ -330,7 +330,7 @@ html:has(body > .ticker) {
 }
 
 .toast--alert .toast__title {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .toast__message {

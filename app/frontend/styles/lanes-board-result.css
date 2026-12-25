@@ -28,7 +28,7 @@
 }
 
 .lanes-result[data-outcome="win"] {
-  --result-ink: var(--color-gold);
+  --result-ink: var(--color-gain-gold);
 }
 
 .lanes-result[data-outcome="loss"] {
@@ -199,11 +199,11 @@
 }
 
 .lanes-pot--won {
-  box-shadow: inset 0 0 0 2px var(--color-gold);
+  box-shadow: inset 0 0 0 2px var(--color-gain-gold);
 }
 
 .lanes-pot--won .lanes-pot__title {
-  color: var(--color-gold);
+  color: var(--color-gain-gold);
 }
 
 .lanes-pot__cards {

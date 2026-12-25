@@ -62,7 +62,7 @@
 }
 
 .daily-pixel__emblem {
-  --emblem-shade: #095b4b;
+  --emblem-shade: color-mix(in srgb, var(--color-capsule-pixel) 55%, #000);
 
   flex: none;
   width: 36px;
@@ -142,7 +142,7 @@
 }
 
 .daily-pixel__squares .daily-pixel__square--hit {
-  background: var(--color-lime);
+  background: var(--color-gain);
 }
 
 .daily-pixel__preview {

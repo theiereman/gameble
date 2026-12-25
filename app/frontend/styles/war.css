@@ -77,7 +77,7 @@
 }
 
 .war-front__ours {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .war-front__theirs {
@@ -91,7 +91,7 @@
 }
 
 .war-bar__ours {
-  fill: var(--color-lime);
+  fill: var(--color-gain);
 }
 
 .war-bar__theirs {
@@ -221,7 +221,7 @@
 }
 
 .war__front-state--won {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .war__front-state--lost {

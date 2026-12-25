@@ -92,7 +92,7 @@
 /* The report dialog: the title row in alert
    orange, a radio list of reasons, the note and the danger button. */
 .modal__title--alert {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .report-dialog__form {

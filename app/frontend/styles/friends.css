@@ -97,7 +97,7 @@
 }
 
 .friends__message--sent {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .friends__message--error {

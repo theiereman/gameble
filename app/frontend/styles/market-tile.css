@@ -54,7 +54,7 @@
 }
 
 .listing-tile__time--soon {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .listing-tile__mark {
@@ -97,11 +97,11 @@
 }
 
 .listing-tile__stand--leading {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .listing-tile__stand--leading .listing-tile__stand-tag {
-  background: var(--color-lime);
+  background: var(--color-gain);
   color: var(--color-on-lime);
 }
 

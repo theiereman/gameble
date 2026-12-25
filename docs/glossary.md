@@ -149,7 +149,7 @@ openings counts...). `Game::Achievements` lists them,
 
 **Menu theme.** The colours of the interface a player chooses on Me: the
 original ones, or one per theme set, unlocked by completing that set. A theme
-turns every colour but the card rarities and the goals' colours.
+turns every colour but the card rarities, the goals' colours and the squad crests.
 `Game::MenuThemes` lists them, `Game::ChooseMenuTheme` stores the choice on
 the player's row, and `script/menu_themes/` generates their stylesheet from
 one scheme per theme.

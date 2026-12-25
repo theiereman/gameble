@@ -186,13 +186,13 @@
     linear-gradient(
       45deg,
       transparent calc(50% - 7px),
-      var(--color-live-red-hi) calc(50% - 7px) calc(50% + 7px),
+      var(--color-loss) calc(50% - 7px) calc(50% + 7px),
       transparent calc(50% + 7px)
     ),
     linear-gradient(
       -45deg,
       transparent calc(50% - 7px),
-      var(--color-live-red-hi) calc(50% - 7px) calc(50% + 7px),
+      var(--color-loss) calc(50% - 7px) calc(50% + 7px),
       transparent calc(50% + 7px)
     );
   transform: translate(-50%, -50%);

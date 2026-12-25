@@ -20,7 +20,14 @@ const ACCENT = "--color-accent"
 const BUTTON = "--color-primary"
 const BUTTON_HOVER = "--color-primary-hover"
 const SIGNAL = "--color-lime"
-const COLOURS_NO_THEME_TURNS = /rarity|iridescence|legendaire|goal/
+const RED = 0
+const GOOD_SIDE = ["--color-gain", "--color-gain-gold"]
+const BAD_SIDE = ["--color-alert", "--color-loss", "--color-danger-text"]
+const DARK_SHADE_OF_A_SIDE = { "--color-gain-gold-deep": "good", "--color-danger-bg": "bad" }
+const DRAWN_AS_THE_ACCENT = ["--color-tier-bronze"]
+const DRAWN_IN_THE_ACCENT_HUE = ["--color-capsule-pixel"]
+const DRAWN_AS_A_GREY = { "--color-middling": "--color-muted", "--color-preview": "--color-text-bright" }
+const COLOURS_NO_THEME_TURNS = /rarity|iridescence|legendaire|goal|crest/
 const COLOURLESS_CHROMA = 0.004
 const LINE = /^--color-line/
 
@@ -43,6 +50,9 @@ const TEXTS = [
   "--color-lime",
   "--color-gold",
   "--color-alert",
+  "--color-attention",
+  "--color-gain",
+  "--color-loss",
 ]
 const CONTRAST_FLOOR = 4.5
 const TEXT_ON_FILL_PAIRS = [
@@ -51,6 +61,8 @@ const TEXT_ON_FILL_PAIRS = [
   ...[BUTTON, BUTTON_HOVER, "--color-lime"].map((button) => ["--color-on-lime", button]),
   ["--color-on-gold", "--color-gold"],
   ["--color-on-alert", "--color-alert"],
+  ["--color-on-alert", "--color-attention"],
+  ["--color-on-lime", "--color-gain"],
   ["--color-danger-text", "--color-danger-bg"],
   ["--color-text-bright", "--color-line"],
 ]
@@ -63,6 +75,8 @@ const HEADER = `/*
  * (success, gold, alert, danger); a scheme gives every colour of the first
  * its accent hue and every colour of the second its button hue, exactly,
  * tints the greys of the first and draws every light signal in one colour.
+ * Two opposite meanings (won and lost, up and down, ours and theirs) take one
+ * hue each: the bad side takes the one nearer to red.
  * Change the schemes or the script, never this file.
  */
 `
@@ -92,7 +106,23 @@ function lightnessThatKeepsAYellowFromTurningBrown({ lightness, hue }) {
   )
 }
 
+function hueOfTheFamily(token, ofTheAccentFamily, scheme) {
+  const side = DARK_SHADE_OF_A_SIDE[token]
+  if (side) return (side === "bad") === theBadSideIsTheAccents(scheme) ? scheme.accent : scheme.button
+  return ofTheAccentFamily || DRAWN_IN_THE_ACCENT_HUE.includes(token) ? scheme.accent : scheme.button
+}
+
+const theBadSideIsTheAccents = (scheme) => degreesApart(scheme.accent, RED) < degreesApart(scheme.button, RED)
+
+function sidedColour(bad, tokens, scheme) {
+  return themedColour(bad === theBadSideIsTheAccents(scheme) ? ACCENT : SIGNAL, tokens, scheme)
+}
+
 function themedColour(token, tokens, scheme) {
+  if (GOOD_SIDE.includes(token)) return sidedColour(false, tokens, scheme)
+  if (BAD_SIDE.includes(token)) return sidedColour(true, tokens, scheme)
+  if (DRAWN_AS_THE_ACCENT.includes(token)) return themedColour(ACCENT, tokens, scheme)
+  if (DRAWN_AS_A_GREY[token]) return themedColour(DRAWN_AS_A_GREY[token], tokens, scheme)
   if (token === BUTTON_HOVER) {
     const button = themedColour(BUTTON, tokens, scheme)
     return { ...button, lightness: button.lightness + HOVER_LIGHTNESS_GAIN }
@@ -101,9 +131,10 @@ function themedColour(token, tokens, scheme) {
   const own = oklch(tokens[token])
   const ofTheAccentFamily = degreesApart(own.hue, oklch(tokens[ACCENT]).hue) < DEGREES_FROM_THE_ACCENT_WITHIN_ITS_FAMILY
   const aLightSignal =
-    !ofTheAccentFamily && own.lightness >= LIGHTNESS_FROM_WHICH_A_COLOUR_IS_LIGHT && tokens[token] !== tokens[BUTTON]
+    !ofTheAccentFamily &&
+    !DRAWN_IN_THE_ACCENT_HUE.includes(token) && own.lightness >= LIGHTNESS_FROM_WHICH_A_COLOUR_IS_LIGHT && tokens[token] !== tokens[BUTTON]
   const colour = aLightSignal ? oklch(tokens[SIGNAL]) : own
-  const hue = ofTheAccentFamily ? scheme.accent : scheme.button
+  const hue = hueOfTheFamily(token, ofTheAccentFamily, scheme)
   if (ofTheAccentFamily && !LINE.test(token) && colour.chroma < GREY_CHROMA) {
     return { ...colour, hue, chroma: colour.chroma * scheme.tint }
   }

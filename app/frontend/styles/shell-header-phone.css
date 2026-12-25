@@ -77,7 +77,7 @@
 }
 
 .bank-detail__next--full {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .bank-detail__clock {

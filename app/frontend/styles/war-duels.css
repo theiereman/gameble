@@ -32,5 +32,5 @@
 
 .war-duel-score[data-outcome="win"] .war-duel-score__ours,
 .war-duel-score[data-outcome="loss"] .war-duel-score__theirs {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }

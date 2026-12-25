@@ -37,8 +37,8 @@
 }
 
 .duel-record__big--rate {
-  color: var(--color-gold);
-  text-shadow: 3px 3px 0 var(--color-rarity-legendaire-lo);
+  color: var(--color-gain-gold);
+  text-shadow: 3px 3px 0 var(--color-gain-gold-deep);
 }
 
 .duel-record__unit {
@@ -81,13 +81,13 @@
 
 .duel-record__stat[data-kind="wins"],
 .duel-record__segment[data-kind="wins"] {
-  --kind-colour: var(--color-lime);
-  --kind-figure: var(--color-lime);
+  --kind-colour: var(--color-gain);
+  --kind-figure: var(--color-gain);
 }
 
 .duel-record__stat[data-kind="losses"],
 .duel-record__segment[data-kind="losses"] {
-  --kind-colour: var(--color-live-red-hi);
+  --kind-colour: var(--color-loss);
   --kind-figure: var(--color-danger-text);
 }
 
@@ -195,15 +195,15 @@
 }
 
 .duel-history__face[data-outcome="win"] {
-  --outcome-colour: var(--color-lime);
-  --outcome-ground: color-mix(in srgb, var(--color-lime) 10%, var(--color-ground));
-  --outcome-border: var(--color-lime);
+  --outcome-colour: var(--color-gain);
+  --outcome-ground: color-mix(in srgb, var(--color-gain) 10%, var(--color-ground));
+  --outcome-border: var(--color-gain);
 }
 
 .duel-history__face[data-outcome="loss"] {
   --outcome-colour: var(--color-danger-text);
   --outcome-ground: var(--color-danger-bg);
-  --outcome-border: var(--color-live-red-hi);
+  --outcome-border: var(--color-loss);
 }
 
 .duel-history__name {

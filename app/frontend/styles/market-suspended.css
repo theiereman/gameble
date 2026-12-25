@@ -4,13 +4,13 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 2px solid var(--color-alert);
-  background: color-mix(in srgb, var(--color-alert) 10%, transparent);
+  border: 2px solid var(--color-attention);
+  background: color-mix(in srgb, var(--color-attention) 10%, transparent);
 }
 
 .market-suspended__title {
   margin: 0;
-  color: var(--color-alert);
+  color: var(--color-attention);
   font: var(--font-kicker);
 }
 

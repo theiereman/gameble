@@ -449,11 +449,11 @@
 }
 
 .daily-pixel__attempt--hit .daily-pixel__square {
-  background: var(--color-lime);
+  background: var(--color-gain);
 }
 
 .daily-pixel__attempt--hit {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .daily-pixel__attempt--open {
