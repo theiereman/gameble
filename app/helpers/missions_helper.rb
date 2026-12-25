@@ -9,9 +9,13 @@ module MissionsHelper
 
   def missions_seconds_left(ends_at) = [ (ends_at - Time.current).ceil, 0 ].max
 
-  def missions_clock_data(ends_at)
+  def missions_clock_data(ends_at, refreshes:)
     seconds = missions_seconds_left(ends_at)
-    clock_data(seconds).merge(controller: "countdown listing-clock", countdown_seconds_value: seconds,
-      listing_clock_ended_template_value: t("markets.time_left.under"))
+    clock = clock_data(seconds).merge(listing_clock_ended_template_value: t("markets.time_left.under"))
+    refreshes ? clock.merge(controller: "countdown listing-clock", countdown_seconds_value: seconds) : clock
   end
+
+  def mission_period_date(date) = l(date, format: date.day == 1 ? :long_day_first : :long_day)
+
+  def mission_share(share) = share ? number_to_percentage(share, precision: 0) : t("back_office.missions.no_share")
 end

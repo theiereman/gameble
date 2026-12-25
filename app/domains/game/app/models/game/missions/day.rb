@@ -1,17 +1,15 @@
 module Game
   module Missions
     Day = Data.define(:date) do
+      include Period
+
       def self.at(time) = new(date: time.utc.to_date)
 
-      def starts_at = date.in_time_zone("UTC")
-
-      def ends_at = date.next_day.in_time_zone("UTC")
-
-      def window = starts_at...ends_at
+      def length = 1
 
       def missions = Calendar.daily(date)
 
-      def mission(key) = missions.find { it.key == key }
+      def capsule_kind = :daily_mission
     end
   end
 end

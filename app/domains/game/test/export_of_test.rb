@@ -82,7 +82,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     missions = Game::ExportOf.call(@player).missions
 
     assert_equal [ [ "capsules", day, collected.completed_at, pack.token ], [ "daily_pixel", day, waiting.completed_at, nil ] ],
-      missions.map { [ it.mission, it.day, it.completed_at, it.capsule_token ] }
+      missions.map { [ it.mission, it.period_start, it.completed_at, it.capsule_token ] }
   end
 
   test "the Daily Pixel plays hold the dates and numbers of ended games, and nothing that names a puzzle's card" do

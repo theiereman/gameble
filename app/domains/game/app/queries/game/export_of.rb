@@ -46,7 +46,7 @@ module Game
 
     SquadWarRow = Data.define(:starts_at, :ends_at, :squad_name, :left_at, :outcome, :capsule_token)
 
-    MissionRow = Data.define(:mission, :day, :completed_at, :capsule_token)
+    MissionRow = Data.define(:mission, :period_start, :weekly, :completed_at, :capsule_token)
 
     DailyPixelPlayRow = Data.define(:puzzle_date, :attempts, :found_at, :finished_at, :capsule_granted)
 
@@ -113,7 +113,10 @@ module Game
     def self.missions(player)
       rows = MissionCompletion.where(player_id: player.id).order(:period_start, :completed_at, :id).pluck(:mission, :period_start, :completed_at, :pack_id)
       tokens = Pack.where(id: rows.filter_map(&:last)).pluck(:id, :token).to_h
-      rows.map { |mission, day, completed_at, pack_id| MissionRow.new(mission:, day:, completed_at:, capsule_token: tokens[pack_id]) }
+      weekly = Missions::Calendar.weekly_list.map(&:key)
+      rows.map do |mission, period_start, completed_at, pack_id|
+        MissionRow.new(mission:, period_start:, weekly: weekly.include?(mission), completed_at:, capsule_token: tokens[pack_id])
+      end
     end
 
     def self.messages(player)

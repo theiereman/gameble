@@ -1,7 +1,7 @@
 module Game
   module Reserve
     FULL = 10
-    KINDS = { "standard" => %w[regular], "special" => %w[bonus reward duel pixel war daily_mission] }.freeze
+    KINDS = { "standard" => %w[regular], "special" => %w[bonus reward duel pixel war daily_mission weekly_mission] }.freeze
     NAMES = KINDS.keys.freeze
 
     Counts = Data.define(:standard, :special, :next_special_kind) do

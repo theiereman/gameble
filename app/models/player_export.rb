@@ -47,7 +47,9 @@ class PlayerExport
       friends: { count: game.friend_count },
       pendingInvitations: { received: game.invitations.received, sent: game.invitations.sent },
       squad:,
-      missions: game.missions.map { { mission: it.mission, day: it.day.iso8601, completedAt: time(it.completed_at), capsule: it.capsule_token }.compact },
+      missions: game.missions.map do
+        { mission: it.mission, (it.weekly ? :week : :day) => it.period_start.iso8601, completedAt: time(it.completed_at), capsule: it.capsule_token }.compact
+      end,
       squadWars: game.squad_wars.map do
         { startsAt: time(it.starts_at), endsAt: time(it.ends_at), squad: it.squad_name, leftAt: time(it.left_at), outcome: it.outcome, capsule: it.capsule_token }.compact
       end,

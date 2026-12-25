@@ -67,7 +67,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 59
+  PLAYER_HUB_QUERIES = 61
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -263,7 +263,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
 
     # The Missions panel, its one button the view's primary.
-    assert_select "section#missions.panel[aria-labelledby=missions-daily-title]" do
+    assert_select "section#missions.panel[aria-labelledby~=missions-daily-title]" do
       assert_select "h2#missions-daily-title", "Missions du jour"
       assert_select "form[action='/fr/daily-bonus'][method=post] button.button--primary.button--small", "Récupérer"
     end
@@ -452,7 +452,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en)
     assert_select ".hub-goals", false
     assert_select "#player-menu .player-menu__meta", "0 online"
-    assert_select "#missions .missions__line", 4
+    assert_select "#missions .missions__line", 6
     assert_select "#missions .button", false
     assert_select ".hub-showcase--empty"
   end
@@ -624,7 +624,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
     # has created the week's row), bank (count, next pack, daily claim), the
-    # Missions panel (the completions, then one read per mission, whichever three the day holds), the goal reward's claim slot,
+    # Missions panel (the completions of the day and the week in one read, then one read per mission: three of the day, two of the week), the goal reward's claim slot,
     # showcase (card held, card view), collection (owned, total), the
     # player's goals (none here, so nothing to measure),
     # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 08's

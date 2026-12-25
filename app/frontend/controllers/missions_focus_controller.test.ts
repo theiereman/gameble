@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vitest"
+import allDone from "../../../test/frontend_fixtures/missions_all_done.html?raw"
+import bothSections from "../../../test/frontend_fixtures/missions_both_sections.html?raw"
 import doneFolded from "../../../test/frontend_fixtures/missions_done.html?raw"
 import noneLeft from "../../../test/frontend_fixtures/missions_none_left.html?raw"
 import oneLeft from "../../../test/frontend_fixtures/missions_one_left.html?raw"
 import twoLeft from "../../../test/frontend_fixtures/missions_two_left.html?raw"
+import weekLeft from "../../../test/frontend_fixtures/missions_week_left.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { mount } from "../test/mount"
 import MissionsFocusController from "./missions_focus_controller"
@@ -19,6 +22,8 @@ type StreamDetail = { newStream: HTMLElement; render: (stream: HTMLElement) => P
 
 const panel = () => document.getElementById("missions")!
 const button = (line: string) => panel().querySelector<HTMLButtonElement>(`[data-mission-line="${line}"] .button`)
+const section = (name: string) => panel().querySelector<HTMLElement>(`[data-missions-section="${name}"]`)!
+const fold = (name: string) => section(name).querySelector<HTMLButtonElement>(".hub-fold")!
 const elsewhere = () => document.getElementById("elsewhere")!
 
 const show = (html: string) => panel().replaceWith(serverTemplate(html).content)
@@ -88,13 +93,13 @@ describe("the focus after a capsule is collected from the Missions panel", () =>
   })
 })
 
-describe("the focus across a refresh of the hub", () => {
-  const refresh = (html: string) => {
-    document.dispatchEvent(new Event("turbo:before-render"))
-    show(html)
-    document.dispatchEvent(new Event("turbo:morph"))
-  }
+const refresh = (html: string) => {
+  document.dispatchEvent(new Event("turbo:before-render"))
+  show(html)
+  document.dispatchEvent(new Event("turbo:morph"))
+}
 
+describe("the focus across a refresh of the hub", () => {
   beforeEach(() => openHub(twoLeft))
 
   it("goes to the section's head when the day changes under a focused button", () => {
@@ -109,5 +114,52 @@ describe("the focus across a refresh of the hub", () => {
     refresh(noneLeft)
 
     expect(document.activeElement).toBe(elsewhere())
+  })
+})
+
+describe("the day's and the week's sections side by side", () => {
+  it("goes from the day's last capsule to the week's", async () => {
+    await openHub(bothSections)
+    press("capsules")
+    await stream(weekLeft)
+
+    expect(button("weekly_capsules")).not.toBeNull()
+    expect(document.activeElement).toBe(button("weekly_capsules"))
+  })
+
+  it("goes from the week's last capsule to the one left in the day's", async () => {
+    await openHub(bothSections)
+    press("weekly_capsules")
+    await stream(twoLeft)
+
+    expect(document.activeElement).toBe(button("daily_capsule"))
+  })
+
+  it("goes to the head of the section pressed when none is left in either", async () => {
+    await openHub(weekLeft)
+    press("weekly_capsules")
+    await stream(allDone)
+
+    expect(document.activeElement).toBe(fold("weekly"))
+  })
+
+  it("goes to the week's head when the hub refreshes under one of its buttons", async () => {
+    await openHub(weekLeft)
+    button("weekly_capsules")!.focus()
+    refresh(allDone)
+
+    expect(document.activeElement).toBe(fold("weekly"))
+  })
+
+  it.each([
+    ["a collection", () => stream(allDone)],
+    ["a refresh", () => refresh(allDone)],
+  ])("keeps the section the player unfolded open through %s, and the other folded", async (_change, change) => {
+    await openHub(weekLeft)
+    fold("daily").setAttribute("aria-expanded", "true")
+    await change()
+
+    expect(fold("daily").getAttribute("aria-expanded")).toBe("true")
+    expect(fold("weekly").getAttribute("aria-expanded")).toBe("false")
   })
 })

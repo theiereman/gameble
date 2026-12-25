@@ -51,7 +51,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
       "regular" => Game::PackRules.call.regular_odds, "bonus" => Game::PackRules.call.bonus_odds,
       "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds,
       "pixel_top" => { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }, "pixel_floor" => Game::PackRules.call.regular_odds,
-      "daily_mission" => { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }
+      "daily_mission" => { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }, "weekly_mission" => { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }
     }
   end
 
@@ -234,6 +234,25 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
         assert_equal missions, css_select(".how-it-works__daily-missions li").map { it.text.strip }
         assert_select ".how-it-works__daily-missions + .how-it-works__missions-duels", duels
         assert_select "table[data-odds=daily_mission]"
+      end
+    end
+  end
+
+  test "the missions section goes on with the week's: when they change, what they pay, all three and their odds" do
+    travel_to(Time.utc(2026, 10, 14, 10))
+    {
+      fr: [ "Chaque semaine, le 2026-10-19 00:00 UTC, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de 3 cartes, dont au moins une Épique ou mieux.",
+            [ "Ouvrir 350 capsules", "Échanger avec 3 amis", "Terminer 5 duels" ], "Mission de la semaine" ],
+      en: [ "Every week, on 2026-10-19 00:00 UTC, two longer missions change in turn. Each one pays a mission capsule of 3 cards, at least one of them Epic or better.",
+            [ "Open 350 capsules", "Trade with 3 friends", "Finish 5 duels" ], "Weekly mission" ]
+    }.each do |locale, (sentence, missions, table)|
+      get how_it_works_path(locale:)
+
+      assert_select "section[aria-labelledby=how-it-works-missions]" do
+        assert_select "table[data-odds=daily_mission] ~ .how-it-works__missions-week", sentence
+        assert_select ".how-it-works__missions-week time[data-local-time-style-value=weekday-time]"
+        assert_equal missions, css_select(".how-it-works__weekly-missions li").map { it.text.strip }
+        assert_select "table[data-odds=weekly_mission]", /#{table}/
       end
     end
   end

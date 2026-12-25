@@ -262,6 +262,20 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a profile's score detail keeps the weekly mission capsules apart from the daily ones, each with its average, in both languages" do
+    create_pack(@player, kind: :weekly_mission, cards: [ fixture_tier_ids[1], fixture_tier_ids[1], fixture_tier_ids[3] ])
+    2.times { create_pack(@player, kind: :daily_mission, cards: [ fixture_tier_ids[1] ] * 3) }
+    3.times { Game::OpenPack.new.call(player: @player).value! }
+
+    { fr: [ "2 de mission du jour", "1 de mission de la semaine" ], en: [ "2 from daily missions", "1 from weekly missions" ] }.each do |locale, names|
+      get brother_path(locale:, token: @player.token)
+
+      lines = css_select(".luck-line--packs")
+      assert_equal names, lines.map { it.at_css(".luck-line__name").text.squish[/\A.*(?:jour|semaine|missions)/] }
+      assert_equal 2, lines.map { it.at_css(".luck-line__calc").text.strip }.grep(/\A× [\d.,]+\z/).uniq.size
+    end
+  end
+
   test "a player's card for the dialog: name, Add friend for a stranger, the week's share and rarities, then a link to the full profile" do
     open_cards(@player, 5)
     sign_in(create_player(steam_id: "76561197960400102", persona_name: "Stranger"))

@@ -14,7 +14,7 @@ import {
 export const nextCapsuleSize = ({ bank, reserve }: BoosterState): number | null =>
   reserve === "special" ? bank.nextSpecialSize : bank.nextPackSize
 
-const SHARED_ORIGINS: Record<string, string> = { daily_mission: "mission" }
+const SHARED_ORIGINS: Record<string, string> = { daily_mission: "mission", weekly_mission: "mission" }
 
 export function originKind(state: BoosterState): string | null {
   if (state.reserve !== "special") return null

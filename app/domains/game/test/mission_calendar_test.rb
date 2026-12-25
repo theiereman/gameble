@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "support/mission_records"
 
-# The missions of a day come from its date alone: the whole list, shuffled lap after lap and dealt three a day.
+# The missions of a day or a week come from its date alone: a shuffled list dealt three a day, and a fixed alternation of weeks.
 class Game::MissionCalendarTest < ActiveSupport::TestCase
   include MissionRecords
 
@@ -31,14 +31,15 @@ class Game::MissionCalendarTest < ActiveSupport::TestCase
     assert_operator laps.uniq.size, :>, BLOCKS / 2
   end
 
-  test "two players get the same three missions, and so does the same day asked again" do
+  test "two players get the same missions, and so does the same day asked again" do
     now = Time.utc(2026, 12, 25, 15)
     keys = %i[player moderator player].map do |name|
       player = accounts_players(name)
-      Game::Missions::Panel.call(player, bank: Game::BankSummary.call(player, now:), now:).lines.map(&:key)
+      panel = Game::Missions::Panel.call(player, bank: Game::BankSummary.call(player, now:), now:)
+      [ panel.day, panel.week ].map { |section| section.lines.map(&:key) }
     end
 
-    assert_equal [ keys_on(Date.new(2026, 12, 25)) ], keys.uniq
+    assert_equal [ [ keys_on(Date.new(2026, 12, 25)), %w[weekly_capsules weekly_friends] ] ], keys.uniq
   end
 
   test "a later list leaves the days before its own first day as they were" do
@@ -53,5 +54,22 @@ class Game::MissionCalendarTest < ActiveSupport::TestCase
   test "there is no mission before the first list, and every listed mission is known" do
     assert_empty keys_on(lists.keys.min - 1)
     lists.each_value { |keys| assert_equal keys, keys.map { Game::Missions::Catalogue.fetch(it).key } }
+  end
+
+  test "every week asks for capsules, and the friends' and the duels' weeks take turns, before the first one and across the new year" do
+    {
+      Date.new(2026, 12, 7) => "weekly_friends", Date.new(2026, 12, 14) => "weekly_duels", Date.new(2026, 12, 21) => "weekly_friends",
+      Date.new(2026, 12, 28) => "weekly_duels", Date.new(2027, 1, 4) => "weekly_friends", Date.new(2027, 1, 11) => "weekly_duels"
+    }.each do |monday, turning|
+      assert_equal [ "weekly_capsules", turning ], Game::Missions::Calendar.weekly(monday).map(&:key), monday.to_s
+      assert_empty Game::Missions::Calendar.weekly(monday + 1), "#{monday} + 1"
+    end
+  end
+
+  test "a time belongs to the week of its Monday, from midnight UTC to the last second of Sunday" do
+    { Time.utc(2026, 12, 21) => Date.new(2026, 12, 21), Time.utc(2026, 12, 27, 23, 59, 59) => Date.new(2026, 12, 21),
+      Time.utc(2026, 12, 28) => Date.new(2026, 12, 28) }.each do |time, monday|
+      assert_equal monday, Game::Missions::Week.at(time).date, time.to_s
+    end
   end
 end

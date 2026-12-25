@@ -17,6 +17,7 @@ module Game
       }.freeze
 
       ALL = RECORDED.merge(
+        friends_traded_with: DistinctPlayers.new(source: RECORDED.fetch(:trade_accepted)),
         cards_entrusted: MarketFigure.new(question: :entrusted_copies),
         sale_opened: MarketFigure.new(question: :listings_opened)
       ).freeze

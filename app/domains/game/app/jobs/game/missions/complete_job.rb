@@ -9,8 +9,11 @@ module Game
         player = Accounts::PlayerById.call(player_id)
         return if player.nil? || player.banned? || player.deleted?
 
-        period_start = Day.at(at).date
-        mission_keys.each { |mission| Complete.new.call(player:, mission:, period_start:, completed_at: at) }
+        Periods.at(at).each do |period|
+          (period.missions.map(&:key) & mission_keys).each do |mission|
+            Complete.new.call(player:, mission:, period_start: period.date, completed_at: at)
+          end
+        end
       end
     end
   end

@@ -1,0 +1,32 @@
+<%# locals: (name:, title:, period_label:, periods:) %>
+<section class="stack" aria-labelledby="missions-<%= name %>">
+  <h2 id="missions-<%= name %>"><%= title %></h2>
+  <div class="ledger-scroll">
+    <table class="ledger" aria-labelledby="missions-<%= name %>" data-mission-figures="<%= name %>">
+      <thead>
+        <tr>
+          <th scope="col"><%= period_label %></th>
+          <th scope="col"><%= t("back_office.missions.show.columns.active") %></th>
+          <th scope="col"><%= t("back_office.missions.show.columns.mission") %></th>
+          <th scope="col"><%= t("back_office.missions.show.columns.finished") %></th>
+          <th scope="col"><%= t("back_office.missions.show.columns.share") %></th>
+        </tr>
+      </thead>
+      <% periods.each do |period| %>
+        <tbody data-mission-period="<%= period.date.iso8601 %>">
+          <% period.missions.each_with_index do |mission, index| %>
+            <tr data-mission="<%= mission.key %>">
+              <% if index.zero? %>
+                <th scope="rowgroup" rowspan="<%= period.missions.size %>"><%= mission_period_date(period.date) %></th>
+                <td rowspan="<%= period.missions.size %>" data-mission-figure="active"><%= period.active %></td>
+              <% end %>
+              <td><%= mission_name(mission.key, mission.target) %></td>
+              <td data-mission-figure="finished"><%= mission.finished %></td>
+              <td data-mission-figure="share"><%= mission_share(mission.share) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    </table>
+  </div>
+</section>

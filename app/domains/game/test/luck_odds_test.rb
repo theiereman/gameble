@@ -68,6 +68,15 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_in_delta war.variance, variance, 8
   end
 
+  test "a weekly mission capsule promises what a war capsule does, guarantee included" do
+    odds = { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }
+
+    assert_equal odds, Game::PackRules.call.weekly_mission_odds
+    assert_equal Game::DrawOdds::TOTAL, odds.values.sum
+    assert_equal Game::Pack::WAR_SIZE, Game::PackRules.call.weekly_mission_size
+    assert_equal Game::LuckOdds.of(:war), Game::LuckOdds.of("weekly_mission")
+  end
+
   test "the tenth pack after nine without a Rare promises the first session's guarantee, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(262)

@@ -35,4 +35,14 @@ class Game::FortuneBreakdownTest < ActiveSupport::TestCase
     assert_equal [ [ 80.0, 2, 1 ], [ 18.0, 3, 5 ], [ 1.9, 4, 20 ], [ 0.1, 5, 100 ] ], line.card_chances
     assert_in_delta 13.08, line.total
   end
+
+  test "the weekly mission capsules have their own line beside the daily ones, with the chances of a war capsule" do
+    detail = breakdown(packs: { "war" => 1, "daily_mission" => 2, "weekly_mission" => 1 })
+    lines = detail.pack_lines.index_by(&:kind)
+
+    assert_equal %w[war daily_mission weekly_mission], detail.pack_lines.map(&:kind)
+    assert_equal [ 1, 3 ], [ lines["weekly_mission"].count, lines["weekly_mission"].size ]
+    assert_equal lines["war"].card_chances, lines["weekly_mission"].card_chances
+    assert_in_delta lines["war"].total, lines["weekly_mission"].total
+  end
 end

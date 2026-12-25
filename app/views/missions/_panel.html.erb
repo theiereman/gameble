@@ -1,27 +1,16 @@
 <%# locals: (panel:, primary:, bank:, collected: nil) %>
-<%= render PanelComponent.new(tag: :section, id: "missions", class: "missions", aria: { labelledby: "missions-daily-title" }) do %>
-  <div class="<%= class_names("missions__section", "missions__section--done": panel.done?) %>" data-hub-fold-region>
-    <div class="missions__head">
-      <%= render "pages/fold_toggle", title: t(".daily") if panel.done? %>
-      <h2 id="missions-daily-title" class="hub-section-title missions__title" tabindex="-1" data-missions-head><%= t(".daily") %></h2>
-      <button type="button" class="help-button missions__help" aria-label="<%= t(".odds_label") %>" aria-describedby="mission-odds" data-tip-content="mission-odds">i</button>
-      <%= tag.p class: "missions__time", data: missions_clock_data(panel.ends_at) do %>
-        <span class="visually-hidden"><%= t(".time_left") %></span>
-        <span data-listing-clock-target="label"><%= listing_time_left(missions_seconds_left(panel.ends_at)) %></span>
-      <% end %>
-    </div>
-    <ul class="missions__lines">
-      <%= render "missions/line", key: "daily_capsule", name: t(".daily_capsule"), icon: "canister-small-daily", state: panel.daily_capsule,
-            href: daily_bonus_path, primary:, arc_bank: (bank if collected == "daily_capsule") %>
-      <% panel.lines.each do |line| %>
-        <%= render "missions/line", key: line.key, name: mission_name(line.key, line.target), icon: "canister-small-special", state: mission_state(line),
-              figure: "#{line.count} / #{line.target}", href: mission_capsule_path(day: panel.day.date.iso8601, mission: line.key), primary:,
-              arc_bank: (bank if collected == line.key) %>
-      <% end %>
-    </ul>
-  </div>
+<%= render PanelComponent.new(tag: :section, id: "missions", class: "missions", aria: { labelledby: "missions-daily-title missions-weekly-title" }) do %>
+  <%= render "missions/section", section: panel.day, name: "daily", title: t(".daily"), odds: "mission-odds", odds_label: t(".odds_label"),
+        refreshes: true, primary:, bank:, collected: %>
+  <%= render "missions/section", section: panel.week, name: "weekly", title: t(".weekly"), odds: "weekly-mission-odds", odds_label: t(".weekly_odds_label"),
+        refreshes: false, primary:, bank:, collected: %>
   <div id="mission-odds" hidden>
     <p class="kicker missions__odds-title"><%= t(".odds_title") %></p>
     <%= render "pages/odds_rows", rows: odds_rows(Game::PackRules.call.daily_mission_odds) %>
+  </div>
+  <div id="weekly-mission-odds" hidden>
+    <p class="kicker missions__odds-title"><%= t(".weekly_odds_title") %></p>
+    <p class="missions__guarantee"><%= t(".guarantee", rarity: t("catalog.rarity.#{Catalog::Rarity::TIERS.fetch(Game::PackRules.call.reward_min_tier)}")) %></p>
+    <%= render "pages/odds_rows", rows: odds_rows(Game::PackRules.call.weekly_mission_odds) %>
   </div>
 <% end %>

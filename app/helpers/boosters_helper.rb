@@ -1,6 +1,6 @@
 module BoostersHelper
   RESERVE_PIPS = 10
-  SHARED_ORIGINS = { "daily_mission" => "mission" }.freeze
+  SHARED_ORIGINS = { "daily_mission" => "mission", "weekly_mission" => "mission" }.freeze
   BOOSTER_CHILDREN = %w[booster-info booster-plate].freeze
   BOOSTER_ACTIONS = {
     "booster-actions" => { open: :open, skip: :skip, reveal: :revealAll, back: :guardBack },

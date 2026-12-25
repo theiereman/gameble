@@ -42,6 +42,8 @@ module Game
       "pixel" => card(DrawOdds::REGULAR) * Pack::PIXEL_SIZE,
       "daily_mission" => card(DrawOdds::DAILY_MISSION) * Pack::DAILY_MISSION_SIZE,
       "war" => with_guarantee(DrawOdds::WAR, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER, size: Pack::WAR_SIZE),
+      "weekly_mission" => with_guarantee(DrawOdds::WEEKLY_MISSION, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER,
+        size: Pack::WEEKLY_MISSION_SIZE),
       "reward" => with_guarantee(DrawOdds::REWARD, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER),
       "regular_with_guarantee" => with_guarantee(DrawOdds::REGULAR, min_tier: FirstSessionGuarantee::MIN_TIER, floor_odds: DrawOdds::GUARANTEE)
     }.freeze

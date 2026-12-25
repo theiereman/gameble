@@ -101,6 +101,52 @@ class Game::MissionProgressTest < ActiveSupport::TestCase
     end
   end
 
+  test "the week's capsules: only standard ones count, from the Monday on, and the 350th leaves one record on that Monday" do
+    monday = mission_week("weekly_capsules")
+    open_capsules!(@player, 200, on: monday - 1)
+    open_capsules!(@player, 200, on: monday)
+    open_capsules!(@player, 149, on: monday + 1)
+
+    travel_to(monday.in_time_zone("UTC") + 2.days + 15.hours) do
+      Game::Pack.kinds.keys.without("regular").each { create_pack(@player, kind: it, opened_at: Time.current) }
+      assert_equal "349 / 350", mission_progress(@player, "weekly_capsules")
+
+      pack = nil
+      record_missions { pack = open_one }
+
+      assert_equal "350 / 350", mission_progress(@player, "weekly_capsules")
+      assert_equal [ [ monday, pack.opened_at ] ],
+        mission_completions(@player).where(mission: "weekly_capsules").pluck(:period_start, :completed_at)
+      assert_equal [ { player_id: @player.id, mission: "weekly_capsules", period_start: monday.iso8601 } ],
+        recorded_events.map(&:data).select { it[:mission] == "weekly_capsules" }
+
+      record_missions { open_one }
+      assert_equal 1, mission_completions(@player).where(mission: "weekly_capsules").count
+    end
+  end
+
+  test "a capsule opened in Sunday's last second counts for that week and not for the next" do
+    next_monday = (mission_week("weekly_capsules") + 7).in_time_zone("UTC")
+    create_pack(@player, opened_at: next_monday - 1.second, available_at: next_monday - 1.minute)
+
+    assert_equal "1 / 350", mission_progress(@player, "weekly_capsules", now: next_monday - 1.second)
+    assert_equal "0 / 350", mission_progress(@player, "weekly_capsules", now: next_monday)
+  end
+
+  test "a record written after Sunday's midnight goes on the week of the action" do
+    monday = mission_week("weekly_capsules")
+    travel_to((monday + 7).in_time_zone("UTC") - 1.second) do
+      open_capsules!(@player, 349, on: monday + 3)
+      open_one
+    end
+
+    travel_to((monday + 7).in_time_zone("UTC") + 5.minutes) do
+      record_missions
+      assert_equal [ monday ], mission_completions(@player).where(mission: "weekly_capsules").pluck(:period_start)
+      assert_equal "0 / 350", mission_progress(@player, "weekly_capsules")
+    end
+  end
+
   test "the Daily Pixel mission is finished by a game that ended, found or not" do
     @day = mission_day("daily_pixel")
     travel_to(afternoon) do

@@ -82,4 +82,19 @@ class Game::MissionTiedAccountsTest < ActiveSupport::TestCase
 
     assert_equal "1 / 1", mission_progress(@lea, "trade")
   end
+
+  test "a tied account is none of the week's friends and none of its duels" do
+    travel_to(mission_week("weekly_friends").in_time_zone("UTC") + 9.hours)
+    tie!
+    trade_with(@hugo)
+    trade_with(accounts_players(:administrator))
+    assert_equal "1 / 3", mission_progress(@lea, "weekly_friends")
+    assert_equal "0 / 3", mission_progress(@hugo, "weekly_friends")
+
+    travel_to(mission_week("weekly_duels").in_time_zone("UTC") + 9.hours)
+    unfriend!(@lea, @hugo)
+    befriended_with_decks
+    meet("duel")
+    [ @lea, @hugo ].each { assert_equal "0 / 5", mission_progress(it, "weekly_duels") }
+  end
 end

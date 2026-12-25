@@ -62,13 +62,15 @@ class PlayerExportTest < ActiveSupport::TestCase
     refute_includes plays.to_json, puzzle.token
   end
 
-  test "the missions completed are exported with their day, their time and the capsule collected" do
+  test "the missions completed are exported with their day or their week, their time and the capsule collected" do
     pack = create_pack(@player, kind: :daily_mission)
     collected = mission_completion!(@player, "capsules", day: Date.new(2026, 10, 13), pack:)
     waiting = mission_completion!(@player, "practice_duel", day: Date.new(2026, 10, 14))
+    weekly = mission_completion!(@player, "weekly_duels", day: Date.new(2026, 10, 19))
 
     assert_equal [ { mission: "capsules", day: "2026-10-13", completedAt: collected.completed_at.utc.iso8601, capsule: pack.token },
-      { mission: "practice_duel", day: "2026-10-14", completedAt: waiting.completed_at.utc.iso8601 } ], export.to_h[:missions]
+      { mission: "practice_duel", day: "2026-10-14", completedAt: waiting.completed_at.utc.iso8601 },
+      { mission: "weekly_duels", week: "2026-10-19", completedAt: weekly.completed_at.utc.iso8601 } ], export.to_h[:missions]
   end
 
   def export(player = @player, locale: :fr)

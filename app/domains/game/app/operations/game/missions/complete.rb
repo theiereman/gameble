@@ -3,12 +3,12 @@ module Game
     class Complete < Operation
       def call(player:, mission:, period_start:, completed_at:)
         player = step require_player(player)
-        day = Day.new(date: period_start)
-        mission = step mission_of(day, mission)
+        period = step running(mission, period_start)
+        mission = period.mission(mission)
 
         transaction do
           step lock_bank(player)
-          next false unless Progress.reached?(player, mission, day)
+          next false unless Progress.reached?(player, mission, period)
 
           recorded = MissionCompletion.record(player_id: player.id, mission: mission.key, period_start:, completed_at:)
           step announce(player, mission, period_start) if recorded
@@ -18,9 +18,9 @@ module Game
 
       private
 
-      def mission_of(day, key)
-        mission = day.mission(key)
-        mission ? Success(mission) : Failure(:mission_not_running)
+      def running(key, period_start)
+        period = Periods.holding(key, among: Periods.starting(period_start))
+        period ? Success(period) : Failure(:mission_not_running)
       end
 
       def announce(player, mission, period_start)

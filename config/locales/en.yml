@@ -921,6 +921,17 @@ en:
           open: "The market is open. First opened:"
           suspended: "The market is suspended. Nothing can be entrusted until it reopens."
         state_heading: "State"
+    missions:
+      no_share: "—"
+      show:
+        columns:
+          active: "Active players"
+          day: "Day"
+          finished: "Finished it"
+          mission: "Mission"
+          share: "Share"
+          week: "Week of"
+        heading: "The missions"
     dashboard:
       show:
         heading: The Brotherhood's back-office
@@ -930,6 +941,7 @@ en:
           communication: Communication
           duels: Duels
           daily_pixel: Daily Pixel
+          missions: Missions
           market: Market
           technical: Technical
         tiles:
@@ -955,6 +967,8 @@ en:
             title: Testing
           daily_pixel:
             title: The Daily Pixel
+          missions:
+            title: The missions
           duels:
             title: The duels
           exceptional_communications:
@@ -3748,6 +3762,10 @@ en:
           one: "%{count} war"
           other: "%{count} war"
           zero: "%{count} war"
+        weekly_mission:
+          one: "%{count} from weekly missions"
+          other: "%{count} from weekly missions"
+          zero: "%{count} from weekly missions"
         welcome:
           one: "%{count} welcome"
           other: "%{count} welcome"
@@ -5291,15 +5309,22 @@ en:
       practice_duel: Finish a practice duel
       sale: Put a card up for sale
       trade: Make a trade
+      weekly_capsules: Open %{target} capsules
+      weekly_duels: Finish %{target} duels
+      weekly_friends: Trade with %{target} friends
     panel:
       collect: Collect
       collect_label: 'Collect the capsule: %{name}'
       collected: Collected
       daily: Today's missions
       daily_capsule: Daily capsule
+      guarantee: One %{rarity} or better guaranteed
       odds_label: Mission capsule odds
       odds_title: Mission capsule
       time_left: Time left
+      weekly: This week's missions
+      weekly_odds_label: Weekly mission capsule odds
+      weekly_odds_title: Weekly mission
   number:
     format:
       delimiter: ","
@@ -5581,6 +5606,9 @@ en:
           other: 'Every day at %{time}, three missions change, the same for all players. Each one pays a mission capsule: %{count} cards, never a %{common}.'
         duels: A duel counts when it is played to its end.
         title: Missions
+        week:
+          one: Every week, on %{time}, two longer missions change in turn. Each one pays a mission capsule of %{count} card, at least one of them %{rarity} or better.
+          other: Every week, on %{time}, two longer missions change in turn. Each one pays a mission capsule of %{count} cards, at least one of them %{rarity} or better.
       packs:
         bonus: 'The daily capsule has better odds and never holds a %{common} card:'
         chance: Chance per card
@@ -5610,6 +5638,7 @@ en:
           pixel_top: Pixel capsule, at best
           regular: Standard capsule
           reward: Quota capsule
+          weekly_mission: Weekly mission
         title: Capsules and odds
       rarity:
         cut:

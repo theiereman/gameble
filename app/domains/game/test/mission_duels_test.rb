@@ -4,7 +4,7 @@ require_relative "support/squad_wars"
 require_relative "support/mission_records"
 require_relative "support/duel_endings"
 
-# The duel mission: finished for both players on the day a duel between them ends on points, whatever its result.
+# The duel missions: a duel between two players counts for both once it ends on points, whatever its result.
 class Game::MissionDuelsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LanesDuels
@@ -13,7 +13,7 @@ class Game::MissionDuelsTest < ActiveSupport::TestCase
   include DuelEndings
 
   setup do
-    @day = mission_day("duel")
+    @day = mission_day("duel", "weekly_duels")
     travel_to(morning)
     befriended_with_decks
   end
@@ -61,6 +61,7 @@ class Game::MissionDuelsTest < ActiveSupport::TestCase
       end
 
       assert_duel_mission(false, @lea, @hugo)
+      [ @lea, @hugo ].each { assert_equal "0 / 5", mission_progress(it, "weekly_duels") }
     end
   end
 
@@ -78,13 +79,27 @@ class Game::MissionDuelsTest < ActiveSupport::TestCase
     assert_equal "1 / 1", mission_progress(@lea, "duel")
   end
 
-  test "a duel enqueues one job per player, and none on a day without its mission" do
+  test "a duel enqueues one job per player for the day and the week together, and none when neither asks for one" do
     end_on_points(duel_of(:lanes), winner: :challenger)
     assert_equal [ @lea.id, @hugo.id ].sort, mission_completion_jobs.map { it["arguments"].first }.sort
 
     clear_enqueued_jobs
-    travel_to(morning(mission_day_without("duel", from: @day)))
+    travel_to(morning(mission_day_without("duel", "weekly_duels", from: @day)))
     end_on_points(duel_of(:lanes, deferred: true), winner: :challenger)
     assert_empty mission_completion_jobs
+  end
+
+  test "five duels against the same player, whatever their results, finish the week's mission of both" do
+    ended = Array.new(5) do |index|
+      assert_equal "#{index} / 5", mission_progress(@lea, "weekly_duels")
+      duel_of(:lanes, deferred: true).tap { |duel| record_missions { end_on_points(duel, winner: %i[challenger opponent draw][index % 3]) } }
+    end
+
+    [ @lea, @hugo ].each do |player|
+      assert_equal [ "5 / 5", "1 / 1" ], [ mission_progress(player, "weekly_duels"), mission_progress(player, "duel") ]
+      assert_equal [ [ @day.beginning_of_week(:monday), Game::Duel.find(ended.last.id).ended_at ] ],
+        mission_completions(player).where(mission: "weekly_duels").pluck(:period_start, :completed_at)
+      assert_equal [ @day ], mission_completions(player).where(mission: "duel").pluck(:period_start)
+    end
   end
 end

@@ -4,7 +4,8 @@ require "support/game_packs"
 class Game::PackKindsTest < ActiveSupport::TestCase
   include GamePacks
 
-  SIZES = { "regular" => 5, "bonus" => 3, "reward" => 5, "duel" => 3, "pixel" => 3, "war" => 3, "daily_mission" => 3 }.freeze
+  SIZES = { "regular" => 5, "bonus" => 3, "reward" => 5, "duel" => 3, "pixel" => 3, "war" => 3, "daily_mission" => 3,
+    "weekly_mission" => 3 }.freeze
 
   setup { @player = accounts_players(:player) }
 
@@ -23,7 +24,7 @@ class Game::PackKindsTest < ActiveSupport::TestCase
     end
   end
 
-  %w[war daily_mission].each do |kind|
+  %w[war daily_mission weekly_mission].each do |kind|
     test "the #{kind} kind waits in the special reserve" do
       assert_includes Game::Reserve::KINDS.fetch("special"), kind
       assert_not_includes Game::Reserve::KINDS.fetch("standard"), kind

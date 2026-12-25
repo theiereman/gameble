@@ -18,6 +18,8 @@ module Game
 
     DAILY_MISSION = { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }.freeze
 
+    WEEKLY_MISSION = WAR
+
     EPIC_OR_BETTER = { 4 => 9_809, 5 => 191 }.freeze
   end
 end

@@ -14,6 +14,8 @@ module Game
 
     DAILY_MISSION_SIZE = 3
 
+    WEEKLY_MISSION_SIZE = 3
+
     BANK_SIZE = 10
 
     INTERVAL = 10.minutes
@@ -22,8 +24,8 @@ module Game
 
     has_secure_token :token
 
-    enum :kind, { regular: "regular", bonus: "bonus", reward: "reward", duel: "duel", pixel: "pixel", war: "war", daily_mission: "daily_mission" },
-      validate: true
+    enum :kind, { regular: "regular", bonus: "bonus", reward: "reward", duel: "duel", pixel: "pixel", war: "war",
+                 daily_mission: "daily_mission", weekly_mission: "weekly_mission" }, validate: true
 
     validates :reveal_mode, inclusion: { in: REVEAL_MODES }, allow_nil: true
 

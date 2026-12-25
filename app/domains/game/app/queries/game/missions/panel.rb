@@ -6,20 +6,27 @@ module Game
         def finished? = count >= target
       end
 
-      Section = Data.define(:day, :daily_capsule, :lines) do
-        def done? = daily_capsule == :collected && lines.all?(&:collected?)
-        def ends_at = day.ends_at
+      Section = Data.define(:period, :daily_capsule, :lines) do
+        def done? = [ nil, :collected ].include?(daily_capsule) && lines.all?(&:collected?)
+        def ends_at = period.ends_at
       end
+
+      Sections = Data.define(:day, :week)
 
       def self.call(player, bank:, now: Time.current)
-        day = Day.at(now)
-        completions = MissionCompletion.of_period(player.id, day.date).index_by(&:mission)
-        Section.new(day:, daily_capsule: daily_capsule(bank), lines: day.missions.map { line(player, it, day, completions[it.key]) })
+        day, week = Periods.at(now)
+        completions = MissionCompletion.of_period(player.id, [ day.date, week.date ]).index_by { [ it.period_start, it.mission ] }
+        Sections.new(day: Section.new(period: day, daily_capsule: daily_capsule(bank), lines: lines(player, day, completions)),
+          week: Section.new(period: week, daily_capsule: nil, lines: lines(player, week, completions)))
       end
 
-      def self.line(player, mission, day, completion)
+      def self.lines(player, period, completions)
+        period.missions.map { line(player, it, period, completions[[ period.date, it.key ]]) }
+      end
+
+      def self.line(player, mission, period, completion)
         Line.new(key: mission.key, target: mission.target, collected: completion&.collected? || false,
-          count: completion ? mission.target : Progress.call(player, mission, day))
+          count: completion ? mission.target : Progress.call(player, mission, period))
       end
 
       def self.daily_capsule(bank)
@@ -28,7 +35,7 @@ module Game
         bank[:bonus_collectable] ? :to_collect : :unavailable
       end
 
-      private_class_method :line, :daily_capsule
+      private_class_method :lines, :line, :daily_capsule
     end
   end
 end

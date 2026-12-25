@@ -668,6 +668,7 @@ fr:
           bonus: "Capsule quotidienne"
           reward: "Capsule de quota"
           daily_mission: "Capsule de mission"
+          weekly_mission: "Mission de la semaine"
           epic_or_better: "Carte de remplacement"
           pixel_top: "Capsule Pixel, au mieux"
           pixel_floor: "Capsule Pixel, au pire"
@@ -699,6 +700,11 @@ fr:
           one: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
           other: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} cartes, jamais de %{common}."
         duels: "Un duel compte s'il est joué jusqu'au bout."
+        # French keeps the singular for 0, which the plural rule here does not.
+        week:
+          zero: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} carte, dont au moins une %{rarity} ou mieux."
+          one: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} carte, dont au moins une %{rarity} ou mieux."
+          other: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} cartes, dont au moins une %{rarity} ou mieux."
       goal:
         title: "Le quota de la semaine"
         week: "Chaque semaine, pendant sept jours à partir du %{time}, tous les joueurs remplissent ensemble un même quota."
@@ -1322,6 +1328,17 @@ fr:
           open: "Le marché est ouvert. Première ouverture :"
           suspended: "Le marché est suspendu. Rien ne peut être confié avant sa réouverture."
         state_heading: "État"
+    missions:
+      no_share: "—"
+      show:
+        columns:
+          active: "Joueurs actifs"
+          day: "Jour"
+          finished: "L'ont terminée"
+          mission: "Mission"
+          share: "Part"
+          week: "Semaine du"
+        heading: "Les missions"
     dashboard:
       show:
         heading: "Le back-office de la Confrérie"
@@ -1331,6 +1348,7 @@ fr:
           communication: "Communication"
           duels: "Duels"
           daily_pixel: "Pixel du jour"
+          missions: "Missions"
           market: "Marché"
           technical: "Technique"
         tiles:
@@ -1356,6 +1374,8 @@ fr:
             title: "Testing"
           daily_pixel:
             title: "Le Pixel du jour"
+          missions:
+            title: "Les missions"
           duels:
             title: "Les duels"
           exceptional_communications:
@@ -4015,6 +4035,10 @@ fr:
           one: "%{count} de guerre"
           other: "%{count} de guerre"
           zero: "%{count} de guerre"
+        weekly_mission:
+          one: "%{count} de mission de la semaine"
+          other: "%{count} de mission de la semaine"
+          zero: "%{count} de mission de la semaine"
         welcome:
           one: "%{count} de bienvenue"
           other: "%{count} de bienvenue"
@@ -6801,11 +6825,18 @@ fr:
       sale: "Mettre une carte en vente"
       daily_pixel: "Jouer au Daily Pixel"
       practice_duel: "Terminer un entraînement"
+      weekly_capsules: "Ouvrir %{target} capsules"
+      weekly_friends: "Échanger avec %{target} amis"
+      weekly_duels: "Terminer %{target} duels"
     panel:
       daily: "Missions du jour"
+      weekly: "Missions de la semaine"
       time_left: "Temps restant"
       odds_label: "Chances de la capsule de mission"
       odds_title: "Capsule de mission"
+      weekly_odds_label: "Chances de la capsule des missions de la semaine"
+      weekly_odds_title: "Mission de la semaine"
+      guarantee: "Une %{rarity} ou mieux garantie"
       daily_capsule: "Capsule du jour"
       collect: "Récupérer"
       collect_label: "Récupérer la capsule : %{name}"

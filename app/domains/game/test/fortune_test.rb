@@ -40,7 +40,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     2.times { open }
 
     fortune = tally
-    assert_equal({ "regular" => 1, "bonus" => 1, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 0, "daily_mission" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 1, "bonus" => 1, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 0, "daily_mission" => 0, "weekly_mission" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta 2.925 + 11.7, fortune.expected_points, 1e-9
     assert_in_delta 42.613875 + 334.47, fortune.variance, 1e-9
@@ -51,7 +51,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     open
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 1, "pixel" => 0, "war" => 0, "daily_mission" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 1, "pixel" => 0, "war" => 0, "daily_mission" => 0, "weekly_mission" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta Game::LuckOdds.of(:bonus).points, fortune.expected_points, 1e-9
     assert_in_delta Game::LuckOdds.of(:bonus).variance, fortune.variance, 1e-9
@@ -68,7 +68,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     open
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 1, "daily_mission" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 1, "daily_mission" => 0, "weekly_mission" => 0 }, fortune.packs_by_kind)
     assert_equal 106, fortune.actual_points
     assert_in_delta Game::LuckOdds.of(:war).points, fortune.expected_points, 1e-9
     assert_in_delta Game::LuckOdds.of(:war).variance, fortune.variance, 1e-9
@@ -79,10 +79,28 @@ class Game::FortuneTest < ActiveSupport::TestCase
     2.times { open }
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 0, "daily_mission" => 2 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 0, "daily_mission" => 2, "weekly_mission" => 0 }, fortune.packs_by_kind)
     assert_equal 14, fortune.actual_points
     assert_in_delta 2 * Game::LuckOdds.of(:daily_mission).points, fortune.expected_points, 1e-9
     assert_in_delta 2 * Game::LuckOdds.of(:daily_mission).variance, fortune.variance, 1e-9
+
+    summed = compared(fortune)
+    Game::BackfillFortunesJob.perform_now
+    assert_equal 0, Game::BackfillFortunesJob.players_out_of_tally
+    assert_equal summed, compared(tally)
+  end
+
+  test "a weekly mission capsule counts apart from the daily ones with its own average, as an opening and as a rebuild" do
+    create_pack(@player, kind: :weekly_mission, cards: ids(:uncommon_card_one, :uncommon_card_one, :portal_one), available_at: 3.minutes.ago)
+    create_pack(@player, kind: :daily_mission, cards: ids(:uncommon_card_one, :uncommon_card_one, :rare_card_one), available_at: 2.minutes.ago)
+    2.times { open }
+
+    fortune = tally
+    assert_equal [ 1, 1 ], fortune.packs_by_kind.values_at("weekly_mission", "daily_mission")
+    assert_equal 29, fortune.actual_points
+    expected = %i[weekly_mission daily_mission].map { Game::LuckOdds.of(it) }
+    assert_in_delta expected.sum(&:points), fortune.expected_points, 1e-9
+    assert_in_delta expected.sum(&:variance), fortune.variance, 1e-9
 
     summed = compared(fortune)
     Game::BackfillFortunesJob.perform_now
@@ -95,7 +113,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     open
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 1, "war" => 0, "daily_mission" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 1, "war" => 0, "daily_mission" => 0, "weekly_mission" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta Game::LuckOdds.table(Game::DrawOdds::REGULAR, 3).points, fortune.expected_points, 1e-9
 
