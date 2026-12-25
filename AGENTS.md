@@ -17,6 +17,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 - Never hand-edit `app/frontend/images/pixel/`; run `node script/pixel_art/export.mjs` (`--check` verifies).
 - Never hand-edit `app/frontend/images/reactions/`; run `node script/reaction_icons/export.mjs` (`--check` verifies).
 - Never hand-edit `app/frontend/styles/menu-themes.css`; run `node script/menu_themes/export.mjs` (`--check` verifies).
+- The iOS and Android apps look and behave as alike as possible, always: a change to one native shell (`mobile/ios`, `mobile/android`) is made in the other in the same piece of work, with the same measures, colours, lettering, durations and easings. Never keep a platform's own look (Liquid Glass, Material) where the other app cannot have it.
 - Never edit a plan's `<frozen-after-approval>` block or settle an entry in `pending-approvals.md`; only the author does.
 
 ## Rules that break other files

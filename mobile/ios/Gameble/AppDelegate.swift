@@ -7,8 +7,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.config.applicationUserAgentPrefix = "Gameble iOS;"
         Hotwire.config.defaultViewController = { GamebleWebViewController(url: $0) }
         Hotwire.config.defaultNavigationController = { GamebleNavigationController() }
-        UITabBar.appearance().tintColor = Palette.accent
-        UITabBar.appearance().unselectedItemTintColor = Palette.muted
         Hotwire.loadPathConfiguration(from: [
             .file(Bundle.main.url(forResource: "path-configuration", withExtension: "json")!),
             .server(Gameble.rootURL.appending(path: "configurations/ios_v1.json"))

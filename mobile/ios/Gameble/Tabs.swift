@@ -37,26 +37,13 @@ enum Tabs {
         ]
     }
 
-    static func showBadges(of state: TopBarState, on tabBar: UITabBar) {
-        badge(state.capsules, on: tabBar, at: capsule, color: Palette.primary, text: Palette.onPrimary)
-        badge(state.trades, on: tabBar, at: trades, color: Palette.alert, text: Palette.onAlert)
+    static func showBadges(of state: TopBarState, on tabBar: TabBarView) {
+        tabBar.showBadge(state.capsules, at: capsule, background: Palette.primary, color: Palette.onPrimary)
+        tabBar.showBadge(state.trades, at: trades, background: Palette.alert, color: Palette.onAlert)
         if state.duels.isEmpty {
-            badge(alpha, on: tabBar, at: duels, color: Palette.gold, text: Palette.onGold)
+            tabBar.showBadge(alpha, at: duels, background: Palette.gold, color: Palette.onGold)
         } else {
-            badge(state.duels, on: tabBar, at: duels, color: Palette.accent, text: Palette.onAccent)
+            tabBar.showBadge(state.duels, at: duels, background: Palette.accent, color: Palette.onAccent)
         }
-    }
-
-    private static func badge(_ value: String, on tabBar: UITabBar, at index: Int, color: UIColor, text: UIColor) {
-        guard let item = tabBar.items?[safe: index] else { return }
-        item.badgeColor = color
-        item.setBadgeTextAttributes([.foregroundColor: text, .font: Typeface.bold(11)], for: .normal)
-        item.badgeValue = value.isEmpty ? nil : value
-    }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
     }
 }

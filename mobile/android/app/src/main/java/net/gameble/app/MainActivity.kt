@@ -16,6 +16,7 @@ class MainActivity : GamebleActivity() {
     private lateinit var bottomNavigation: HotwireBottomNavigationController
     private val debugLog by lazy { if (BuildConfig.DEBUG) DebugLogPanel(this) else null }
     private val tabSlide = TabSlide()
+    private lateinit var tabCursor: TabCursor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,7 +28,9 @@ class MainActivity : GamebleActivity() {
         bottomNavigation = HotwireBottomNavigationController(this, bottomNavigationView, lazyLoadTabs = false)
         bottomNavigation.load(tabs)
         setUpScreens()
+        tabCursor = TabCursor(bottomNavigationView, tabs.indexOf(bottomNavigation.currentTab))
         bottomNavigation.setOnTabSelectedListener { index, tab ->
+            tabCursor.moveTo(index)
             dropScreenTransition()
             tabSlide.switched(findViewById(tab.configuration.navigatorHostId), index)
             delegate.currentNavigator?.let { screenOnView(it) }

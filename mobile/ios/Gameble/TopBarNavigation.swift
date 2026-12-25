@@ -56,9 +56,10 @@ final class TopBarNavigation {
     }
 
     private func show(tab: Int, visiting url: URL?) {
-        guard let tabs = shell?.tabs else { return }
-        tabs.selectedIndex = tab
-        let navigator = tabs.activeNavigator
+        guard let shell else { return }
+        // A screen inside the tab is pushed with its own animation, which a slide would double.
+        shell.select(tab: tab, sliding: url == nil)
+        let navigator = shell.tabs.activeNavigator
         navigator.clearAll()
         if let url { navigator.route(url) }
     }

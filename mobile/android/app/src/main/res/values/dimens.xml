@@ -5,4 +5,5 @@
     <dimen name="top_bar_rule">2dp</dimen>
     <dimen name="pull_beam_height">4dp</dimen>
     <dimen name="top_bar_touch">44dp</dimen>
+    <dimen name="tab_cursor_accent">3dp</dimen>
 </resources>

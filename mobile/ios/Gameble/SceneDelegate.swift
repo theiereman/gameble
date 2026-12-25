@@ -29,8 +29,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func reloadTabs() {
         let tabs = HotwireTabBarController(navigatorDelegate: TabRouting.shared)
-        tabs.load(Tabs.all)
-        let shell = ShellViewController(tabs: tabs)
+        let destinations = Tabs.all
+        tabs.load(destinations)
+        let shell = ShellViewController(tabs: tabs, tabBar: TabBarView(tabs: destinations))
         self.shell = shell
         TopBarNavigation.shared.shell = shell
         window?.rootViewController = shell
