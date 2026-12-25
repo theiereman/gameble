@@ -98,6 +98,7 @@ abstract class GamebleActivity : HotwireActivity() {
     ) {
         if (navigator !== delegate.currentNavigator) return
         showLeftSide(navigator)
+        topBar?.hideBalance()
         setTopBarShown(true)
         topBar?.setDimmed(dialogOpen)
         playerTouchedScreen = false
@@ -151,9 +152,15 @@ abstract class GamebleActivity : HotwireActivity() {
     }
 
     fun topBarReported(navigator: Navigator, report: TopBarReport) {
-        val onView = navigator === delegate.currentNavigator && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-        if (onView) TopBarState.accept(this, report)
+        if (isOnView(navigator)) TopBarState.accept(this, report)
     }
+
+    fun balanceReported(navigator: Navigator, amount: String, name: String) {
+        if (isOnView(navigator)) topBar?.showBalance(amount, name)
+    }
+
+    private fun isOnView(navigator: Navigator) =
+        navigator === delegate.currentNavigator && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     private fun togglePanel(panel: String) {
         val screen = delegate.currentNavigator?.takeIf { it.isReady() }?.currentDestination as? GamebleWebFragment

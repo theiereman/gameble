@@ -44,6 +44,15 @@ export function readCounts(root: Readable): Omit<TopBarState, "avatar"> {
   }
 }
 
+export type BalanceReport = { amount: string; name: string }
+
+export function readBalance(root: Readable): BalanceReport {
+  return {
+    amount: textOf(root, ".balance-chip__available .picoin-amount__figure"),
+    name: root.querySelector(".balance-chip__available")?.getAttribute("aria-label") ?? "",
+  }
+}
+
 export function anyDialogOpen(root: Readable): boolean {
   return root.querySelector("dialog[open]") !== null
 }

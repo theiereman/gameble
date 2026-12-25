@@ -2,7 +2,10 @@
   display: contents;
 }
 
-.market-sale__header,
+.market-sale__header {
+  display: contents;
+}
+
 .market-sale__form {
   display: flex;
   flex-direction: column;

@@ -29,8 +29,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* An app installed before its bar showed the balance reads it on the page. */
 .balance-chip--header {
-  display: none;
+  align-self: flex-end;
 }
 
 /* The bar's chip is the way to the market and shows only what the player can spend; the market screens' header shows what is committed. */
@@ -58,12 +59,34 @@
 }
 
 @media (max-width: 719px) {
-  .balance-link {
+  .balance-link:not(.balance-link--phone) {
     display: none;
   }
 
-  .balance-chip--header {
-    display: inline-flex;
-    align-self: flex-end;
+  .balance-link--phone .balance-chip {
+    min-height: var(--space-chip-height-touch);
+    padding-inline: var(--space-3);
+  }
+
+  .balance-link--phone .balance-chip__available {
+    color: var(--color-gold);
+  }
+
+  .top-bar__inner:has(.balance-link--phone) .top-bar__start--phone-back > .top-bar__bridge {
+    display: none;
+  }
+
+  /* The balance takes the name's room: a name that no longer fits wraps out of sight instead of being cut short. */
+  .top-bar__inner:has(.balance-link--phone) .top-bar__start {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    height: calc(var(--space-touch-min) + 2 * var(--space-1));
+    margin: calc(-1 * var(--space-1));
+    padding: var(--space-1);
+    overflow: clip;
+  }
+
+  .top-bar__inner:has(.balance-link--phone) .top-bar__title {
+    line-height: var(--space-touch-min);
   }
 }

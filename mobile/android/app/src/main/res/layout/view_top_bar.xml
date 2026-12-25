@@ -34,7 +34,8 @@
                 android:background="@drawable/top_bar_back"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
+                android:gravity="center"
+                android:minWidth="@dimen/top_bar_touch"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
                 android:visibility="gone">
@@ -42,7 +43,6 @@
                 <ImageView
                     android:layout_width="7dp"
                     android:layout_height="12dp"
-                    android:layout_marginEnd="7dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_bar_arrow" />
 
@@ -51,11 +51,40 @@
                     style="@style/TextAppearance.Gameble.TopBarBack"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:singleLine="true" />
             </LinearLayout>
         </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/top_bar_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/top_bar_touch"
+            android:layout_marginEnd="2dp"
+            android:background="@drawable/top_bar_control"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_bar_picoin" />
+
+            <TextView
+                android:id="@+id/top_bar_balance_amount"
+                style="@style/TextAppearance.Gameble.TopBarCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:textColor="@color/gold" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/top_bar_capsules"

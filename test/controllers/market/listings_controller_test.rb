@@ -193,12 +193,11 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     annonce
 
     assert_select "#annonce-bid form#annonce-form[action=?]", market_listing_bids_path(locale: :en, token: @listing.token)
-    assert_select "label[for=annonce-maximum]", "MY MAXIMUM"
-    assert_select "input#annonce-maximum[type=text][inputmode=numeric][autocomplete=off][value='']"
+    assert_select "label.visually-hidden[for=annonce-maximum]", "MY MAXIMUM"
+    assert_select "input#annonce-maximum[type=text][inputmode=numeric][autocomplete=off][value=''][placeholder='At least 78']"
     assert_select "#annonce-minimum", /At least\s*78/
     assert_select "input[name=drawn_minimum][value='78']"
-    assert_select ".with-help .help-button[aria-label='About MY MAXIMUM'][data-tip^='It is the most you accept to pay']"
-    assert_select ".market-bid__small", /A bid cannot be cancelled/
+    assert_select "#annonce-bid .help-button, .market-bid__available, .market-bid__small", false
     assert_select "[data-annonce-field-minimum-value='78'][data-annonce-field-own-maximum-value='0']"
     assert_select "[style]", false
   end
@@ -220,10 +219,10 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:administrator))
     annonce
 
-    assert_select ".market-bid__shortcut[data-action='annonce-field#fill']", 3
-    assert_select ".market-bid__shortcut[data-annonce-field-amount-param='78']", "MINIMUM · 78"
-    assert_select ".market-bid__shortcut[data-annonce-field-amount-param='86']", "+10% · 86"
-    assert_select ".market-bid__shortcut[data-annonce-field-amount-param='98']", "+25% · 98"
+    assert_select ".market-bid__shortcuts .button[data-action='annonce-field#fill']", 3
+    assert_select ".market-bid__shortcuts [data-annonce-field-amount-param='78']", "MINIMUM"
+    assert_select ".market-bid__shortcuts [data-annonce-field-amount-param='86']", "+10%"
+    assert_select ".market-bid__shortcuts [data-annonce-field-amount-param='98']", "+25%"
   end
 
   test "the Annonce carries its rarity and season above the title and a gauge of the time gone, from its listing to its end" do
@@ -269,6 +268,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     annonce
 
     assert_select "#annonce-minimum", /More than your current maximum,\s*12,345/
+    assert_select "input#annonce-maximum[placeholder='More than 12,345']"
     assert_select "[data-annonce-field-minimum-value='12346'][data-annonce-field-own-maximum-value='12345']"
 
     sign_in(accounts_players(:administrator))
@@ -491,6 +491,21 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-listing__fact--price .picoin-amount[aria-label='150 PiCoins']"
     assert_select ".market-listing__fact--price .average-price__basis", "Based on 5 sales"
     assert_select ".market-listing__facts > .market-listing__fact:first-child.market-listing__fact--price"
+  end
+
+  test "the price panel names the seller, and marks a price too long to sit beside the card" do
+    annonce
+
+    assert_select "#annonce-figures .market-listing__figure--seller" do
+      assert_select ".market-listing__label", "SOLD BY"
+      assert_select "a.player-name--linked", "Alice"
+    end
+    assert_select ".market-listing__price--long", false
+
+    @listing.update_columns(current_price: 1_250_000)
+    annonce
+
+    assert_select ".market-listing__price--long[aria-label='1,250,000 PiCoins']"
   end
 
   test "an edition with few sales says so, and one with none shows no average price" do

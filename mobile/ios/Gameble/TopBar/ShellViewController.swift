@@ -115,8 +115,13 @@ final class ShellViewController: UIViewController {
         Tabs.showBadges(of: state, on: tabBar)
     }
 
+    func showBalance(_ amount: String, name: String) {
+        topBar.showBalance(amount, name: name)
+    }
+
     func screenWillAppear(_ screen: UIViewController) {
         topBar.show(leftSide(of: screen))
+        topBar.hideBalance()
         setBarShown(true)
     }
 

@@ -91,6 +91,10 @@ module MarketHelper
     t("markets.screen.found_listings", count: listings, number: number_with_delimiter(listings))
   end
 
+  LONG_PRICE = 1_000_000
+
+  def long_price?(amount) = amount >= LONG_PRICE
+
   def clock_data(seconds)
     { controller: "listing-clock", listing_clock_seconds_value: seconds,
       listing_clock_days_template_value: t("markets.time_left.days", days: "%{days}", hours: "%{hours}"),

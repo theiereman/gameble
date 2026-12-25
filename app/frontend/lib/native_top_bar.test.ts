@@ -4,6 +4,7 @@ import {
   cachedBySource,
   closePanels,
   oncePerTask,
+  readBalance,
   readCounts,
   renderStreamsFully,
   sameState,
@@ -95,6 +96,22 @@ describe("readCounts", () => {
       trades: "",
       duels: "",
     })
+  })
+})
+
+describe("readBalance", () => {
+  it("reads the figure as displayed and the full amount as its name", () => {
+    const available = { getAttribute: () => "31,599 PiCoins" }
+    const page = root({
+      ".balance-chip__available .picoin-amount__figure": { textContent: " 31.5k " },
+      ".balance-chip__available": available as object,
+    })
+
+    expect(readBalance(page)).toEqual({ amount: "31.5k", name: "31,599 PiCoins" })
+  })
+
+  it("is empty on a screen without a balance", () => {
+    expect(readBalance(root({}))).toEqual({ amount: "", name: "" })
   })
 })
 

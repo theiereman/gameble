@@ -3,7 +3,7 @@
 <div id="annonce-figures" class="market-listing__figures">
   <div class="market-listing__figure">
     <p class="market-listing__label"><%= t("market.listings.show.price") %></p>
-    <%= render PicoinAmountComponent.new(amount: listing.current_price, size: :large, class: "market-listing__price") %>
+    <%= render PicoinAmountComponent.new(amount: listing.current_price, size: :large, class: class_names("market-listing__price", "market-listing__price--long": long_price?(listing.current_price))) %>
     <% if listing.leader %>
       <p class="market-listing__leader"><%= t("market.listings.show.leader") %> <%= render PlayerNameComponent.new(player: listing.leader, viewer:) %></p>
     <% end %>
@@ -25,6 +25,10 @@
             max: listing_duration_seconds(listing), value: listing_elapsed_seconds(listing), aria: { hidden: true } %>
     <% end %>
     <p class="market-listing__start"><%= t("market.listings.show.listed") %> <%= local_time_tag(listing.created_at) %></p>
-    <p class="market-listing__ends"><%= t("market.listings.show.ends") %> <%= local_time_tag(listing.ends_at) %></p>
+    <p class="market-listing__ends"><span class="market-listing__ends-word"><%= t("market.listings.show.ends") %></span> <%= local_time_tag(listing.ends_at) %></p>
+  </div>
+  <div class="market-listing__figure market-listing__figure--seller">
+    <p class="market-listing__label"><%= t("market.listings.show.sold_by") %></p>
+    <%= render PlayerNameComponent.new(player: listing.seller, viewer:) %>
   </div>
 </div>

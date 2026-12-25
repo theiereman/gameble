@@ -3082,16 +3082,15 @@ fr:
           body_html: "Votre maximum : %{maximum}. Le prix ne change pas."
           title: "MAXIMUM RELEVÉ"
       form:
-        available: "DISPONIBLE"
-        fixed: "C'est le plus que vous acceptez de payer. Si vous gagnez, vous paierez le moins possible."
-        final: "Une offre ne peut pas être annulée."
         label: "MON MAXIMUM"
         minimum_html: "Au moins %{amount}"
         minimum_raise_html: "Plus que votre maximum actuel, %{amount}"
+        placeholder: "Au moins %{amount}"
+        placeholder_raise: "Plus de %{amount}"
         shortcuts:
           label: "Montants rapides"
-          minimum: "MINIMUM · %{amount}"
-          raise: "+%{percent} % · %{amount}"
+          minimum: "MINIMUM"
+          raise: "+%{percent} %"
         sign_in: "Connectez-vous pour enchérir"
         soft_close: "Une offre dans les %{minutes} dernières minutes reporte la fin à %{minutes} minutes après cette offre."
       not_recorded: "Votre montant n'a pas été enregistré."
@@ -3099,10 +3098,9 @@ fr:
         price_moved: "Le prix vient de changer. Il faut maintenant au moins %{amount}."
         throttled: "Trop d'offres d'un coup. Patientez un instant."
       strings:
-        button_bid: "ENCHÉRIR · %{amount}"
         button_idle: "ENCHÉRIR"
         button_name: "Enchérir, maximum %{amount} PiCoins"
-        button_raise: "RELEVER · %{amount}"
+        button_raise: "RELEVER"
         live_hold: "%{amount} PiCoins seront bloqués, puis rendus si un autre joueur fait mieux."
         live_raise: "%{amount} PiCoins de plus seront bloqués. Le prix ne change pas."
       unusual:
@@ -3161,6 +3159,7 @@ fr:
         leader: "En tête :"
         price: "PRIX ACTUEL"
         seller: "Vendeur"
+        sold_by: "VENDU PAR"
         time: "FIN DANS"
       status:
         leading: "Prix %{amount}, en tête %{name}. Fin à %{time}."

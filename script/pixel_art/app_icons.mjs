@@ -35,6 +35,7 @@ const BAR_ICONS = {
   arrow: "arrow-left",
   "capsule-standard": "capsule-standard",
   "capsule-special": "capsule-special",
+  picoin: "picoin-mark",
 }
 // The arrow takes the colour of the button it sits in; on the bar, that is white.
 const CURRENT_COLOUR = "#ffffff"

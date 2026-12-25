@@ -21,6 +21,10 @@ final class TopBarView: UIView {
     private let home = UIImageView(image: UIImage(named: "bar-g"))
     private let back = TopBarControl(background: Palette.raised)
     private let backLabel = UILabel()
+    private var labelledBack: [NSLayoutConstraint] = []
+    private var arrowOnlyBack: [NSLayoutConstraint] = []
+    private let balance = TopBarControl(background: Palette.sunken)
+    private let balanceAmount = TopBarView.countLabel()
     private let capsules = TopBarControl(background: Palette.sunken)
     private let standard = TopBarView.countLabel()
     private let special = TopBarView.countLabel()
@@ -58,6 +62,7 @@ final class TopBarView: UIView {
         bell.addAction(UIAction { [weak self] _ in self?.onBell?() }, for: .touchUpInside)
         menu.addAction(UIAction { [weak self] _ in self?.onMenu?() }, for: .touchUpInside)
         show(.home)
+        hideBalance()
     }
 
     @available(*, unavailable)
@@ -80,6 +85,21 @@ final class TopBarView: UIView {
             ])
             back.accessibilityLabel = "\(Gameble.text("Back to", "Retour à")) \(label)"
         }
+    }
+
+    // The balance takes the room of the back button's label, which leaves its arrow alone.
+    func showBalance(_ amount: String, name: String) {
+        let shown = !amount.isEmpty
+        balance.isHidden = !shown
+        balanceAmount.text = amount
+        balance.accessibilityLabel = name
+        backLabel.isHidden = shown
+        NSLayoutConstraint.deactivate(shown ? labelledBack : arrowOnlyBack)
+        NSLayoutConstraint.activate(shown ? arrowOnlyBack : labelledBack)
+    }
+
+    func hideBalance() {
+        showBalance("", name: "")
     }
 
     func render(_ state: TopBarState) {
@@ -138,6 +158,16 @@ final class TopBarView: UIView {
         back.isAccessibilityElement = true
         back.accessibilityTraits = .button
 
+        labelledBack = [
+            arrow.leadingAnchor.constraint(equalTo: back.leadingAnchor, constant: 10),
+            backLabel.leadingAnchor.constraint(equalTo: arrow.trailingAnchor, constant: 7),
+            backLabel.trailingAnchor.constraint(equalTo: back.trailingAnchor, constant: -10)
+        ]
+        arrowOnlyBack = [
+            arrow.centerXAnchor.constraint(equalTo: back.centerXAnchor),
+            back.widthAnchor.constraint(equalToConstant: TopBarControl.height)
+        ]
+
         NSLayoutConstraint.activate([
             home.leadingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.leadingAnchor, constant: Self.sideMargin),
             home.centerYAnchor.constraint(equalTo: content.centerYAnchor),
@@ -145,12 +175,9 @@ final class TopBarView: UIView {
             home.widthAnchor.constraint(equalTo: home.heightAnchor, multiplier: 37.0 / 50.0),
             back.leadingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.leadingAnchor, constant: Self.sideMargin),
             back.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-            arrow.leadingAnchor.constraint(equalTo: back.leadingAnchor, constant: 10),
             arrow.centerYAnchor.constraint(equalTo: back.centerYAnchor),
             arrow.widthAnchor.constraint(equalToConstant: 7),
             arrow.heightAnchor.constraint(equalToConstant: 12),
-            backLabel.leadingAnchor.constraint(equalTo: arrow.trailingAnchor, constant: 7),
-            backLabel.trailingAnchor.constraint(equalTo: back.trailingAnchor, constant: -10),
             backLabel.centerYAnchor.constraint(equalTo: back.centerYAnchor)
         ])
     }
@@ -177,6 +204,19 @@ final class TopBarView: UIView {
         capsules.isAccessibilityElement = true
         capsules.accessibilityTraits = .button
 
+        balanceAmount.textColor = Palette.gold
+        let balanceRow = UIStackView(arrangedSubviews: [
+            Self.icon(UIImageView(image: UIImage(named: "bar-picoin")), width: 16),
+            balanceAmount
+        ])
+        balanceRow.axis = .horizontal
+        balanceRow.alignment = .center
+        balanceRow.spacing = 4
+        balance.embed(balanceRow)
+        balance.isUserInteractionEnabled = false
+        balance.isAccessibilityElement = true
+        balance.accessibilityTraits = .staticText
+
         let bellIcon = Self.icon(UIImageView(image: UIImage(named: "bar-bell")), width: 14)
         bell.embed(bellIcon)
         bell.addBadge()
@@ -192,7 +232,7 @@ final class TopBarView: UIView {
         menu.isAccessibilityElement = true
         menu.accessibilityTraits = .button
 
-        let right = UIStackView(arrangedSubviews: [capsules, bell, menu])
+        let right = UIStackView(arrangedSubviews: [balance, capsules, bell, menu])
         right.translatesAutoresizingMaskIntoConstraints = false
         right.axis = .horizontal
         right.alignment = .center
@@ -201,10 +241,17 @@ final class TopBarView: UIView {
         right.setContentCompressionResistancePriority(.required, for: .horizontal)
         content.addSubview(right)
 
+        // The row collapses a hidden control to no width, which its own margins would refuse.
+        let balanceEnd = balanceRow.trailingAnchor.constraint(equalTo: balance.trailingAnchor, constant: -8)
+        balanceEnd.priority = UILayoutPriority(999)
+
         NSLayoutConstraint.activate([
             right.trailingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.trailingAnchor, constant: -Self.sideMargin),
             right.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             back.trailingAnchor.constraint(lessThanOrEqualTo: right.leadingAnchor, constant: -8),
+            balanceRow.leadingAnchor.constraint(equalTo: balance.leadingAnchor, constant: 8),
+            balanceEnd,
+            balanceRow.centerYAnchor.constraint(equalTo: balance.centerYAnchor),
             row.leadingAnchor.constraint(equalTo: capsules.leadingAnchor, constant: 8),
             row.trailingAnchor.constraint(equalTo: capsules.trailingAnchor, constant: -8),
             row.centerYAnchor.constraint(equalTo: capsules.centerYAnchor),

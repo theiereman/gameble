@@ -5,10 +5,9 @@ import { footViewOf, type Forms } from "./annonce_view"
 const forms: Forms = {
   locale: "en",
   strings: {
-    buttonBid: "BID · %{amount}",
     buttonIdle: "BID",
     buttonName: "Bid, maximum %{amount} PiCoins",
-    buttonRaise: "RAISE · %{amount}",
+    buttonRaise: "RAISE",
     liveHold: "%{amount} held.",
     liveRaise: "%{amount} more held.",
   },
@@ -31,16 +30,16 @@ describe("the foot", () => {
     expect(typed("3x0")).toMatchObject({ button: "BID", name: null, live: "" })
   })
 
-  it("names the typed maximum on the button and holds it in the live sentence", () => {
+  it("keeps the button's word, names the typed maximum for a screen reader and holds it in the live sentence", () => {
     expect(typed("30000")).toMatchObject({
-      button: "BID · 30,000",
+      button: "BID",
       name: "Bid, maximum 30,000 PiCoins",
       live: "30,000 held.",
     })
   })
 
   it("raises for a leader and holds only the difference", () => {
-    expect(typed("35000", { ownMaximum: 30_000 })).toMatchObject({ button: "RAISE · 35,000", live: "5,000 more held." })
+    expect(typed("35000", { ownMaximum: 30_000 })).toMatchObject({ button: "RAISE", live: "5,000 more held." })
   })
 
   it("never shows a negative figure for a raise under the current maximum", () => {
@@ -55,6 +54,6 @@ describe("the foot", () => {
 
   it("formats amounts for the locale", () => {
     const view = footViewOf(edit(start(terms()), "30000"), { ...forms, locale: "fr" })
-    expect(view.button).toBe("BID · 30\u00a0000")
+    expect(view.live).toBe("30\u00a0000 held.")
   })
 })

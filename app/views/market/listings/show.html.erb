@@ -35,7 +35,7 @@
             </dd>
           </div>
         <% end %>
-        <div class="market-listing__fact">
+        <div class="market-listing__fact market-listing__fact--seller">
           <dt><%= t(".seller") %></dt>
           <dd><%= render PlayerNameComponent.new(player: @listing.seller, viewer: current_player) %></dd>
         </div>

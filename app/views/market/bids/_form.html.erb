@@ -4,25 +4,16 @@
       data: { action: "submit->annonce#submit turbo:submit-end->annonce#submitted" } do %>
   <%= hidden_field_tag :drawn_minimum, sheet.minimum, id: nil %>
   <%= tag.div class: "market-bid__field", data: bid_field_data(sheet, answered: !answer.nil?) do %>
-    <div class="market-bid__field-head">
-      <span class="with-help">
-        <label for="annonce-maximum" class="market-bid__label"><%= t("market.bids.form.label") %></label>
-        <%= render "shell/help", id: "annonce-maximum-help", text: t("market.bids.form.fixed"), label: t("market.bids.form.label") %>
-      </span>
-      <p class="<%= class_names("market-bid__available", "market-bid__available--short": sheet.available < sheet.minimum) %>">
-        <span class="market-bid__available-label"><%= t("market.bids.form.available") %></span>
-        <%= render PicoinAmountComponent.new(amount: sheet.available, class: "market-bid__available-amount") %>
-      </p>
-    </div>
-    <%= text_field_tag :maximum, typed_picoins(posted), id: "annonce-maximum", inputmode: "numeric", autocomplete: "off",
+    <label for="annonce-maximum" class="visually-hidden"><%= t("market.bids.form.label") %></label>
+    <%= text_field_tag :maximum, typed_picoins(posted), id: "annonce-maximum", inputmode: "numeric", autocomplete: "off", placeholder: bid_placeholder(sheet),
           aria: { invalid: (refusal ? "true" : nil), describedby: described },
           data: { turbo_permanent: true, controller: "amount-field", annonce_field_target: "input", focus_name: "field",
                   action: "beforeinput->amount-field#remember input->amount-field#group input->annonce-field#type keydown->annonce-field#keydown" } %>
-    <p id="annonce-minimum" class="market-bid__minimum"><%= bid_minimum_text(sheet) %></p>
+    <p id="annonce-minimum" class="visually-hidden"><%= bid_minimum_text(sheet) %></p>
     <% if (shortcuts = bid_shortcuts(sheet)).any? %>
-      <div class="market-bid__shortcuts" role="group" aria-label="<%= t("market.bids.form.shortcuts.label") %>">
+      <div class="market-bid__shortcuts key-row" role="group" aria-label="<%= t("market.bids.form.shortcuts.label") %>">
         <% shortcuts.each do |label, amount| %>
-          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="<%= amount %>"><%= label %></button>
+          <%= render ButtonComponent.new(variant: :secondary, data: { action: "annonce-field#fill", annonce_field_amount_param: amount }) do %><%= label %><% end %>
         <% end %>
       </div>
     <% end %>

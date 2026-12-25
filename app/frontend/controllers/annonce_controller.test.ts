@@ -11,10 +11,9 @@ import AnnonceStatusController from "./annonce_status_controller"
 import { serverTemplate } from "../lib/server_html"
 
 const STRINGS = {
-  buttonBid: "BID · %{amount}",
   buttonIdle: "BID",
   buttonName: "Bid, maximum %{amount} PiCoins",
-  buttonRaise: "RAISE · %{amount}",
+  buttonRaise: "RAISE",
   liveHold: "%{amount} held.",
   liveRaise: "%{amount} more held.",
 }
@@ -122,8 +121,18 @@ describe("a refreshed page", () => {
     field.setAttribute("data-annonce-field-own-maximum-value", "20000")
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    expect(el("go").textContent).toBe("RAISE · 30,000")
+    expect(el("go").textContent).toBe("RAISE")
     expect(el("live").textContent).toBe("10,000 more held.")
+  })
+
+  it("asks for the new minimum in the field, which outlives the refresh", async () => {
+    await mount()
+
+    const field = document.querySelector("[data-controller~='annonce-field']") as HTMLElement
+    field.setAttribute("data-annonce-field-placeholder-value", "At least 21,000")
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(el<HTMLInputElement>("maximum").placeholder).toBe("At least 21,000")
   })
 
   it("shows the form again when the redrawn page no longer carries the answer", async () => {
@@ -211,7 +220,7 @@ describe("typing", () => {
     await mount()
     type("30000")
 
-    expect(el("go").textContent).toBe("BID · 30,000")
+    expect(el("go").textContent).toBe("BID")
     expect(el("go").getAttribute("aria-label")).toBe("Bid, maximum 30,000 PiCoins")
     expect(el("live").textContent).toBe("30,000 held.")
   })
@@ -251,12 +260,12 @@ describe("typing", () => {
     expect(el("maximum").hasAttribute("aria-invalid")).toBe(false)
   })
 
-  it("fills the field from a quick amount, names it on the button and focuses the field", async () => {
+  it("fills the field from a quick amount and focuses the field", async () => {
     await mount()
     el("quick").click()
 
     expect((el("maximum") as HTMLInputElement).value).toBe("22,000")
-    expect(el("go").textContent).toBe("BID · 22,000")
+    expect(el("go").textContent).toBe("BID")
     expect(document.activeElement).toBe(el("maximum"))
   })
 
@@ -266,7 +275,7 @@ describe("typing", () => {
     el("quick").click()
 
     expect((el("maximum") as HTMLInputElement).value).toBe("22,000")
-    expect(el("go").textContent).toBe("BID · 22,000")
+    expect(el("go").textContent).toBe("BID")
     expect(document.activeElement).not.toBe(el("maximum"))
   })
 
@@ -343,7 +352,7 @@ describe("the confirmations", () => {
     type("8000000")
 
     expect(el<HTMLInputElement>("maximum").value).toBe("8,000,000")
-    expect(el("go").textContent).toBe("BID · 8,000,000")
+    expect(el("go").textContent).toBe("BID")
   })
 
   it("asks first for an unusual maximum, writing its amount and truncated multiple", async () => {

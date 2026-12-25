@@ -14,7 +14,7 @@ class MarketPhoneAnnonceSystemTest < ApplicationSystemTestCase
   include MarketListings
   include MarketSettings
 
-  PHONES = [ [ 320, 700 ], [ 402, 874 ], [ 430, 932 ] ].freeze
+  PHONES = [ [ 320, 700 ], [ 360, 740 ], [ 402, 874 ], [ 430, 932 ] ].freeze
   PRICES = [ 70_000, 1_250_000 ].freeze
 
   setup do
@@ -48,8 +48,25 @@ class MarketPhoneAnnonceSystemTest < ApplicationSystemTestCase
       assert_selector ".market-listing__time", text: "18 h"
 
       assert_not overlap?(box(".market-listing__price .picoin-amount__figure"), box(".market-listing__time")), "#{price} at #{size.first}px"
+      assert_operator box(".market-listing__price")["right"], :<=, box("#annonce-figures")["right"], "#{price} at #{size.first}px"
       assert_not page_scrolls_sideways?, "#{price} at #{size.first}px"
     end
+  end
+
+  test "on a phone the price and the seller sit beside the card, the bid right under, and the balance in the top bar" do
+    resize_to(402, 874)
+    visit market_listing_path(locale: :fr, token: @listing.token)
+
+    assert_selector ".top-bar .balance-link", count: 1
+    assert_selector ".market-listing__figure--seller", text: "VENDU PAR"
+    card, figures, bid = box(".market-listing__card .card"), box("#annonce-figures"), box("#annonce-bid")
+    assert_operator card["right"], :<, figures["left"]
+    assert_in_delta card["bottom"], figures["bottom"], 8
+    assert_operator bid["top"] - figures["bottom"], :<=, 16
+
+    visit market_path(locale: :fr)
+
+    assert_no_selector ".balance-link"
   end
 
   test "on a phone each help bubble stays on screen and the page does not scroll sideways" do

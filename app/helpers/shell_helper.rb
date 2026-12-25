@@ -77,15 +77,15 @@ module ShellHelper
     "markets" => { label: :market, top_level: true, tab: :trades, current: "page" },
     "market/my_bids" => { label: :my_bids, tab: :trades, current: "page" },
     "market/my_sales" => { label: :my_sales, tab: :trades, current: "page" },
-    "market/listings" => { label: :listing, tab: :trades, current: "true" },
-    "market/shops" => { label: :shop, tab: :trades, current: "true" },
-    "market/archive_purchases" => { label: :shop, tab: :trades, current: "true" },
-    "market/orders" => { label: :order },
+    "market/listings" => { label: :listing, tab: :trades, current: "true", phone_balance: true },
+    "market/shops" => { label: :shop, tab: :trades, current: "true", phone_balance: true },
+    "market/archive_purchases" => { label: :shop, tab: :trades, current: "true", phone_balance: true },
+    "market/orders" => { label: :order, phone_balance: true },
     "market/my_orders" => { label: :my_orders },
-    "market/entrustments" => { label: :entrust },
-    "market/wanted_choices" => { label: :entrust },
-    "market/sales" => { label: :market },
-    "market/exchanges" => { label: :exchange },
+    "market/entrustments" => { label: :entrust, phone_balance: true },
+    "market/wanted_choices" => { label: :entrust, phone_balance: true },
+    "market/sales" => { label: :market, phone_balance: true },
+    "market/exchanges" => { label: :exchange, phone_balance: true },
     "slot_purchases" => { label: :slot },
     "duels" => { label: :duels, top_level: true, tab: :duels, current: "page" },
     "decks" => { label: :decks, tab: :duels, current: "true" },
@@ -146,6 +146,10 @@ module ShellHelper
 
   def native_top_bar?
     hotwire_native_app? && current_player.present? && !back_office_page? && app_bridge_components.include?("top-bar")
+  end
+
+  def native_balance?
+    native_top_bar? && app_bridge_components.include?("balance")
   end
 
   def app_bridge_components

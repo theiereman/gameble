@@ -18,6 +18,7 @@ export default class AnnonceFieldController extends Controller<HTMLElement> {
     price: Number,
     unusualMultiple: Number,
     answered: Boolean,
+    placeholder: String,
   }
 
   declare readonly inputTarget: HTMLInputElement
@@ -29,12 +30,23 @@ export default class AnnonceFieldController extends Controller<HTMLElement> {
   declare readonly priceValue: number
   declare readonly unusualMultipleValue: number
   declare readonly answeredValue: boolean
+  declare readonly placeholderValue: string
+  declare readonly hasPlaceholderValue: boolean
 
   private watcher?: MutationObserver
 
   connect(): void {
     this.watcher = new MutationObserver(() => this.dispatch("retermed"))
     this.watcher.observe(this.element, { attributes: true, attributeFilter: TERMS_ATTRIBUTES })
+  }
+
+  inputTargetConnected(): void {
+    this.placeholderValueChanged()
+  }
+
+  // The input outlives the refresh that moved the minimum, so its own placeholder is the old one.
+  placeholderValueChanged(): void {
+    if (this.hasPlaceholderValue) this.inputTarget.placeholder = this.placeholderValue
   }
 
   disconnect(): void {

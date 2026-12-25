@@ -1,4 +1,4 @@
-<section id="annonce" class="market-listing" aria-labelledby="market-listing-heading" data-controller="annonce live-refresh" data-live-refresh-signal-value="listing-updated" data-action="annonce-field:typed-&gt;annonce#typed annonce-field:entered-&gt;annonce#entered annonce-field:retermed-&gt;annonce#retermed annonce-foot:raise-&gt;annonce#raise annonce-dialog:confirmed-&gt;annonce#confirmed listing-clock:ended-&gt;annonce#ended turbo:morph@document-&gt;annonce#morphed" data-annonce-locale-value="en" data-annonce-strings-value="{&quot;buttonBid&quot;:&quot;BID · %{amount}&quot;,&quot;buttonIdle&quot;:&quot;BID&quot;,&quot;buttonName&quot;:&quot;Bid, maximum %{amount} PiCoins&quot;,&quot;buttonRaise&quot;:&quot;RAISE · %{amount}&quot;,&quot;liveHold&quot;:&quot;%{amount} PiCoins will be held, then returned if another player does better.&quot;,&quot;liveRaise&quot;:&quot;%{amount} more PiCoins will be held. The price does not change.&quot;}" data-annonce-annonce-field-outlet="#annonce [data-controller~='annonce-field']" data-annonce-annonce-foot-outlet="#annonce [data-controller~='annonce-foot']" data-annonce-annonce-dialog-outlet="#annonce [data-controller~='annonce-dialog']" data-annonce-annonce-status-outlet="#annonce [data-controller~='annonce-status']">
+<section id="annonce" class="market-listing" aria-labelledby="market-listing-heading" data-controller="annonce live-refresh" data-live-refresh-signal-value="listing-updated" data-action="annonce-field:typed-&gt;annonce#typed annonce-field:entered-&gt;annonce#entered annonce-field:retermed-&gt;annonce#retermed annonce-foot:raise-&gt;annonce#raise annonce-dialog:confirmed-&gt;annonce#confirmed listing-clock:ended-&gt;annonce#ended turbo:morph@document-&gt;annonce#morphed" data-annonce-locale-value="en" data-annonce-strings-value="{&quot;buttonIdle&quot;:&quot;BID&quot;,&quot;buttonName&quot;:&quot;Bid, maximum %{amount} PiCoins&quot;,&quot;buttonRaise&quot;:&quot;RAISE&quot;,&quot;liveHold&quot;:&quot;%{amount} PiCoins will be held, then returned if another player does better.&quot;,&quot;liveRaise&quot;:&quot;%{amount} more PiCoins will be held. The price does not change.&quot;}" data-annonce-annonce-field-outlet="#annonce [data-controller~='annonce-field']" data-annonce-annonce-foot-outlet="#annonce [data-controller~='annonce-foot']" data-annonce-annonce-dialog-outlet="#annonce [data-controller~='annonce-dialog']" data-annonce-annonce-status-outlet="#annonce [data-controller~='annonce-status']">
   <p class="visually-hidden" role="status" aria-live="polite" data-controller="annonce-status"></p>
   <div hidden="hidden" data-status-text="Price 80 PiCoins, leading Bob. Ends at 14:00 UTC." data-status-ends-at="TIME" data-status-bidder="false"></div>
   <template data-annonce-target="notRecorded"><p class="market-bid__note">Your amount was not recorded.</p></template>
@@ -7,19 +7,7 @@
       Rare · Season 1
     </p>
     <h1 id="market-listing-heading" class="market-listing__title" tabindex="-1" autofocus="autofocus">Blue Depths</h1>
-      <div class="balance-chip balance-chip--header" role="group" aria-label="Balance">
-    <span class="picoin-amount balance-chip__available" role="img" aria-label="0 PiCoins">
-  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
-  <span class="picoin-amount__figure">0</span>
-</span>
-<span class="balance-chip__divider" aria-hidden="true"></span>
-<span class="balance-chip__committed">
-  <span aria-hidden="true">0 committed</span>
-  <span class="visually-hidden">0 committed</span>
-</span>
-
-  </div>
-
+    
   </header>
 
   <div id="annonce-suspension" class="market-listing__suspension"></div>
@@ -55,7 +43,7 @@
 </span>
 
 </a>      <dl class="market-listing__facts">
-        <div class="market-listing__fact">
+        <div class="market-listing__fact market-listing__fact--seller">
           <dt>Seller</dt>
           <dd><a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a></dd>
         </div>
@@ -82,7 +70,11 @@
 </div>  <div class="market-listing__timeline">
       <progress class="market-listing__progress" max="10800" value="3600" aria-hidden="true"></progress>
     <p class="market-listing__start">Listed <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 11:00 UTC</time></p>
-    <p class="market-listing__ends">Ends <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 14:00 UTC</time></p>
+    <p class="market-listing__ends"><span class="market-listing__ends-word">Ends</span> <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 14:00 UTC</time></p>
+  </div>
+  <div class="market-listing__figure market-listing__figure--seller">
+    <p class="market-listing__label">SOLD BY</p>
+    <a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a>
   </div>
 </div>
 
@@ -100,40 +92,28 @@
 
     <form id="annonce-form" class="market-bid" data-action="submit-&gt;annonce#submit turbo:submit-end-&gt;annonce#submitted" action="/en/market/listings/TOKEN/bids" accept-charset="UTF-8" method="post">
   <input type="hidden" name="drawn_minimum" value="84">
-  <div class="market-bid__field" data-controller="annonce-field" data-annonce-field-minimum-value="84" data-annonce-field-available-value="0" data-annonce-field-own-maximum-value="0" data-annonce-field-price-value="80" data-annonce-field-unusual-multiple-value="3" data-annonce-field-answered-value="false">
-    <div class="market-bid__field-head">
-      <span class="with-help">
-        <label for="annonce-maximum" class="market-bid__label">MY MAXIMUM</label>
-        <button type="button" class="help-button" data-tip="It is the most you accept to pay. If you win, you will pay as little as possible." aria-label="About MY MAXIMUM" aria-describedby="annonce-maximum-help">i</button>
-<span id="annonce-maximum-help" class="visually-hidden">It is the most you accept to pay. If you win, you will pay as little as possible.</span>
-
-      </span>
-      <p class="market-bid__available market-bid__available--short">
-        <span class="market-bid__available-label">AVAILABLE</span>
-        <span class="picoin-amount market-bid__available-amount" role="img" aria-label="0 PiCoins">
-  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
-  <span class="picoin-amount__figure">0</span>
-</span>
-      </p>
-    </div>
-    <input type="text" name="maximum" id="annonce-maximum" value="" inputmode="numeric" autocomplete="off" aria-describedby="annonce-minimum" data-turbo-permanent="true" data-controller="amount-field" data-annonce-field-target="input" data-focus-name="field" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group input-&gt;annonce-field#type keydown-&gt;annonce-field#keydown">
-    <p id="annonce-minimum" class="market-bid__minimum">At least <span class="picoin-amount" role="img" aria-label="84 PiCoins">
+  <div class="market-bid__field" data-controller="annonce-field" data-annonce-field-minimum-value="84" data-annonce-field-available-value="0" data-annonce-field-own-maximum-value="0" data-annonce-field-price-value="80" data-annonce-field-unusual-multiple-value="3" data-annonce-field-answered-value="false" data-annonce-field-placeholder-value="At least 84">
+    <label for="annonce-maximum" class="visually-hidden">MY MAXIMUM</label>
+    <input type="text" name="maximum" id="annonce-maximum" value="" inputmode="numeric" autocomplete="off" placeholder="At least 84" aria-describedby="annonce-minimum" data-turbo-permanent="true" data-controller="amount-field" data-annonce-field-target="input" data-focus-name="field" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group input-&gt;annonce-field#type keydown-&gt;annonce-field#keydown">
+    <p id="annonce-minimum" class="visually-hidden">At least <span class="picoin-amount" role="img" aria-label="84 PiCoins">
   <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
   <span class="picoin-amount__figure">84</span>
 </span></p>
-      <div class="market-bid__shortcuts" role="group" aria-label="Quick amounts">
-          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="84">MINIMUM · 84</button>
-          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="93">+10% · 93</button>
-          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="105">+25% · 105</button>
+      <div class="market-bid__shortcuts key-row" role="group" aria-label="Quick amounts">
+          <button type="button" class="button button--secondary" data-action="annonce-field#fill" data-annonce-field-amount-param="84">MINIMUM</button>
+
+          <button type="button" class="button button--secondary" data-action="annonce-field#fill" data-annonce-field-amount-param="93">+10%</button>
+
+          <button type="button" class="button button--secondary" data-action="annonce-field#fill" data-annonce-field-amount-param="105">+25%</button>
+
       </div>
     <p id="annonce-error" class="market-bid__error" role="alert" data-annonce-field-target="error" hidden=""></p>
 </div>  <div class="market-bid__foot" data-controller="annonce-foot">
   <div class="market-bid__sentences" data-annonce-foot-target="sentences">
     <p class="market-bid__live" data-annonce-foot-target="live"></p>
-    <div class="market-bid__submit">
-      <button type="submit" class="button button--primary" data-annonce-foot-target="button"><span class="key-label"><span class="key-label__words" data-room="BID · 10,000">BID</span></span></button>
+    <div class="market-bid__submit key-row">
+      <button type="submit" class="button button--primary" data-annonce-foot-target="button"><span class="key-label"><span class="key-label__words" data-room="RAISE">BID</span></span></button>
 
-      <p class="market-bid__small">A bid cannot be cancelled.</p>
     </div>
 </div></div>
 

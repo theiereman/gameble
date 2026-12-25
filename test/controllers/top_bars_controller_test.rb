@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../support/market"
 
 class TopBarsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include MarketSettings
 
   test "a player reads the top bar's values again, for the chip, the rarities and the menu's badge" do
     sign_in accounts_players(:player)
@@ -38,6 +40,16 @@ class TopBarsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=update][target=tab-trades-badge] template"
     assert_select "turbo-stream[action=update][target=tab-duels-badge] template"
     assert_select "turbo-stream[action=update][target=player-menu-invitations-badge] template"
+  end
+
+  test "an app whose bar shows the balance reads it from the same refresh" do
+    delete_market_settings!
+    open_market!(first_opened_at: 1.day.ago)
+    sign_in accounts_players(:player)
+
+    get top_bar_path(locale: :en), as: :turbo_stream, headers: { "User-Agent" => "Hotwire Native iOS; bridge-components: [top-bar balance]" }
+
+    assert_select "turbo-stream[action=update][targets='.balance-chip'] .balance-chip__available[aria-label='0 PiCoins']"
   end
 
   test "a page without the native bar has no tab badges to refresh" do

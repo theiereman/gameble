@@ -1,7 +1,5 @@
 .market-entrust__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: contents;
 }
 
 .market-entrust__notice p {

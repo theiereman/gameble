@@ -3,7 +3,6 @@ import { t } from "./i18n"
 import { picoins } from "./picoins"
 
 export type AnnonceStrings = {
-  buttonBid: string
   buttonIdle: string
   buttonName: string
   buttonRaise: string
@@ -32,13 +31,13 @@ export function footViewOf(state: AnnonceState, { locale, strings }: Forms): Foo
   if (kind === "raise")
     return {
       ...base,
-      button: t(strings.buttonRaise, { amount: shown(amount) }),
+      button: strings.buttonRaise,
       name,
       live: t(strings.liveRaise, { amount: held }),
     }
   return {
     ...base,
-    button: t(strings.buttonBid, { amount: shown(amount) }),
+    button: strings.buttonIdle,
     name,
     live: t(strings.liveHold, { amount: held }),
   }

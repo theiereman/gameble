@@ -19,7 +19,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             HapticsComponent.self,
             SheetComponent.self,
             PullToRefreshComponent.self,
-            TopBarComponent.self
+            TopBarComponent.self,
+            BalanceComponent.self
         ])
         PushNotifications.shared.start()
         return true
