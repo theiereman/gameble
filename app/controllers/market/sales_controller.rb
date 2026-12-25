@@ -85,7 +85,7 @@ module Market
         @pagy = copy_pages(count, path: @grid_path, filter: @filter)
         @copies = count.positive? ? Game::Market::SellableCopies.call(current_player, card_slug: @card_slug, filter: @filter, offset: @pagy.offset, limit: @pagy.limit) : []
         @holds_copies = count.positive? || (listed? && @filter.narrowing? && Game::Market::SellableCopies.count(current_player, card_slug: @card_slug).positive?)
-        @card_title = card_title if @card_slug
+        @card_title = card_title if @card_slug && listed?
         @price_offered = Game::Market::MarketState.call(@settings).first_opened?
         @prices = sale_prices(@copies.map(&:ref))
         @order_prices = order_prices(@copies.map(&:ref))

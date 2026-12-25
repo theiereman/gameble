@@ -337,6 +337,13 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".balance-chip", false
   end
 
+  test "a visitor opens a card's page and is asked to sign in" do
+    get new_market_card_sale_path(locale: :en, slug: @rare.card.slug)
+
+    assert_response :success
+    assert_select ".market-sale__notice a[href=?]", sign_in_path(locale: :en)
+  end
+
   test "while the first closed version exists the form is not shown to a player with nothing to sell and the closed panel reads" do
     forget_market!
     Game::Market::CreateFirstSettings.new.call.value!
