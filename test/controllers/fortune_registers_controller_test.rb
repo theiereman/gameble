@@ -238,6 +238,17 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".luck-line--packs:last-of-type .luck-line__calc", ""
   end
 
+  test "a profile's score detail names the quota capsules, in both languages" do
+    create_pack(@player, kind: :reward, cards: [ fixture_tier_ids[3] ] * 5)
+    Game::OpenPack.new.call(player: @player).value!
+
+    { fr: "1 de quota", en: "1 quota capsule" }.each do |locale, name|
+      get brother_path(locale:, token: @player.token)
+
+      assert_select ".luck-line--packs .luck-line__name", /\A\s*#{name}\b/
+    end
+  end
+
   test "a player's card for the dialog: name, Add friend for a stranger, the week's share and rarities, then a link to the full profile" do
     open_cards(@player, 5)
     sign_in(create_player(steam_id: "76561197960400102", persona_name: "Stranger"))

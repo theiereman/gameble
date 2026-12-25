@@ -17,14 +17,14 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   FRENCH_HEADINGS = [
     "Quels jeux deviennent des cartes", "La rareté", "Capsules et probabilités", "Le rythme des capsules",
-    "La capsule quotidienne", "La mission hebdo", "Les saisons", "Les sets", "Compléter un set", "Les duels"
+    "La capsule quotidienne", "Le quota de la semaine", "Les saisons", "Les sets", "Compléter un set", "Les duels"
   ].freeze
 
   FRENCH_MARKET_HEADINGS = [ "Le marché", "Les ordres d'achat", "Les cartes voulues", "La boutique de la Confrérie" ].freeze
 
   ENGLISH_HEADINGS = [
     "Which games become cards", "Rarity", "Capsules and odds", "The pace of capsules",
-    "The daily capsule", "The weekly mission", "Seasons", "Sets", "Completing a set", "Duels"
+    "The daily capsule", "The weekly quota", "Seasons", "Sets", "Completing a set", "Duels"
   ].freeze
 
   ENGLISH_MARKET_HEADINGS = [ "The market", "Buy orders", "Wanted cards", "The Brotherhood's shop" ].freeze

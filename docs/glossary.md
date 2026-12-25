@@ -107,8 +107,9 @@ is full. `Game::Reserve`; the chip in the header is `packs_chip`.
 
 **Community goal (weekly goal).** A target of pack openings set for the whole
 player base each week; when it is reached every contributor can claim a reward
-pack. `Game::WeeklyGoal`, `Game::WeeklyContribution`, `Game::GoalReward`,
-`Game::ClaimGoalReward`.
+pack. The player-facing name is "Quota de la semaine" ("Weekly quota") and its
+reward is a "capsule de quota" ("quota capsule"). `Game::WeeklyGoal`,
+`Game::WeeklyContribution`, `Game::GoalReward`, `Game::ClaimGoalReward`.
 
 **First discovery (pioneer).** The first player ever to pull a card-season.
 `Game::FirstDiscovery`, shown through `Game::PioneerOf`; the event is

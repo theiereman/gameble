@@ -1,12 +1,12 @@
 /*
  * The hub, "Pont de commandement". From 1180px three columns: kicker, menu
  * and set progress on the left (340px) under the Direction's screen, the showcase in the centre, the
- * community goal and the daily booster panel on the right (340px), stacked
+ * weekly quota and the daily booster panel on the right (340px), stacked
  * in a column of their own so neither side column waits on the other's
  * rows. From 720px two: the left column (260 to 300px) holds the kicker,
- * menu, community goal, daily booster panel and set progress; the showcase
+ * menu, weekly quota, daily booster panel and set progress; the showcase
  * stands alone in the centre. Under 720px one column, without the menu or
- * the showcase (the profile shows it): kicker, community goal, daily booster
+ * the showcase (the profile shows it): kicker, weekly quota, daily booster
  * panel, set progress.
  */
 

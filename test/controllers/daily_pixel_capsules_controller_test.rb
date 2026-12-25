@@ -39,7 +39,7 @@ class DailyPixelCapsulesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal 1, capsule_count
-    assert_select "turbo-stream[action=update][target=daily-pixel-panel] .daily-pixel-panel__note", "in your special capsules"
+    assert_select "turbo-stream[action=update][target=daily-pixel-panel] .daily-pixel-panel__capsule-name", "Pixel capsule won"
     assert_select "turbo-stream[action=update][target=daily-pixel-panel] .daily-pixel-panel__state--ready", 0
     assert_select "turbo-stream[action=replace][target=daily-pixel-capsule] #daily-pixel-capsule a[href=?]", booster_path(locale: :en, reserve: "special")
     %w[booster-daily packs-chip hub-menu-booster hub-showcase-actions].each { assert_select "turbo-stream[action=replace][target=#{it}]" }
@@ -87,11 +87,11 @@ class DailyPixelCapsulesControllerTest < ActionDispatch::IntegrationTest
 
     travel_to(NOW) { get daily_pixel_panel_path(locale: :en), headers: { "Turbo-Frame" => "daily-pixel-panel" } }
     assert_select ".daily-pixel-panel__state--ready", "Capsule ready"
-    assert_select ".daily-pixel-panel__capsule form button", "Collect"
+    assert_select ".daily-pixel-panel__body form button", "Collect"
 
     collect
     travel_to(NOW) { get daily_pixel_panel_path(locale: :en), headers: { "Turbo-Frame" => "daily-pixel-panel" } }
     assert_select ".daily-pixel-panel__state--ready", 0
-    assert_select ".daily-pixel-panel__capsule form", 0
+    assert_select ".daily-pixel-panel__body form", 0
   end
 end

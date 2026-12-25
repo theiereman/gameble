@@ -48,7 +48,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "privacy.retention.market" => "votre portefeuille, vos mouvements de PiCoins, vos annonces, vos enchères, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives et vos notifications du marché\u202F: tant que le compte existe\u202F; à la suppression du compte, les notifications du marché et les entrées du fil qui annoncent vos ventes sont supprimées, votre nom est effacé des historiques d'enchères et le solde est détruit, mais le registre des PiCoins reste, sans identité, tant que le jeu existe\u202F;",
       "privacy.retention.signals" => "les signaux de comptes multiples\u202F: remplacés chaque jour, ils ne gardent que les faits du dernier calcul\u202F; une décision de la modération sur une paire de comptes est gardée jusqu'à son annulation ou la suppression de l'un des deux comptes\u202F;",
       "privacy.market_deletion" => "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut.",
-      "updated" => "Dernière mise à jour\u202F: 22 décembre 2026"
+      "updated" => "Dernière mise à jour\u202F: 25 décembre 2026"
     },
     "en" => {
       "terms.no_money" => "No real money flows through it: nothing is bought with money, and cards are sold for PiCoins, the game's currency, never for money.",
@@ -61,7 +61,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "privacy.retention.market" => "your wallet, your PiCoin entries, your listings, your bids, your buy orders, your sales to orders, your Archive purchases and your market notices: as long as the account exists; when the account is deleted, the market notices and the feed entries announcing your sales are deleted, your name is erased from the bid histories and the balance is destroyed, but the PiCoin record stays, without identity, as long as the game exists;",
       "privacy.retention.signals" => "alt-account signals: replaced every day, they keep only the facts of the latest calculation; a staff decision on a pair of accounts is kept until it is undone or one of the two accounts is deleted;",
       "privacy.market_deletion" => "On the market, deleting your account deletes your market notices and the feed entries announcing your sales, erases your name from the bid histories, withdraws your open listings and your open buy orders and releases your maximums. A suspended account's open buy orders are withdrawn too and their PiCoins returned to its balance. Your PiCoin balance is destroyed without refund, once your listings, leading bids and buy orders are resolved. The PiCoin record is kept without identity, for the period stated above.",
-      "updated" => "Last updated: 22 December 2026"
+      "updated" => "Last updated: 25 December 2026"
     }
   }.freeze
 
@@ -495,8 +495,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__title + .hub-goal__figures", text: "100 / 50,000"
-    assert_select "#community-goal .hub-goal__line", text: "Open 50,000 capsules this week."
-    assert_select "#community-goal .hub-goal__reward", text: "Reward: rare capsule i"
+    assert_select "#community-goal .hub-goal__title", text: "Weekly quota"
+    assert_select "#community-goal .hub-goal__line", text: "Open 50,000 capsules together."
+    assert_select "#community-goal .hub-goal__reward", text: "Reward: quota capsule i"
     assert_select "#community-goal .hub-goal__status", false
     assert_select "#community-goal button.help-button[popovertarget=goal-odds]"
     assert_select "#goal-odds[popover] .goal-odds__row", count: 4
@@ -506,18 +507,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#community-goal .hub-fold", false
 
     get home_path(locale: :fr)
-    assert_select "#community-goal .hub-goal__line", text: /\AOuvrez 50[\s\u00a0\u202f]000 capsules cette semaine\.\z/
-    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: capsule rare i"
+    assert_select "#community-goal .hub-goal__title", text: "Quota de la semaine"
+    assert_select "#community-goal .hub-goal__line", text: /\AOuvrez 50[\s\u00a0\u202f]000 capsules ensemble\.\z/
+    assert_select "#community-goal .hub-goal__reward", text: "Récompense\u202F: capsule de quota i"
   end
 
-  test "a reached goal folds behind its title bar and reads Accomplie on its reward line with a full lime gauge, in both languages" do
+  test "a reached goal folds behind its title bar and reads Atteint on its reward line with a full lime gauge, in both languages" do
     week = week_of(Time.current)
     weekly_goal!(week_start: week, total: 210, target: 200)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
-    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Accomplished · rare capsule i" do
-      assert_select ".hub-goal__status", text: "Accomplished"
+    assert_select "#community-goal .hub-goal__progress--reached .hub-goal__reward", text: "Met · quota capsule i" do
+      assert_select ".hub-goal__status", text: "Met"
     end
     assert_select "#community-goal .hub-goal__figures", text: "210 / 200"
     assert_select "#community-goal .gauge__segment--lit", count: 24
@@ -527,7 +529,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(@player, origin: "/fr")
     get home_path(locale: :fr)
-    assert_select "#community-goal .hub-goal__reward", text: "Accomplie · capsule rare i"
+    assert_select "#community-goal .hub-goal__reward", text: "Atteint · capsule de quota i"
     assert_select "#community-goal .gauge__segment--lit", count: 24
   end
 
@@ -541,7 +543,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#community-goal .hub-goal__status", false
     assert_select "#community-goal .hub-goal__figures", text: "0 / 250"
     assert_select "#community-goal .gauge__segment--lit", count: 0
-    assert_select "#community-goal .hub-goal__previous", text: "Semaine dernière\u202F: 180\u00A0/\u00A0200, manquée"
+    assert_select "#community-goal .hub-goal__previous", text: "Semaine dernière\u202F: 180\u00A0/\u00A0200, manqué"
 
     change_weekly_goal!(week - 7, total: 260)
     get home_path(locale: :en)
@@ -568,7 +570,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#community-goal > #community-goal-progress + #goal-reward.hub-goal__claim--ready" do
       assert_select "form[action='/fr/goal-rewards/#{week.iso8601}'][method=post] button.button--secondary.button--small" \
-                    "[aria-label=?]", "Récupérer la capsule de récompense", text: "Récupérer"
+                    "[aria-label=?]", "Récupérer la capsule de quota", text: "Récupérer"
     end
     assert_select "#community-goal-progress #goal-reward", false
     assert_select "#community-goal-progress .hub-goal__previous", text: "Semaine dernière\u202F: 200\u00A0/\u00A0200"
@@ -861,7 +863,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get legal_path(locale: :fr)
 
     assert_response :success
-    assert_select ".legal__updated", "Dernière mise à jour\u202F: 22 décembre 2026"
+    assert_select ".legal__updated", "Dernière mise à jour\u202F: 25 décembre 2026"
     %w[.legal__moderation .legal__notice .legal__rectification .legal__objection .legal__death .legal__banned].each do |line|
       assert_select "#{line} a.legal__link[href=?]", "mailto:contact@example.test", "contact@example.test"
     end
@@ -973,9 +975,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     configure_legal
     game_data = {
       fr: [ "collection", "vitrine", "paliers de sets", "sets perso", "objectifs", "succès", "dos de carte débloqués", "dos de carte actif", "thème de menu actif", "capsules", "bonus du jour",
-            "récompenses de la mission hebdo", "amitiés", "invitations", "code ami", "entrées du fil d'activité", "dernière activité" ],
+            "récompenses du quota de la semaine", "amitiés", "invitations", "code ami", "entrées du fil d'activité", "dernière activité" ],
       en: [ "collection", "showcase", "set tiers", "custom sets", "goals", "achievements", "card back unlocks", "active card back", "active menu theme", "capsules", "daily bonuses",
-            "weekly mission rewards", "friendships", "invitations", "friend code", "activity feed entries", "latest activity" ]
+            "weekly quota rewards", "friendships", "invitations", "friend code", "activity feed entries", "latest activity" ]
     }
 
     game_data.each do |locale, terms|
@@ -997,12 +999,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
             retention: "la liste des jeux de votre bibliothèque Steam\u202F: tant que le compte existe et que la synchronisation est activée\u202F; elle est effacée aussitôt que vous désactivez «\u202FSynchroniser mes jeux Steam\u202F» dans les paramètres ou supprimez votre compte\u202F;",
             list: "la liste de votre bibliothèque Steam", setting: "synchronisation des jeux Steam", objection: "désactivez «\u202FSynchroniser mes jeux Steam\u202F»",
             service: "Steam (Valve) gère la connexion et fournit votre nom de profil et, une fois par jour tant que la synchronisation est activée, les jeux de votre bibliothèque Steam\u202F;",
-            updated: "Dernière mise à jour\u202F: 22 décembre 2026" },
+            updated: "Dernière mise à jour\u202F: 25 décembre 2026" },
       en: { stored: 'if you sign in with Steam and leave "Sync my Steam games" on in the settings: the list of the catalog games your Steam library holds, read from Steam once a day for your "My Steam library" set, with the date of its last sync and, when Steam stops sharing your library, since when;',
             retention: 'the list of your Steam library\'s games: as long as the account exists and the sync is on; it is erased at once when you turn "Sync my Steam games" off in the settings or delete your account;',
             list: "your Steam library list", setting: "Steam games sync", objection: 'turn "Sync my Steam games" off',
             service: "Steam (Valve) handles sign-in and provides your profile name and, once a day while the sync is on, the games of your Steam library;",
-            updated: "Last updated: 22 December 2026" }
+            updated: "Last updated: 25 December 2026" }
     }
 
     library.each do |locale, copy|

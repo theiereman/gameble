@@ -272,6 +272,8 @@ class LandingPageTest < ActionDispatch::IntegrationTest
 
     assert_select ".landing-season__name", "Season 1 · Grand catalogue"
     assert_equal %w[2 0 0], css_select(".landing-season__fact dd").map { it.text.squish }
+    assert_select ".landing-goal .landing-panel-title", "One quota for all"
+    assert_select ".landing-goal__line", "Open 200 capsules together."
     assert_select ".landing-goal__count", "30 / 200"
     assert_select ".landing-goal__gauge .is-lit", 3
     assert_select ".landing-goal__participants", "2 participants"
@@ -281,6 +283,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
     get home_path(locale: :fr)
 
     assert_select ".landing-season__name", "Saison 1 · Grand catalogue"
+    assert_select ".landing-goal .landing-panel-title", "Un quota pour tous"
     assert_select ".landing-goal__participants", "2 participants"
   end
 

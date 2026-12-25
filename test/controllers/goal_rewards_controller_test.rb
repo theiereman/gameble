@@ -41,18 +41,18 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to home_path(locale: :en)
     assert_response :see_other
-    assert_equal "Management thanks you for your contribution. A rare capsule has been added to your reserve.", flash[:notice]
+    assert_equal "Management thanks you for your contribution. A quota capsule has been added to your reserve.", flash[:notice]
     follow_redirect!
     assert_equal "9", reserve_badge
     assert_equal "1", reserve_badge(:special)
-    assert_select "#toasts .toast--notice .toast__title", "Mission accomplished"
+    assert_select "#toasts .toast--notice .toast__title", "Quota met"
     assert_select "#goal-reward .hub-goal__claim-state", "Collected"
 
     get home_path(locale: :en)
     assert_select "#goal-reward .hub-goal__claim-state", "Collected"
 
     post claim_path
-    assert_equal "You have already collected this rare capsule.", flash[:alert]
+    assert_equal "You have already collected this quota capsule.", flash[:alert]
     assert_nil flash[:toast_title]
     assert_equal 1, reward_pack_count
   end
@@ -78,8 +78,8 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=hub-showcase-actions] template #hub-showcase-actions"
     assert_select "turbo-stream[target=daily-booster]", false
     assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--notice .toast__message",
-      "Management thanks you for your contribution. A rare capsule has been added to your reserve."
-    assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--notice .toast__title", "Mission accomplished"
+      "Management thanks you for your contribution. A quota capsule has been added to your reserve."
+    assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--notice .toast__title", "Quota met"
   end
 
   test "with a full standard reserve an HTML claim succeeds in the page's language and the standard reserve is unchanged" do
@@ -88,8 +88,8 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
 
     post claim_path(locale: :fr)
     assert_redirected_to home_path(locale: :fr)
-    assert_equal "La Direction vous remercie pour votre participation. Une capsule rare a rejoint votre réserve.", flash[:notice]
-    assert_equal "Mission accomplie", flash[:toast_title]
+    assert_equal "La Direction vous remercie pour votre participation. Une capsule de quota a rejoint votre réserve.", flash[:notice]
+    assert_equal "Quota atteint", flash[:toast_title]
     assert_equal 1, reward_pack_count
     assert_equal 10, Game::Reserve.counts(@player.id).standard
   end
@@ -98,10 +98,10 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     post claim_path(@week - 7)
-    assert_equal "No rare capsule waits for you for that week.", flash[:alert]
+    assert_equal "No quota capsule waits for you for that week.", flash[:alert]
 
     post claim_path("2026-13-45", locale: :fr)
-    assert_equal "Aucune capsule rare ne vous attend pour cette semaine.", flash[:alert]
+    assert_equal "Aucune capsule de quota ne vous attend pour cette semaine.", flash[:alert]
 
     post "/en/goal-rewards/#{@week.iso8601}x"
     assert_response :not_found
@@ -115,7 +115,7 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
 
     post claim_path(locale: :fr)
 
-    assert_equal "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule rare.", flash[:alert]
+    assert_equal "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de quota.", flash[:alert]
     assert_equal [ nil ], goal_reward_pack_ids(@player)
   end
 

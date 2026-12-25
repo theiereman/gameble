@@ -482,6 +482,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
 
     get booster_path(locale: :en, reserve: "special")
     assert_equal "special", value("reserve")
+    assert_select "#{ROOT} .booster__origin:not([hidden])", "QUOTA CAPSULE"
 
     get booster_path(locale: :en, reserve: "nonsense")
     assert_equal "standard", value("reserve")

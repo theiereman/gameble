@@ -1,6 +1,6 @@
 /*
  * A hub panel whose job is done (the daily capsule collected, this week's
- * mission reached) gains a title bar: the heading, a small figure, then a
+ * quota met) gains a title bar: the heading, a small figure, then a
  * lime check and the fold chevron at the top right. The whole bar answers a
  * click; it shows only on hover. Folded, the panel keeps only that bar and
  * its gauge; unfolded, the bar stays on top of the whole panel.

@@ -6,7 +6,7 @@ require_relative "../../accounts/test/support/player_records"
 
 # The bell's lines, from current state: the friend requests received, the
 # trades waiting on the player, the daily capsule while collectable, and the
-# weekly mission, its reward line while a reward waits, and the player's
+# weekly quota, its reward line while a reward waits, and the player's
 # feed entries that others reacted to.
 class Game::BellItemsTest < ActiveSupport::TestCase
   include GamePacks
@@ -87,7 +87,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     without_published_season { assert_nil items.daily }
   end
 
-  test "the mission line is the week's, with its target, while no reward waits" do
+  test "the quota line is the week's, with its target, while no reward waits" do
     Game::WeeklyGoal.create!(week_start: Date.new(2026, 10, 5), total: 40, target: 600)
 
     goal = items.goal
@@ -98,7 +98,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     assert_not goal.reached
   end
 
-  test "the week's line knows once the mission is accomplished" do
+  test "the week's line knows once the quota is met" do
     Game::WeeklyGoal.create!(week_start: Date.new(2026, 10, 5), total: 600, target: 600)
 
     assert items.goal.reached

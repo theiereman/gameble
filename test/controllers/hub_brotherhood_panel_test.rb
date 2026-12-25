@@ -33,7 +33,7 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "the panel opens the hub's side column, before the weekly mission: its title leads to La Confrérie, then the inventory's count and gauge" do
+  test "the panel opens the hub's side column, before the weekly quota: its title leads to La Confrérie, then the inventory's count and gauge" do
     discover_latest(other)
 
     show_hub

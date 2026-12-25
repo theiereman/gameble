@@ -1,6 +1,7 @@
 <%# locals: (frame:, game:, now: Time.current) %>
 <section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
-  <%= render PanelComponent.new(class: class_names("daily-pixel-panel__frame", "hub-linked", "daily-pixel-panel__frame--ready": game&.capsule_won? && !game.capsule_collected?)) do %>
+  <%= render PanelComponent.new(class: class_names("daily-pixel-panel__frame", "hub-linked", "daily-pixel-panel__frame--finished": game&.finished?,
+        "daily-pixel-panel__frame--ready": game&.capsule_won? && !game.capsule_collected?)) do %>
     <% if game %>
       <div class="daily-pixel-panel__head">
         <h2 id="daily-pixel-panel-title" class="hub-section-title">
@@ -10,7 +11,7 @@
         <% if game.capsule_won? && !game.capsule_collected? %>
           <p class="daily-pixel-panel__state daily-pixel-panel__state--ready"><span class="daily-pixel-panel__dot" aria-hidden="true"></span><%= t("daily_pixels.hub.capsule_ready") %></p>
         <% elsif game.finished? %>
-          <p class="daily-pixel-panel__state"><%= game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : t("daily_pixels.show.score_failed", total: game.slots.size) %></p>
+          <p class="daily-pixel-panel__state daily-pixel-panel__state--score"><%= game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : t("daily_pixels.show.score_failed", total: game.slots.size) %></p>
         <% elsif game.attempts.empty? %>
           <p class="daily-pixel-panel__state daily-pixel-panel__state--play"><%= t("daily_pixels.hub.play") %></p>
         <% else %>
@@ -18,18 +19,13 @@
         <% end %>
       </div>
       <% if game.finished? %>
-        <div class="daily-pixel-panel__body">
+        <div class="daily-pixel-panel__body daily-pixel-panel__body--finished">
           <%= render "daily_pixels/squares", game:, pad: true %>
           <% if game.capsule_collected? %>
-            <p class="daily-pixel-panel__capsule">
-              <span class="daily-pixel-panel__capsule-name"><%= daily_pixel_capsule_label(game) %></span>
-              <span class="daily-pixel-panel__note"><%= t("daily_pixels.hub.capsule_where") %></span>
-            </p>
+            <p class="daily-pixel-panel__capsule-name"><%= daily_pixel_capsule_label(game) %></p>
           <% elsif game.capsule_won? %>
-            <div class="daily-pixel-panel__capsule">
-              <span class="daily-pixel-panel__capsule-name"><%= daily_pixel_capsule_label(game) %></span>
-              <%= render ButtonComponent.new(variant: :primary, size: :small, href: daily_pixel_capsule_path, method: :post, turbo_frame: "_top", class: "daily-pixel-panel__collect") do %><%= t("daily_pixels.show.capsule_collect") %><% end %>
-            </div>
+            <%= render ButtonComponent.new(variant: :primary, size: :small, href: daily_pixel_capsule_path, method: :post, turbo_frame: "_top", class: "daily-pixel-panel__collect",
+                  aria_label: daily_pixel_collect_label(game)) do %><%= t("daily_pixels.show.capsule_collect") %><% end %>
           <% end %>
         </div>
         <p class="daily-pixel-panel__next-puzzle">

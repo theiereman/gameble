@@ -82,7 +82,7 @@ en:
       cancel: Cancel
       close: Close
       kept: 'Kept, without your Steam id or your name: your past trades, your past duels, your squad wars, your first
-        discoveries, your contributions to the weekly mission, your market history (listings,
+        discoveries, your contributions to the weekly quota, your market history (listings,
         bids, buy orders and sales to orders, entrusted cards, Archive purchases, notices and PiCoin movements, your wallet emptied), reports,
         the moderation history, the market''s alt-account signals, settings versions and
         chart publications and the log of game actions. This cannot be undone.'
@@ -91,7 +91,7 @@ en:
       note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your goals, your achievements, your
-        card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
+        card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly quota rewards,
         your friends, your squad, your trade messages, your invitations, your referrals, your friend code, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, the Direction messages you saw, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled. If you lead a squad, its leadership passes to the member who joined first, or the squad dissolves if you are its last member.'
@@ -1353,7 +1353,7 @@ en:
       bonus: DAILY
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
-      reward: GOAL
+      reward: QUOTA
       war: WAR CAPSULE
     card_label: "%{title} — %{details}"
     continue: Continue
@@ -1374,7 +1374,7 @@ en:
       bonus: DAILY CAPSULE
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
-      reward: MISSION REWARD
+      reward: QUOTA CAPSULE
       war: WAR CAPSULE
     origin_label: Origin
     reserves:
@@ -1466,7 +1466,7 @@ en:
       origin_duel: DUEL CAPSULE
       origin_opening: 'OPENING · %{origin}'
       origin_pixel: PIXEL CAPSULE
-      origin_reward: MISSION REWARD
+      origin_reward: QUOTA CAPSULE
       origin_war: WAR CAPSULE
       reserve_unit:
         one: capsule in reserve
@@ -1814,7 +1814,7 @@ en:
       collective_achievements_credit: "Individual efforts make collective achievements possible. Management thanks you for allowing it to oversee their coordination and official communication."
       common_cards_reputation: "The Brotherhood wishes to restore the reputation of common cards, too often underestimated. Without their numerous and devoted presence, no rare card could claim to be one."
       communications_renewed_regularly: "Management takes care to renew its communications regularly. It hopes each one will reach you at the precise moment you had not asked for anything."
-      community_goals_responsibility: "Community goals demonstrate our members' ability to work together. Management takes responsibility for determining the scale of their ambitions."
+      community_goals_responsibility: "Community quotas demonstrate our members' ability to work together. Management takes responsibility for determining the scale of their ambitions."
       daily_bonus_expects_nothing: "Each day, the Brotherhood offers its members a bonus and expects nothing in return. It simply notes, with great tact, who came to collect it."
       decisions_communicated_in_transparency: "In the interest of transparency, Management pledges to communicate its decisions as soon as they are adopted. This procedure eliminates any uncertainty during their development."
       desirability_research: "The Brotherhood's departments have long studied what makes a card desirable. Their preliminary findings suggest it is, for the most part, not having it yet."
@@ -1850,7 +1850,7 @@ en:
       management_acknowledges_mistakes: "Management readily acknowledges that it can make mistakes. None having been identified to date, it stands ready to own the first with dignity."
       market_value_never_commented: "The Brotherhood never comments on the value of cards offered on the market. It simply accompanies every transaction, with the discretion its services are known for."
       members_enthusiasm_thanks: "The Brotherhood thanks all its members for their enthusiasm. Every collection, regardless of size, helps keep our shared passion for video games alive."
-      members_work_together_weekly: "Every week, members who have never met work together toward the same goal. The Brotherhood sees this as one of the finest things it ever had the good sense to organize."
+      members_work_together_weekly: "Every week, members who have never met work together toward the same quota. The Brotherhood sees this as one of the finest things it ever had the good sense to organize."
       mission_in_one_sentence: "The Brotherhood's mission fits in a single sentence: find the lost games and entrust them to those who love them. The accompanying regulations run somewhat longer."
       modest_week_on_flukeometer: "A modest week on the Flukeometer says nothing about the next. Management nevertheless refrains from any forecast, as luck does not yet fall under its departments."
       modesty_founding_value: "Modesty is among the Brotherhood's founding values. Management believes, in all objectivity, that no other institution has ever practised it with such excellence."
@@ -1875,7 +1875,7 @@ en:
       successful_trade_two_members_pleased: "A successful trade leaves two members pleased with their new card. The Brotherhood, having made their meeting possible, permits itself to count a third."
       survey_collectors_like_rare_cards: "Our latest survey confirms that collectors particularly appreciate rare cards. Management is therefore exploring ways to make certain cards even harder to obtain."
       trades_fairness_not_ruled_on: "The Brotherhood never rules on the fairness of a trade between two members. It simply notes that each leaves convinced they got the better deal, and is pleased for both."
-      weekly_goal_credit: "When the weekly community goal is reached, the credit belongs to all our members. When it is not, Management ensures the responsibility remains just as collective."
+      weekly_goal_credit: "When the weekly quota is met, the credit belongs to all our members. When it is not, Management ensures the responsibility remains just as collective."
     personal:
       slots:
         agent: "Agent %{number}"
@@ -2291,10 +2291,11 @@ en:
       time: "%{hour}:%{minute}"
     hub:
       capsule_ready: Capsule ready
-      capsule_where: "in your special capsules"
       capsule_consolation: "Consolation capsule"
       capsule_earlier: "Capsule from an earlier day"
       capsule_won: "Pixel capsule won"
+      collect_consolation: "Collect the consolation capsule"
+      collect_pixel: "Collect the Pixel capsule"
       cover_alt: "Today's cover, sharpness %{step} of %{count}"
       next_puzzle: Next puzzle
       next_puzzle_in: "in %{time}"
@@ -3092,13 +3093,13 @@ en:
       name_refused: 'NAME REFUSED · Rename the set to show it on your profile.'
       not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
-      goal_not_reached: "The Brotherhood has not reached this week's goal."
+      goal_not_reached: "The Brotherhood has not met the weekly quota."
       invalid_keys: "Those notifications could not be marked as read."
       lead_not_voidable: "This lead bid can no longer be voided."
       library_sync_off: "Turn on your Steam library sync first."
       listing_not_withdrawable: "This sale can no longer be withdrawn."
       market_pending: "The market has not opened yet: nothing to forfeit."
-      not_contributor: "You did not take part in this week's goal."
+      not_contributor: "You did not take part in the weekly quota."
       not_deferred: "This duel is not waiting for a turn."
       not_open_version_one: "This duel is not an open duel of the first rules."
       not_reached: "You have not reached this achievement yet."
@@ -3251,9 +3252,9 @@ en:
         you asked for.
       requested_cards_unavailable: 'Not enough copies: a card asked for is no longer
         available. Nothing moved.'
-      reward_already_claimed: You have already collected this rare capsule.
-      reward_no_season: No card season is open. Come back later for your rare capsule.
-      reward_not_earned: No rare capsule waits for you for that week.
+      reward_already_claimed: You have already collected this quota capsule.
+      reward_no_season: No card season is open. Come back later for your quota capsule.
+      reward_not_earned: No quota capsule waits for you for that week.
       showcase_edge: This card cannot move any further.
       showcase_full: 'Showcase full: remove a card to add another.'
       not_staff: Only staff can wear a staff title.
@@ -3729,9 +3730,9 @@ en:
           other: "%{count} standard capsules"
           zero: "%{count} standard capsules"
         reward:
-          one: "%{count} mission reward"
-          other: "%{count} mission rewards"
-          zero: "%{count} mission rewards"
+          one: "%{count} quota capsule"
+          other: "%{count} quota capsules"
+          zero: "%{count} quota capsules"
         war:
           one: "%{count} war"
           other: "%{count} war"
@@ -3949,10 +3950,10 @@ en:
     throttled: Too many removals in a minute. Try again in a moment.
   goal_rewards:
     create:
-      collected: Management thanks you for your contribution. A rare capsule has been
+      collected: Management thanks you for your contribution. A quota capsule has been
         added to your reserve.
       throttled: Too many attempts in a minute. Try again in a moment.
-      title: Mission accomplished
+      title: Quota met
   goals:
     button:
       add: Mark as goal
@@ -4011,16 +4012,16 @@ en:
         title: Ten capsules await you
       brotherhood:
         goal:
-          ends: Ends %{time}. The next mission opens right away.
+          ends: Ends %{time}. The next quota opens right away.
           kicker: This week
           local_time: ", local time"
           participants:
             one: "%{count} participant"
             other: "%{count} participants"
             zero: "%{count} participants"
-          reached: 'Mission accomplished: every participant is rewarded.'
+          reached: 'Quota met: every participant is rewarded.'
           text: Every capsule opened and every trade concluded moves the same gauge.
-          title: One mission for all
+          title: One quota for all
         label: 02 · The Brotherhood
         lore:
           call: The rest is written with you. The Brotherhood is looking for narrators
@@ -4202,7 +4203,7 @@ en:
       unlock:
         label: 05 · To do and to unlock
         soon: Soon
-        subtitle: Sets to complete, friends to trade with, a shared mission every week.
+        subtitle: Sets to complete, friends to trade with, a shared quota every week.
         tiles:
           achievements:
             first_legendary: An Exceptional Administrative Incident
@@ -4222,11 +4223,11 @@ en:
             title: Collection
             unique: Unique cards
           goal:
-            reached: Reached
+            reached: Met
             reward: Every participant received a capsule with at least one Epic.
-            text: Every Monday, a new mission for the whole Brotherhood. Every capsule
+            text: Every Monday, a new quota for the whole Brotherhood. Every capsule
               opened and every trade counts.
-            title: Weekly mission
+            title: Weekly quota
             week: Week 41
           sets:
             complete: Dark Souls
@@ -5352,19 +5353,19 @@ en:
       fold: "%{title}: details"
       goal:
         collect: Collect
-        collect_label: Collect the reward capsule
+        collect_label: Collect the quota capsule
         collected: Collected
-        line: Open %{target} capsules this week.
+        line: Open %{target} capsules together.
         odds:
-          label: Drop chances of the reward capsule
-          title: Reward capsule drop chances
+          label: Drop chances of the quota capsule
+          title: Quota capsule drop chances
         previous_missed: 'Last week: %{figures}, missed'
         previous_reached: 'Last week: %{figures}'
         progress: "%{total} contributions of %{target} this week"
-        reached: Accomplished
+        reached: Met
         reward: 'Reward: %{reward}'
-        reward_text: rare capsule
-        title: Weekly mission
+        reward_text: quota capsule
+        title: Weekly quota
       goals:
         see_all: See all
         title: Goals in progress
@@ -5489,14 +5490,14 @@ en:
         counts: Every capsule opened counts toward it, and so does every completed
           trade, which makes both players contributors.
         reward:
-          one: 'When the mission is accomplished, every player who contributed earns a reward
+          one: 'When the quota is met, every player who contributed earns a quota
             capsule: %{count} card, at least one of them %{rarity} or better. If you
             contributed, you collect it on the hub and it joins your special reserve.'
-          other: 'When the mission is accomplished, every player who contributed earns a reward
+          other: 'When the quota is met, every player who contributed earns a quota
             capsule: %{count} cards, at least one of them %{rarity} or better. If
             you contributed, you collect it on the hub and it joins your special reserve.'
-        title: The weekly mission
-        week: Every week, for seven days from %{time}, all players take on one mission
+        title: The weekly quota
+        week: Every week, for seven days from %{time}, all players fill one quota
           together.
       intro: The rules of the game, as it applies them.
       local_time: ", local time"
@@ -5569,14 +5570,14 @@ en:
           other: 'A capsule holds %{count} cards. Each card is drawn on its own: first
             its rarity, with the odds below, then a game of that rarity. The same
             card can therefore come up more than once.'
-        reward: 'The weekly mission''s reward capsule:'
+        reward: 'The quota capsule:'
         tables:
           bonus: Daily capsule
           epic_or_better: Replacement card
           pixel_floor: Pixel capsule, at worst
           pixel_top: Pixel capsule, at best
           regular: Standard capsule
-          reward: Reward capsule
+          reward: Quota capsule
         title: Capsules and odds
       rarity:
         cut:
@@ -5699,11 +5700,11 @@ en:
         deletion: When you delete your account, your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address, which is deleted there too), your profile name,
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
           your collection, your showcase, your set tiers, your custom sets, your followed sets, your decks, your bought slots, your Steam library list, your goals, your achievements, your
-          card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
+          card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly quota rewards, your friendships,
           your invitations, your referrals, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, the Direction messages you saw, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns
           other players, the community or moderation (past trades, first discoveries,
-          contributions to the weekly mission, reports, moderation history, the log
+          contributions to the weekly quota, reports, moderation history, the log
           of game actions) is kept without your Steam id or your name, for the periods
           given above.
         market_deletion: 'On the market, deleting your account deletes your market
@@ -5756,7 +5757,7 @@ en:
           intro: 'How long your data is kept:'
           leftovers: 'what a deleted account leaves behind that concerns other players
             or the community (past trades, first discoveries, contributions to the
-            weekly mission, the log of game actions): as long as the game exists,
+            weekly quota, the log of game actions): as long as the game exists,
             without a Steam id or a name.'
           logs: 'the server''s logs: 30 days;'
           market: 'your wallet, your PiCoin entries, your listings, your bids, your
@@ -5842,7 +5843,7 @@ en:
         stored:
           activity: 'your game activity: card collection, showcase, set tiers, custom sets, followed sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
             card back unlocks, active card back and active menu theme, capsules, daily bonuses, weekly
-            mission rewards, trades, friendships, invitations, friend code, activity feed
+            quota rewards, trades, friendships, invitations, friend code, activity feed
             entries, your reactions to feed entries and latest activity;'
           identities: 'your sign-in methods: Steam, Apple, Discord, Google or an email code, each
             with its identifier at that provider, the date it was added and, for the
@@ -5929,7 +5930,7 @@ en:
           that does so may be suspended.'
         title: Terms of use
       title: Legal notice and privacy
-      updated: 'Last updated: 22 December 2026'
+      updated: 'Last updated: 25 December 2026'
   own_metrics:
     career:
       seat_label: Seat
@@ -6744,9 +6745,9 @@ en:
           zero: No card you are looking for is on sale.
         withdrawn_html: "%{card} was withdrawn from the market. Your %{amount} are available again."
         won_html: "You won %{card} for %{amount}."
-      mission: "This week's mission: open %{target} capsules together."
-      mission_reached: "This week's mission is accomplished: %{target} capsules opened together."
-      mission_reward: 'The weekly mission is accomplished: a rare capsule awaits you.'
+      mission: "This week's quota: open %{target} capsules together."
+      mission_reached: "This week's quota is met: %{target} capsules opened together."
+      mission_reward: 'The weekly quota is met: a quota capsule awaits you.'
       reaction_anonymous:
         one: "%{count} player reacted to your post."
         other: "%{count} players reacted to your post."
