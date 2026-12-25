@@ -249,6 +249,19 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a profile's score detail names the daily mission capsules, in both languages" do
+    2.times { create_pack(@player, kind: :daily_mission, cards: [ fixture_tier_ids[1] ] * 3) }
+    2.times { Game::OpenPack.new.call(player: @player).value! }
+
+    { fr: "2 de mission du jour", en: "2 from daily missions" }.each do |locale, name|
+      get brother_path(locale:, token: @player.token)
+
+      assert_select ".luck-line--packs", 1
+      assert_select ".luck-line--packs .luck-line__name", /\A\s*#{name}\b/
+      assert_select ".luck-line--packs .luck-line__calc", /\A× [\d.,]+\z/
+    end
+  end
+
   test "a player's card for the dialog: name, Add friend for a stranger, the week's share and rarities, then a link to the full profile" do
     open_cards(@player, 5)
     sign_in(create_player(steam_id: "76561197960400102", persona_name: "Stranger"))

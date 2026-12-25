@@ -39,6 +39,7 @@ export type BoosterStrings = {
   reposted: string
   originBonus: string
   originDuel: string
+  originMission: string
   originOpening: string
   originPixel: string
   originReward: string

@@ -85,6 +85,7 @@ export class BoosterRenderer {
     const names: Record<string, string> = {
       bonus: this.strings.originBonus,
       duel: this.strings.originDuel,
+      mission: this.strings.originMission,
       pixel: this.strings.originPixel,
       reward: this.strings.originReward,
       war: this.strings.originWar,

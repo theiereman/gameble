@@ -1,0 +1,15 @@
+<%# locals: (key:, name:, icon:, state:, href:, primary:, figure: nil, arc_bank: nil) %>
+<%= tag.li class: class_names("missions__line", "missions__line--collected": state == :collected),
+      data: { mission_line: key, **(arc_bank ? { bonus_arc_collected: "", bonus_arc_bank: bank_changed_json(arc_bank) } : {}) } do %>
+  <span class="missions__icon"><%= state == :collected ? pixel_icon("check", class: "missions__check") : pixel_icon(icon, class: "missions__canister") %></span>
+  <span class="missions__name"><%= name %></span>
+  <% case state %>
+  <% when :collected %>
+    <span class="visually-hidden"><%= t("missions.panel.collected") %></span>
+  <% when :to_collect %>
+    <%= render ButtonComponent.new(variant: primary ? :primary : :secondary, size: :small, href:, method: :post,
+          aria_label: t("missions.panel.collect_label", name:)) do %><%= t("missions.panel.collect") %><% end %>
+  <% when :counting %>
+    <span class="missions__figure"><%= figure %></span>
+  <% end %>
+<% end %>

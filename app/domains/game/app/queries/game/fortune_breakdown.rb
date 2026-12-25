@@ -24,6 +24,7 @@ module Game
       "duel" => Recipe.new(odds: DrawOdds::DUEL, size: Pack::DUEL_SIZE, guaranteed_tier: nil),
       "reward" => Recipe.new(odds: DrawOdds::REWARD, size: Pack::SIZE, guaranteed_tier: RewardDraw::MIN_TIER),
       "war" => Recipe.new(odds: DrawOdds::WAR, size: Pack::WAR_SIZE, guaranteed_tier: RewardDraw::MIN_TIER),
+      "daily_mission" => Recipe.new(odds: DrawOdds::DAILY_MISSION, size: Pack::DAILY_MISSION_SIZE, guaranteed_tier: nil),
       WELCOME => Recipe.new(odds: DrawOdds::REGULAR, size: Pack::SIZE, guaranteed_tier: FirstSessionGuarantee::MIN_TIER)
     }.freeze
 

@@ -1,0 +1,146 @@
+.missions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.missions__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.missions__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 24px;
+}
+
+.missions__title,
+.missions__help,
+.missions__time {
+  grid-row: 1;
+}
+
+.missions__title {
+  grid-column: 1;
+}
+
+.missions__help {
+  grid-column: 2;
+}
+
+.missions__time {
+  grid-column: 3;
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+  white-space: nowrap;
+}
+
+/* ---- Lines ---- */
+
+.missions__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missions__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 34px;
+  margin: 0;
+  color: var(--color-text-bright);
+}
+
+.missions__icon {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 16px;
+}
+
+.missions__canister {
+  width: 16px;
+  height: 22px;
+}
+
+.missions__check {
+  width: 14px;
+  height: 12px;
+  color: var(--color-lime);
+}
+
+.missions__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--font-menu);
+  line-height: 18px;
+}
+
+.missions__line--collected .missions__name {
+  color: var(--color-muted);
+}
+
+.missions__figure {
+  flex: none;
+  font: var(--font-button);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.missions .button,
+.missions .button-form {
+  flex: none;
+  margin: 0;
+}
+
+/* ---- Every capsule collected: the section folds to its head ---- */
+
+.missions__section--done .missions__head {
+  grid-template-columns: auto minmax(0, 1fr) auto calc(12px + var(--space-3) + 10px);
+}
+
+.missions__section--done .hub-fold {
+  height: var(--space-touch-min);
+  margin-block: calc((24px - var(--space-touch-min)) / 2);
+  box-shadow: none;
+}
+
+.missions__section--done :is(.missions__title, .missions__time) {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.missions__section--done .missions__help {
+  z-index: 1;
+}
+
+.missions__section:has(.hub-fold[aria-expanded="false"]) :is(.missions__help, .missions__lines) {
+  display: none;
+}
+
+/* ---- The odds in the tooltip ---- */
+
+.missions__odds-title {
+  margin: 0 0 var(--space-3);
+}
+
+@media (max-width: 719px) {
+  .missions__lines {
+    gap: var(--space-2);
+  }
+
+  .missions__line {
+    min-height: var(--space-touch-min);
+  }
+}

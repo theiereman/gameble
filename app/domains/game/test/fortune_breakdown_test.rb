@@ -27,4 +27,12 @@ class Game::FortuneBreakdownTest < ActiveSupport::TestCase
     assert_in_delta 13.4, detail.usual_low
     assert_in_delta 33.4, detail.usual_high
   end
+
+  test "the daily mission capsules keep their own line, chances and average" do
+    line = breakdown(packs: { "daily_mission" => 2 }, expected: 13.08).pack_lines.sole
+
+    assert_equal [ "daily_mission", 2, 3 ], [ line.kind, line.count, line.size ]
+    assert_equal [ [ 80.0, 2, 1 ], [ 18.0, 3, 5 ], [ 1.9, 4, 20 ], [ 0.1, 5, 100 ] ], line.card_chances
+    assert_in_delta 13.08, line.total
+  end
 end

@@ -21,6 +21,16 @@
   color: var(--color-capsule-pixel);
 }
 
+.booster[data-origin="war"] .booster__origin,
+.booster[data-origin="war"] .booster__row--origin .booster__value {
+  color: var(--color-capsule-war);
+}
+
+.booster[data-origin="mission"] .booster__origin,
+.booster[data-origin="mission"] .booster__row--origin .booster__value {
+  color: var(--color-capsule-mission);
+}
+
 /* ---- A dealt card ---- */
 
 .booster-card {

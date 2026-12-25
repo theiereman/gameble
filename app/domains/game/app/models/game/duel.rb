@@ -13,6 +13,7 @@ module Game
     has_many :placements, -> { order(:turn, :role, :position) }, class_name: "Game::DuelPlacement", inverse_of: :duel, dependent: nil
 
     scope :practice, -> { where(mode: "practice") }
+    scope :played_out_by, ->(player_id) { where(ending: "points", id: DuelSeat.where(player_id:).select(:duel_id)) }
 
     def started? = state == "active" || state == "finished"
 

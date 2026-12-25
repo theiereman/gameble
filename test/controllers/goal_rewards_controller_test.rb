@@ -76,7 +76,7 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=hub-menu-booster] template li#hub-menu-booster .menu-item__badge--special", "1"
     assert_select "turbo-stream[action=replace][target=hub-menu-booster] template li#hub-menu-booster .menu-item__badge--standard", false
     assert_select "turbo-stream[action=replace][target=hub-showcase-actions] template #hub-showcase-actions"
-    assert_select "turbo-stream[target=daily-booster]", false
+    assert_select "turbo-stream[target=missions]", false
     assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--notice .toast__message",
       "Management thanks you for your contribution. A quota capsule has been added to your reserve."
     assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--notice .toast__title", "Quota met"

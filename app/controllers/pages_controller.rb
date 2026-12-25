@@ -22,6 +22,7 @@ class PagesController < ApplicationController
     @personal_message = Game::HubPersonalMessage.call(current_player, locale: I18n.locale, now:) if Accounts::DirectionCommunication.personal_window?(now)
     @note_folded = current_player.folded_notes.include?(@direction_communication.note_id) if @direction_communication
     @bank = Game::BankSummary.call(current_player)
+    @missions = Game::Missions::Panel.call(current_player, bank: @bank, now:)
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)
     load_showcase if @season

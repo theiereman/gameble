@@ -30,6 +30,15 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_operator top.points, :>, Game::LuckOdds.of(:pixel).points
   end
 
+  test "a daily mission capsule promises three cards at its own odds, never a Common" do
+    odds = { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }
+
+    assert_equal odds, Game::DrawOdds::DAILY_MISSION
+    assert_equal Game::DrawOdds::TOTAL, odds.values.sum
+    assert_equal odds, Game::PackRules.call.daily_mission_odds
+    assert_in_delta 3 * (0.8 * 1 + 0.18 * 5 + 0.019 * 20 + 0.001 * 100), Game::LuckOdds.of(:daily_mission).points, 1e-9
+  end
+
   test "a reward pack's expectation counts its guaranteed Epic or better, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(261)

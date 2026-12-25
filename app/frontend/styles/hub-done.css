@@ -1,13 +1,13 @@
 /*
- * A hub panel whose job is done (the daily capsule collected, this week's
- * quota met) gains a title bar: the heading, a small figure, then a
- * lime check and the fold chevron at the top right. The whole bar answers a
- * click; it shows only on hover. Folded, the panel keeps only that bar and
- * its gauge; unfolded, the bar stays on top of the whole panel.
+ * A hub panel whose job is done (this week's quota met, or the day's section
+ * of the Missions panel, see missions.css) gains a title bar: the heading, a
+ * small figure, then a lime check and the fold chevron at the top right. The
+ * whole bar answers a click; it shows only on hover. Folded, the panel keeps
+ * only that bar and its gauge; unfolded, the bar stays on top of the whole
+ * panel.
  */
 
 /* The last column holds the check, the gap and the chevron at the end of the bar. */
-.daily-booster--collected,
 .hub-goal:has(> .hub-fold) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto calc(12px + var(--space-3) + 10px);
@@ -16,11 +16,6 @@
   align-items: center;
   gap: var(--space-3) var(--space-4);
   padding-top: var(--space-unit);
-}
-
-.daily-booster--collected .daily-booster__head,
-.daily-booster--collected .daily-booster__next {
-  display: contents;
 }
 
 /* ---- The bar ---- */
@@ -71,8 +66,6 @@
   rotate: -90deg;
 }
 
-.daily-booster--collected .hub-section-title,
-.daily-booster__bar-clock,
 .hub-goal:has(> .hub-fold) .hub-goal__title,
 .hub-goal:has(> .hub-fold) .hub-goal__figures {
   z-index: 1;
@@ -80,7 +73,6 @@
   pointer-events: none;
 }
 
-.daily-booster--collected .hub-section-title,
 .hub-goal:has(> .hub-fold) .hub-goal__title {
   grid-column: 1;
   min-width: 0;
@@ -89,33 +81,13 @@
   white-space: nowrap;
 }
 
-.daily-booster__bar-clock {
-  grid-column: 2;
-  margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body);
-  letter-spacing: var(--tracking-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.daily-booster--collected .daily-booster__text,
-.daily-booster--collected .daily-booster__next-label,
-.daily-booster--collected .daily-booster__clock,
-.daily-booster--collected .gauge {
-  grid-column: 1 / -1;
-}
-
 /* ---- Folded: the bar, then the gauge with as much room below as above ---- */
 
-.daily-booster:has(.hub-fold[aria-expanded="false"]),
 .hub-goal:has(> .hub-fold[aria-expanded="false"]) {
   row-gap: var(--space-5);
   padding-bottom: var(--space-5);
 }
 
-.daily-booster:has(.hub-fold[aria-expanded="false"]) .daily-booster__text,
-.daily-booster:has(.hub-fold[aria-expanded="false"]) .daily-booster__next-label,
-.daily-booster:has(.hub-fold[aria-expanded="false"]) .daily-booster__clock,
 .hub-goal:has(> .hub-fold[aria-expanded="false"]) .hub-goal__line,
 .hub-goal:has(> .hub-fold[aria-expanded="false"]) .hub-goal__reward,
 .hub-goal:has(> .hub-fold[aria-expanded="false"]) .hub-goal__previous,

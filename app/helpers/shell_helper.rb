@@ -258,16 +258,6 @@ module ShellHelper
     [ (bank[:next_available_at] - Time.current).ceil, 0 ].max
   end
 
-  DAY_SECONDS = 24 * 60 * 60
-
-  def daily_bonus_seconds(bank)
-    (bank[:next_bonus_at] - Time.current).ceil.clamp(0, DAY_SECONDS)
-  end
-
-  def format_clock(seconds)
-    format("%02d:%02d:%02d", seconds / 3600, seconds % 3600 / 60, seconds % 60)
-  end
-
   def format_remaining(seconds)
     seconds = [ seconds.to_i, 0 ].max
     hours, rest = seconds.divmod(3600)

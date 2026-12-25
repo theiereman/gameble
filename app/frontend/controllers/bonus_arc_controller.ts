@@ -8,7 +8,7 @@ const ARC_MS = 480
 const ARC_MS_PHONE = 520
 const BUMP_MS = 600
 const ICON_SIZE = 24
-const PANEL = "#daily-booster"
+const PANEL = "#missions"
 const CHIP = "#packs-chip"
 const SPECIAL_CHIP = "#special-chip"
 
@@ -50,9 +50,8 @@ export default class extends Controller<HTMLElement> {
       return
     }
 
-    const origin = visible(document.querySelector(`${PANEL} .button`))
-      ? document.querySelector(`${PANEL} .button`)
-      : document.querySelector(PANEL)
+    const button = document.querySelector(`${PANEL} [data-mission-line="${marker.dataset.missionLine}"] .button`)
+    const origin = visible(button) ? button : document.querySelector(PANEL)
     const tab = askChromeElement("gameble:booster-tab-requested")
     const destination = visible(tab) ? tab : document.querySelector(SPECIAL_CHIP)
     const source = document.querySelector<SVGElement>(`${CHIP} .packs-chip__icon`)

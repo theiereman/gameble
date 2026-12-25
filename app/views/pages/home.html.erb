@@ -3,7 +3,8 @@
 <% content_for :ticker do %>
   <%= render "shell/ticker", items: @ticker %>
 <% end %>
-<div class="hub" data-controller="hub-menu live-refresh" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>">
+<div class="hub" data-controller="hub-menu live-refresh missions-focus" data-live-refresh-signal-value="bank-updated" data-hub-menu-focus-first-value="<%= flash[:signed_in].present? %>"
+     data-action="submit->missions-focus#pressed turbo:before-stream-render@document->missions-focus#streamed turbo:before-render@document->missions-focus#leaving turbo:morph@document->missions-focus#morphed">
   <header class="hub__kicker">
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading"><%= t(".kicker.title") %></h1>
   </header>
@@ -21,10 +22,10 @@
     <%= render "pages/service_note", message: @direction_communication, folded: @note_folded, personal: @personal_message if @direction_communication %>
   </div>
   <div class="hub__aside">
+    <%= render "missions/panel", panel: @missions, primary: @showcase.present?, bank: @bank %>
+    <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members %>
     <%= render "wars/panel", panel: @war_panel, squads_to_join: @squads_to_join || [] %>
-    <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
-    <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>
     <% if @market_pulse %><%= render "pages/market_panel", pulse: @market_pulse, outbid: shell_outbid_count %><% end %>
     <%= render "fortune_panels/panel", panel: @fortune_panel %>
     <div class="hub__phone-feed">

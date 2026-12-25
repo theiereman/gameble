@@ -452,14 +452,6 @@ fr:
           text: "Votre plus belle carte s'affichera ici."
           open: "Ouvrir une capsule"
           reserve_empty: "Réserve vide"
-      daily:
-        title: "Capsule quotidienne"
-        ready: "Prête"
-        text: "Une capsule offerte chaque jour. Elle rejoint votre réserve."
-        collect: "Récupérer"
-        collected: "Récupérée"
-        next_in: "Prochaine dans"
-        next_at: "Prochaine capsule : %{time}"
       fold: "%{title} : détails"
       goal:
         title: "Quota de la semaine"
@@ -567,7 +559,7 @@ fr:
           steam: "votre identifiant Steam et votre nom de profil Steam ;"
           steam_library: "si vous vous connectez avec Steam et laissez « Synchroniser mes jeux Steam » activé dans les paramètres : la liste des jeux du catalogue que contient votre bibliothèque Steam, lue chez Steam une fois par jour pour votre set « Ma bibliothèque Steam », avec la date de sa dernière synchronisation et, quand Steam ne partage plus votre bibliothèque, depuis quand ;"
           identities: "vos modes de connexion : Steam, Apple, Discord, Google ou code par e-mail, chacun avec son identifiant chez ce fournisseur, la date de son ajout et, pour les trois derniers, une empreinte irréversible de votre adresse e-mail vérifiée, jamais l'adresse elle-même ;"
-          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, sets suivis, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses du quota de la semaine, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
+          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, sets suivis, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses du quota de la semaine, missions terminées, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
           market: "votre activité sur le marché : votre portefeuille de PiCoins (solde disponible et solde engagé), chaque mouvement de PiCoins, vos annonces, vos enchères avec les maximums que vous avez fixés, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, et vos notifications du marché ;"
           signals: "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement ; quand la modération examine une paire de comptes, sa décision, son auteur et sa date sont aussi conservés ;"
           moderation: "les signalements que vous faites, ceux qui visent votre profil (leur auteur ne vous est pas communiqué) et les décisions de modération qui vous concernent, avec leur motif ;"
@@ -611,7 +603,7 @@ fr:
           errors: "les erreurs techniques reçues par Sentry : 30 jours ;"
           backups: "les sauvegardes de la base de données, chiffrées et conservées en France : les 7 dernières sauvegardes quotidiennes, soit 7 jours en temps normal ; un compte supprimé en disparaît au bout de 7 jours, un peu plus si une sauvegarde a échoué ;"
           leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions au quota de la semaine, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
-        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses du quota de la semaine, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions au quota de la semaine, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
+        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses du quota de la semaine, vos missions terminées, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions au quota de la semaine, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
@@ -675,6 +667,7 @@ fr:
           regular: "Capsule standard"
           bonus: "Capsule quotidienne"
           reward: "Capsule de quota"
+          daily_mission: "Capsule de mission"
           epic_or_better: "Carte de remplacement"
           pixel_top: "Capsule Pixel, au mieux"
           pixel_floor: "Capsule Pixel, au pire"
@@ -698,6 +691,13 @@ fr:
           other: "Elle contient %{count} cartes, aucune %{common}."
         outside: "Elle s'ajoute aux capsules standard, sans compter dans leur limite et sans les retarder."
         special: "Elle rejoint votre réserve spéciale, qui n'a pas de limite : elle n'est jamais refusée, même quand votre réserve standard est pleine."
+      missions:
+        title: "Les missions"
+        # French keeps the singular for 0, which the plural rule here does not.
+        change:
+          zero: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
+          one: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
+          other: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} cartes, jamais de %{common}."
       goal:
         title: "Le quota de la semaine"
         week: "Chaque semaine, pendant sept jours à partir du %{time}, tous les joueurs remplissent ensemble un même quota."
@@ -2603,6 +2603,7 @@ fr:
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
       war: "CAPSULE DE GUERRE"
+      mission: "CAPSULE DE MISSION"
     origin_label: "Origine"
     reserves:
       label: "Réserves de capsules"
@@ -2625,6 +2626,7 @@ fr:
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
       war: "CAPSULE DE GUERRE"
+      mission: "CAPSULE DE MISSION"
     result: "Résultat de la capsule"
     card_label: "%{title} — %{details}"
     legendary_banner: "%{rarity} !"
@@ -2640,6 +2642,7 @@ fr:
     strings:
       origin_bonus: "CAPSULE QUOTIDIENNE"
       origin_duel: "CAPSULE DE DUEL"
+      origin_mission: "CAPSULE DE MISSION"
       origin_opening: "EN OUVERTURE · %{origin}"
       origin_pixel: "CAPSULE PIXEL"
       origin_reward: "CAPSULE DE QUOTA"
@@ -3987,6 +3990,10 @@ fr:
           one: "%{count} quotidienne"
           other: "%{count} quotidiennes"
           zero: "%{count} quotidienne"
+        daily_mission:
+          one: "%{count} de mission du jour"
+          other: "%{count} de mission du jour"
+          zero: "%{count} de mission du jour"
         duel:
           one: "%{count} de duel"
           other: "%{count} de duel"
@@ -4800,7 +4807,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses du quota de la semaine, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour, vos récompenses du quota de la semaine et vos missions terminées, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions au quota de la semaine, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -6780,6 +6787,24 @@ fr:
   # number_to_percentage). Defined here so test and production render the
   # same (production falls back to en). The delimiter is a no-break space
   # (U+00A0), grouping digits as "31 420".
+  mission_capsules:
+    create:
+      collected: "Une capsule de mission rejoint votre réserve."
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  missions:
+    names:
+      capsules: "Ouvrir %{target} capsules"
+      daily_pixel: "Jouer au Daily Pixel"
+      practice_duel: "Terminer un entraînement"
+    panel:
+      daily: "Missions du jour"
+      time_left: "Temps restant"
+      odds_label: "Chances de la capsule de mission"
+      odds_title: "Capsule de mission"
+      daily_capsule: "Capsule du jour"
+      collect: "Récupérer"
+      collect_label: "Récupérer la capsule : %{name}"
+      collected: "Récupérée"
   number:
     format:
       separator: ","
@@ -7013,6 +7038,10 @@ fr:
       reward_already_claimed: "Vous avez déjà récupéré cette capsule de quota."
       reward_not_earned: "Aucune capsule de quota ne vous attend pour cette semaine."
       reward_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de quota."
+      mission_not_finished: "Cette mission n'est pas encore terminée."
+      mission_already_collected: "Vous avez déjà récupéré cette capsule de mission."
+      mission_not_running: "Cette mission n'est plus en cours."
+      mission_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de mission."
       invalid_idempotency_key: "La demande d'ouverture est mal formée. Rechargez la page et réessayez."
       invalid_reserve: "Cette réserve n'existe pas. Rechargez la page et réessayez."
       invalid_reveal_mode: "La façon dont la capsule a été révélée n'a pas pu être lue. Rechargez la page."

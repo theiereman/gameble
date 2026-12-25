@@ -40,6 +40,7 @@ module Game
       "bonus" => card(DrawOdds::BONUS) * Pack::BONUS_SIZE,
       "duel" => card(DrawOdds::DUEL) * Pack::DUEL_SIZE,
       "pixel" => card(DrawOdds::REGULAR) * Pack::PIXEL_SIZE,
+      "daily_mission" => card(DrawOdds::DAILY_MISSION) * Pack::DAILY_MISSION_SIZE,
       "war" => with_guarantee(DrawOdds::WAR, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER, size: Pack::WAR_SIZE),
       "reward" => with_guarantee(DrawOdds::REWARD, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER),
       "regular_with_guarantee" => with_guarantee(DrawOdds::REGULAR, min_tier: FirstSessionGuarantee::MIN_TIER, floor_odds: DrawOdds::GUARANTEE)

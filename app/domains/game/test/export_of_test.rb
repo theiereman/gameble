@@ -4,6 +4,7 @@ require "support/game_trades"
 require "support/holdings"
 require "support/catalog_seeds"
 require_relative "support/daily_pixel_records"
+require_relative "support/mission_records"
 require_relative "../../accounts/test/support/player_records"
 
 class Game::ExportOfTest < ActiveSupport::TestCase
@@ -13,6 +14,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
   include PlayerRecords
   include CatalogSeeds
   include DailyPixelRecords
+  include MissionRecords
 
   setup do
     @player = accounts_players(:player)
@@ -28,7 +30,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     export = Game::ExportOf.call(@player)
 
     assert_equal "7K2Q-F3NX", export.friend_code
-    %i[held_cards showcase packs daily_bonus_days goal_reward_weeks contributions set_tiers discoveries feed_entries unlocks trades custom_sets decks].each do
+    %i[held_cards showcase packs daily_bonus_days goal_reward_weeks contributions set_tiers discoveries feed_entries unlocks trades custom_sets decks missions].each do
       assert_empty export.public_send(it), it
     end
     assert_equal 0, export.friend_count
@@ -68,6 +70,19 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     exported = Game::ExportOf.call(@player).packs.find { it.token == pack.token }
 
     assert_equal [ "pixel", [ @portal, @common, @rare ] ], [ exported.kind, exported.card_season_ids ]
+  end
+
+  test "the missions completed hold their day, their time and the capsule of the ones collected; another player's stay out" do
+    day = Date.new(2026, 12, 25)
+    pack = create_pack(@player, kind: :daily_mission)
+    collected = mission_completion!(@player, "capsules", day:, at: day.in_time_zone("UTC") + 9.hours, pack:)
+    waiting = mission_completion!(@player, "daily_pixel", day:, at: day.in_time_zone("UTC") + 10.hours)
+    mission_completion!(@friend, "capsules", day:)
+
+    missions = Game::ExportOf.call(@player).missions
+
+    assert_equal [ [ "capsules", day, collected.completed_at, pack.token ], [ "daily_pixel", day, waiting.completed_at, nil ] ],
+      missions.map { [ it.mission, it.day, it.completed_at, it.capsule_token ] }
   end
 
   test "the Daily Pixel plays hold the dates and numbers of ended games, and nothing that names a puzzle's card" do

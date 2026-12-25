@@ -1,0 +1,61 @@
+<section class="panel missions" id="missions" aria-labelledby="missions-daily-title">
+  <div class="missions__section missions__section--done" data-hub-fold-region="">
+    <div class="missions__head">
+      <button type="button" class="hub-fold" aria-expanded="false" data-controller="hub-fold" data-action="hub-fold#toggle">
+  <span class="visually-hidden">Today's missions: details</span><svg class="pixel-icon hub-done-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg><svg class="pixel-icon hub-fold__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+</button>
+
+      <h2 id="missions-daily-title" class="hub-section-title missions__title" tabindex="-1" data-missions-head="">Today's missions</h2>
+      <button type="button" class="help-button missions__help" aria-label="Mission capsule odds" aria-describedby="mission-odds" data-tip-content="mission-odds">i</button>
+      <p class="missions__time" data-controller="countdown listing-clock" data-listing-clock-seconds-value="SECONDS" data-listing-clock-days-template-value="%{days} d %{hours} h" data-listing-clock-hours-template-value="%{hours} h %{minutes}" data-listing-clock-minutes-template-value="%{minutes} min" data-listing-clock-under-template-value="under a minute" data-listing-clock-ended-template-value="under a minute" data-countdown-seconds-value="39720">
+        <span class="visually-hidden">Time left</span>
+        <span data-listing-clock-target="label">11 h 02</span>
+</p>    </div>
+    <ul class="missions__lines">
+      <li class="missions__line missions__line--collected" data-mission-line="daily_capsule">
+  <span class="missions__icon"><svg class="pixel-icon missions__check" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span>
+  <span class="missions__name">Daily capsule</span>
+    <span class="visually-hidden">Collected</span>
+</li>
+        <li class="missions__line missions__line--collected" data-mission-line="capsules">
+  <span class="missions__icon"><svg class="pixel-icon missions__check" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span>
+  <span class="missions__name">Open 20 capsules</span>
+    <span class="visually-hidden">Collected</span>
+</li>
+        <li class="missions__line missions__line--collected" data-mission-line="daily_pixel">
+  <span class="missions__icon"><svg class="pixel-icon missions__check" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span>
+  <span class="missions__name">Play the Daily Pixel</span>
+    <span class="visually-hidden">Collected</span>
+</li>
+        <li class="missions__line missions__line--collected" data-mission-line="practice_duel">
+  <span class="missions__icon"><svg class="pixel-icon missions__check" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span>
+  <span class="missions__name">Finish a practice duel</span>
+    <span class="visually-hidden">Collected</span>
+</li>
+    </ul>
+  </div>
+  <div id="mission-odds" hidden="">
+    <p class="kicker missions__odds-title">Mission capsule</p>
+    <table class="goal-odds__table">
+  <tbody>
+      <tr class="goal-odds__row goal-odds__row--2">
+        <th scope="row" class="goal-odds__name">Uncommon</th>
+        <td class="goal-odds__percent">80%</td>
+      </tr>
+      <tr class="goal-odds__row goal-odds__row--3">
+        <th scope="row" class="goal-odds__name">Rare</th>
+        <td class="goal-odds__percent">18%</td>
+      </tr>
+      <tr class="goal-odds__row goal-odds__row--4">
+        <th scope="row" class="goal-odds__name">Epic</th>
+        <td class="goal-odds__percent">1.9%</td>
+      </tr>
+      <tr class="goal-odds__row goal-odds__row--5">
+        <th scope="row" class="goal-odds__name">Legendary</th>
+        <td class="goal-odds__percent">0.1%</td>
+      </tr>
+  </tbody>
+</table>
+
+  </div>
+</section>

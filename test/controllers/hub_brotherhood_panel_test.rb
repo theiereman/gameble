@@ -33,13 +33,13 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "the panel opens the hub's side column, before the weekly quota: its title leads to La Confrérie, then the inventory's count and gauge" do
+  test "the panel follows the weekly quota in the hub's side column: its title leads to La Confrérie, then the inventory's count and gauge" do
     discover_latest(other)
 
     show_hub
 
     found, total = inventory.found_count, inventory.total
-    assert_select ".hub__aside > section.brotherhood-panel:first-child ~ #community-goal"
+    assert_select ".hub__aside > #community-goal + section.brotherhood-panel"
     assert_select "section.panel.brotherhood-panel.hub-linked[aria-labelledby=brotherhood-panel-title]" do
       assert_select "h2#brotherhood-panel-title.hub-section-title a.hub-linked__link[href=?]", grand_inventory_path(locale: :fr), "La Confrérie"
       assert_equal [ "Inventaire" ], css_select(".brotherhood-panel__entry h3.brotherhood-panel__label").map(&:text)

@@ -14,7 +14,7 @@
   <h1 id="how-it-works-heading" class="visually-hidden"><%= t(".title") %></h1>
   <p class="how-it-works__intro"><%= t(".intro") %></p>
 
-  <% sections = %w[selection rarity packs timing daily goal seasons sets completion duels] + (@market_rules ? %w[market orders wanted shop] : []) %>
+  <% sections = %w[selection rarity packs timing daily missions goal seasons sets completion duels] + (@market_rules ? %w[market orders wanted shop] : []) %>
   <nav class="how-it-works__contents" aria-labelledby="how-it-works-contents" data-controller="contents">
     <div class="how-it-works__contents-rail">
       <h2 id="how-it-works-contents" class="how-it-works__contents-heading"><%= t(".contents") %></h2>
@@ -68,6 +68,15 @@
     <p class="how-it-works__bonus-size"><%= t(".daily.content", count: Game::PackRules.call.bonus_size, common:) %></p>
     <p><%= t(".daily.outside") %></p>
     <p class="how-it-works__reserve"><%= t(".daily.special") %></p>
+  <% end %>
+
+  <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-missions" }) do %>
+    <h2 id="how-it-works-missions" class="how-it-works__heading kicker"><%= t(".missions.title") %></h2>
+    <p class="how-it-works__missions-change"><%= local_time_sentence(Game::BankSummary.next_bonus_at, :time, suffix: t(".local_time")) { t(".missions.change", time: it, count: Game::PackRules.call.daily_mission_size, common:) } %></p>
+    <ul class="how-it-works__list how-it-works__daily-missions">
+      <% Game::Missions::Rules.daily.each do |key, target| %><li><%= mission_name(key, target) %></li><% end %>
+    </ul>
+    <%= render "pages/odds_table", name: "daily_mission", odds: Game::PackRules.call.daily_mission_odds %>
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-goal" }) do %>

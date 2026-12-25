@@ -14,10 +14,13 @@ import {
 export const nextCapsuleSize = ({ bank, reserve }: BoosterState): number | null =>
   reserve === "special" ? bank.nextSpecialSize : bank.nextPackSize
 
+const SHARED_ORIGINS: Record<string, string> = { daily_mission: "mission" }
+
 export function originKind(state: BoosterState): string | null {
   if (state.reserve !== "special") return null
   const showsHand = state.phase === "dealt" && !nextCapsuleWaiting(state)
-  return (showsHand ? state.answer?.pack.kind : state.bank.nextSpecialKind) || null
+  const kind = (showsHand ? state.answer?.pack.kind : state.bank.nextSpecialKind) || null
+  return kind && (SHARED_ORIGINS[kind] ?? kind)
 }
 
 export const onTable = (state: BoosterState): boolean =>

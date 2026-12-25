@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/catalog_seeds"
 require_relative "../../app/domains/game/test/support/daily_pixel_records"
+require_relative "../../app/domains/game/test/support/mission_records"
 require_relative "../support/game_trades"
 require_relative "../support/custom_sets"
 require_relative "../support/feed_reactions"
@@ -29,10 +30,11 @@ class PlayerExportTest < ActiveSupport::TestCase
   include SetTiers
   include FeedEntries
   include ServiceGrades
+  include MissionRecords
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements serviceGrades serviceStandings
-    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations squad squadWars messages squadInvitations trades customSets followedSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
+    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations squad missions squadWars messages squadInvitations trades customSets followedSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue grade figure percentile].freeze
@@ -58,6 +60,15 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal [ { puzzleDate: "2026-10-13", attempts: 2, foundAt: play.found_at.utc.iso8601, finishedAt: play.finished_at.utc.iso8601, capsuleGranted: false } ], plays
     refute_includes plays.to_json, puzzle.token
+  end
+
+  test "the missions completed are exported with their day, their time and the capsule collected" do
+    pack = create_pack(@player, kind: :daily_mission)
+    collected = mission_completion!(@player, "capsules", day: Date.new(2026, 10, 13), pack:)
+    waiting = mission_completion!(@player, "practice_duel", day: Date.new(2026, 10, 14))
+
+    assert_equal [ { mission: "capsules", day: "2026-10-13", completedAt: collected.completed_at.utc.iso8601, capsule: pack.token },
+      { mission: "practice_duel", day: "2026-10-14", completedAt: waiting.completed_at.utc.iso8601 } ], export.to_h[:missions]
   end
 
   def export(player = @player, locale: :fr)
@@ -164,7 +175,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal SECTIONS, hash.keys
     %i[collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers firstDiscoveries feedEntries
-       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets followedSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays squadWars messages
+       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets followedSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays missions squadWars messages
        reportsFiled reportsReceived moderationDecisions].each { assert_equal [], hash[it], it }
     assert_equal 0, hash[:goalsCompleted]
     assert_equal [ 0, 0 ], hash.values_at(:profilesViewed, :profileVisitsReceived)

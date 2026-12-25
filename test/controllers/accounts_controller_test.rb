@@ -55,6 +55,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_fortunes" => { fr: [ "vos scores de chance" ], en: [ "your luck scores" ] },
     "game_daily_bonus_claims" => { fr: [ "vos bonus du jour" ], en: [ "your daily bonuses" ] },
     "game_goal_rewards" => { fr: [ "vos récompenses du quota de la semaine" ], en: [ "your weekly quota rewards" ] },
+    "game_mission_completions" => { fr: [ "vos missions terminées" ], en: [ "your missions completed" ] },
     "game_friendships" => { fr: [ "vos amis" ], en: [ "your friends" ] },
     "game_squads" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
     "game_squad_members" => { fr: [ "votre escouade" ], en: [ "your squad" ] },

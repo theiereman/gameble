@@ -1,7 +1,8 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom"
 import { Controller } from "@hotwired/stimulus"
 
-const HOST = "[data-tip]"
+const HOST = "[data-tip], [data-tip-content]"
+const PANEL_CLASS = "tooltip--panel"
 const GAP_TO_HOST = 8
 const GAP_TO_SCREEN_EDGE = 8
 
@@ -46,11 +47,19 @@ export default class extends Controller<HTMLElement> {
   private show(host: HTMLElement | null): void {
     if (host === this.host) return
     this.hide()
-    if (!host?.dataset.tip) return
+    if (!host || !this.fill(host)) return
     this.host = host
-    this.element.textContent = host.dataset.tip
     this.element.showPopover()
     this.stopFollowing = autoUpdate(host, this.element, () => void this.place(host))
+  }
+
+  private fill(host: HTMLElement): boolean {
+    const { tip, tipContent } = host.dataset
+    const content = tipContent ? document.getElementById(tipContent) : null
+    this.element.classList.toggle(PANEL_CLASS, content !== null)
+    if (content) this.element.replaceChildren(...content.cloneNode(true).childNodes)
+    else this.element.textContent = tip ?? ""
+    return content !== null || Boolean(tip)
   }
 
   private async place(host: HTMLElement): Promise<void> {
@@ -71,5 +80,5 @@ function hostOf(target: EventTarget | null): HTMLElement | null {
 }
 
 function focusedHost(): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`${HOST}:focus-visible`)
+  return document.querySelector<HTMLElement>(`:is(${HOST}):focus-visible`)
 }

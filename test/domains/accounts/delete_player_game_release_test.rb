@@ -14,6 +14,7 @@ require_relative "../../../app/domains/game/test/support/discoveries"
 require_relative "../../../app/domains/game/test/support/weekly_goals"
 require_relative "../../../app/domains/game/test/support/game_internals"
 require_relative "../../../app/domains/game/test/support/service_grades"
+require_relative "../../../app/domains/game/test/support/mission_records"
 require_relative "../../../app/domains/accounts/test/support/player_records"
 
 # What Accounts::DeletePlayer has Game release (Game::Handlers::PlayerDeleted, Game::ReleasePlayer).
@@ -34,6 +35,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   include GameInternals
   include PlayerRecords
   include ServiceGrades
+  include MissionRecords
 
   # A player with a bank, an opened pack (holdings, feed entries, a weekly
   # contribution), a card of it in their showcase, a daily bonus claim and
@@ -66,7 +68,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     assert_not feed_entry_exists?(own_entry.id)
   end
 
-  test "what the player held is released, goal rewards, achievements and the state row included; the weekly contribution stays; another player is untouched" do
+  test "what the player held is released, goal rewards, finished missions, achievements and the state row included; the weekly contribution stays; another player is untouched" do
     play(@player)
     play(@other)
     [ @player, @other ].each { grant_achievements!(it) }
@@ -77,12 +79,13 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     week = contributed_week_of(@player)
     weekly_goal!(week_start: week, total: 1, target: 1)
     [ @player, @other ].each { |player| Game::GrantGoalReward.new.call(player:, week_start: week).value! }
+    [ @player, @other ].each { |player| mission_completion!(player, "capsules", pack: create_pack(player, kind: :daily_mission)) }
     before = game_rows(@other)
     assert game_rows(@player).values.all?(&:positive?), game_rows(@player).inspect
 
     assert delete_account.success?
 
-    assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, personal_messages: 0, states: 0 }, game_rows(@player))
+    assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, missions: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, personal_messages: 0, states: 0 }, game_rows(@player))
     assert weekly_contributor?(@player)
     assert_equal before, game_rows(@other)
   end

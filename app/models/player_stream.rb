@@ -32,7 +32,8 @@ module PlayerStream
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS + SQUAD_CHANGE_EVENTS + WAR_EVENTS +
     PROFILE_EVENTS + LIBRARY_EVENTS + GOAL_REWARD_EVENTS +
-    [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted ] + BALANCE_EVENTS + MARKET_EVENTS +
+    [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted,
+      Game::MissionCapsulesCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
   PRIVACY_EVENTS = [ Accounts::VisibilityChanged ].freeze
@@ -116,7 +117,7 @@ module PlayerStream
         [ { player_id: data[:player_id], claimed: true, topic: "rewards" } ]
       when Game::CardBackUnlocked
         data[:retroactive] ? [] : [ { player_id: data[:player_id], card_back: data[:back] } ]
-      when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted
+      when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted, Game::MissionCapsulesCollected
         [ { player_id: data[:player_id], topic: "bank" } ]
       when Game::Market::CardListed
         owners = Game::Market::ConvertedOrders.owner_ids(data)

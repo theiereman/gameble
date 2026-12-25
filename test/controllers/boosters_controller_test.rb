@@ -488,6 +488,19 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "standard", value("reserve")
   end
 
+  test "a daily mission capsule shows as a mission capsule, on its label and in the origin's name, in both languages" do
+    create_pack(@player, kind: :daily_mission, available_at: 1.hour.ago)
+    sign_in(@player)
+
+    { fr: "CAPSULE DE MISSION", en: "MISSION CAPSULE" }.each do |locale, name|
+      get booster_path(locale:, reserve: "special")
+
+      assert_select "#{ROOT}[data-origin=mission]"
+      assert_select "#{ROOT} .booster__origin:not([hidden])", name
+      assert_select "#{ROOT} .booster-canister__kind--mission", name
+    end
+  end
+
   test "asking for the special reserve while it is empty falls back to standard" do
     create_pack(@player, available_at: 1.hour.ago)
     sign_in(@player)

@@ -148,7 +148,7 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
     assert_select "#booster-daily", 0
 
     get home_path(locale: :en), headers: { "User-Agent" => APP }
-    assert_select "#daily-booster form[action='/en/daily-bonus']"
+    assert_select "#missions form[action='/en/daily-bonus']"
 
     get bell_path(locale: :en), headers: { "User-Agent" => APP, "Turbo-Frame" => "bell-items" }
     assert_select "li#bell-daily[data-bell-lasting=true][data-bell-path='/en'] a[href='/en']"

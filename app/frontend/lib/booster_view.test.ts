@@ -224,6 +224,12 @@ describe("controls", () => {
     expect(originKind({ ...startWith(), ...war })).toBe("war")
   })
 
+  it("names a daily mission capsule ahead in the special reserve by the mission origin", () => {
+    const mission = { reserve: "special" as const, bank: bank(1, { special: 1, nextSpecialKind: "daily_mission" }) }
+
+    expect(originKind({ ...startWith(), ...mission })).toBe("mission")
+  })
+
   it("enables the zoom's steps toward filled neighbours", () => {
     const layout: Layout = "phone"
     const state = { ...revealedAll(dealt(FIVE, { layout })), stored: [true, false, true, false, false], zoom: 2 }

@@ -1,5 +1,6 @@
 module BoostersHelper
   RESERVE_PIPS = 10
+  SHARED_ORIGINS = { "daily_mission" => "mission" }.freeze
   BOOSTER_CHILDREN = %w[booster-info booster-plate].freeze
   BOOSTER_ACTIONS = {
     "booster-actions" => { open: :open, skip: :skip, reveal: :revealAll, back: :guardBack },
@@ -61,7 +62,8 @@ module BoostersHelper
   end
 
   def booster_origin_kind(bank, reserve)
-    bank[:next_special_kind].presence if special_reserve?(reserve)
+    kind = bank[:next_special_kind].presence if special_reserve?(reserve)
+    SHARED_ORIGINS.fetch(kind, kind)
   end
 
   def booster_origin(bank, reserve)

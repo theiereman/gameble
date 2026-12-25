@@ -156,7 +156,8 @@
 .booster[data-origin="reward"] .booster-canister .booster-canister__kind--reward,
 .booster[data-origin="duel"] .booster-canister .booster-canister__kind--duel,
 .booster[data-origin="pixel"] .booster-canister .booster-canister__kind--pixel,
-.booster[data-origin="war"] .booster-canister .booster-canister__kind--war {
+.booster[data-origin="war"] .booster-canister .booster-canister__kind--war,
+.booster[data-origin="mission"] .booster-canister .booster-canister__kind--mission {
   display: block;
 }
 
@@ -178,6 +179,10 @@
 
 .booster[data-origin="war"] .booster-canister {
   --capsule-origin: var(--color-capsule-war);
+}
+
+.booster[data-origin="mission"] .booster-canister {
+  --capsule-origin: var(--color-capsule-mission);
 }
 
 .booster[data-origin] .booster-canister__label-head {

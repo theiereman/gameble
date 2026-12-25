@@ -625,6 +625,24 @@ const ICONS = {
       ".oooooo.",
     ],
   },
+  // The daily capsule's small canister (8 × 11): the packs chip's canister
+  // with the daily capsule's gold label bands and a pale spark.
+  "canister-small-daily": {
+    legend: { o: OUTLINE, S: "#dfe6ec", d: "#5d6b7c", b: "#a8842a", B: "#7d611c", a: "#f4c542", g: "#fff3c4" },
+    grid: [
+      ".oooooo.",
+      "oSSSSSSo",
+      "oddddddo",
+      "obbbbbBo",
+      "oaaaaaao",
+      "obbgbbBo",
+      "oaaaaaao",
+      "obbbbbBo",
+      "oSSSSSSo",
+      "oddddddo",
+      ".oooooo.",
+    ],
+  },
   // The trophy of a won duel (14 × 12): a gold cup with two handles.
   "duel-trophy": {
     legend: { o: OUTLINE, g: "#f4c542", h: "#fff3c4", s: "#8f5e0a" },
@@ -1645,7 +1663,7 @@ const CANISTER = (() => {
     for (let x = 8; x < 54; x++) { if ((x * 7) % 5 < 2) continue; rc(g, x, 99, 1, (x * 3) % 4 ? 3 : 5, "#5d6b7c") } // barcode
     return g
   }
-  return { top: cap(true), body: body(), bottom: cap(false), origins: ORIGIN_LOOKS.map((look) => [look, body(look.band, look)]) }
+  return { top: cap(true), body: body(), bottom: cap(false), origins: ORIGIN_LOOKS.map((look) => [look, body(look.band, look.emblem ? look : null)]) }
 })()
 
 // The ringed planet under the hub showcase (showcase), 200 × 200.
@@ -1898,6 +1916,7 @@ const DESCRIPTIONS = {
   "canister-small.svg": "The packs chip's small canister, 8 × 11",
   "canister-small-special.svg": "The special reserve's small canister: the packs chip's canister in the special capsule's lime, 8 × 11",
   "canister-small-duel.svg": "The duel result's small canister: the packs chip's canister in the duel capsule's steel blue, 8 × 11",
+  "canister-small-daily.svg": "The daily capsule's small canister: the packs chip's canister in the daily capsule's gold, 8 × 11",
   "duel-trophy.svg": "The trophy of a won duel: a gold cup with two handles, 14 × 12",
   "avatar-default.svg": "The player's portrait until they choose an avatar, 16 × 16",
   "avatar-novice.svg": "Avatar: the novice, a blue hood, the face in shadow, a gold clasp, 16 × 16",
@@ -1947,7 +1966,7 @@ const DESCRIPTIONS = {
   "canister-body.png": "Canister body: slate cylinder, label band, emblem window with the gold G monogram, rivets, LED plate, barcode, 100 × 110",
   "canister-cap-bottom.png": "Canister bottom cap: steel grip and collar, 100 × 20",
   ...Object.fromEntries(ORIGIN_LOOKS.map((look) => [originBodyFile(look),
-    `${look.title} canister body: the label band and the window's ${look.emblemName} emblem in the origin's colour, 100 × 110`])),
+    `${look.title} canister body: ${look.emblem ? `the label band and the window's ${look.emblemName} emblem` : "the label band, over the standard gold G,"} in the origin's colour, 100 × 110`])),
   "planet.png": "Ringed planet under the hub showcase: slate and blue bands, a lit ring, 200 × 200",
   "favicon.png": "Home-screen icon: the wordmark's gold G, 20 screen pixels per glyph pixel, 180 × 180",
   ...FEED_DECORS.descriptions,

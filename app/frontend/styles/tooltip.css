@@ -1,5 +1,6 @@
-/* The one tooltip: one bubble for the page, which tooltip_controller.ts fills from its host's data-tip and places. */
-:where([data-tip]) {
+/* The one tooltip: one bubble for the page, which tooltip_controller.ts fills from its host's data-tip,
+   or with a copy of the hidden element its host's data-tip-content names, and places. */
+:where([data-tip], [data-tip-content]) {
   position: relative;
 }
 
@@ -25,6 +26,16 @@
   transition:
     opacity 120ms,
     translate 120ms;
+}
+
+/* Filled from an element: a small panel. */
+.tooltip--panel {
+  width: 300px;
+  max-width: 80vw;
+  padding: var(--space-panel-padding);
+  background: var(--color-panel);
+  box-shadow: var(--panel-border), var(--overlay-shadow);
+  color: var(--color-text);
 }
 
 @starting-style {

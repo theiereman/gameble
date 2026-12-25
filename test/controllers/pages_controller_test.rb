@@ -65,7 +65,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 55
+  PLAYER_HUB_QUERIES = 59
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -260,11 +260,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".button", false
     end
 
-    # The daily panel, its button the view's one primary.
-    assert_select "section.daily-booster.panel--quiet[aria-labelledby=daily-booster-title]" do
-      assert_select "h2#daily-booster-title", "Capsule quotidienne"
-      assert_select ".daily-booster__state--ready", "Prête"
-      assert_select ".daily-booster__text", "Une capsule offerte chaque jour. Elle rejoint votre réserve."
+    # The Missions panel, its one button the view's primary.
+    assert_select "section#missions.panel[aria-labelledby=missions-daily-title]" do
+      assert_select "h2#missions-daily-title", "Missions du jour"
       assert_select "form[action='/fr/daily-bonus'][method=post] button.button--primary.button--small", "Récupérer"
     end
     assert_select "main .button--primary", 1
@@ -307,8 +305,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".hub-showcase__line", "Your finest card will show here."
       assert_select "a.button.button--primary[href='/en/booster']", "Open a capsule"
     end
-    # One lime action: the daily panel's button turns secondary.
-    assert_select ".daily-booster form button.button--secondary.button--small", "Collect"
+    # One lime action: the Missions panel's buttons turn secondary.
+    assert_select "#missions form button.button--secondary.button--small", "Collect"
     assert_select "main .button--primary", 1
   end
 
@@ -390,37 +388,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar .packs-chip__next[data-controller=countdown][data-countdown-refresh-value=false][data-countdown-refresh-url-value='/en/packs-chip']"
   end
 
-  test "once the day's booster is collected, the daily panel folds behind a toggle: a check, collected, the countdown to 00:00 UTC and its bar" do
-    travel_to(Time.current.utc.change(hour: 22, min: 30, sec: 15)) do
-      Game::CollectDailyBonus.new.call(player: @player).value!
-      sign_in(@player)
-      get home_path(locale: :en)
-      next_day = Time.current.utc.tomorrow.beginning_of_day
-
-      assert_select ".daily-booster.daily-booster--collected" do
-        assert_select ".daily-booster__state", "Collected"
-        assert_select ".daily-booster__state.visually-hidden", "Collected"
-        assert_select ".daily-booster__head > button.hub-fold[type=button][aria-expanded=false][data-controller=hub-fold][data-action='hub-fold#toggle']" do
-          assert_select ".visually-hidden", "Daily capsule: details"
-          assert_select "svg.pixel-icon.hub-done-icon[aria-hidden=true] + svg.pixel-icon.hub-fold__chevron[aria-hidden=true]"
-        end
-        assert_select ".daily-booster__text", "A capsule joins your reserve. The next one will be ready on #{next_day.strftime("%Y-%m-%d")} 00:00 UTC."
-        assert_select ".daily-booster__text time[datetime='#{next_day.iso8601}'][data-controller=local-time]"
-        assert_select ".daily-booster__next[data-controller=countdown][data-countdown-seconds-value='5385'][data-countdown-hours-value=true]" do
-          assert_select ".daily-booster__next-label", "Next in"
-          assert_select ".daily-booster__clock[data-countdown-target=clock]", "01:29:45"
-          assert_select ".daily-booster__bar-clock[aria-hidden=true][data-countdown-target=clock]", "01:29:45"
-          assert_select ".gauge[aria-hidden=true] .gauge__segment[data-countdown-target=segment]", count: 24
-          assert_select ".gauge__segment--lit", count: 22
-          assert_select ".visually-hidden", "Next capsule: #{next_day.strftime("%Y-%m-%d")} 00:00 UTC"
-          assert_select ".visually-hidden time[datetime='#{next_day.iso8601}']"
-        end
-        assert_select "button:not(.hub-fold), a.button, form", false
-      end
-    end
-    assert_select ".hub-menu a.menu-item[href='/en/booster'] .menu-item__badge"
-  end
-
   test "the collection's meta counts the games held in any edition, out of the published season's cards" do
     player = accounts_players(:player)
     hold(player, catalog_card_seasons(:portal_one).id, 1)
@@ -483,7 +450,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en)
     assert_select ".hub-goals", false
     assert_select "#player-menu .player-menu__meta", "0 online"
-    assert_select ".daily-booster", false
+    assert_select "#missions .missions__line", 4
+    assert_select "#missions .button", false
     assert_select ".hub-showcase--empty"
   end
 
@@ -654,7 +622,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
     # has created the week's row), bank (count, next pack, daily claim), the
-    # goal reward's claim slot,
+    # Missions panel (the completions, then one count per mission), the goal reward's claim slot,
     # showcase (card held, card view), collection (owned, total), the
     # player's goals (none here, so nothing to measure),
     # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 08's
@@ -975,9 +943,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     configure_legal
     game_data = {
       fr: [ "collection", "vitrine", "paliers de sets", "sets perso", "objectifs", "succès", "dos de carte débloqués", "dos de carte actif", "thème de menu actif", "capsules", "bonus du jour",
-            "récompenses du quota de la semaine", "amitiés", "invitations", "code ami", "entrées du fil d'activité", "dernière activité" ],
+            "récompenses du quota de la semaine", "missions terminées", "amitiés", "invitations", "code ami", "entrées du fil d'activité", "dernière activité" ],
       en: [ "collection", "showcase", "set tiers", "custom sets", "goals", "achievements", "card back unlocks", "active card back", "active menu theme", "capsules", "daily bonuses",
-            "weekly quota rewards", "friendships", "invitations", "friend code", "activity feed entries", "latest activity" ]
+            "weekly quota rewards", "missions completed", "friendships", "invitations", "friend code", "activity feed entries", "latest activity" ]
     }
 
     game_data.each do |locale, terms|

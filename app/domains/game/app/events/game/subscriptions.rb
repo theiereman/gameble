@@ -27,7 +27,8 @@ module Game
       },
       progress: {
         Handlers::SetTierFeed => Handlers::SetTierFeed::EVENTS,
-        Handlers::Achievements => Handlers::Achievements::EVENTS.keys
+        Handlers::Achievements => Handlers::Achievements::EVENTS.keys,
+        Handlers::Missions => Handlers::Missions::EVENTS
       },
       decks: { Handlers::GameDecks => Handlers::GameDecks::EVENTS.keys },
       card_backs: { Handlers::CardBacks => Handlers::CardBacks::EVENTS.keys },
