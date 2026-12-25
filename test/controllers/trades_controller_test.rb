@@ -120,7 +120,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
       links.map { it["href"] }
     assert_equal [ "Lea, Your turn to answer · expires in 7 d, 2 unread messages", "Max, Waiting for Max · expires in 7 d", "Lea, Cancelled just now" ],
       links.map { it["aria-label"] }
-    assert_equal [ "Lea · Your turn to answer · expires in 7 d", "start" ], [ links[0]["data-tip"], links[0]["data-tip-align"] ]
+    assert_equal "Lea · Your turn to answer · expires in 7 d", links[0]["data-tip"]
     assert_equal [ "2", 1 ], [ links[0].at_css(".trades-unread").text, links[0].css(".trades-turn").size ]
     assert_equal [ nil, "page", nil ], links.map { it["aria-current"] }
     assert_equal [ false, false, true ], links.map { it["class"].include?("trades-rail__trade--ended") }

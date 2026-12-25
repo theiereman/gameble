@@ -20,6 +20,7 @@
 
     <%= render "shell/tab_bar" unless back_office_page? || content_for?(:public_page) || content_for?(:no_tab_bar) || hotwire_native_app? %>
     <%= render "shell/toasts" %>
+    <%= render "shell/tooltip" %>
     <%= render "shell/card_window" unless back_office_page? %>
     <%= render "shell/confirm_dialog" %>
     <%= player_stream_tag %>

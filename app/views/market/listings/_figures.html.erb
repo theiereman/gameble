@@ -12,7 +12,7 @@
     <% if soft_close_minutes && listing.status == "open" %>
       <div class="with-help">
         <p class="market-listing__label"><%= t("market.listings.show.time") %></p>
-        <%= render "shell/help", id: "annonce-time-help", text: t("market.bids.form.soft_close", minutes: soft_close_minutes), label: t("market.listings.show.time"), align: "end" %>
+        <%= render "shell/help", id: "annonce-time-help", text: t("market.bids.form.soft_close", minutes: soft_close_minutes), label: t("market.listings.show.time") %>
       </div>
     <% else %>
       <p class="market-listing__label"><%= t("market.listings.show.time") %></p>

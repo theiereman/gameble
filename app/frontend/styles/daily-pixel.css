@@ -165,25 +165,8 @@
   margin: 0;
 }
 
-.daily-pixel .help-button,
-.daily-pixel [data-tip]::after {
+.daily-pixel .help-button {
   font-size: 0.6875rem;
-}
-
-.daily-pixel [data-tip]::after {
-  line-height: 1.4;
-}
-
-.daily-pixel__reward-head .help-button {
-  position: static;
-}
-
-.daily-pixel__reward-head .help-button::after {
-  top: calc(var(--space-6) + var(--space-2));
-  bottom: auto;
-  left: 0;
-  max-width: 100%;
-  transform: none;
 }
 
 .daily-pixel__note {

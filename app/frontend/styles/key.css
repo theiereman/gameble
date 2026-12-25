@@ -65,21 +65,12 @@
 
 /* The dark base it sinks into, on its own layer: in a group of several lines it lies under every face. */
 :is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
-    :not(.button--link, [data-tip])
+    :not(.button--link)
   )::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: var(--color-outline);
-  box-shadow: 0 0 0 2px var(--color-outline);
-}
-
-/* A key with a tip draws its bubble there, and wears its base itself. */
-:is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(
-  [data-tip]:not(.button--link)
-) {
-  isolation: isolate;
   background: var(--color-outline);
   box-shadow: 0 0 0 2px var(--color-outline);
 }

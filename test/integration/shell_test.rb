@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
+require_relative "../support/html_fixtures"
 require_relative "../../app/domains/catalog/test/support/season_records"
 
 # The shell around every page: the head's metas and font preloads, the top bar for
@@ -9,6 +10,7 @@ require_relative "../../app/domains/catalog/test/support/season_records"
 # that replace the flash, and the back-office variant.
 class ShellTest < ActionDispatch::IntegrationTest
   include Holdings
+  include HtmlFixtures
   include GamePacks
   include SteamSignIn
   include SeasonRecords
@@ -36,6 +38,14 @@ class ShellTest < ActionDispatch::IntegrationTest
       assert(preloads.any? { it.include?("/#{font}-normal") }, "#{font} should be preloaded")
     end
     assert_no_match(/fonts\.googleapis|fonts\.gstatic/, response.body)
+  end
+
+  test "one tooltip serves the whole page, unread by screen readers" do
+    sign_in(accounts_players(:player))
+    get home_path(locale: :en)
+
+    assert_select "#tooltip[popover=manual][aria-hidden=true][data-turbo-permanent]", count: 1
+    assert_html_fixture "tooltip", "#tooltip"
   end
 
   test "a deploy reloads the page on the next visit instead of starting a second copy of the scripts beside the first" do

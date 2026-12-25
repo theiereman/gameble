@@ -6,7 +6,7 @@
       <p class="entrust-grid__step kicker" data-entrust-grid-target="step" <%= "hidden" unless @ticked_copies.any? { |copy, _| @wanted.key?(copy.ref) } %>><%= t("market.entrustments.new.step_one") %></p>
       <div class="with-help">
         <p id="entrust-results-status" class="copy-grid__count" role="status"><%= copy_matches(@pagy.count) %></p>
-        <span class="entrust-grid__keys"><%= render "shell/help", id: "entrust-keys-help", text: t("market.entrustments.new.keys_hint"), label: t("market.entrustments.new.keys_label"), align: "start" %></span>
+        <span class="entrust-grid__keys"><%= render "shell/help", id: "entrust-keys-help", text: t("market.entrustments.new.keys_hint"), label: t("market.entrustments.new.keys_label") %></span>
       </div>
       <% if @card_slug.nil? && @pagy.count.positive? %>
         <% number = number_with_delimiter(@pagy.count) %>

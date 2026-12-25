@@ -1,4 +1,7 @@
+/* No width of its own: a long name wraps under the price instead of pushing the time left to the next line. */
 .market-listing__leader {
+  width: 0;
+  min-width: 100%;
   margin: 0;
   color: var(--color-gain-gold);
   font: var(--font-body);

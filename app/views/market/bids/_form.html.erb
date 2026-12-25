@@ -7,7 +7,7 @@
     <div class="market-bid__field-head">
       <span class="with-help">
         <label for="annonce-maximum" class="market-bid__label"><%= t("market.bids.form.label") %></label>
-        <%= render "shell/help", id: "annonce-maximum-help", text: t("market.bids.form.fixed"), label: t("market.bids.form.label"), align: "start" %>
+        <%= render "shell/help", id: "annonce-maximum-help", text: t("market.bids.form.fixed"), label: t("market.bids.form.label") %>
       </span>
       <p class="<%= class_names("market-bid__available", "market-bid__available--short": sheet.available < sheet.minimum) %>">
         <span class="market-bid__available-label"><%= t("market.bids.form.available") %></span>

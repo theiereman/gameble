@@ -1,19 +1,18 @@
-/* The one tooltip: a small bubble above its host on hover or keyboard focus, read from the host's data-tip. */
+/* The one tooltip: one bubble for the page, which tooltip_controller.ts fills from its host's data-tip and places. */
 :where([data-tip]) {
   position: relative;
 }
 
-/* Shown only on hover or focus: a bubble left in the layout widens the page when its host sits near the edge. */
-[data-tip]::after {
-  content: attr(data-tip);
-  display: none;
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  z-index: 5;
+.tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
   width: max-content;
   max-width: min(36ch, 80vw);
+  margin: 0;
   padding: var(--space-2) var(--space-3);
+  overflow: visible;
+  border: 0;
   background: var(--color-panel-raised);
   box-shadow:
     inset 0 0 0 1px var(--color-line),
@@ -22,34 +21,21 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-align: left;
-  text-transform: none;
-  white-space: normal;
   pointer-events: none;
-  transform: translate(-50%, 0);
   transition:
     opacity 120ms,
     translate 120ms;
 }
 
-[data-tip]:is(:hover, :focus-visible)::after {
-  display: block;
-}
-
 @starting-style {
-  [data-tip]:is(:hover, :focus-visible)::after {
+  .tooltip:popover-open {
     opacity: 0;
     translate: 0 4px;
   }
 }
 
-/* At the left edge of a layout, the bubble opens from the host's start instead of its centre. */
-[data-tip][data-tip-align="start"]::after {
-  left: 0;
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-tip]::after {
+  .tooltip {
     transition: none;
   }
 }
