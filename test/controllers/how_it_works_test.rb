@@ -215,21 +215,24 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /heure locale/, count: 0
   end
 
-  test "the missions section says when they change and what they pay, then lists today's" do
+  test "the missions section says when they change and what they pay, then lists the seven and what a duel must be to count" do
     copy = {
       fr: [ "Chaque jour à 00:00 UTC, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission\u202F: 3 cartes, jamais de #{rarity_name(1, :fr)}.",
-            [ "Ouvrir 20 capsules", "Jouer au Daily Pixel", "Terminer un entraînement" ] ],
+            [ "Ouvrir 20 capsules", "Faire un échange", "Terminer un duel", "Confier 5 cartes", "Mettre une carte en vente", "Jouer au Daily Pixel", "Terminer un entraînement" ],
+            "Un duel compte s'il est joué jusqu'au bout." ],
       en: [ "Every day at 00:00 UTC, three missions change, the same for all players. Each one pays a mission capsule: 3 cards, never a #{rarity_name(1, :en)}.",
-            [ "Open 20 capsules", "Play the Daily Pixel", "Finish a practice duel" ] ]
+            [ "Open 20 capsules", "Make a trade", "Finish a duel", "Entrust 5 cards", "Put a card up for sale", "Play the Daily Pixel", "Finish a practice duel" ],
+            "A duel counts when it is played to its end." ]
     }
 
-    copy.each do |locale, (change, missions)|
+    copy.each do |locale, (change, missions, duels)|
       get how_it_works_path(locale:)
 
       assert_select "section[aria-labelledby=how-it-works-missions]" do
         assert_select ".how-it-works__missions-change", change
         assert_select ".how-it-works__missions-change time[data-controller=local-time]", "00:00 UTC"
         assert_equal missions, css_select(".how-it-works__daily-missions li").map { it.text.strip }
+        assert_select ".how-it-works__daily-missions + .how-it-works__missions-duels", duels
         assert_select "table[data-odds=daily_mission]"
       end
     end

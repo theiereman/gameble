@@ -26,7 +26,8 @@ class Game::CollectMissionCapsuleConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "two collections at once: one succeeds, the other is refused; one record, one capsule" do
-    day = Time.current.utc.to_date
+    day = mission_day("capsules", from: Time.current.utc.to_date)
+    travel_to(day.in_time_zone("UTC") + 12.hours)
     mission_completion!(@player, "capsules", day:)
     gate = Queue.new
     threads = Array.new(2) do

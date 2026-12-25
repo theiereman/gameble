@@ -13,23 +13,26 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
   include MissionRecords
   include SteamSignIn
 
-  DAY = Date.new(2026, 12, 25)
-  NOW = Time.utc(2026, 12, 25, 12, 58)
   KEYS = %w[capsules daily_pixel practice_duel].freeze
 
   setup do
     @player = accounts_players(:player)
+    open_on(mission_day(*KEYS))
     sign_in(@player)
-    travel_to(NOW)
+  end
+
+  def open_on(day)
+    @day = day
+    travel_to(day.in_time_zone("UTC") + 12.hours + 58.minutes)
   end
 
   def line(key) = "#missions li[data-mission-line=#{key}]"
-  def finish(*keys, day: DAY) = keys.each { mission_completion!(@player, it, day:) }
-  def collect_mission(key) = Game::Missions::CollectCapsule.new.call(player: @player, mission: key, period_start: DAY).value!
+  def finish(*keys, day: @day) = keys.each { mission_completion!(@player, it, day:) }
+  def collect_mission(key) = Game::Missions::CollectCapsule.new.call(player: @player, mission: key, period_start: @day).value!
   def collect_daily_capsule = Game::CollectDailyBonus.new.call(player: @player).value!
   def stream(target) = "turbo-stream[action=replace][target=#{target}] template"
 
-  def stream_collection(key, day: DAY, locale: :en)
+  def stream_collection(key, day: @day, locale: :en)
     post mission_capsule_path(day: day.iso8601, mission: key, locale:), as: :turbo_stream
     assert_response :success
     assert_equal Mime[:turbo_stream], response.media_type
@@ -40,13 +43,16 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a day that begins: the daily capsule to collect and the three missions counting, in both languages" do
-    open_capsules!(@player, 12, on: DAY)
+    open_capsules!(@player, 12, on: @day)
+    dealt = mission_keys_on(@day)
     copy = {
-      fr: [ "Missions du jour", "11 h 02", "Temps restant", [ "Capsule du jour", "Ouvrir 20 capsules", "Jouer au Daily Pixel", "Terminer un entraînement" ], "Récupérer" ],
-      en: [ "Today's missions", "11 h 02", "Time left", [ "Daily capsule", "Open 20 capsules", "Play the Daily Pixel", "Finish a practice duel" ], "Collect" ]
+      fr: [ "Missions du jour", "11 h 02", "Temps restant", "Capsule du jour",
+            { "capsules" => "Ouvrir 20 capsules", "daily_pixel" => "Jouer au Daily Pixel", "practice_duel" => "Terminer un entraînement" }, "Récupérer" ],
+      en: [ "Today's missions", "11 h 02", "Time left", "Daily capsule",
+            { "capsules" => "Open 20 capsules", "daily_pixel" => "Play the Daily Pixel", "practice_duel" => "Finish a practice duel" }, "Collect" ]
     }
 
-    copy.each do |locale, (title, left, left_label, names, collect)|
+    copy.each do |locale, (title, left, left_label, daily_capsule, names, collect)|
       get home_path(locale:)
 
       assert_select ".hub__aside > section#missions.panel:first-child[aria-labelledby=missions-daily-title]" do
@@ -55,8 +61,8 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
           assert_select ".visually-hidden", left_label
           assert_select "[data-listing-clock-target=label]", left
         end
-        assert_equal names, css_select("#missions .missions__name").map { it.text.strip }
-        assert_equal [ "12 / 20", "0 / 1", "0 / 1" ], css_select("#missions .missions__figure").map { it.text.strip }
+        assert_equal [ daily_capsule, *names.values_at(*dealt) ], css_select("#missions .missions__name").map { it.text.strip }
+        assert_equal dealt.map { it == "capsules" ? "12 / 20" : "0 / 1" }, css_select("#missions .missions__figure").map { it.text.strip }
         assert_select "button.button", collect
         assert_select ".hub-fold, .missions__check, [style]", 0
       end
@@ -71,7 +77,7 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
       en: [ "Collect", "Collect the capsule: Open 20 capsules", "Collected" ] }.each do |locale, (collect, spoken, collected)|
       get home_path(locale:)
 
-      button = css_select("#{line("capsules")} form[action='/#{locale}/missions/2026-12-25/capsules'][method=post] button").sole
+      button = css_select("#{line("capsules")} form[action='/#{locale}/missions/#{@day}/capsules'][method=post] button").sole
       assert_equal [ collect, spoken ], [ button.text.strip, button["aria-label"] ]
       assert_select "#{line("capsules")} .missions__figure", 0
       assert_select "#{line("daily_pixel")}.missions__line--collected" do
@@ -150,7 +156,7 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
   test "without Turbo, a collection leads back to the hub with its message" do
     finish("capsules")
 
-    post mission_capsule_path(day: DAY.iso8601, mission: "capsules", locale: :en)
+    post mission_capsule_path(day: @day.iso8601, mission: "capsules", locale: :en)
 
     assert_redirected_to home_path(locale: :en)
     assert_response :see_other
@@ -163,9 +169,9 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
     collect_mission("daily_pixel")
 
     {
-      [ "capsules", DAY ] => [ "Cette mission n'est pas encore terminée.", "This mission is not finished yet." ],
-      [ "daily_pixel", DAY ] => [ "Vous avez déjà récupéré cette capsule de mission.", "You have already collected this mission capsule." ],
-      [ "nothing", DAY ] => [ "Cette mission n'est plus en cours.", "This mission is no longer running." ]
+      [ "capsules", @day ] => [ "Cette mission n'est pas encore terminée.", "This mission is not finished yet." ],
+      [ "daily_pixel", @day ] => [ "Vous avez déjà récupéré cette capsule de mission.", "You have already collected this mission capsule." ],
+      [ "nothing", @day ] => [ "Cette mission n'est plus en cours.", "This mission is no longer running." ]
     }.each do |(key, day), (french, english)|
       { fr: french, en: english }.each do |locale, message|
         assert_no_difference(-> { pack_count(@player) }) { stream_collection(key, day:, locale:) }
@@ -180,15 +186,16 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "yesterday's line pressed after midnight is refused, and today's same mission keeps its button" do
+    open_on(mission_day("capsules", days: 2))
     finish("capsules")
-    travel_to(NOW + 1.day)
-    finish("capsules", day: DAY + 1)
+    travel(1.day)
+    finish("capsules", day: @day + 1)
 
     stream_collection("capsules", locale: :fr)
 
     assert_toast :alert, "Cette mission n'est plus en cours."
     assert_equal 0, mission_pack_count(@player)
-    assert_select "#{stream("missions")} #{line("capsules")} form[action='/fr/missions/2026-12-26/capsules'] button", "Récupérer"
+    assert_select "#{stream("missions")} #{line("capsules")} form[action='/fr/missions/#{@day + 1}/capsules'] button", "Récupérer"
   end
 
   test "with no season published, the collection is refused, its button stays and the daily capsule has neither button nor check" do
@@ -213,7 +220,7 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
     finish("capsules")
     delete session_path
 
-    assert_no_difference(-> { pack_count }) { post mission_capsule_path(day: DAY.iso8601, mission: "capsules", locale: :en) }
+    assert_no_difference(-> { pack_count }) { post mission_capsule_path(day: @day.iso8601, mission: "capsules", locale: :en) }
 
     assert_redirected_to home_path(locale: :en)
   end
@@ -221,11 +228,11 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
   test "more than 5 collections a minute by one player are sent back with their own message" do
     with_counting_rate_limit(MissionCapsulesController) do
       5.times do
-        post mission_capsule_path(day: DAY.iso8601, mission: "capsules", locale: :en)
+        post mission_capsule_path(day: @day.iso8601, mission: "capsules", locale: :en)
         assert_equal "This mission is not finished yet.", flash[:alert]
       end
 
-      post mission_capsule_path(day: DAY.iso8601, mission: "capsules", locale: :en)
+      post mission_capsule_path(day: @day.iso8601, mission: "capsules", locale: :en)
     end
 
     assert_redirected_to home_path(locale: :en)

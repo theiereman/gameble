@@ -12,6 +12,7 @@ module Game
           season: { RebuildWantedAfterSeason => [ Catalog::SeasonPublished ] },
           goals: { DropReachedGoals => DropReachedGoals::EVENTS },
           achievements: { GrantAchievements => GrantAchievements::EVENTS },
+          missions: { CompleteMissions => CompleteMissions::EVENTS },
           decks: { CreateGameDecks => CreateGameDecks::EVENTS },
           slots: { PaySlot => [ Game::SlotBought ] },
           sales: { SaleFeed => SaleFeed::EVENTS },

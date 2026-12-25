@@ -15,6 +15,7 @@ require_relative "../../app/domains/market/test/support/market_wallets"
 require_relative "../../app/domains/game/test/support/discoveries"
 require_relative "../../app/domains/catalog/test/support/card_seasons"
 require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/mission_records"
 
 # The hub, "Pont de commandement", a player's page, as the server renders
 # it; a visitor is sent to the landing.
@@ -35,6 +36,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   include Discoveries
   include CardSeasons
   include PlayerStates
+  include MissionRecords
 
   COPY = {
     "fr" => {
@@ -131,7 +133,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub's menu is captured for the browser tests" do
-    travel_to(Time.current.utc.change(hour: 9)) do
+    travel_to(mission_day("capsules").in_time_zone("UTC") + 9.hours) do
       sign_in(@player)
 
       get home_path(locale: :en)
@@ -622,7 +624,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
     # has created the week's row), bank (count, next pack, daily claim), the
-    # Missions panel (the completions, then one count per mission), the goal reward's claim slot,
+    # Missions panel (the completions, then one read per mission, whichever three the day holds), the goal reward's claim slot,
     # showcase (card held, card view), collection (owned, total), the
     # player's goals (none here, so nothing to measure),
     # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 08's

@@ -5286,7 +5286,11 @@ en:
     names:
       capsules: Open %{target} capsules
       daily_pixel: Play the Daily Pixel
+      duel: Finish a duel
+      entrust: Entrust %{target} cards
       practice_duel: Finish a practice duel
+      sale: Put a card up for sale
+      trade: Make a trade
     panel:
       collect: Collect
       collect_label: 'Collect the capsule: %{name}'
@@ -5575,6 +5579,7 @@ en:
         change:
           one: 'Every day at %{time}, three missions change, the same for all players. Each one pays a mission capsule: %{count} card, never a %{common}.'
           other: 'Every day at %{time}, three missions change, the same for all players. Each one pays a mission capsule: %{count} cards, never a %{common}.'
+        duels: A duel counts when it is played to its end.
         title: Missions
       packs:
         bonus: 'The daily capsule has better odds and never holds a %{common} card:'

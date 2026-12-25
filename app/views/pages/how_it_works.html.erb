@@ -76,6 +76,7 @@
     <ul class="how-it-works__list how-it-works__daily-missions">
       <% Game::Missions::Rules.daily.each do |key, target| %><li><%= mission_name(key, target) %></li><% end %>
     </ul>
+    <p class="how-it-works__missions-duels"><%= t(".missions.duels") %></p>
     <%= render "pages/odds_table", name: "daily_mission", odds: Game::PackRules.call.daily_mission_odds %>
   <% end %>
 

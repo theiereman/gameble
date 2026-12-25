@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_090200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1150,11 +1150,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090200) do
     t.bigint "settings_id", null: false
     t.datetime "created_at", null: false
     t.bigint "order_id"
+    t.integer "copies"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
     t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_sales", where: "((kind)::text = 'sale'::text)"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
+    t.check_constraint "copies IS NULL OR kind::text = 'mint'::text AND copies > 0", name: "game_market_ledger_entries_copies_check"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
     t.check_constraint "listing_id IS NULL OR order_id IS NULL", name: "game_market_ledger_entries_one_subject_check"
   end

@@ -16,7 +16,8 @@ module Game
       def entrust(player_id, quantities, values, settings, now:)
         Game::MoveCopies.call(player_id:, given: quantities, now:)
         ArchiveDeposit.add(player_id, quantities, now)
-        Mint.credit(player_id:, amount: quantities.sum { |card_season_id, copies| values.fetch(card_season_id) * copies }, settings_id: settings.id)
+        Mint.credit(player_id:, amount: quantities.sum { |card_season_id, copies| values.fetch(card_season_id) * copies }, settings_id: settings.id,
+          copies: quantities.values.sum)
       end
     end
   end

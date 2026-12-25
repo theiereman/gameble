@@ -698,6 +698,7 @@ fr:
           zero: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
           one: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
           other: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} cartes, jamais de %{common}."
+        duels: "Un duel compte s'il est joué jusqu'au bout."
       goal:
         title: "Le quota de la semaine"
         week: "Chaque semaine, pendant sept jours à partir du %{time}, tous les joueurs remplissent ensemble un même quota."
@@ -6794,6 +6795,10 @@ fr:
   missions:
     names:
       capsules: "Ouvrir %{target} capsules"
+      trade: "Faire un échange"
+      duel: "Terminer un duel"
+      entrust: "Confier %{target} cartes"
+      sale: "Mettre une carte en vente"
       daily_pixel: "Jouer au Daily Pixel"
       practice_duel: "Terminer un entraînement"
     panel:

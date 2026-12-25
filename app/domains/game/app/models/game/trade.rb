@@ -12,6 +12,7 @@ module Game
     scope :in_progress, -> { where(status: "open") }
     scope :due, ->(now) { in_progress.where(expires_at: ..now) }
     scope :involving, ->(player) { where(proposer_id: player.id).or(where(recipient_id: player.id)) }
+    scope :accepted_by, ->(player_id) { where(status: "accepted", proposer_id: player_id).or(where(status: "accepted", recipient_id: player_id)) }
 
     def involves?(player) = player.id.in?([ proposer_id, recipient_id ])
     def open? = status == "open"

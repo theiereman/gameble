@@ -46,6 +46,7 @@ Rails.configuration.to_prepare do
   Game::Market::Subscriptions.subscribe(event_store, :wanted_refresh)
   Game::Subscriptions.subscribe(event_store, :progress)
   Game::Market::Subscriptions.subscribe(event_store, :achievements)
+  Game::Market::Subscriptions.subscribe(event_store, :missions)
   # A first deck of eight fieldable games is built by a job once the commit that gave the cards lands.
   Game::Subscriptions.subscribe(event_store, :decks)
   Game::Market::Subscriptions.subscribe(event_store, :decks)

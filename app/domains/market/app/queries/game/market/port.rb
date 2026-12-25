@@ -28,6 +28,10 @@ module Game
 
       def self.sale_revenue(seller_ids:, window:, excluded_buyers: {}) = SaleRevenue.call(seller_ids:, window:, excluded_buyers:)
 
+      def self.entrusted_copies(player, window:) = LedgerEntry.where(player_id: player.id, kind: "mint", created_at: window).sum(:copies)
+
+      def self.listings_opened(player, window:) = Listing.where(seller_id: player.id, created_at: window).count
+
       def self.prices(model, column, ids) = ids.empty? ? {} : model.where(id: ids).pluck(:id, column).to_h
       private_class_method :prices
     end

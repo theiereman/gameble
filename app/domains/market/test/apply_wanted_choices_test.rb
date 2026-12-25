@@ -76,6 +76,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     entries = Game::Market::LedgerEntry.where("id > ?", before)
     assert_equal [ *listings.map { [ @seller.id, "stamp", -@settings.stamp(:rare), 0, it.id ] }, [ @seller.id, "mint", 20, 0, nil ] ],
       entries.order(:id).pluck(:player_id, :kind, :available_delta, :committed_delta, :listing_id)
+    assert_equal [ nil, nil, 2 ], entries.order(:id).pluck(:copies)
     assert_equal 1, entries.distinct.count(:created_at)
     assert_equal [ @settings.id ], entries.distinct.pluck(:settings_id)
     assert_equal [ 100 - 2 * @settings.stamp(:rare) + 20, 0 ], figures(@seller)

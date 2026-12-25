@@ -10,9 +10,9 @@ class Game::Market::LedgerTest < ActiveSupport::TestCase
     @settings = open_market!
   end
 
-  def entry(player, kind, available: 0, committed: 0, order: nil)
+  def entry(player, kind, available: 0, committed: 0, order: nil, copies: nil)
     Game::Market::Ledger::Entry.new(player_id: player.id, kind:, available_delta: available, committed_delta: committed, order_id: order&.id,
-      settings_id: @settings.id)
+      settings_id: @settings.id, copies:)
   end
 
   def order!(player) = Game::Market::Order.create!(player_id: player.id, card_id: catalog_cards(:common_card).id, settings: @settings, price: 300, expires_at: 7.days.from_now)
@@ -68,6 +68,13 @@ class Game::Market::LedgerTest < ActiveSupport::TestCase
       ActiveRecord::Base.transaction(requires_new: true) { Game::Market::Ledger.post([ entry(@alice, :hold, available: -300, committed: 300, order:) ]) }
     end
     assert_nothing_raised { Game::Market::Ledger.post([ entry(@bob, :hold, available: -300, committed: 300, order:) ]) }
+  end
+
+  test "only a mint entry holds copies, one at least" do
+    [ entry(@alice, :sale, available: 10, copies: 1), entry(@alice, :mint, available: 10, copies: 0) ].each do |refused|
+      assert_raises(ActiveRecord::CheckViolation) { ActiveRecord::Base.transaction(requires_new: true) { Game::Market::Ledger.post([ refused ]) } }
+    end
+    assert_nothing_raised { Game::Market::Ledger.post([ entry(@alice, :mint, available: 10, copies: 1), entry(@alice, :mint, available: 10) ]) }
   end
 
   test "an unknown kind is refused" do
