@@ -1,14 +1,7 @@
-/* The words of a key that changes them (key_label.ts) roll like a mechanical counter: the old ones leave upward
-   out of their line as the new ones come up into it, always solid, never faded.
-   Only the columns that differ move; the real text stays in place under them, hidden there until the move ends. */
+/* The words of a key that changes them (key_label.ts) swap at once, at the width of the longest. */
 .key-label {
-  position: relative;
   display: block;
   white-space: pre;
-}
-
-.key-label[data-leaving] {
-  overflow: hidden;
 }
 
 .key-label__words {
@@ -21,43 +14,4 @@
   height: 0;
   overflow: hidden;
   visibility: hidden;
-}
-
-.key-label[data-leaving]::before,
-.key-label[data-leaving]::after {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  animation: key-label-leave 220ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
-}
-
-.key-label[data-leaving]::before {
-  content: attr(data-leaving);
-  content: attr(data-leaving) / "";
-}
-
-.key-label[data-leaving]::after {
-  content: attr(data-arriving);
-  content: attr(data-arriving) / "";
-  animation-name: key-label-arrive;
-}
-
-.key-label[data-leaving] .key-label__words {
-  --column: calc(1ch + var(--tracking-key));
-  --first: calc(50% + (var(--roll-start) - var(--roll-length) / 2) * var(--column));
-  --last: calc(50% + (var(--roll-end) - var(--roll-length) / 2) * var(--column));
-
-  mask-image: linear-gradient(90deg, #000 var(--first), transparent 0 var(--last), #000 0);
-}
-
-@keyframes key-label-leave {
-  to {
-    translate: 0 -100%;
-  }
-}
-
-@keyframes key-label-arrive {
-  from {
-    translate: 0 100%;
-  }
 }
