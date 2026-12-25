@@ -124,6 +124,15 @@ class Game::Market::AltSignalsMarketTest < ActiveSupport::TestCase
     assert_empty detected("bids_on_tied_seller")
   end
 
+  test "a bid on an archive auction, which has no seller, is not a signal" do
+    tie_through_minimum_price_sales!
+    archive_auction = listing!(seller: @alice, card_season: @card)
+    archive_auction.update_columns(seller_id: nil)
+    bid!(@bob, archive_auction)
+
+    assert_empty detected("bids_on_tied_seller")
+  end
+
   test "an account signal or another bid never makes a tie" do
     [ @alice, @bob ].each { |player| (1..3).each { |day| open_capsules!(player, 130, on: @now.utc.to_date - day) } }
     listing = listing!(seller: @alice, card_season: @card)
