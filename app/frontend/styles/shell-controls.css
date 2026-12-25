@@ -103,7 +103,7 @@ a.button--link::after {
   --key-face: var(--color-disabled-bg);
   --key-ink: var(--color-disabled-text);
   --key-glow: var(--color-disabled-bg);
-  --key-hover: var(--color-disabled-bg);
+  --key-hover: transparent;
   --key-sunk: var(--color-disabled-bg);
   --key-drop: 0px;
 
@@ -118,7 +118,7 @@ a.button--link::after {
   --key-face: color-mix(in srgb, var(--color-panel-sunken), var(--color-lime) 10%);
   --key-ink: var(--color-lime);
   --key-glow: var(--key-face);
-  --key-hover: var(--key-face);
+  --key-hover: transparent;
   --key-sunk: var(--key-face);
   --key-drop: 4px;
 

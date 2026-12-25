@@ -1,10 +1,14 @@
-/* The words of a key that changes them (key_label.ts): the old ones rise a little as they fade, the new ones
-   finish that rise as they appear, and nothing ever cuts them.
+/* The words of a key that changes them (key_label.ts) roll like a mechanical counter: the old ones leave upward
+   out of their line as the new ones come up into it, always solid, never faded.
    Only the columns that differ move; the real text stays in place under them, hidden there until the move ends. */
 .key-label {
   position: relative;
   display: block;
   white-space: pre;
+}
+
+.key-label[data-leaving] {
+  overflow: hidden;
 }
 
 .key-label__words {
@@ -24,7 +28,7 @@
   position: absolute;
   inset: 0;
   text-align: center;
-  animation: key-label-leave 220ms both;
+  animation: key-label-leave 220ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
 
 .key-label[data-leaving]::before {
@@ -47,22 +51,13 @@
 }
 
 @keyframes key-label-leave {
-  0% {
-    animation-timing-function: ease-in;
-  }
-
-  35%,
-  100% {
-    opacity: 0;
-    translate: 0 -7px;
+  to {
+    translate: 0 -100%;
   }
 }
 
 @keyframes key-label-arrive {
-  0%,
-  35% {
-    opacity: 0;
-    translate: 0 7px;
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  from {
+    translate: 0 100%;
   }
 }

@@ -8,13 +8,19 @@
   initial-value: 0;
 }
 
+@property --key-veil {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 :is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button) {
   --key-pad: var(--space-1);
   --key-face: var(--color-line);
   --key-ink: var(--color-text-bright);
   --key-light: color-mix(in srgb, var(--key-face), #fff 24%);
   --key-glow: color-mix(in srgb, var(--key-face), #fff 9%);
-  --key-hover: color-mix(in srgb, var(--key-face), #fff 6%);
+  --key-hover: rgb(255 255 255 / 6%);
   --key-shade: color-mix(in srgb, var(--key-face), #000 38%);
   --key-sunk: color-mix(in srgb, var(--key-face), #000 28%);
   --key-drop: 0px;
@@ -47,14 +53,14 @@
   position: absolute;
   inset: 0 0 var(--key-travel);
   z-index: -1;
-  background: var(--key-face);
+  background: linear-gradient(var(--key-veil), var(--key-veil)), var(--key-face);
   box-shadow:
     inset 2px 2px 0 var(--key-light),
     inset -2px -2px 0 var(--key-glow),
     0 calc(var(--key-travel) - var(--key-drop)) 0 var(--key-shade),
     0 0 0 2px var(--color-outline);
   translate: 0 var(--key-drop);
-  transition: background-color 200ms ease-out;
+  transition: --key-veil 200ms ease-out;
 }
 
 /* The dark base it sinks into, on its own layer: in a group of several lines it lies under every face. */
@@ -78,10 +84,12 @@
   box-shadow: 0 0 0 2px var(--color-outline);
 }
 
-/* Fainter than its lit edges, so the relief stays, and faded, so a pointer crossing joined keys does not make them blink. */
+/* A veil fainter than its lit edges, so the relief stays, and faded, so a pointer crossing joined keys does not make
+   them blink. Only the veil fades: a key that changes colour, such as one that comes back from disabled, does it at once. */
 @media (hover: hover) {
   :is(.button, .filter-chip__text, .sort__button, .segmented__option, .friends__more-button):where(:hover)::before {
-    background: var(--key-hover);
+    --key-veil: var(--key-hover);
+
     transition-duration: 120ms;
   }
 }
