@@ -29,11 +29,6 @@
   font-size: 22px;
 }
 
-.market-desk .market-screen__actions {
-  display: flex;
-  gap: var(--key-gap);
-}
-
 @media (max-width: 559px) {
   .market-desk {
     gap: var(--space-3);
@@ -42,10 +37,6 @@
 
   .market-desk__available {
     font-size: 18px;
-  }
-
-  .market-desk .market-screen__actions {
-    gap: var(--key-gap);
   }
 }
 

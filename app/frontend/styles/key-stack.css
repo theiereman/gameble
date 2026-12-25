@@ -19,7 +19,6 @@
   .hub-showcase__actions,
   .lanes-result__actions,
   .market-health__alert-actions,
-  .market-screen__actions,
   .profile-band__actions,
   .profile-stage__actions,
   .roadmap-row__actions,
@@ -34,7 +33,6 @@
   padding-bottom: var(--key-travel);
 }
 
-.booster__actions,
 .duels__actions,
 .feed__controls,
 .segmented--vertical-on-phone {
@@ -85,7 +83,6 @@
     .hub-showcase__actions,
     .lanes-result__actions,
     .market-health__alert-actions,
-    .market-screen__actions,
     .profile-band__actions,
     .profile-stage__actions,
     .roadmap-row__actions,
@@ -116,7 +113,6 @@
 }
 
 /* Keys in one column. */
-.booster__open + .booster__actions-row,
 .duels__actions > .duel-practice + .duel-practice,
 .duels__actions > .duel-practice + .duel-tutorial {
   margin-top: calc(-1 * var(--key-travel));

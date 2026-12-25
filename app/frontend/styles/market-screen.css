@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--key-gap);
+  gap: var(--space-4);
 }
 
 .market-screen__actions :is(.button, .button-form) {

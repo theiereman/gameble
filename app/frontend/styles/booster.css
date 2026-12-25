@@ -191,7 +191,7 @@
 .booster__actions {
   display: flex;
   flex-direction: column;
-  gap: var(--key-gap);
+  gap: var(--space-4);
 }
 
 .booster__actions .button {
