@@ -84,7 +84,7 @@ gem "sentry-rails", "~> 7.3.0"
 gem "mission_control-jobs", "~> 1.3.1"
 
 # Call the Steam Web API, retrying 429 and 5xx with backoff [https://github.com/lostisland/faraday]
-gem "faraday", "~> 2.16.0"
+gem "faraday", "~> 2.17.0"
 gem "faraday-retry", "~> 2.4.0"
 
 # Translate and condense release notes in the back office [https://github.com/anthropics/anthropic-sdk-ruby]
