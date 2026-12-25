@@ -131,4 +131,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "jwt", "~> 3.4"
+gem "jwt", "~> 3.5"
