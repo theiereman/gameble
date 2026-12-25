@@ -24,7 +24,7 @@
 }
 
 .daily-pixel--modal > turbo-frame {
-  padding: var(--window-pad-block) var(--window-pad-inline);
+  padding: 0 var(--window-pad-inline) var(--window-pad-block);
   max-height: calc(100dvh - 8 * var(--space-7));
   overflow-y: auto;
 }
@@ -84,6 +84,11 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  margin-top: 0;
+}
+
+.daily-pixel--modal > .modal__handle {
+  z-index: 2;
 }
 
 .daily-pixel .daily-pixel__kicker {
