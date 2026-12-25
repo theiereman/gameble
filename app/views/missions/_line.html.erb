@@ -1,6 +1,6 @@
 <%# locals: (key:, name:, icon:, state:, href:, primary:, figure: nil, arc_bank: nil) %>
 <%= tag.li class: class_names("missions__line", "missions__line--collected": state == :collected),
-      data: { mission_line: key, **(arc_bank ? { bonus_arc_collected: "", bonus_arc_bank: bank_changed_json(arc_bank) } : {}) } do %>
+      data: arc_bank ? collected_arc_data(key, arc_bank) : { mission_line: key } do %>
   <span class="missions__icon"><%= state == :collected ? pixel_icon("check", class: "missions__check") : pixel_icon(icon, class: "missions__canister") %></span>
   <span class="missions__name"><%= name %></span>
   <% case state %>

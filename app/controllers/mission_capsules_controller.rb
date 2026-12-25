@@ -7,12 +7,10 @@ class MissionCapsulesController < ApplicationController
     authorize :mission_capsule, :create?
 
     result = Game::Missions::CollectCapsule.new.call(player: current_player, mission: params[:mission], period_start: day)
-    tone = result.success? ? :notice : :alert
-    message = result.success? ? t("mission_capsules.create.collected") : Game::Missions::CollectCapsule.failure_message(result.failure)
-
-    respond_to do |format|
-      format.turbo_stream { load_missions_stream(collected: (params[:mission] if result.success?), message:, tone:) }
-      format.html { redirect_back_or_to home_path, tone => message, status: :see_other }
+    if result.success?
+      answer_collection(collected: params[:mission], message: t("mission_capsules.create.collected"), tone: :notice)
+    else
+      answer_collection(collected: nil, message: Game::Missions::CollectCapsule.failure_message(result.failure), tone: :alert)
     end
   end
 

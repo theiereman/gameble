@@ -7,16 +7,16 @@ const FOLD = ".hub-fold"
 const HEAD = "[data-missions-head]"
 
 type StreamDetail = { newStream: HTMLElement; render: (stream: HTMLElement) => Promise<void> | void }
-type Pressed = { line: string | undefined; section: string | undefined }
+type Place = { line: string | undefined; section: string | undefined }
 
 export default class extends Controller<HTMLElement> {
-  private pressedOn: Pressed | null = null
-  private focusedSection: string | undefined
+  private pressedOn: Place | null = null
+  private focusedOn: Place | null = null
   private unfolded: string[] = []
 
   pressed(event: Event): void {
     const line = event.target instanceof Element ? event.target.closest<HTMLElement>(`#${PANEL_ID} ${LINE}`) : null
-    if (line) this.pressedOn = { line: line.dataset.missionLine, section: sectionNameOf(line) }
+    if (line) this.pressedOn = placeOf(line)
   }
 
   streamed(event: Event): void {
@@ -35,14 +35,14 @@ export default class extends Controller<HTMLElement> {
   }
 
   leaving(): void {
-    this.focusedSection = sectionNameOf(document.activeElement)
+    this.focusedOn = placeOf(document.activeElement)
     this.unfolded = unfoldedSections()
   }
 
   morphed(): void {
     unfold(this.unfolded)
-    if (this.focusedSection !== undefined && focusIsLost()) headOf(this.focusedSection)?.focus()
-    this.focusedSection = undefined
+    if (this.focusedOn && focusIsLost()) headOf(this.focusedOn.section)?.focus()
+    this.focusedOn = null
     this.unfolded = []
   }
 }
@@ -53,11 +53,16 @@ const all = (selector: string): HTMLElement[] =>
 const sectionNameOf = (element: Element | null): string | undefined =>
   element?.closest<HTMLElement>(`#${PANEL_ID} ${SECTION}`)?.dataset.missionsSection
 
+const placeOf = (element: Element | null): Place | null => {
+  if (!element?.closest(`#${PANEL_ID}`)) return null
+  return { line: element.closest<HTMLElement>(LINE)?.dataset.missionLine, section: sectionNameOf(element) }
+}
+
 const sectionNamed = (name: string | undefined): HTMLElement | undefined =>
   all(SECTION).find((section) => section.dataset.missionsSection === name)
 
 const headOf = (name: string | undefined): HTMLElement | null => {
-  const section = sectionNamed(name)
+  const section = sectionNamed(name) ?? all(SECTION).at(0)
   return section?.querySelector<HTMLElement>(FOLD) ?? section?.querySelector<HTMLElement>(HEAD) ?? null
 }
 
@@ -70,7 +75,7 @@ function unfold(names: string[]): void {
   for (const name of names) sectionNamed(name)?.querySelector(FOLD)?.setAttribute("aria-expanded", "true")
 }
 
-function focusAfter(pressed: Pressed): void {
+function focusAfter(pressed: Place): void {
   const lines = all(LINE)
   const from = Math.max(
     lines.findIndex((line) => line.dataset.missionLine === pressed.line),

@@ -38,6 +38,15 @@ class Game::MissionCompletionFiguresTest < ActiveSupport::TestCase
     assert_equal [ 0, 0.0 ], row(figures.days, TODAY, mission_keys_on(TODAY).last).then { [ it.finished, it.share ] }
   end
 
+  test "a finished mission dropped after its fourteen days of waiting still counts" do
+    player = active_players(1, day: TODAY - 15).first
+    mission = mission_keys_on(TODAY - 15).first
+    mission_completion!(player, mission, day: TODAY - 15)
+
+    assert_empty Game::MissionCompletion.waiting(player.id, TODAY.in_time_zone("UTC") + 15.hours)
+    assert_equal 1, row(figures.days, TODAY - 15, mission).finished
+  end
+
   test "a finisher who is not an active player is left out of both figures" do
     active, idle = active_players(1).first, stranger(50)
     mission = mission_keys_on(TODAY).first

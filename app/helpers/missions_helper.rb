@@ -7,6 +7,8 @@ module MissionsHelper
     line.finished? ? :to_collect : :counting
   end
 
+  def collected_arc_data(line, bank) = { mission_line: line, bonus_arc_collected: "", bonus_arc_bank: bank_changed_json(bank) }
+
   def missions_seconds_left(ends_at) = [ (ends_at - Time.current).ceil, 0 ].max
 
   def missions_clock_data(ends_at, refreshes:)

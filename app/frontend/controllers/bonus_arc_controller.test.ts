@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import packsChip from "../../../test/frontend_fixtures/packs_chip.html?raw"
 import noneLeft from "../../../test/frontend_fixtures/missions_none_left.html?raw"
+import waitingOnly from "../../../test/frontend_fixtures/missions_waiting.html?raw"
 import twoLeft from "../../../test/frontend_fixtures/missions_two_left.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { mount } from "../test/mount"
@@ -13,9 +14,10 @@ const BANK = { available: 9, special: 1, reserveFull: false, nextAvailableAt: nu
 const flyers = () => document.querySelectorAll(".bonus-arc")
 const line = (key: string) => document.querySelector<HTMLElement>(`#missions [data-mission-line="${key}"]`)!
 
-function collected(key: string) {
+function collected(key: string, markedOn = `[data-mission-line="${key}"]`) {
   const templateContent = serverTemplate(noneLeft).content
-  const marker = templateContent.querySelector<HTMLElement>(`[data-mission-line="${key}"]`)!
+  const marker = templateContent.querySelector<HTMLElement>(markedOn)!
+  marker.dataset.missionLine = key
   marker.dataset.bonusArcCollected = ""
   marker.dataset.bonusArcBank = JSON.stringify(BANK)
   document.dispatchEvent(new CustomEvent("turbo:before-stream-render", { detail: { newStream: { templateContent } } }))
@@ -53,6 +55,16 @@ describe("the canister flying from a collected line to the special reserve", () 
     expect(flyers()).toHaveLength(1)
     expect(animate).toHaveBeenCalledOnce()
     expect(animate.mock.calls[0]?.[0][0]?.transform).toContain(from)
+  })
+
+  it("flies once from the waiting line's button, for all the capsules it collected", () => {
+    document.getElementById("missions")!.replaceWith(serverTemplate(waitingOnly).content)
+    stubGeometry(line("waiting").querySelector(".button")!, { left: 100, top: 400, width: 80, height: 44 })
+
+    collected("waiting", "#missions")
+
+    expect(flyers()).toHaveLength(1)
+    expect(animate.mock.calls[0]?.[0][0]?.transform).toContain("translate(128px, 410px)")
   })
 
   it.each(["daily_capsule", "capsules"])(

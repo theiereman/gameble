@@ -6,6 +6,7 @@ require_relative "../../app/domains/game/test/support/holdings"
 require_relative "../../app/domains/game/test/support/game_trades"
 require_relative "../../app/domains/game/test/support/weekly_goals"
 require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/game/test/support/mission_records"
 
 class LiveUpdatesTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
@@ -16,6 +17,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
   include GameTrades
   include WeeklyGoals
   include FeedEntries
+  include MissionRecords
 
   setup do
     @hugo = accounts_players(:player)
@@ -100,6 +102,44 @@ class LiveUpdatesTest < ApplicationSystemTestCase
       within(".trade-board") { assert_button "Accept" }
       assert not_reloaded?
     end
+  end
+
+  def propose_a_trade_on_its_mission_day
+    travel_to(mission_day("trade", from: Time.current.utc.to_date).in_time_zone("UTC") + 9.hours)
+    befriend(@hugo, @lea)
+    hold(@hugo, @portal, 2)
+    hold(@lea, @depths, 2)
+    Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { @portal => 1 }, request: { @depths => 1 }).value!
+  end
+
+  def accept_as_lea(trade)
+    Game::AcceptTrade.new.call(player: @lea, trade_id: trade.id, revision: trade_revision(trade.id)).value!
+    record_missions
+    deliver
+  end
+
+  test "a trade accepted while its proposer is on the collection tells them once that their mission is finished, without a reload" do
+    trade = propose_a_trade_on_its_mission_day
+    sign_in @hugo
+    visit library_path(locale: :en)
+    listening
+
+    accept_as_lea(trade)
+
+    assert_selector ".toast", text: /Mission accomplished\s+Make a trade/i, count: 1
+    assert not_reloaded?
+  end
+
+  test "a mission finished while the hub is open turns its line to Collect without a reload" do
+    trade = propose_a_trade_on_its_mission_day
+    sign_in @hugo
+    assert_selector "#missions [data-mission-line=trade] .missions__figure", text: "0 / 1"
+    listening
+
+    accept_as_lea(trade)
+
+    assert_selector "#missions [data-mission-line=trade] .button", text: /collect/i
+    assert not_reloaded?
   end
 
   test "an invitation reaches the Friends screen, and its acceptance tells the sender NOUVEL AMI" do

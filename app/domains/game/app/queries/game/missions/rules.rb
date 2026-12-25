@@ -5,6 +5,8 @@ module Game
 
       def self.weekly = published(Calendar.weekly_list)
 
+      def self.days_kept = Period::DAYS_KEPT
+
       def self.published(missions) = missions.map { [ it.key, it.target ] }
       private_class_method :published
     end

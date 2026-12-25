@@ -257,6 +257,15 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the missions section ends on how long an uncollected capsule waits" do
+    { fr: "Une capsule non récupérée vous attend 14 jours après le changement de mission.",
+      en: "A capsule you have not collected waits for you 14 days after the mission changes." }.each do |locale, sentence|
+      get how_it_works_path(locale:)
+
+      assert_select "section[aria-labelledby=how-it-works-missions] > .how-it-works__missions-waiting:last-child", sentence
+    end
+  end
+
   test "the screen sits under no tab, its phone back to the profile" do
     sign_in(accounts_players(:player))
     get how_it_works_path(locale: :fr)

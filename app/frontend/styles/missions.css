@@ -11,7 +11,7 @@
   gap: var(--space-4);
 }
 
-.missions__section + .missions__section {
+:is(.missions__waiting, .missions__section) + .missions__section {
   box-sizing: border-box;
   padding-top: var(--space-4);
   border-top: var(--space-unit) solid var(--color-line-soft);
@@ -67,6 +67,10 @@
   min-height: 34px;
   margin: 0;
   color: var(--color-text-bright);
+}
+
+.missions__line:has(.button) + .missions__line:has(.button) {
+  margin-top: var(--space-2);
 }
 
 .missions__icon {

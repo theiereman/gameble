@@ -3223,6 +3223,7 @@ en:
       invalid_time: The time sent could not be read. Reload the page.
       mission_already_collected: You have already collected this mission capsule.
       mission_no_season: No card season is open. Come back later for your mission capsule.
+      mission_none_waiting: No mission capsule is waiting for you.
       mission_not_finished: This mission is not finished yet.
       mission_not_running: This mission is no longer running.
       no_pack_available: Your reserve is empty. The next capsule is on its way.
@@ -5301,6 +5302,8 @@ en:
       collected: A mission capsule joins your reserve.
       throttled: Too many attempts in a minute. Try again in a moment.
   missions:
+    completed:
+      title: Mission accomplished
     names:
       capsules: Open %{target} capsules
       daily_pixel: Play the Daily Pixel
@@ -5315,6 +5318,9 @@ en:
     panel:
       collect: Collect
       collect_label: 'Collect the capsule: %{name}'
+      collect_waiting_label:
+        one: Collect %{count} waiting capsule
+        other: Collect %{count} waiting capsules
       collected: Collected
       daily: Today's missions
       daily_capsule: Daily capsule
@@ -5322,6 +5328,9 @@ en:
       odds_label: Mission capsule odds
       odds_title: Mission capsule
       time_left: Time left
+      waiting:
+        one: "%{count} capsule waiting"
+        other: "%{count} capsules waiting"
       weekly: This week's missions
       weekly_odds_label: Weekly mission capsule odds
       weekly_odds_title: Weekly mission
@@ -5606,6 +5615,7 @@ en:
           other: 'Every day at %{time}, three missions change, the same for all players. Each one pays a mission capsule: %{count} cards, never a %{common}.'
         duels: A duel counts when it is played to its end.
         title: Missions
+        waiting: A capsule you have not collected waits for you %{days} days after the mission changes.
         week:
           one: Every week, on %{time}, two longer missions change in turn. Each one pays a mission capsule of %{count} card, at least one of them %{rarity} or better.
           other: Every week, on %{time}, two longer missions change in turn. Each one pays a mission capsule of %{count} cards, at least one of them %{rarity} or better.
@@ -7482,6 +7492,11 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  waiting_mission_capsules:
+    create:
+      collected:
+        one: A mission capsule joins your reserve.
+        other: "%{count} mission capsules join your reserve."
   war_duels:
     show:
       no_turn: No turn was played.

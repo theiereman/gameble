@@ -42,6 +42,9 @@
   <%= turbo_stream.append "toasts", ToastComponent.new(title: t("card_backs.unlocked.title"), message: card_back_name(Game::CardBackCatalog.find(key)),
         after_reveal: true) %>
 <% end %>
+<% missions.each do |key, target| %>
+  <%= turbo_stream.append "toasts", ToastComponent.new(title: t("missions.completed.title"), message: mission_name(key, target), after_reveal: true) %>
+<% end %>
 <% if received_changed %>
   <%= turbo_stream.update "challenge-received", partial: "duels/challenge_received", locals: { challenge: received } %>
 <% end %>

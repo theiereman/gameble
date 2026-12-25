@@ -1,10 +1,7 @@
 module Game
   module Missions
     class CollectCapsule < Operation
-      def initialize(random: SecureRandom)
-        super()
-        @random = random
-      end
+      include CapsuleGranting
 
       def call(player:, mission:, period_start:)
         player = step require_player(player)
@@ -17,9 +14,8 @@ module Game
           completion = step uncollected(player, mission, period)
           pool = step published_pool
           completion ||= recorded(player, mission, period, now)
-          pack = Pack.create!(Capsules.row(player.id, period.capsule_kind, pool:, now:, random: @random))
-          completion.update!(pack_id: pack.id)
-          step publish(MissionCapsulesCollected.new(data: { player_id: player.id, pack_ids: [ pack.id ] }), stream_name: stream_name(player.id))
+          pack = grant(completion, period, pool:, now:)
+          step announce_collected(player, [ pack ])
           pack
         end
       end
@@ -44,11 +40,6 @@ module Game
       end
 
       def completion_of(player, mission, period) = MissionCompletion.of_period(player.id, period.date).find_by(mission: mission.key)
-
-      def published_pool
-        pool = DrawPool.current
-        pool ? Success(pool) : Failure(:mission_no_season)
-      end
     end
   end
 end

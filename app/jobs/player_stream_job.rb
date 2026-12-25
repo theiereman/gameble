@@ -24,6 +24,7 @@ class PlayerStreamJob < ApplicationJob
         pending: (PlayerMenuPending.call(player) if invitations_changed || rewards_changed),
         achievements: own.filter_map { it[:achievement] }.uniq,
         card_backs: own.filter_map { it[:card_back] }.uniq,
+        missions: Game::Missions::ToAnnounce.call(player, own.filter_map { it.values_at(:mission, :period_start) if it[:mission] }),
         signals: topics.map { "#{it}-updated" },
         received_changed: own.any? { it[:kind] && it[:role] == "opponent" },
         visit: accepted_duel_token(own),

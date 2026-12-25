@@ -6,6 +6,7 @@ import doneFolded from "../../../test/frontend_fixtures/missions_done.html?raw"
 import noneLeft from "../../../test/frontend_fixtures/missions_none_left.html?raw"
 import oneLeft from "../../../test/frontend_fixtures/missions_one_left.html?raw"
 import twoLeft from "../../../test/frontend_fixtures/missions_two_left.html?raw"
+import waitingOnly from "../../../test/frontend_fixtures/missions_waiting.html?raw"
 import weekLeft from "../../../test/frontend_fixtures/missions_week_left.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { mount } from "../test/mount"
@@ -113,6 +114,64 @@ describe("the focus across a refresh of the hub", () => {
     elsewhere().focus()
     refresh(noneLeft)
 
+    expect(document.activeElement).toBe(elsewhere())
+  })
+})
+
+describe("the line of waiting capsules", () => {
+  it("gives way to the panel's next capsule once collected", async () => {
+    await openHub(waitingOnly)
+    press("waiting")
+    await stream(twoLeft)
+
+    expect(document.activeElement).toBe(button("daily_capsule"))
+  })
+
+  it.each([
+    [
+      "it is collected",
+      () => {
+        press("waiting")
+        return stream(noneLeft)
+      },
+    ],
+    [
+      "a refresh takes it away",
+      () => {
+        button("waiting")!.focus()
+        return refresh(noneLeft)
+      },
+    ],
+  ])("gives way to the first section's head when %s and no capsule is left", async (_change, change) => {
+    await openHub(waitingOnly)
+    await change()
+
+    expect(document.activeElement).toBe(panel().querySelector("[data-missions-head]"))
+  })
+
+  it("keeps its focus when the collection is refused", async () => {
+    await openHub(waitingOnly)
+    press("waiting")
+    await stream(waitingOnly)
+
+    expect(button("waiting")).not.toBeNull()
+    expect(document.activeElement).toBe(button("waiting"))
+  })
+
+  it("is the next capsule after the last one of the sections", async () => {
+    await openHub(twoLeft)
+    press("capsules")
+    await stream(waitingOnly)
+
+    expect(document.activeElement).toBe(button("waiting"))
+  })
+
+  it("does not take the focus when it appears at the change", async () => {
+    await openHub(twoLeft)
+    elsewhere().focus()
+    refresh(waitingOnly)
+
+    expect(button("waiting")).not.toBeNull()
     expect(document.activeElement).toBe(elsewhere())
   })
 })

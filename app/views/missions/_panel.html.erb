@@ -1,5 +1,9 @@
 <%# locals: (panel:, primary:, bank:, collected: nil) %>
-<%= render PanelComponent.new(tag: :section, id: "missions", class: "missions", aria: { labelledby: "missions-daily-title missions-weekly-title" }) do %>
+<%= render PanelComponent.new(tag: :section, id: "missions", class: "missions", aria: { labelledby: "missions-daily-title missions-weekly-title" },
+      data: (collected_arc_data("waiting", bank) if collected == "waiting")) do %>
+  <% if panel.waiting.positive? %>
+    <%= render "missions/waiting", count: panel.waiting, primary: %>
+  <% end %>
   <%= render "missions/section", section: panel.day, name: "daily", title: t(".daily"), odds: "mission-odds", odds_label: t(".odds_label"),
         refreshes: true, primary:, bank:, collected: %>
   <%= render "missions/section", section: panel.week, name: "weekly", title: t(".weekly"), odds: "weekly-mission-odds", odds_label: t(".weekly_odds_label"),

@@ -11,12 +11,14 @@ module Game
         def ends_at = period.ends_at
       end
 
-      Sections = Data.define(:day, :week)
+      Sections = Data.define(:waiting, :day, :week)
 
       def self.call(player, bank:, now: Time.current)
         day, week = Periods.at(now)
-        completions = MissionCompletion.of_period(player.id, [ day.date, week.date ]).index_by { [ it.period_start, it.mission ] }
-        Sections.new(day: Section.new(period: day, daily_capsule: daily_capsule(bank), lines: lines(player, day, completions)),
+        stored = MissionCompletion.of_period(player.id, [ day.date, week.date ]).or(MissionCompletion.uncollected_since(player.id, Periods.oldest_waiting(now))).to_a
+        completions = stored.index_by { [ it.period_start, it.mission ] }
+        Sections.new(waiting: stored.count { it.waiting?(now) },
+          day: Section.new(period: day, daily_capsule: daily_capsule(bank), lines: lines(player, day, completions)),
           week: Section.new(period: week, daily_capsule: nil, lines: lines(player, week, completions)))
       end
 

@@ -624,7 +624,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
     # has created the week's row), bank (count, next pack, daily claim), the
-    # Missions panel (the completions of the day and the week in one read, then one read per mission: three of the day, two of the week), the goal reward's claim slot,
+    # Missions panel (the completions of the day, of the week and waiting from before in one read, then one read per mission: three of the day, two of the week), the goal reward's claim slot,
     # showcase (card held, card view), collection (owned, total), the
     # player's goals (none here, so nothing to measure),
     # the top bar's copies per tier and rarity legend, the player menu's friends online, menu 08's

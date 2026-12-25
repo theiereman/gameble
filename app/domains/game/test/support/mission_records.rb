@@ -27,7 +27,8 @@ module MissionRecords
 
   def mission_line(panel, mission) = (panel.day.lines + panel.week.lines).find { it.key == mission }
 
-  def record_missions(&) = perform_enqueued_jobs(only: Game::Missions::CompleteJob, &)
+  def record_missions(and_run: [], &) = perform_enqueued_jobs(only: [ Game::Missions::CompleteJob, *and_run ], &)
+  def record_mission(player, mission) = Game::Missions::CompleteJob.perform_later(player.id, [ mission ], Time.current)
 
   def mission_completion!(player, mission, day: Time.current.utc.to_date, at: Time.current, pack: nil)
     Game::MissionCompletion.create!(player_id: player.id, mission:, period_start: day, completed_at: at, pack_id: pack&.id)

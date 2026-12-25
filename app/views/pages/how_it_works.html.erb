@@ -83,6 +83,7 @@
       <% Game::Missions::Rules.weekly.each do |key, target| %><li><%= mission_name(key, target) %></li><% end %>
     </ul>
     <%= render "pages/odds_table", name: "weekly_mission", odds: Game::PackRules.call.weekly_mission_odds %>
+    <p class="how-it-works__missions-waiting"><%= t(".missions.waiting", days: Game::Missions::Rules.days_kept) %></p>
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-goal" }) do %>

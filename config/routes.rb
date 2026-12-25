@@ -212,6 +212,7 @@ Rails.application.routes.draw do
 
     # Collecting the daily bonus from the hub.
     resource :daily_bonus, path: "daily-bonus", only: :create
+    post "missions/waiting" => "waiting_mission_capsules#create", as: :waiting_mission_capsules
     post "missions/:day/:mission" => "mission_capsules#create", as: :mission_capsule, constraints: { day: /\d{4}-\d{2}-\d{2}/, mission: /[a-z_]+/ }
     post "goal-rewards/:week" => "goal_rewards#create", as: :goal_reward, constraints: { week: /\d{4}-\d{2}-\d{2}/ }
     resource :welcome, only: :destroy

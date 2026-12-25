@@ -700,6 +700,7 @@ fr:
           one: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
           other: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} cartes, jamais de %{common}."
         duels: "Un duel compte s'il est joué jusqu'au bout."
+        waiting: "Une capsule non récupérée vous attend %{days} jours après le changement de mission."
         # French keeps the singular for 0, which the plural rule here does not.
         week:
           zero: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} carte, dont au moins une %{rarity} ou mieux."
@@ -6817,6 +6818,8 @@ fr:
       collected: "Une capsule de mission rejoint votre réserve."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   missions:
+    completed:
+      title: "Mission accomplie"
     names:
       capsules: "Ouvrir %{target} capsules"
       trade: "Faire un échange"
@@ -6839,6 +6842,15 @@ fr:
       guarantee: "Une %{rarity} ou mieux garantie"
       daily_capsule: "Capsule du jour"
       collect: "Récupérer"
+      # French keeps the singular for 0, which the plural rule here does not.
+      waiting:
+        zero: "%{count} capsule en attente"
+        one: "%{count} capsule en attente"
+        other: "%{count} capsules en attente"
+      collect_waiting_label:
+        zero: "Récupérer %{count} capsule en attente"
+        one: "Récupérer %{count} capsule en attente"
+        other: "Récupérer %{count} capsules en attente"
       collect_label: "Récupérer la capsule : %{name}"
       collected: "Récupérée"
   number:
@@ -7075,6 +7087,7 @@ fr:
       reward_not_earned: "Aucune capsule de quota ne vous attend pour cette semaine."
       reward_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de quota."
       mission_not_finished: "Cette mission n'est pas encore terminée."
+      mission_none_waiting: "Aucune capsule de mission ne vous attend."
       mission_already_collected: "Vous avez déjà récupéré cette capsule de mission."
       mission_not_running: "Cette mission n'est plus en cours."
       mission_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de mission."
@@ -7293,6 +7306,13 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  waiting_mission_capsules:
+    create:
+      # French keeps the singular for 0, which the plural rule here does not.
+      collected:
+        zero: "Une capsule de mission rejoint votre réserve."
+        one: "Une capsule de mission rejoint votre réserve."
+        other: "%{count} capsules de mission rejoignent votre réserve."
   war_duels:
     show:
       no_turn: Aucun tour joué.

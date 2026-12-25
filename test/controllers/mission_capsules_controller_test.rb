@@ -7,6 +7,7 @@ require_relative "../../app/domains/game/test/support/mission_records"
 
 # The hub's Missions panel in each of its states, and the collection of a mission's capsule from it.
 class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   include CountingRateLimit
   include GamePacks
   include Holdings
@@ -257,6 +258,17 @@ class MissionCapsulesControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_equal "A mission capsule joins your reserve.", flash[:notice]
     assert_equal 1, mission_pack_count(@player)
+  end
+
+  test "a mission finished while the player was away waits on the hub with its button, and no notice" do
+    open_capsules!(@player, 20, on: @day)
+    record_missions(and_run: PlayerStreamJob) { record_mission(@player, "capsules") }
+    assert_equal 1, mission_completion_count(@player)
+
+    get home_path(locale: :fr)
+
+    assert_select "#toasts .toast__title", text: "Mission accomplie", count: 0
+    assert_select "#{line("capsules")} button", "Récupérer"
   end
 
   test "each refusal gives nothing and says why, in both languages" do

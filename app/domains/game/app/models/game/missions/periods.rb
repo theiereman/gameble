@@ -7,6 +7,8 @@ module Game
 
       def self.starting(date) = KINDS.map { it.new(date:) }
 
+      def self.oldest_waiting(now) = at(now - Period::DAYS_KEPT.days).map(&:date).min
+
       def self.holding(key, among:) = among.find { it.mission(key) }
     end
   end
