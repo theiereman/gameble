@@ -3,23 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Composer un deck</title>
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap">
 <style>
 body{margin:0;background:#0b0f15}
 *{box-sizing:border-box}
-.scr{position:relative;overflow:hidden;background:#0b0f15 url(/_blob/076941ff511158cd11fdb79a4eaeb162) repeat;color:#c7d5e0;font:400 14px/21px "JetBrains Mono",monospace}
+.scr{position:relative;overflow:hidden;background:#0b0f15 url(images/starfield.svg) repeat;color:#c7d5e0;font:400 14px/21px "JetBrains Mono",monospace}
 .scr :is(h1,h2,h3,p,ul,ol,dl,dd){margin:0;padding:0;list-style:none}
 a{color:inherit;text-decoration:none}a:hover{color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.i{display:inline-block;flex:none;background-image:url(/_blob/0c1cdf61f9bbb46a6ff0c229c8b3d97b);background-repeat:no-repeat;image-rendering:pixelated}
-.art{display:block;background-image:url(/_blob/7953f1a081886e7f6f5a6c0892c49b6c);background-size:1000% 600%;image-rendering:pixelated}
-.wide{display:block;background-image:url(/_blob/8ba1d002f6c8e292847d59a780d16af5);background-size:1000% 600%}
-.back{display:block;background:url(/_blob/dedac1e047809f5901101626cc618ad3) center/100% 100%;image-rendering:pixelated;box-shadow:0 0 0 2px #06090d}
+.i{display:inline-block;flex:none;background-image:url(images/icons.png);background-repeat:no-repeat;image-rendering:pixelated}
+.art{display:block;background-image:url(images/covers.png);background-size:1000% 600%;image-rendering:pixelated}
+.wide{display:block;background-image:url(images/covers-wide.jpg);background-size:1000% 600%}
+.back{display:block;background:url(images/back-standard-m.png) center/100% 100%;image-rendering:pixelated;box-shadow:0 0 0 2px #06090d}
 .vt{font-family:VT323,monospace;text-transform:uppercase;color:#fff;font-weight:400}
 .kick{font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:1.5px;text-transform:uppercase;color:#66c0f4}
 .lab{font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;color:#8f98a0}
@@ -209,7 +204,8 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 .f-management{--c:#c58b5c}
 .f-arcade{--c:#ff5fd2}
 </style>
-</helmet>
+</head>
+<body>
 <main class="scr" style="width: 1440px; height: 1000px">
 <header class="top"><div class="top-in"><span class="i i-wordmark-2" aria-hidden="true"></span><span style="width:2px;height:24px;background:#2a475e"></span><h1 class="vt" style="font-size:26px;line-height:26px">Deck de saison</h1><span style="flex:1"></span><div class="chip"><span><span class="i i-rarity-compact-1-3" aria-hidden="true"></span>92</span><span><span class="i i-rarity-compact-2-3" aria-hidden="true"></span>63</span><span><span class="i i-rarity-compact-3-3" aria-hidden="true"></span>50</span><span><span class="i i-rarity-compact-4-3" aria-hidden="true"></span>24</span><span><span class="i i-rarity-compact-5-3" aria-hidden="true"></span>16</span></div><div class="chip"><span><span class="i i-canister-small-2" aria-hidden="true"></span>10</span></div><div class="chip"><span><span class="i i-picoin-mark-2" aria-hidden="true"></span>5k</span></div><div class="chip" style="color:#e8833a"><span><span class="i i-bell-2" aria-hidden="true"></span>3</span></div><div class="chip" style="padding:0 10px 0 2px;font-size:13px;font-weight:400"><span class="i i-avatar-default-2" aria-hidden="true"></span>Ariadne</div></div></header>
 <section class="con famp" style="position:absolute;top:80px;left:112px;width:1216px"><header class="cbar"><span class="i i-family-fps-2" aria-hidden="true"></span><h2 class="kick">FPS</h2><button type="button" aria-label="Aide : FPS" title="Vos cartes FPS gagnent de l’attaque." style="width:24px;height:24px;padding:0;border:0;background:#0e141b;box-shadow:inset 0 0 0 2px #2a475e;color:#66c0f4;font:700 13px/24px 'JetBrains Mono',monospace;cursor:pointer">i</button><span class="inf"><b>20</b> sur 25 possédées</span></header><div class="floor">
@@ -219,13 +215,5 @@ a{color:inherit;text-decoration:none}a:hover{color:inherit}
 <div class="g7"><label class="pick"><input class="vh" type="checkbox" aria-label="Cultic"><span class="card r1 ed " aria-label="Cultic, attaque 1, vie 2, coût 1"><span class="cbd"><span class="ctb"><span class="ctt">Cultic</span><span class="cpb">3D Realms</span></span><span class="art c-1684930"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2022</span></span><span class="cl cl2"><span class="i i-rarity-compact-1-2" aria-hidden="true"></span><span class="cg">Commune</span><span class="cy">#1 058</span></span></span><span class="tabs"><span class="st st-c"><b>1</b></span><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>1</b></span><span class="st st-l"><b>2</b></span></span></span></label><label class="pick"><input class="vh" type="checkbox" aria-label="Prodeus"><span class="card r1 ed " aria-label="Prodeus, attaque 1, vie 2, coût 1"><span class="cbd"><span class="ctb"><span class="ctt">Prodeus</span><span class="cpb">Balor Games</span></span><span class="art c-964800"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-1-2" aria-hidden="true"></span><span class="cg">Commune</span><span class="cy">#8 576</span></span></span><span class="tabs"><span class="st st-c"><b>1</b></span><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>1</b></span><span class="st st-l"><b>2</b></span></span></span></label><label class="pick"><input class="vh" type="checkbox" aria-label="HROT"><span class="card r1 ed " aria-label="HROT, attaque 2, vie 4, coût 2"><span class="cbd"><span class="ctb"><span class="ctt">HROT</span><span class="cpb">Spytihněv</span></span><span class="art c-824600"></span><span class="cl"><span class="cg">Arcade</span><span class="cy">2021</span></span><span class="cl cl2"><span class="i i-rarity-compact-1-2" aria-hidden="true"></span><span class="cg">Commune</span><span class="cy">#5 062</span></span></span><span class="tabs"><span class="st st-c"><b>2</b></span><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>2</b></span><span class="st st-l"><b>4</b></span></span></span></label><label class="pick lk"><input class="vh" type="checkbox" aria-label="Hedon Bloodrite" disabled><span class="card r1 ed " aria-label="Hedon Bloodrite, attaque 2, vie 4, coût 2"><span class="cbd"><span class="ctb"><span class="ctt">Hedon Bloodrite</span><span class="cpb">Zan_HedonDev</span></span><span class="art c-1072150"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2019</span></span><span class="cl cl2"><span class="i i-rarity-compact-1-2" aria-hidden="true"></span><span class="cg">Commune</span><span class="cy">#5 681</span></span></span><span class="tabs"><span class="st st-c"><b>2</b></span><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>2</b></span><span class="st st-l"><b>4</b></span></span></span></label></div></div></section>
 <div class="dock" style="left:88px;bottom:16px;width:1264px;height:84px;display:flex;align-items:center;gap:28px;padding:0 24px"><input class="name" aria-label="Nom du deck" value="Tir groupé" style="width:360px"><div style="flex:1;display:grid;gap:6px"><span class="count">13 / 15</span><div class="g15"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div></div><ul class="tal"><li class=""><span class="i i-family-fps-2" aria-hidden="true"></span>7</li><li class=""><span class="i i-family-rpg-2" aria-hidden="true"></span>6</li><li class="z"><span class="i i-family-strategy-2" aria-hidden="true"></span>0</li><li class="z"><span class="i i-family-survival-2" aria-hidden="true"></span>0</li><li class="z"><span class="i i-family-management-2" aria-hidden="true"></span>0</li><li class="z"><span class="i i-family-arcade-2" aria-hidden="true"></span>0</li></ul><button type="button" class="key key-p" style="width:160px">Enregistrer</button></div>
 </main>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
-class Component extends DCLogic {
-renderVals() {
-return {};
-}
-}
-</script>
 </body>
 </html>

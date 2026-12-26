@@ -1,9 +1,8 @@
 # Season duels: style and animations
 
-Mockups of the season duels screens, validated by the author on 2026-12-26. Nothing here is built yet.
+Mockups of the season duels screens, validated by the author on 2026-12-26. Nothing here is built yet: they are the reference for the look and the motion, the rules of the duel do not change.
 
-- Style: https://claude.ai/artifact/D4oadVt8We1CdHPBGaVQuL
-- Animations, playable: https://claude.ai/artifact/QniAif7Mace9Thqv7tqp54
+Every page is plain HTML with its images in `images/`: open it in a browser, or read its source for sizes, colours and durations. Only the fonts come from the network. The boards have a fixed size, given by the `style` of `<main class="scr">`.
 
 | File | Screen |
 | --- | --- |
@@ -14,7 +13,21 @@ Mockups of the season duels screens, validated by the author on 2026-12-26. Noth
 | `HubTel`, `EditeurTel`, `PlateauTel`, `ResultatTel` | The same on a phone |
 | `Animations` | Placing, hit, destruction, points, end of the duel |
 
-The files hold the source of the artifact's boards. Images are served by the artifacts, so open the links to see them.
+`Animations.html` is playable: drag a card to a free slot, or click the card then the slot; click a card on the table to make it strike; end the turn. The strip under the board belongs to the mockup only: it plays the points, a victory or a defeat, or starts again.
+
+## Where each animation is, in `Animations.html`
+
+| Moment | Methods |
+| --- | --- |
+| Strike: wind-up, blow, return | `blows` |
+| Card hit | `hit`, `lose`, `syncFilter` |
+| Card destroyed | `blocks`, `crumble`, `grainSheet` |
+| Card placed | `lay`, `arrive`, `kindle` |
+| Points | `through`, `points`, `notch`, `drawLead` |
+| End of the duel | `finish` |
+| Clock, shake, effect pixels | `tick`, `shake`, `paint` |
+
+With reduced motion the effects are skipped and the values change at once. The turn logic in the page is only enough to chain the animations: do not port it.
 
 ## Settled
 
