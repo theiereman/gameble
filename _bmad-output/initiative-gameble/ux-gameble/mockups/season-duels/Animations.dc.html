@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Animations du duel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap">
+<style>
+body{margin:0;background:#0b0f15}
+*{box-sizing:border-box}
+.scr{position:relative;overflow:hidden;background:#0b0f15;color:#c7d5e0;font:400 14px/21px "JetBrains Mono",monospace}
+.scr :is(h1,h2,h3,p,ul,ol,dl,dd){margin:0;padding:0;list-style:none}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.i{display:inline-block;flex:none;background-image:url(/_blob/783ca59f54af533d851f48276ae3ddec);background-repeat:no-repeat;image-rendering:pixelated}
+.art{display:block;background-image:url(/_blob/5e7c0a84d77a603bce736ac6d9387be6);background-size:1000% 600%;image-rendering:pixelated}
+
+.back{display:block;background:url(/_blob/797f86430012313f8d59db58622cbd1d) center/100% 100%;image-rendering:pixelated;box-shadow:0 0 0 2px #06090d}
+.vt{font-family:VT323,monospace;text-transform:uppercase;color:#fff;font-weight:400}
+.kick{font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:1.5px;text-transform:uppercase;color:#66c0f4}
+.lab{font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;color:#8f98a0}
+.fig{font:700 18px/22px "JetBrains Mono",monospace;color:#fff}
+.gold{color:#f4c542}.lime{color:#a4d007}.foe{color:#ffb39a}.mut{color:#8f98a0}
+.panel{background:#121a24;box-shadow:inset 0 0 0 2px #2a475e}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;font:700 11px/20px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase}
+.tag-ready{background:#a4d007;color:#0f1a03}.tag-att{background:#e8833a;color:#1d0f03}
+.key{--f:#2a475e;--k:#e6eef5;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px 6px;border:0;background:none;color:var(--k);font:700 12px/16px "JetBrains Mono",monospace;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.key::before{content:"";position:absolute;inset:0 0 6px;z-index:-1;background:var(--f);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--f),#fff 24%),inset -2px -2px 0 color-mix(in srgb,var(--f),#fff 9%),0 6px 0 color-mix(in srgb,var(--f),#000 38%),0 0 0 2px #06090d}
+.key::after{content:"";position:absolute;inset:0;z-index:-2;background:#06090d;box-shadow:0 0 0 2px #06090d}
+.key:hover::before{background:color-mix(in srgb,var(--f),#fff 6%)}
+.key:active{padding:6px 16px 0;color:#fff}.key:active::before{translate:0 6px;box-shadow:inset 2px 2px 0 var(--f)}
+.key:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.key-p{--f:#7aa60a;--k:#0f1a03}.key-off{--f:#18212a;--k:#8f98a0;cursor:default}
+.krow{display:flex;gap:2px}.krow .key{flex:1}
+/* console */
+.con{position:relative;padding:2px;background:#121a24;box-shadow:inset 0 0 0 2px #2a475e}
+.cbar{display:flex;align-items:center;gap:10px;min-height:40px;padding:3px 14px;background:#1b2838;border-bottom:2px solid #2a475e}
+.cbar .inf{margin-left:auto;font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;color:#8f98a0;white-space:nowrap}.cbar .inf b{color:#e6eef5}.cbar .inf .gold{color:#f4c542}
+.floor{position:relative;background:radial-gradient(ellipse 55% 45% at 50% 38%,rgba(102,192,244,.2),transparent 70%),radial-gradient(ellipse 70% 30% at 50% 100%,rgba(164,208,7,.1),transparent 70%),linear-gradient(rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#1b2838,#05070a)}
+.floor::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 32px #05070a;pointer-events:none}
+.floor>*{position:relative}
+.facts{display:grid;gap:2px}
+.fact{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;padding:4px 12px;background:#0e141b;color:#e6eef5}
+.fact>:first-child{font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;color:#8f98a0}
+.foot{padding:14px 20px;background:#1b2838;border-top:2px solid #2a475e}
+/* pupitre */
+.desk{background:linear-gradient(#1b2838,#121a24);border-top:2px solid #2a475e;box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.vent{display:grid;gap:8px}.vent i{height:6px;background:#0b0f15;box-shadow:0 2px 0 #2a475e}
+/* relief */
+:is(.duel,.lay){--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' fill-opacity='.025' d='M9 25h2v1h-2zM3 4h8v1h-8zM6 23h5v1h-5zM3 32h5v1h-5zM2 5h1v1h-1zM26 4h3v1h-3zM5 35h1v1h-1zM3 36h3v1h-3zM14 40h1v1h-1zM37 3h8v1h-8zM37 25h5v1h-5zM14 2h1v1h-1zM8 18h5v1h-5zM9 34h3v1h-3zM36 19h1v1h-1zM11 6h5v1h-5zM36 40h5v1h-5zM23 6h1v1h-1zM4 36h5v1h-5zM39 13h1v1h-1zM43 34h3v1h-3zM20 29h3v1h-3zM29 23h5v1h-5zM15 11h2v1h-2zM15 5h8v1h-8zM19 33h5v1h-5zM21 46h3v1h-3zM18 38h3v1h-3zM7 32h1v1h-1zM10 21h3v1h-3zM31 26h1v1h-1zM42 4h1v1h-1zM36 20h5v1h-5zM44 22h2v1h-2zM31 37h5v1h-5zM4 5h3v1h-3zM30 44h2v1h-2zM4 3h8v1h-8zM19 41h8v1h-8zM28 18h5v1h-5zM24 42h8v1h-8zM1 29h2v1h-2zM10 39h2v1h-2zM31 3h1v1h-1zM18 8h1v1h-1zM15 25h8v1h-8zM31 5h3v1h-3zM28 25h1v1h-1zM17 8h5v1h-5zM35 17h3v1h-3zM26 22h8v1h-8zM24 14h8v1h-8zM5 11h1v1h-1zM14 42h1v1h-1zM0 31h1v1h-1zM11 16h5v1h-5zM0 9h2v1h-2zM34 23h3v1h-3zM36 20h5v1h-5zM44 32h1v1h-1zM41 43h5v1h-5zM3 29h8v1h-8zM35 25h8v1h-8zM25 25h3v1h-3zM30 40h1v1h-1zM3 12h3v1h-3zM13 28h1v1h-1zM7 21h1v1h-1zM3 6h5v1h-5zM36 9h1v1h-1zM6 23h5v1h-5zM1 4h5v1h-5zM39 24h1v1h-1zM40 16h1v1h-1zM38 23h2v1h-2zM7 7h3v1h-3zM29 30h3v1h-3zM19 5h3v1h-3zM6 47h1v1h-1zM16 30h2v1h-2zM10 33h8v1h-8zM13 33h1v1h-1zM9 44h2v1h-2zM1 33h5v1h-5zM41 5h2v1h-2zM16 33h8v1h-8zM10 22h2v1h-2zM34 34h1v1h-1zM21 40h5v1h-5zM39 12h1v1h-1zM25 47h1v1h-1zM12 33h1v1h-1zM22 46h3v1h-3zM1 17h1v1h-1zM16 12h3v1h-3zM38 22h8v1h-8zM22 23h3v1h-3zM14 6h1v1h-1zM30 12h1v1h-1zM13 30h2v1h-2zM39 0h5v1h-5zM41 22h3v1h-3zM5 42h8v1h-8zM24 45h1v1h-1zM30 11h1v1h-1zM40 21h3v1h-3zM46 25h1v1h-1zM25 47h3v1h-3zM46 10h1v1h-1zM8 1h1v1h-1z'/%3E%3Cpath fill='%23000' fill-opacity='.11' d='M37 29h1v1h-1zM9 39h8v1h-8zM30 42h5v1h-5zM9 35h2v1h-2zM8 1h5v1h-5zM46 41h1v1h-1zM33 47h1v1h-1zM27 12h1v1h-1zM1 16h1v1h-1zM18 32h1v1h-1zM37 20h1v1h-1zM34 26h2v1h-2zM3 47h1v1h-1zM29 42h2v1h-2zM33 26h5v1h-5zM8 34h5v1h-5zM33 32h1v1h-1zM28 11h1v1h-1zM0 9h5v1h-5zM9 30h1v1h-1zM7 35h5v1h-5zM20 43h1v1h-1zM33 35h5v1h-5zM6 35h3v1h-3zM15 12h1v1h-1zM2 6h2v1h-2zM28 35h5v1h-5zM4 28h1v1h-1zM39 32h2v1h-2zM32 12h5v1h-5zM17 28h8v1h-8zM34 30h5v1h-5zM15 44h5v1h-5zM16 35h5v1h-5zM28 8h1v1h-1zM7 25h3v1h-3zM20 4h3v1h-3zM15 27h8v1h-8zM13 42h1v1h-1zM7 9h2v1h-2zM23 9h8v1h-8zM8 29h2v1h-2zM6 25h1v1h-1zM10 42h3v1h-3zM10 45h1v1h-1zM32 25h3v1h-3zM26 12h2v1h-2zM20 5h2v1h-2zM23 1h8v1h-8zM35 29h2v1h-2zM1 24h3v1h-3zM33 39h2v1h-2zM32 4h2v1h-2zM14 6h1v1h-1zM16 17h1v1h-1zM11 17h1v1h-1zM27 43h1v1h-1zM25 9h2v1h-2zM32 36h5v1h-5zM44 20h3v1h-3zM17 3h1v1h-1zM11 27h8v1h-8zM17 1h1v1h-1zM5 16h8v1h-8zM38 14h1v1h-1zM16 7h1v1h-1zM0 21h3v1h-3zM26 17h5v1h-5zM8 2h5v1h-5zM15 7h5v1h-5zM16 3h1v1h-1zM12 19h1v1h-1zM19 33h8v1h-8zM18 28h1v1h-1zM11 17h5v1h-5zM1 16h2v1h-2zM0 1h1v1h-1zM32 35h8v1h-8zM32 30h1v1h-1zM28 6h1v1h-1zM27 42h8v1h-8zM34 25h3v1h-3zM19 44h5v1h-5zM14 21h1v1h-1zM45 46h1v1h-1zM8 25h8v1h-8zM3 8h2v1h-2zM4 40h1v1h-1zM16 27h8v1h-8zM3 5h1v1h-1zM24 32h8v1h-8zM18 38h8v1h-8zM44 18h1v1h-1zM29 11h1v1h-1zM17 28h1v1h-1zM16 23h1v1h-1zM35 20h2v1h-2zM2 19h1v1h-1zM22 11h1v1h-1zM21 24h1v1h-1zM30 17h1v1h-1zM41 12h5v1h-5zM32 0h1v1h-1zM16 5h1v1h-1zM25 37h1v1h-1zM25 1h1v1h-1zM19 40h2v1h-2zM5 37h1v1h-1zM9 42h5v1h-5zM38 24h8v1h-8z'/%3E%3C/svg%3E");--screw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070a' d='M1 0h3v1h1v3h-1v1h-3v-1h-1v-3h1z'/%3E%3Cpath fill='%232a475e' d='M1 1h3v3h-3z'/%3E%3Cpath fill='%234a6d88' d='M1 1h2v1h-1v1h-1z'/%3E%3Cpath fill='%230e141b' d='M3 2h1v1h-1v1h-1v-1h1z'/%3E%3C/svg%3E")}
+.duel :is(.plate:first-child,.c1){background:var(--screw) 6px 6px/10px 10px no-repeat,var(--screw) calc(100% - 6px) 6px/10px 10px no-repeat,var(--screw) 6px calc(100% - 6px)/10px 10px no-repeat,var(--screw) calc(100% - 6px) calc(100% - 6px)/10px 10px no-repeat,linear-gradient(#17212c,#10171f)}
+.duel :is(.c3,.plate:last-child),.lay .side{background:linear-gradient(#17212c,#10171f)}
+.duel :is(.plate,.col),.lay .side{box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 2px 0 0 rgba(255,255,255,.04),inset 0 -2px 0 rgba(0,0,0,.4),inset -2px 0 0 rgba(0,0,0,.28)}
+.duel .tbl>.cbar,.lay .side .cbar{background:linear-gradient(#223244,#18232f);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 4px 0 rgba(0,0,0,.3);position:relative;z-index:1}
+.duel .band,.lay .band{background:linear-gradient(#223244,#18232f);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.3),0 4px 0 rgba(0,0,0,.3)}
+.duel .desk{background:var(--grain) 0 0/96px 96px,linear-gradient(#22303f,#141d27);box-shadow:inset 0 2px 0 rgba(255,255,255,.1),inset 0 6px 0 rgba(255,255,255,.025),0 -4px 0 rgba(0,0,0,.35)}
+.duel .segs,.lay .segs{box-shadow:0 0 0 2px #0b1118,0 4px 0 0 rgba(255,255,255,.06)}
+.duel .pips i{height:12px}.duel .pips,.lay .pips{padding:3px;background:#0a0f15;box-shadow:inset 0 2px 0 #05070a,0 2px 0 rgba(255,255,255,.08)}
+.duel .pips .on,.lay .pips .on{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.25)}
+.duel .fam li:not(.hit),.lay .fam li:not(.hit){background:#0c1219;box-shadow:inset 0 2px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)}
+/* carte */
+.card{--r:#8f98a0;--fw:4px;--bh:40px;--l1:14px;--l2:16px;position:relative;display:block;flex:none;padding:var(--fw);border:0;background:var(--r);box-shadow:0 -4px 0 0 #06090d,0 4px 0 0 #06090d,-4px 0 0 0 #06090d,4px 0 0 0 #06090d,inset 3px 3px 0 0 rgba(255,255,255,.35),inset -3px -3px 0 0 rgba(0,0,0,.35);color:#c7d5e0;text-align:left}
+.cbd{display:flex;flex-direction:column;gap:2px;height:100%;padding:var(--fw);background:#121a24}
+.ctb{display:flex;flex:none;flex-direction:column;justify-content:center;height:var(--bh);padding:0 4px 0 7px;overflow:hidden;background:#1b2838;box-shadow:inset 3px 0 0 0 var(--r)}
+.ctt{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:700 12px/14px "JetBrains Mono",monospace;color:#fff;text-transform:uppercase;overflow-wrap:anywhere}
+.cpb{overflow:hidden;flex:none;font:700 10px/12px "JetBrains Mono",monospace;color:#8a96a2;white-space:nowrap;text-overflow:ellipsis}
+.cl{display:flex;flex:none;align-items:center;gap:4px;height:var(--l1);padding:0 4px;overflow:hidden;background:#1b2838;font:700 10px/14px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}.cl2{height:var(--l2)}
+.cg{min-width:0;overflow:hidden;color:var(--r);text-overflow:ellipsis}.cy{flex:none;margin-left:auto;color:#8f98a0}
+.r2{--r:#3fcf8e}.r3{--r:#66c0f4}.r4{--r:#b47cff}.r5{--r:#f4c542}.r0{--r:#5d6b78}
+.card .art{flex:1;min-height:0;position:relative}
+.card .art::before,.card .art::after{content:"";position:absolute;width:8px;height:8px;border:0 solid #fff}.card .art::before{top:2px;left:2px;border-width:2px 0 0 2px}.card .art::after{right:2px;bottom:2px;border-width:0 2px 2px 0}
+.tabs{position:absolute;left:-4px;top:12px;z-index:1;display:grid;gap:5px;--tw:36px;--th:25px;--tf:18px;--tn:7px}
+.st{--k:#1b2838;--p:none;--ps:calc(var(--th) - 5px);position:relative;display:grid;place-items:center;box-sizing:border-box;width:var(--tw);height:var(--th);padding-right:calc(var(--tn) - 2px);image-rendering:pixelated}
+.st::before,.st::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,calc(100% - var(--tn)) 50%,100% 100%,0 100%)}
+.st::before{inset:-2px;background:#06090d}.st::after{inset:0;background:var(--p) calc(50% - var(--tn)/2 + 1px) 50%/auto var(--ps) no-repeat var(--k);box-shadow:inset 0 2px 0 rgba(255,255,255,.28)}
+.st>:is(b,.i,img,svg){position:relative;z-index:1}.st b{font:700 var(--tf)/1.1 "JetBrains Mono",monospace;color:#fff;-webkit-text-stroke:3px #06090d;paint-order:stroke fill}
+.st-c{--k:#d9a21f;--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' shape-rendering='crispEdges'%3E%3Cpath fill='%238a6208' d='M5 0h3v1h-3zM4 1h3v1h-3zM3 2h3v1h-3zM2 3h3v1h-3zM1 4h7v1h-7zM4 5h3v1h-3zM3 6h3v1h-3zM2 7h3v1h-3zM2 8h1v1h-1z'/%3E%3C/svg%3E")}.st-a{--k:#e0752a;--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%238f3f0c' d='M9 0h1v1h-1zM10 0h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1z'/%3E%3C/svg%3E")}.st-l{--k:#3f9fdc;--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath fill='%231a5c8a' d='M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1z'/%3E%3C/svg%3E")}.st-p{--k:#b9c6d2;--ps:calc(var(--th) - 9px)}
+.p-link{--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath fill='%2322303f' d='M1 0h4v1h-4zM0 1h2v1h-2zM4 1h2v1h-2zM0 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM3 3h7v1h-7zM0 4h2v1h-2zM4 4h2v1h-2zM9 4h2v1h-2zM1 5h4v1h-4zM10 5h1v1h-1zM3 6h1v1h-1zM9 6h2v1h-2zM3 7h2v1h-2zM8 7h2v1h-2zM4 8h5v1h-5z'/%3E%3C/svg%3E")}.p-summon{--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' shape-rendering='crispEdges'%3E%3Cpath fill='%2322303f' d='M2 0h2v1h-2zM7 0h2v1h-2zM1 1h4v1h-4zM6 1h4v1h-4zM1 2h4v1h-4zM6 2h4v1h-4zM2 3h2v1h-2zM7 3h2v1h-2zM1 4h4v1h-4zM6 4h4v1h-4zM0 5h11v1h-11zM0 6h11v1h-11zM0 7h5v1h-5zM6 7h5v1h-5z'/%3E%3C/svg%3E")}.p-damage{--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%2322303f' d='M0 0h1v1h-1zM4 0h1v1h-1zM8 0h1v1h-1zM1 1h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM2 2h5v1h-5zM2 3h5v1h-5zM0 4h9v1h-9zM2 5h5v1h-5zM2 6h5v1h-5zM1 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1z'/%3E%3C/svg%3E")}.p-gain{--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%2322303f' d='M4 0h1v1h-1zM3 1h3v1h-3zM2 2h5v1h-5zM1 3h3v1h-3zM5 3h3v1h-3zM0 4h2v1h-2zM4 4h1v1h-1zM7 4h2v1h-2zM3 5h3v1h-3zM2 6h5v1h-5zM1 7h3v1h-3zM5 7h3v1h-3zM0 8h2v1h-2zM7 8h2v1h-2z'/%3E%3C/svg%3E")}.p-ward{--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%2322303f' d='M0 0h9v1h-9zM0 1h9v1h-9zM0 2h9v1h-9zM0 3h9v1h-9zM1 4h7v1h-7zM1 5h7v1h-7zM2 6h5v1h-5zM3 7h3v1h-3zM4 8h1v1h-1z'/%3E%3C/svg%3E")}
+.card .art::before{display:none}.st .up{color:#c8f04a}.st .down{color:#ffb39a}
+.tip{position:absolute;left:calc(100% + 8px);top:50%;z-index:9;width:220px;padding:8px 10px;translate:0 -50%;visibility:hidden;opacity:0;transition:opacity .12s;background:#1b2838;box-shadow:inset 0 0 0 1px #2a475e,0 4px 0 #06090d,0 0 0 2px #06090d;color:#e6eef5;font:400 12px/17px "JetBrains Mono",monospace;text-align:left;pointer-events:none}
+.tip strong{display:block;font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;color:#66c0f4}
+.card:hover{z-index:8}.held:hover{z-index:7!important}
+.st-p:hover .tip,.show-tip .tip{visibility:visible;opacity:1}.hc .tip{top:auto;bottom:0;translate:none}
+.foeh{position:absolute;display:block;transform:rotate(180deg)}.foeh .back{position:absolute;inset:0;box-shadow:0 0 0 3px #06090d}
+.held{display:block;position:relative}.sel{outline:3px solid #66c0f4;outline-offset:6px}
+.dear{background:color-mix(in srgb,var(--r) 45%,#1b2430)}.dear .cbd,.dear .st{filter:saturate(.35) brightness(.62)}.dear .st-p:hover{filter:none}
+.plan{outline:3px solid #a4d007;outline-offset:3px}
+.hc{cursor:grab;transition:translate .12s ease-out}.hc:not(.sel):not(.dear):hover{translate:0 -8px}
+/* emplacements */
+.slot{position:relative;display:grid;place-items:center;border:0;padding:0;background:#0e141b;box-shadow:inset 0 0 0 2px #2a475e}
+.slot-go{background:#102233;box-shadow:inset 0 0 0 3px #66c0f4;cursor:pointer}
+.slot-no{background:repeating-linear-gradient(-45deg,#0e141b 0 8px,#121a24 8px 16px)}
+.slot-no span{display:flex;align-items:center;gap:6px}
+.aim{position:absolute;z-index:4}
+.aim-bl{bottom:-15px;right:-7px;transform:rotate(90deg)}.aim-br{bottom:-15px;left:-7px;transform:rotate(180deg)}
+.aim-tl{top:-15px;right:-7px}.aim-tr{top:-15px;left:-7px;transform:rotate(-90deg)}
+/* familles */
+.fam{display:grid;gap:2px}
+.fam li{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;background:#0e141b;color:#8f98a0;font:700 11px/16px "JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase}
+.fam li b{margin-left:auto;font-size:14px;letter-spacing:0}.fam li .i{opacity:.45}
+.fam li.on{color:#c7d5e0}.fam li.on b{color:#fff}.fam li.on .i{opacity:1}
+.fam li.hit{background:color-mix(in srgb,var(--c) 20%,#0e141b);box-shadow:inset 0 0 0 2px var(--c);color:#fff}
+/* barre */
+.band{display:grid;align-items:center;background:#1b2838;border:solid #2a475e;border-width:2px 0}
+.rail{position:relative;height:12px}.band .vt{text-align:center}
+.segs{position:absolute;inset:0;background:#0e141b}.segs::after{content:"";position:absolute;inset:0 -2px 0 0;background:linear-gradient(90deg,#1b2838 2px,transparent 2px) 0 0/2.5% 100%}
+.segs i{position:absolute;top:0;bottom:0}.segs .l{background:#a4d007}.segs .t{background:#ffb39a}
+.mid{position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;margin-left:-1px;background:#e6eef5}
+.lead{position:absolute;top:-8px;height:28px;font:700 24px/28px "JetBrains Mono",monospace;-webkit-text-stroke:5px #1b2838;paint-order:stroke fill}.lead.full{padding:0 8px;background:#a4d007;color:#0f1a03;-webkit-text-stroke:0}
+.end{display:flex;align-items:center;gap:10px}
+.pile{display:flex;align-items:center;gap:14px}
+/* barre du haut */
+.top{position:absolute;inset:0 0 auto;z-index:9;height:56px;background:#171a21;box-shadow:0 2px 0 #2a475e}
+.top-in{display:flex;align-items:center;width:1216px;height:56px;margin:0 auto;gap:12px}
+.chip{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;box-shadow:inset 0 0 0 2px #2a6f9a;font:700 18px/1 "JetBrains Mono",monospace;color:#fff}
+.chip span{display:flex;align-items:center;gap:4px}
+
+.duel{position:absolute;top:56px;left:0;width:1440px;height:844px;display:flex;flex-direction:column}
+.foeh{z-index:4;top:-168px;left:648px;width:144px;height:216px}.foeh .back{transform-origin:50% 145%}
+.mat{display:grid;grid-template-columns:208px 1fr 208px;grid-template-rows:286px 44px 286px}.tbl>.cbar{padding:3px 16px}
+.col{position:relative;background:#121a24;display:grid;align-content:center;padding:0 12px}.col-p{justify-content:center}
+.c1{grid-column:1;border-right:2px solid #2a475e}.c3{grid-column:3;border-left:2px solid #2a475e}
+.fl{grid-column:1/4;grid-row:1/4}.ra{grid-row:1}.rb{grid-row:3}.sl{z-index:2;grid-column:2;display:grid;place-content:center}
+.slots{display:grid;grid-template-columns:repeat(5,172px);gap:28px}.slots>*{height:258px}
+.slots .card{width:172px;height:258px}.slots .tabs{top:56px;gap:6px;--tw:44px;--th:32px;--tf:22px;--tn:9px}
+.band{position:relative;grid-column:1/4;grid-row:2;z-index:1;grid-template-columns:208px 972px 208px;justify-content:space-between;height:44px}.band .vt{font-size:24px;line-height:24px}
+.pile{position:relative;display:block;width:172px;height:258px;margin-left:-5px;box-shadow:0 0 0 3px #06090d,5px 5px 0 2px #1b2838,5px 5px 0 5px #06090d}.pile .back{width:172px;height:258px;background-size:100% 100%;box-shadow:none}
+.pf{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;height:42px;padding:0 8px;background:#0e141b;color:#fff;font:700 22px/22px "JetBrains Mono",monospace}.pf small{font-size:11px;letter-spacing:.5px;color:#8f98a0;text-transform:uppercase}
+.hand{position:relative;z-index:5;flex:1;display:grid;grid-template-columns:208px 1fr 208px;grid-template-rows:minmax(0,1fr);min-height:0}.plate{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 20px;background:#121a24;border-right:2px solid #2a475e}.plate:last-child{border:0;border-left:2px solid #2a475e;gap:16px}
+.cards{display:flex;justify-content:center;gap:0;padding-top:20px;filter:drop-shadow(0 12px 0 rgba(5,7,10,.45))}.hc{width:144px;height:216px}.held+.held{margin-left:-10px}.hc .ctb{padding-left:30px}
+.go{display:flex;flex-direction:column;gap:12px}
+.nrj{display:flex;align-items:baseline;justify-content:space-between}
+.pips{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.pips i{height:16px;background:#0e141b}.pips .on{background:#f4c542}.pips .used{background:#0e141b;box-shadow:inset 0 0 0 2px #8f5e0a}
+.mark{position:absolute;z-index:6;font:700 40px/40px "JetBrains Mono",monospace;-webkit-text-stroke:6px #06090d;paint-order:stroke fill}
+.veil{position:absolute;inset:0;z-index:7;background:rgba(4,7,10,.8);display:grid;place-items:center}
+.win{width:820px;box-shadow:inset 0 0 0 2px #2a475e,0 0 0 4px #06090d,0 12px 32px rgba(0,0,0,.55)}
+.wm{display:grid;grid-template-columns:360px 1fr;height:264px}.wm .floor{display:grid;place-content:center;justify-items:center;gap:20px;border-right:2px solid #2a475e;--g:1}
+.gl{background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(244,197,66,.28),transparent 70%),linear-gradient(rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#1b2838,#05070a)}
+.verdict{font:400 84px/68px VT323,monospace;text-transform:uppercase;color:#f4c542;text-shadow:4px 4px 0 #06090d}
+.win .band{border-top:0;height:52px;padding:0 14px;grid-template-columns:110px 1fr 110px}
+.wf{display:flex;flex-direction:column}.wf .facts{padding:20px;flex:1;align-content:start}.wf .fact{min-height:60px}
+
+.spot[data-s]{height:258px}.held{transition:transform .13s ease-out;touch-action:none}.held[data-drag]{transition:none;z-index:9!important;cursor:grabbing}.held[data-drag] .tip{display:none!important}.hc{user-select:none}
+.slot-on{background:#1b3f5c;box-shadow:inset 0 0 0 3px #d4f1ff}
+.slots.fly{position:absolute;display:block;width:172px;height:258px;z-index:7;pointer-events:none}.fly .back{display:block;width:172px;height:258px}
+.kindle{position:absolute;top:12px;left:4px;width:180px;height:258px;z-index:20;overflow:hidden;pointer-events:none;border-top:2px solid #fff;box-sizing:border-box;background:linear-gradient(rgba(212,241,255,.75) 0 2px,rgba(102,192,244,.4) 2px 8px,transparent 8px),repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,transparent 1px 3px),rgba(8,16,26,.88)}
+.veil[hidden],.store[hidden]{display:none}.glow{position:absolute;inset:0;z-index:9;background:#e6f6ff;opacity:0;pointer-events:none}.win .wm .floor>*{display:block}.lost .verdict{color:#ffb39a}.lost .gl{background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(255,179,154,.16),transparent 70%),linear-gradient(rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(42,71,94,.55) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#1b2838,#05070a)}
+.lead.full.foe{background:#ffb39a;color:#2a0d08}
+.demo{position:absolute;inset:900px 0 0;z-index:9;display:flex;align-items:center;gap:14px;padding:0 24px;background:#05070a}.demo .kick{margin-right:auto;color:#8f98a0}
+.scr{overflow:clip}.spot{position:relative}.spot>.slot{position:absolute;inset:0}.unit{position:absolute;inset:-12px;padding:12px;z-index:2}
+.unit .card{cursor:pointer;color:inherit;text-align:left}.unit .card:hover{filter:brightness(1.12)}.unit .card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.card[data-hit]{filter:brightness(0) invert(1)!important}.unit[data-gone]{visibility:hidden}
+.scan{position:absolute;inset:12px;z-index:3;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,transparent 1px 3px)}
+.grit{position:absolute;top:-12px;left:-12px;width:196px;height:282px;z-index:4;image-rendering:pixelated;pointer-events:none}.unit .card[data-lost]{background:none!important;box-shadow:none!important}.unit .card[data-lost]>:not(.tube){visibility:hidden}.reel{position:absolute;inset:0;display:block;overflow:hidden;background:#06090d}
+.tube{position:absolute;top:0;left:-6px;right:-2px;height:258px;z-index:5;display:block;pointer-events:none}.tube *{pointer-events:none}
+.tube .card.frame{position:absolute;top:0;left:6px;width:172px;height:258px;margin:0;filter:brightness(var(--glow,1))}
+.tube i{position:absolute;top:0;left:0;right:0;height:22px;background:linear-gradient(90deg,transparent 0 58%,#2a6f9a 58% 66%,transparent 66% 70%,#66c0f4 70% 72%,transparent 72%) 0 8px/100% 6px no-repeat,#06090d;box-shadow:inset 0 1px 0 #66c0f4,inset 0 -1px 0 #d4f1ff}
+.tube canvas{position:absolute;top:0;left:0;width:180px;height:258px;image-rendering:pixelated}
+.tube b{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,transparent 1px 3px)}
+.fx{position:absolute;top:0;left:0;z-index:8;width:1440px;height:844px;image-rendering:pixelated;pointer-events:none}.i-tab-hub-2{width:22px;height:22px;background-size:242px 138px;background-position:-74px -94px}
+.i-tab-capsule-2{width:22px;height:22px;background-size:242px 138px;background-position:-26px -94px}
+.i-tab-sets-2{width:22px;height:22px;background-size:242px 138px;background-position:-122px -94px}
+.i-tab-trades-2{width:22px;height:22px;background-size:242px 138px;background-position:-146px -94px}
+.i-tab-duels-2{width:22px;height:22px;background-size:242px 138px;background-position:-50px -94px}
+.i-family-fps-2{width:22px;height:22px;background-size:242px 138px;background-position:-56px -68px}
+.i-family-rpg-2{width:22px;height:22px;background-size:242px 138px;background-position:-104px -68px}
+.i-family-strategy-2{width:22px;height:22px;background-size:242px 138px;background-position:-128px -68px}
+.i-family-survival-2{width:22px;height:22px;background-size:242px 138px;background-position:-152px -68px}
+.i-family-management-2{width:22px;height:22px;background-size:242px 138px;background-position:-80px -68px}
+.i-family-arcade-2{width:22px;height:22px;background-size:242px 138px;background-position:-32px -68px}
+.i-rarity-compact-5-2{width:10px;height:10px;background-size:242px 138px;background-position:-14px -94px}
+.i-rarity-compact-3-2{width:10px;height:10px;background-size:242px 138px;background-position:-218px -68px}
+.i-rarity-compact-2-2{width:10px;height:10px;background-size:242px 138px;background-position:-206px -68px}
+.i-rarity-compact-4-2{width:10px;height:10px;background-size:242px 138px;background-position:-2px -94px}
+.i-rarity-compact-1-2{width:10px;height:10px;background-size:242px 138px;background-position:-194px -68px}
+.i-wordmark-2{width:132px;height:18px;background-size:242px 138px;background-position:-2px -118px}
+.i-rarity-compact-1-3{width:15px;height:15px;background-size:363px 207px;background-position:-291px -102px}
+.i-rarity-compact-2-3{width:15px;height:15px;background-size:363px 207px;background-position:-309px -102px}
+.i-rarity-compact-3-3{width:15px;height:15px;background-size:363px 207px;background-position:-327px -102px}
+.i-rarity-compact-4-3{width:15px;height:15px;background-size:363px 207px;background-position:-3px -141px}
+.i-rarity-compact-5-3{width:15px;height:15px;background-size:363px 207px;background-position:-21px -141px}
+.i-canister-small-2{width:16px;height:22px;background-size:242px 138px;background-position:-20px -36px}
+.i-picoin-mark-2{width:16px;height:16px;background-size:242px 138px;background-position:-176px -68px}
+.i-bell-2{width:14px;height:16px;background-size:242px 138px;background-position:-206px -2px}
+.i-avatar-default-2{width:32px;height:32px;background-size:242px 138px;background-position:-172px -2px}
+.i-avatar-astronaut-2{width:32px;height:32px;background-size:242px 138px;background-position:-104px -2px}
+.i-duel-trophy-6{width:84px;height:72px;background-size:726px 414px;background-position:-6px -204px}
+.i-canister-small-duel-2_5{width:20px;height:27.5px;background-size:302.5px 172.5px;background-position:-277.5px -2.5px}
+.c-413150{background-position:77.778% 0.000%}
+.c-313120{background-position:44.444% 0.000%}
+.c-274520{background-position:22.222% 0.000%}
+.c-738520{background-position:66.667% 20.000%}
+.c-972660{background-position:11.111% 40.000%}
+.c-1237970{background-position:22.222% 100.000%}
+.c-967050{background-position:0.000% 40.000%}
+.c-282140{background-position:88.889% 40.000%}
+.c-1062090{background-position:33.333% 80.000%}
+.c-782330{background-position:100.000% 60.000%}
+.c-305620{background-position:100.000% 40.000%}
+.c-397540{background-position:66.667% 0.000%}
+.c-1144200{background-position:77.778% 80.000%}
+.c-1229490{background-position:11.111% 100.000%}
+.c-1072150{background-position:44.444% 80.000%}
+.c-1172470{background-position:22.222% 40.000%}
+.f-fps{--c:#ff6b4a}
+.f-rpg{--c:#ffd34d}
+.f-strategy{--c:#4fd1c5}
+.f-survival{--c:#9ccc65}
+.f-management{--c:#c58b5c}
+.f-arcade{--c:#ff5fd2}
+</style>
+</helmet>
+<main class="scr" ref="{{ setRoot }}" style="width: 1440px; height: 960px">
+<header class="top"><div class="top-in"><span class="i i-wordmark-2" aria-hidden="true"></span><span style="width:2px;height:24px;background:#2a475e"></span><h1 class="vt" style="font-size:26px;line-height:26px">Duel</h1><span style="flex:1"></span><div class="chip"><span><span class="i i-rarity-compact-1-3" aria-hidden="true"></span>92</span><span><span class="i i-rarity-compact-2-3" aria-hidden="true"></span>63</span><span><span class="i i-rarity-compact-3-3" aria-hidden="true"></span>50</span><span><span class="i i-rarity-compact-4-3" aria-hidden="true"></span>24</span><span><span class="i i-rarity-compact-5-3" aria-hidden="true"></span>16</span></div><div class="chip"><span><span class="i i-canister-small-2" aria-hidden="true"></span>10</span></div><div class="chip"><span><span class="i i-picoin-mark-2" aria-hidden="true"></span>5k</span></div><div class="chip" style="color:#e8833a"><span><span class="i i-bell-2" aria-hidden="true"></span>3</span></div><div class="chip" style="padding:0 10px 0 2px;font-size:13px;font-weight:400"><span class="i i-avatar-default-2" aria-hidden="true"></span>Ariadne</div></div></header>
+<section class="duel"><span class="foeh " role="img" aria-label="4 cartes en main"><span class="back" style="transform: rotate(13.5deg)"></span><span class="back" style="transform: rotate(4.5deg)"></span><span class="back" style="transform: rotate(-4.5deg)"></span><span class="back" style="transform: rotate(-13.5deg)"></span></span><div class="tbl"><header class="cbar"><span class="i i-avatar-astronaut-2" aria-hidden="true"></span><h2 class="kick">Bastien</h2><span class="inf">Tour <b>5</b></span></header>
+<div class="mat"><div class="floor fl"></div><div class="col c1 ra"><ul class="fam"><li class="on f-fps"><span class="i i-family-fps-2" aria-hidden="true"></span><span>FPS</span><b>2/3</b></li><li class=" f-rpg"><span class="i i-family-rpg-2" aria-hidden="true"></span><span>RPG</span><b>0/3</b></li><li class=" f-strategy"><span class="i i-family-strategy-2" aria-hidden="true"></span><span>Stratégie</span><b>0/2</b></li><li class="on f-survival"><span class="i i-family-survival-2" aria-hidden="true"></span><span>Survie</span><b>1/3</b></li><li class=" f-management"><span class="i i-family-management-2" aria-hidden="true"></span><span>Gestion</span><b>0/3</b></li><li class=" f-arcade"><span class="i i-family-arcade-2" aria-hidden="true"></span><span>Arcade</span><b>0/3</b></li></ul></div><div class="sl ra"><div class="slots"><div class="spot" data-s="foe" data-i="0"><div class="slot "></div></div><div class="spot" data-s="foe" data-i="1"><div class="slot "></div></div><div class="spot" data-s="foe" data-i="2"><div class="slot "></div></div><div class="spot" data-s="foe" data-i="3"><div class="slot "></div></div><div class="spot" data-s="foe" data-i="4"><div class="slot "></div></div></div></div><div class="col col-p c3 ra"><div class="pile"><span class="back"></span><span class="pf"><small>Pioche</small>6</span></div></div>
+<div class="band"><span class="vt foe">Bastien</span><div class="rail" role="img" aria-label="Avance -16 sur 100"><div class="segs"><i class="t" style="right: 50%; width: 8%"></i></div><span class="mid"></span><span class="lead foe" style="right: calc(58% + 8px)">16</span></div><span class="vt lime">Vous</span></div>
+<div class="col c1 rb"><ul class="fam"><li class=" f-fps"><span class="i i-family-fps-2" aria-hidden="true"></span><span>FPS</span><b>0/3</b></li><li class=" f-rpg"><span class="i i-family-rpg-2" aria-hidden="true"></span><span>RPG</span><b>0/3</b></li><li class=" f-strategy"><span class="i i-family-strategy-2" aria-hidden="true"></span><span>Stratégie</span><b>0/2</b></li><li class="on f-survival"><span class="i i-family-survival-2" aria-hidden="true"></span><span>Survie</span><b>1/3</b></li><li class="on f-management"><span class="i i-family-management-2" aria-hidden="true"></span><span>Gestion</span><b>2/3</b></li><li class=" f-arcade"><span class="i i-family-arcade-2" aria-hidden="true"></span><span>Arcade</span><b>0/3</b></li></ul></div><div class="sl rb"><div class="slots"><div class="spot" data-s="me" data-i="0"><div class="slot "></div></div><div class="spot" data-s="me" data-i="1"><div class="slot "></div></div><div class="spot" data-s="me" data-i="2"><div class="slot "></div></div><div class="spot" data-s="me" data-i="3"><div class="slot "></div></div><div class="spot" data-s="me" data-i="4"><div class="slot "></div></div></div></div><div class="col col-p c3 rb"><div class="pile"><span class="back"></span><span class="pf"><small>Pioche</small>7</span></div></div></div></div>
+<div class="hand desk"><div class="plate"><svg width="106" height="108" viewBox="0 0 53 54" shape-rendering="crispEdges" aria-hidden="true" style="margin:0 auto"><path fill="#2a475e" d="M17 5h3v1h-3zM25 5h3v1h-3zM33 5h3v1h-3zM9 13h3v1h-3zM17 13h3v1h-3zM25 13h3v1h-3zM33 13h3v1h-3zM41 13h3v1h-3zM1 21h3v1h-3zM9 21h3v1h-3zM17 21h3v1h-3zM25 21h3v1h-3zM33 21h3v1h-3zM41 21h3v1h-3zM49 21h3v1h-3zM1 29h3v1h-3zM9 29h3v1h-3zM17 29h3v1h-3zM25 29h3v1h-3zM33 29h3v1h-3zM41 29h3v1h-3zM49 29h3v1h-3zM1 37h3v1h-3zM9 37h3v1h-3zM17 37h3v1h-3zM25 37h3v1h-3zM33 37h3v1h-3zM41 37h3v1h-3zM49 37h3v1h-3zM9 45h3v1h-3zM17 45h3v1h-3zM25 45h3v1h-3zM33 45h3v1h-3zM41 45h3v1h-3zM17 53h3v1h-3zM25 53h3v1h-3zM33 53h3v1h-3z"></path><path fill="#05070a" d="M17 0h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 0h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 0h3v1h1v3h-1v1h-3v-1h-1v-3h1zM9 8h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 8h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 8h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 8h3v1h1v3h-1v1h-3v-1h-1v-3h1zM41 8h3v1h1v3h-1v1h-3v-1h-1v-3h1zM1 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM9 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM41 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM49 16h3v1h1v3h-1v1h-3v-1h-1v-3h1zM1 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM9 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM41 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM49 24h3v1h1v3h-1v1h-3v-1h-1v-3h1zM1 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM9 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM41 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM49 32h3v1h1v3h-1v1h-3v-1h-1v-3h1zM9 40h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 40h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 40h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 40h3v1h1v3h-1v1h-3v-1h-1v-3h1zM41 40h3v1h1v3h-1v1h-3v-1h-1v-3h1zM17 48h3v1h1v3h-1v1h-3v-1h-1v-3h1zM25 48h3v1h1v3h-1v1h-3v-1h-1v-3h1zM33 48h3v1h1v3h-1v1h-3v-1h-1v-3h1z"></path></svg></div><div class="cards"></div><div class="plate"><div style="display:grid;gap:8px"><div class="nrj"><span class="kick gold">Énergie</span><span class="gold" style="font:700 26px/30px 'JetBrains Mono',monospace">6 / 6</span></div><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div></div><div style="display:grid;gap:10px"><button type="button" class="key key-p" data-do="turn" style="width: 100%">Fin du tour</button><button type="button" class="key" style="width:100%">Menu</button></div></div></div><div class="veil" data-end="win" hidden><section class="con win"><span class="glow"></span><header class="cbar"><h2 class="kick">Fin du duel</h2><span class="inf">Contre <b>Bastien</b></span></header><div class="band"><span class="vt foe">Bastien</span><div class="rail" role="img" aria-label="Avance 100 sur 100"><div class="segs"><i class="l" style="left: 50%; width: 50%"></i></div><span class="mid"></span><span class="lead lime full" style="right: 0">+105</span></div><span class="vt lime">Vous</span></div>
+<div class="wm"><div class="floor gl"><span class="i i-duel-trophy-6" aria-hidden="true"></span><p class="verdict">Victoire</p></div><div class="wf"><div class="facts"><div class="fact"><span>Elo</span><span style="display:flex;align-items:baseline;gap:12px"><b class="fig elo" style="font-size:22px">1 538</b><b class="fig lime diff">+18</b></span></div><a  class="fact"><span>Capsule de duel gagnée</span><span style="display:flex;align-items:center;gap:12px"><span class="i i-canister-small-duel-2_5" aria-hidden="true"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="3" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></a></div><div class="foot"><button type="button" class="key key-p" data-do="again" style="width:100%">Retour aux duels</button></div></div></div></section></div><div class="veil" data-end="lose" hidden><section class="con win lost"><span class="glow"></span><header class="cbar"><h2 class="kick">Fin du duel</h2><span class="inf">Contre <b>Bastien</b></span></header><div class="band"><span class="vt foe">Bastien</span><div class="rail" role="img" aria-label="Avance -100 sur 100"><div class="segs"><i class="t" style="right: 50%; width: 50%"></i></div><span class="mid"></span><span class="lead foe full" style="left: 0">−101</span></div><span class="vt lime">Vous</span></div>
+<div class="wm"><div class="floor gl"><p class="verdict">Défaite</p></div><div class="wf"><div class="facts"><div class="fact"><span>Elo</span><span style="display:flex;align-items:baseline;gap:12px"><b class="fig elo" style="font-size:22px">1 538</b><b class="fig foe diff">+18</b></span></div></div><div class="foot"><button type="button" class="key key-p" data-do="again" style="width:100%">Retour aux duels</button></div></div></div></section></div><canvas class="fx" aria-hidden="true"></canvas></section><div class="store" hidden><div data-on="413150" data-f="management"><button type="button" class="card r5 on " aria-label="Stardew Valley, attaque 6, vie 10, Récolte"><span class="cbd"><span class="ctb"><span class="ctt">Stardew Valley</span><span class="cpb">ConcernedApe</span></span><span class="art c-413150"></span><span class="cl"><span class="cg">Agriculture</span><span class="cy">2016</span></span><span class="cl cl2"><span class="i i-rarity-compact-5-2" aria-hidden="true"></span><span class="cg">Légendaire</span><span class="cy">#11 631</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>6</b></span><span class="st st-l"><b>10</b></span><span class="st st-p p-gain"><span class="tip"><strong>Récolte</strong>À chaque tour, vos autres cartes Gestion gagnent +1 ATQ pour la partie, et elle rapporte 1 point par carte Gestion en jeu.</span></span></span></button></div><div data-on="313120" data-f="survival"><button type="button" class="card r3 on " aria-label="Stranded Deep, attaque 4, vie 7, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Stranded Deep</span><span class="cpb">Beam Team Publishing</span></span><span class="art c-313120"></span><span class="cl"><span class="cg">Survie</span><span class="cy">2015</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#4 971</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>7</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></button></div><div data-on="274520" data-f="survival"><button type="button" class="card r3 on " aria-label="Darkwood, attaque 4, vie 7, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Darkwood</span><span class="cpb">Hooded Horse</span></span><span class="art c-274520"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2017</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#11 338</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>7</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></button></div><div data-on="738520" data-f="survival"><button type="button" class="card r2 on " aria-label="Breathedge, attaque 4, vie 2"><span class="cbd"><span class="ctb"><span class="ctt">Breathedge</span><span class="cpb">HypeTrain Digital</span></span><span class="art c-738520"></span><span class="cl"><span class="cg">Survie</span><span class="cy">2018</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#10 035</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>2</b></span></span></button></div><div data-on="972660" data-f="management"><button type="button" class="card r3 on " aria-label="Spiritfarer, attaque 6, vie 5, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Spiritfarer</span><span class="cpb">Thunder Lotus</span></span><span class="art c-972660"></span><span class="cl"><span class="cg">Simulation</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#3 855</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>6</b></span><span class="st st-l"><b>5</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Gestion voisine.</span></span></span></button></div><div data-on="1237970" data-f="fps"><button type="button" class="card r4 on " aria-label="Titanfall 2, attaque 4, vie 9, Titan"><span class="cbd"><span class="ctb"><span class="ctt">Titanfall 2</span><span class="cpb">Electronic Arts</span></span><span class="art c-1237970"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2016</span></span><span class="cl cl2"><span class="i i-rarity-compact-4-2" aria-hidden="true"></span><span class="cg">Épique</span><span class="cy">#159</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>9</b></span><span class="st st-p p-summon"><span class="tip"><strong>Titan</strong>Invoque BT-7274, un Titan 3/3, à côté d’elle.</span></span></span></button></div><div data-on="967050" data-f="survival"><button type="button" class="card r2 on " aria-label="Pacify, attaque 2, vie 4"><span class="cbd"><span class="ctb"><span class="ctt">Pacify</span><span class="cpb">Hitchcock Games</span></span><span class="art c-967050"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2019</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#7 472</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>2</b></span><span class="st st-l"><b>4</b></span></span></button></div><div data-on="282140" data-f="survival"><button type="button" class="card r3 on " aria-label="SOMA, attaque 3, vie 6, Lien"><span class="cbd"><span class="ctb"><span class="ctt">SOMA</span><span class="cpb">Frictional Games</span></span><span class="art c-282140"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2015</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#6 808</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>6</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></button></div><div data-on="1062090" data-f="management"><button type="button" class="card r3 on " aria-label="Timberborn, attaque 3, vie 6, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Timberborn</span><span class="cpb">Mechanistry</span></span><span class="art c-1062090"></span><span class="cl"><span class="cg">City-builder</span><span class="cy">2021</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#2 693</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>6</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Gestion voisine.</span></span></span></button></div><div data-on="782330" data-f="fps"><button type="button" class="card r3 on " aria-label="DOOM Eternal, attaque 3, vie 5, Lien"><span class="cbd"><span class="ctb"><span class="ctt">DOOM Eternal</span><span class="cpb">Bethesda Softworks</span></span><span class="art c-782330"></span><span class="cl"><span class="cg">Gore</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#11 249</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>5</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte FPS voisine.</span></span></span></button></div><div data-on="305620" data-f="survival"><button type="button" class="card r4 on " aria-label="The Long Dark, attaque 5, vie 10, Endurance"><span class="cbd"><span class="ctb"><span class="ctt">The Long Dark</span><span class="cpb">Hinterland Studio Inc.</span></span><span class="art c-305620"></span><span class="cl"><span class="cg">Survie</span><span class="cy">2017</span></span><span class="cl cl2"><span class="i i-rarity-compact-4-2" aria-hidden="true"></span><span class="cg">Épique</span><span class="cy">#12 115</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>5</b></span><span class="st st-l"><b>10</b></span><span class="st st-p p-ward"><span class="tip"><strong>Endurance</strong>Tant qu’elle est en jeu, la fatigue vous coûte moitié moins de points.</span></span></span></button></div><div data-on="397540" data-f="fps"><button type="button" class="card r2 on " aria-label="Borderlands 3, attaque 4, vie 4"><span class="cbd"><span class="ctb"><span class="ctt">Borderlands 3</span><span class="cpb">2K</span></span><span class="art c-397540"></span><span class="cl"><span class="cg">RPG</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#764</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>4</b></span></span></button></div><div data-on="1144200" data-f="fps"><button type="button" class="card r2 on " aria-label="Ready or Not, attaque 3, vie 5"><span class="cbd"><span class="ctb"><span class="ctt">Ready or Not</span><span class="cpb">VOID Interactive</span></span><span class="art c-1144200"></span><span class="cl"><span class="cg">Stratégie</span><span class="cy">2021</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#3 888</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>5</b></span></span></button></div><div data-on="1229490" data-f="fps"><button type="button" class="card r3 on " aria-label="ULTRAKILL, attaque 3, vie 9, Lien"><span class="cbd"><span class="ctb"><span class="ctt">ULTRAKILL</span><span class="cpb">New Blood Interactive</span></span><span class="art c-1229490"></span><span class="cl"><span class="cg">Gore</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#3 060</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>9</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte FPS voisine.</span></span></span></button></div><div data-on="1072150" data-f="fps"><button type="button" class="card r1 on " aria-label="Hedon Bloodrite, attaque 2, vie 4"><span class="cbd"><span class="ctb"><span class="ctt">Hedon Bloodrite</span><span class="cpb">Zan_HedonDev</span></span><span class="art c-1072150"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2019</span></span><span class="cl cl2"><span class="i i-rarity-compact-1-2" aria-hidden="true"></span><span class="cg">Commune</span><span class="cy">#5 681</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>2</b></span><span class="st st-l"><b>4</b></span></span></button></div><div data-on="1172470" data-f="fps"><button type="button" class="card r4 on " aria-label="Apex Legends, attaque 4, vie 5, Escouade"><span class="cbd"><span class="ctb"><span class="ctt">Apex Legends</span><span class="cpb">Electronic Arts</span></span><span class="art c-1172470"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-4-2" aria-hidden="true"></span><span class="cg">Épique</span><span class="cy">#10 267</span></span></span><span class="tabs"><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>5</b></span><span class="st st-p p-summon"><span class="tip"><strong>Escouade</strong>Invoque 2 Recrues 1/1 à côté d’elle.</span></span></span></button></div><div data-hc="413150"><span class="card r5 hc " aria-label="Stardew Valley, attaque 6, vie 10, coût 6, Récolte"><span class="cbd"><span class="ctb"><span class="ctt">Stardew Valley</span><span class="cpb">ConcernedApe</span></span><span class="art c-413150"></span><span class="cl"><span class="cg">Agriculture</span><span class="cy">2016</span></span><span class="cl cl2"><span class="i i-rarity-compact-5-2" aria-hidden="true"></span><span class="cg">Légendaire</span><span class="cy">#11 631</span></span></span><span class="tabs"><span class="st st-c"><b>6</b></span><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>6</b></span><span class="st st-l"><b>10</b></span><span class="st st-p p-gain"><span class="tip"><strong>Récolte</strong>À chaque tour, vos autres cartes Gestion gagnent +1 ATQ pour la partie, et elle rapporte 1 point par carte Gestion en jeu.</span></span></span></span></div><div data-hc="313120"><span class="card r3 hc " aria-label="Stranded Deep, attaque 4, vie 7, coût 4, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Stranded Deep</span><span class="cpb">Beam Team Publishing</span></span><span class="art c-313120"></span><span class="cl"><span class="cg">Survie</span><span class="cy">2015</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#4 971</span></span></span><span class="tabs"><span class="st st-c"><b>4</b></span><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>7</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></span></div><div data-hc="274520"><span class="card r3 hc " aria-label="Darkwood, attaque 4, vie 7, coût 4, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Darkwood</span><span class="cpb">Hooded Horse</span></span><span class="art c-274520"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2017</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#11 338</span></span></span><span class="tabs"><span class="st st-c"><b>4</b></span><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>7</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></span></div><div data-hc="738520"><span class="card r2 hc " aria-label="Breathedge, attaque 4, vie 2, coût 3"><span class="cbd"><span class="ctb"><span class="ctt">Breathedge</span><span class="cpb">HypeTrain Digital</span></span><span class="art c-738520"></span><span class="cl"><span class="cg">Survie</span><span class="cy">2018</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#10 035</span></span></span><span class="tabs"><span class="st st-c"><b>3</b></span><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>2</b></span></span></span></div><div data-hc="972660"><span class="card r3 hc " aria-label="Spiritfarer, attaque 6, vie 5, coût 4, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Spiritfarer</span><span class="cpb">Thunder Lotus</span></span><span class="art c-972660"></span><span class="cl"><span class="cg">Simulation</span><span class="cy">2020</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#3 855</span></span></span><span class="tabs"><span class="st st-c"><b>4</b></span><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>6</b></span><span class="st st-l"><b>5</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Gestion voisine.</span></span></span></span></div><div data-hc="1237970"><span class="card r4 hc " aria-label="Titanfall 2, attaque 4, vie 9, coût 6, Titan"><span class="cbd"><span class="ctb"><span class="ctt">Titanfall 2</span><span class="cpb">Electronic Arts</span></span><span class="art c-1237970"></span><span class="cl"><span class="cg">FPS</span><span class="cy">2016</span></span><span class="cl cl2"><span class="i i-rarity-compact-4-2" aria-hidden="true"></span><span class="cg">Épique</span><span class="cy">#159</span></span></span><span class="tabs"><span class="st st-c"><b>6</b></span><span class="st st-f"><span class="i i-family-fps-2" aria-hidden="true"></span></span><span class="st st-a"><b>4</b></span><span class="st st-l"><b>9</b></span><span class="st st-p p-summon"><span class="tip"><strong>Titan</strong>Invoque BT-7274, un Titan 3/3, à côté d’elle.</span></span></span></span></div><div data-hc="967050"><span class="card r2 hc " aria-label="Pacify, attaque 2, vie 4, coût 3"><span class="cbd"><span class="ctb"><span class="ctt">Pacify</span><span class="cpb">Hitchcock Games</span></span><span class="art c-967050"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2019</span></span><span class="cl cl2"><span class="i i-rarity-compact-2-2" aria-hidden="true"></span><span class="cg">Peu commune</span><span class="cy">#7 472</span></span></span><span class="tabs"><span class="st st-c"><b>3</b></span><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>2</b></span><span class="st st-l"><b>4</b></span></span></span></div><div data-hc="282140"><span class="card r3 hc " aria-label="SOMA, attaque 3, vie 6, coût 3, Lien"><span class="cbd"><span class="ctb"><span class="ctt">SOMA</span><span class="cpb">Frictional Games</span></span><span class="art c-282140"></span><span class="cl"><span class="cg">Horreur</span><span class="cy">2015</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#6 808</span></span></span><span class="tabs"><span class="st st-c"><b>3</b></span><span class="st st-f"><span class="i i-family-survival-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>6</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Survie voisine.</span></span></span></span></div><div data-hc="1062090"><span class="card r3 hc " aria-label="Timberborn, attaque 3, vie 6, coût 3, Lien"><span class="cbd"><span class="ctb"><span class="ctt">Timberborn</span><span class="cpb">Mechanistry</span></span><span class="art c-1062090"></span><span class="cl"><span class="cg">City-builder</span><span class="cy">2021</span></span><span class="cl cl2"><span class="i i-rarity-compact-3-2" aria-hidden="true"></span><span class="cg">Rare</span><span class="cy">#2 693</span></span></span><span class="tabs"><span class="st st-c"><b>3</b></span><span class="st st-f"><span class="i i-family-management-2" aria-hidden="true"></span></span><span class="st st-a"><b>3</b></span><span class="st st-l"><b>6</b></span><span class="st st-p p-link"><span class="tip"><strong>Lien</strong>+1 ATQ et +1 PV pour chaque carte Gestion voisine.</span></span></span></span></div></div><div class="demo"><span class="kick">Maquette</span><button type="button" class="key" data-do="points">Points</button><button type="button" class="key" data-do="win">Victoire</button><button type="button" class="key" data-do="lose">Défaite</button><button type="button" class="key" data-do="again">Recommencer</button></div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+const W = 720, H = 422, CW = 98, CH = 141, STEPS = 26;
+const hex = h => { const n = parseInt(h.slice(1), 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; };
+const FIRE = ['#ffffff', '#ffe27a', '#ff8a1f', '#a3260f'].map(hex), ICE = ['#ffffff', '#d4f1ff', '#66c0f4', '#2a6f9a'].map(hex), SMOKE = ['#c9d6e2', '#8fa8bf', '#5d7388', '#2a475e'].map(hex), LOSS = ['#ffffff', '#ffe1d4', '#ffb39a'].map(hex), LIME = ['#ffffff', '#dcf58a', '#a4d007'].map(hex), GOLD = ['#ffffff', '#fff3c4', '#f4c542', '#c98a12'].map(hex), INK = hex('#06090d'), CHAR = hex('#2a0d08');
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), out3 = p => 1 - (1 - p) ** 3;
+const GRAIN = Array.from({ length: 4096 }, () => Math.random());
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, at = (a, b) => GRAIN[((j + b) * 57 + i + a) & 4095], t = at(0, 0) + (at(1, 0) - at(0, 0)) * u, b = at(0, 1) + (at(1, 1) - at(0, 1)) * u; return t + (b - t) * v; };
+const GLYPHS = {
+  0: '.####.|##..##|##..##|##..##|##..##|##..##|.####.', 1: '..##..|.###..|..##..|..##..|..##..|..##..|.####.', 2: '.####.|##..##|....##|...##.|..##..|.##...|######', 3: '.####.|##..##|....##|..###.|....##|##..##|.####.',
+  4: '...##.|..###.|.####.|##.##.|######|...##.|...##.', 5: '######|##....|#####.|....##|....##|##..##|.####.', 6: '.####.|##....|##....|#####.|##..##|##..##|.####.', 7: '######|....##|...##.|..##..|..##..|.##...|.##...',
+  8: '.####.|##..##|##..##|.####.|##..##|##..##|.####.', 9: '.####.|##..##|##..##|.#####|....##|....##|.####.', '-': '......|......|......|.#####|.#####|......|......', '+': '......|..##..|..##..|######|..##..|..##..|......'
+};
+// Taken from the booster opening: colours and sizes of the thrown pixels, beats of the shake.
+const BLAST = ['#ffc21a', '#ffc21a', '#efe6cf', '#66c0f4', '#fff3c4', '#fff3c4', '#ff8a1f'].map(hex), DUST = ['#8fa8bf', '#c9d6e2'].map(hex), SIZES = [2, 2, 3, 3, 4], pick = a => a[Math.floor(Math.random() * a.length)];
+const BEATS = [[.9, -.5], [-1, .6], [.8, .7], [-.9, -.6], [.7, -.8], [-.8, .5], [.9, .3], [-.7, -.7], [.8, .6], [-.9, -.2], [.7, .4]];
+const ROLL = 280, FW = 196, FH = 282, FSTEPS = 40, GRAIN_TONES = ['#ffffff', '#d4f1ff', '#9fc4dd', '#66c0f4', '#2a6f9a', '#0b1118', '#0b1118'].map(hex);
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.setRoot = el => { this.root = el || this.root; };
+  }
+  renderVals() { return { setRoot: this.setRoot }; }
+  componentDidMount() {
+    const start = () => {
+      const canvas = this.root && this.root.querySelector('.fx');
+      if (!canvas) { this.raf = requestAnimationFrame(start); return; }
+      canvas.width = W; canvas.height = H;
+      this.g = canvas.getContext('2d'); this.im = this.g.createImageData(W, H); this.b = new Uint32Array(this.im.data.buffer);
+      this.stage = this.root.querySelector('.duel'); this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.now = 0; this.hold = 0; this.amp = 0; this.bits = []; this.drawn = []; this.moves = new Map(); this.timers = []; this.busy = false; this.units = {};
+      const NS = 'http://www.w3.org/2000/svg', defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute'; this.stage.append(defs);
+      this.syncs = {}; for (const side of ['foe', 'me']) for (const i of [0, 1, 2, 3, 4]) this.syncs[side + i] = this.syncFilter(NS, defs, 'sync-' + side + i);
+      this.grain = this.grainSheet();
+      this.listen(); this.begin();
+      this.last = performance.now();
+      const loop = t => { this.raf = requestAnimationFrame(loop); this.tick(Math.min(40, t - this.last)); this.last = t; };
+      this.raf = requestAnimationFrame(loop);
+    };
+    start();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); removeEventListener('pointermove', this.onMove); removeEventListener('pointerup', this.onUp); removeEventListener('pointercancel', this.onUp); }
+
+  // One clock: the pause on impact freezes the cards and the pixels together.
+  tick(dt) {
+    if (this.hold > 0) { this.hold -= dt; return; }
+    this.now += dt;
+    this.timers = this.timers.filter(t => { if (t.at > this.now) return true; t.go(); return false; });
+    for (const [el, m] of [...this.moves]) { const p = Math.min(1, (this.now - m.t0) / m.ms); m.draw(p); if (p === 1 && this.moves.get(el) === m) { this.moves.delete(el); m.go(); } }
+    if (this.amp) { const p = (this.now - this.shook) / this.span, i = Math.floor(p * 12) - 1; if (p >= 1) { this.amp = 0; this.stage.style.transform = ''; } else if (i >= 0) { const [x, y] = BEATS[Math.min(10, i)], d = (1 - (i + 1) / 12) ** 1.6; this.stage.style.transform = `translate(${Math.round(x * this.amp * d)}px,${Math.round(y * this.amp * d)}px)`; } }
+    this.paint(dt / 1000);
+  }
+  wait(ms) { return new Promise(go => this.timers.push({ at: this.now + ms, go })); }
+  move(el, ms, at) { return new Promise(go => { const draw = p => { const o = at(p); el.style.transform = `translate(${Math.round(o.x || 0)}px,${Math.round(o.y || 0)}px) scale(${o.sx || 1},${o.sy || 1})`; }; this.moves.set(el, { t0: this.now, ms, draw, go }); draw(0); }); }
+  spring(p) { return p >= 1 ? 0 : Math.cos(p * 9) * Math.exp(-5 * p); }
+  centre(u) { const s = this.stage.getBoundingClientRect(), r = u.el.getBoundingClientRect(), k = s.width / 1440; return { x: Math.round((r.left - s.left + r.width / 2) / k / 2), y: Math.round((r.top - s.top + r.height / 2) / k / 2) }; }
+  show(ms, draw, delay = 0) { this.drawn.push({ t0: this.now + delay, ms, draw }); }
+  shake(amp, hold, span) { if (this.calm) return; Object.assign(this, { amp, span, shook: this.now }); this.hold = Math.max(this.hold, hold); }
+  // Held values, no fade, like the capsule's flashes.
+  steps(ms, values, set) { values.forEach((v, i) => i ? this.wait(ms * i / values.length).then(() => set(v)) : set(v)); }
+
+  async strike(list) { if (this.busy) return; this.sel = null; this.fan(); this.lock(true); await this.landing; await this.blows(this.aims(list)); await this.settle(); if (!this.over) this.lock(false); }
+  async settle() { await Promise.all(this.flying); this.flying = []; if (Math.abs(this.lead) >= 100 && !this.over) await this.finish(); }
+  // A card strikes straight ahead; from an edge it aims at the next column, and the card it hits answers.
+  aims(list) {
+    const out = []; for (const [s, i] of list) { const from = this.units[s + i]; if (!from || !(from.left > 0)) continue; const side = s === 'me' ? 'foe' : 'me', aim = i === 0 ? 1 : i === 4 ? 3 : i, at = this.units[side + aim], to = at && at.left > 0 ? at : null; out.push({ from, to, side, aim, n: from.attack }); if (aim !== i && to) out.push({ from: to, to: from, side: s, aim: i, n: to.attack }); }
+    return out.map(h => ({ ...h, up: h.from.s === 'me' ? -1 : 1, across: h.aim - h.from.i }));
+  }
+  async wholeTurn() {
+    if (this.busy) return; this.sel = null; this.fan(); this.lock(true); await this.landing;
+    const free = [2, 1, 3, 0, 4].filter(i => !this.units["foe" + i]), n = Math.min(free.length, this.foeCards, this.queue.foe.length, free.length > 3 ? 2 : 1);
+    for (let k = 0; k < n; k++) { const hand = this.at(this.stage.querySelector('.foeh')); this.foeCards--; await this.arrive('foe', free[k], this.queue.foe.shift(), { x: hand.x, y: 0 }, .7); }
+    for (const i of [0, 1, 2, 3, 4]) for (const list of i % 4 ? [[['me', i], ['foe', i]]] : [[['foe', i]], [['me', i]]]) { const hits = this.aims(list); if (!hits.length) continue; await this.blows(hits); await this.wait(20); }
+    await this.settle(); if (this.over) return;
+    this.turnNo++; this.most = Math.min(8, this.most + 1); this.energy = this.most; this.foeCards = Math.min(5, this.foeCards + 1); this.piles.foe = Math.max(0, this.piles.foe - 1); this.tally(); this.drawEnergy();
+    let drawn = this.held.length > 4; while (this.queue.me.length && (this.held.length < 3 || !drawn)) { drawn = true; this.piles.me = Math.max(0, this.piles.me - 1); this.deal(this.queue.me.shift(), true); this.tally(); await this.wait(110); } this.lock(false);
+  }
+  // Wind-up, strike, impact, return. Two cards facing each other strike together and meet in the middle.
+  async blows(hits) {
+    if (!hits.length) return;
+    const both = h => hits.some(o => o.from === h.to), go = h => { const reach = both(h) ? 34 : h.to ? 74 : 96, k = h.across * (both(h) ? 60 : 90); return { x: k, y: h.up * reach }; };
+    hits.forEach(h => { h.v = go(h); h.from.el.style.zIndex = 4; this.move(h.from.card, 150, p => { const k = out3(p); return { x: -h.v.x * .16 * k, y: -h.up * 16 * k, sx: 1 + .03 * k, sy: 1 - .04 * k }; }); });
+    await this.wait(160);
+    hits.forEach(h => this.move(h.from.card, 80, p => ({ x: h.v.x * (-.16 + 1.16 * p * p), y: h.up * -16 + (h.v.y + h.up * 16) * p * p, sx: 1.03 - .06 * p, sy: .96 + .1 * p })));
+    await this.wait(80);
+    hits.forEach(h => { if (h.to && !both(h)) this.move(h.to.card, 320, p => ({ y: h.up * 12 * this.spring(p) })); this.move(h.from.card, 320, p => ({ x: h.v.x * this.spring(p), y: h.v.y * this.spring(p) })).then(() => { h.from.el.style.zIndex = ''; }); });
+    hits.forEach(h => { if (!h.to) return this.through(h); h.over = Math.max(0, h.n - h.to.left); this.hit(h); });
+    const dead = hits.filter(h => h.to && h.to.left <= 0), held = hits.some(h => h.to); this.shake(dead.length ? 7 : held ? 4 : 3, dead.length ? 80 : held ? 50 : 35, dead.length ? 300 : 240);
+    if (dead.length) { await this.wait(235); this.shake(5, 0, 260); dead.forEach(h => { if (h.over) { const c = this.centre(h.to); this.wait(90).then(() => { this.gained(h.from.s, h.over, { x: c.x, y: c.y + 14 }); this.points(h.from.s, h.over, c); }); } this.blocks(h.to); }); await this.wait(240); } else await this.wait(270);
+  }
+  hit({ from, to, up }) {
+    const c = this.centre(to); to.left = Math.max(0, to.left - from.attack); to.life.textContent = to.left; to.life.className = 'down';
+    this.lose(to, up, to.left ? 340 : 260, to.left ? 12 : 20, to.left ? .38 : .6);
+    for (let i = 0; i < (to.left ? 12 : 22); i++) { const s = i & 1 ? 1 : -1; this.bits.push({ kind: 'dash', x: c.x + s * 42, y: c.y + rnd(-62, 62), vx: s * rnd(140, 460), vy: 0, drag: 5.5, w: Math.round(rnd(3, 22)), h: 1, c: pick([ICE[0], ICE[1], ICE[2], ICE[2]]), t0: this.now + rnd(0, 110), life: rnd(160, 380) }); }
+    this.show(800, (p, t) => this.text('-' + from.attack, c.x + 8, c.y - 6 - out3(clamp(t / 240)) * 16, t < 50 ? 5 : t < 100 ? 4 : 3, t < 50 ? [LOSS[0], LOSS[0], LOSS[0]] : LOSS, p > .8 ? (1 - p) * 5 : 1), 40);
+  }
+
+  // A video signal losing sync: each one-pixel line slips its own way, the colours barely split.
+  syncFilter(NS, defs, id) {
+    const make = (name, attrs, parent) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.append(n); return n; };
+    const f = make('filter', { id, x: '-15%', y: '0%', width: '130%', height: '100%', 'color-interpolation-filters': 'sRGB' }, defs);
+    const wave = make('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.0001 0.055', numOctaves: 3, seed: 1, result: 'n' }, f);
+    make('feColorMatrix', { in: 'n', values: '2.2 0 0 0 -.6  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1', result: 'row' }, f);
+    const slip = make('feDisplacementMap', { in: 'SourceGraphic', in2: 'row', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, f);
+    make('feColorMatrix', { in: 'd', values: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', result: 'r' }, f); const red = make('feOffset', { in: 'r', dx: 0, dy: 0, result: 'r2' }, f);
+    make('feColorMatrix', { in: 'd', values: '0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0', result: 'b' }, f); const blue = make('feOffset', { in: 'b', dx: 0, dy: 0, result: 'b2' }, f);
+    make('feBlend', { in: 'r2', in2: 'b2', mode: 'screen' }, f);
+    return { url: `url(#${id})`, set: (scale, split, seed) => { slip.setAttribute('scale', scale.toFixed(1)); red.setAttribute('dx', -split); blue.setAttribute('dx', split); wave.setAttribute('seed', seed); } };
+  }
+  // The image loses sync for an instant: it jumps a notch in the direction of the blow, the black bar shows at the edge, then all settles.
+  async lose(u, up, ms, slip, force) {
+    if (this.calm) { this.steps(150, [1.5, 1.2, 1], v => { u.card.style.filter = v === 1 ? '' : `brightness(${v})`; }); return; }
+    const tube = document.createElement('span'); tube.className = 'tube'; const film = document.createElement('span'); film.className = 'reel'; tube.append(film);
+    const reel = [0, 1].map(() => { const el = u.card.cloneNode(true); el.className += ' frame'; el.style.transform = ''; film.append(el); return el; }), bar = document.createElement('i'), snow = document.createElement('canvas'), lines = document.createElement('b');
+    snow.width = 180; snow.height = 258; film.append(bar, lines); tube.append(snow); u.card.append(tube); u.card.dataset.lost = '1';
+    const g = snow.getContext('2d'), im = g.createImageData(180, 258), px = new Uint32Array(im.data.buffer); film.style.filter = u.sync.url; let beat = -1;
+    const draw = p => {
+      const off = slip * (p < .14 ? .55 + .45 * out3(p / .14) : Math.max(0, Math.cos((p - .14) * 7.5) * Math.exp(-3.4 * (p - .14)))) * (p < 1 ? 1 : 0), way = up < 0 ? -1 : 1;
+      reel[0].style.transform = `translateY(${(way * off).toFixed(1)}px)`; reel[1].style.transform = `translateY(${(way * (off - ROLL)).toFixed(1)}px)`; bar.style.transform = `translateY(${(way < 0 ? 258 - off : off - 22).toFixed(1)}px)`;
+      tube.style.setProperty('--glow', (1 + .35 * force * (1 - p) ** 3).toFixed(2)); lines.style.opacity = (.8 * force * (1 - p * p)).toFixed(2);
+      const now = Math.floor(p * ms / 32); if (now === beat) return; beat = now;
+      u.sync.set(38 * force * (1 - p) ** 1.5, Math.round(3 * force * (1 - p) ** 1.2), 1 + Math.floor(Math.random() * 900));
+      px.fill(0); const much = .26 * force * (1 - p) ** 1.3, drift = Math.random() * 60;
+      for (let y = 0; y < 258; y++) { const near = Math.abs(y - (way < 0 ? 258 - off : off - 22) - 11), row = much * (2.6 * noise(y * .045 + drift, beat) ** 3) + (near < 20 && off > 1 ? .42 * force * (1 - near / 20) * (1 - p * .6) : 0); if (Math.random() < much * .09) { px.fill(GRAIN_TONES[Math.random() < .5 ? 0 : 1], y * 180 + Math.floor(rnd(0, 90)), y * 180 + Math.floor(rnd(100, 180))); continue; } for (let x = 0; x < 180;) { const run = 1 + Math.floor(Math.random() ** 2 * 5); if (Math.random() < row) px.fill(pick(GRAIN_TONES), y * 180 + x, y * 180 + Math.min(180, x + run)); x += run; } }
+      g.putImageData(im, 0, 0);
+    };
+    this.steps(110, [1 + .5 * force, 1 + .2 * force, 1], v => { u.card.style.filter = v === 1 ? '' : `brightness(${v})`; });
+    await new Promise(go => { this.moves.set(tube, { t0: this.now, ms, draw, go }); draw(0); });
+    tube.remove(); delete u.card.dataset.lost;
+  }
+  // The image does not come back: blocks light up then drop out at random, down to the last one.
+  async blocks(u) {
+    delete this.units[u.s + u.i]; const scan = u.el.querySelector('.scan'); this.moves.delete(u.card); u.card.style.transform = ''; u.el.style.zIndex = ''; this.steps(400, [.7, .4, .6, .2, 0], v => { scan.style.opacity = v; });
+    await this.crumble(u, 680);
+    u.el.remove(); this.queue[u.s].push(u.id); this.piles[u.s]++; this.tally();
+  }
+  // Cut at screen-pixel size: each block fizzes in fine grain, whitens for an instant, then leaves as dust.
+  async crumble(u, ms) {
+    const { when, url } = this.grain, c = this.centre(u), m = u.el.style, cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; cv.className = 'grit'; u.el.parentNode.append(cv);
+    const g = cv.getContext('2d'), im = g.createImageData(FW, FH), px = new Uint32Array(im.data.buffer); let seen = -1; m.maskImage = `url(${url})`; m.maskSize = `${FW}px auto`; m.maskRepeat = 'no-repeat'; m.maskPosition = '0 0';
+    this.show(ms, p => {
+      const f = Math.min(FSTEPS - 1, Math.floor(p ** 1.1 * FSTEPS)); if (f === seen) return; const q = f / (FSTEPS - 1); m.maskPosition = `0 ${-f * FH}px`; px.fill(0);
+      for (let y = 12; y < FH - 12; y++) for (let x = 12; x < FW - 12; x++) {
+        const i = y * FW + x, d = when[i] - q; if (d > .1 || d < -.03) continue;
+        if (d >= 0) { const r = Math.random(); if (d < .012) px[i] = r < .8 ? ICE[0] : ICE[1]; else if (d < .05) { if (r < .72) px[i] = r < .16 ? ICE[0] : r < .32 ? ICE[1] : r < .5 ? ICE[2] : r < .6 ? ICE[3] : INK; } else if (r < (.1 - d) * 5) px[i] = r < .06 ? ICE[1] : ICE[3]; }
+        else if (Math.random() < .013) { const a = Math.random(); this.bits.push({ kind: 'square', x: c.x + (x - FW / 2) / 2, y: c.y + (y - FH / 2) / 2, vx: rnd(-34, 34), vy: rnd(-70, 6), drag: 1.2, g: 130, s: a < .78 ? 1 : a < .97 ? 2 : 3, c: pick([ICE[0], ICE[1], ICE[2], ICE[2], u.rim]), t0: this.now, life: rnd(420, 900) }); }
+      }
+      g.putImageData(im, 0, 0); seen = f;
+    });
+    await this.wait(ms - 10); u.el.dataset.gone = '1'; m.maskImage = ''; cv.remove();
+  }
+  grainSheet() {
+    const roll = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, when = new Float32Array(FW * FH), order = [];
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const big = Math.floor(y / 12) * 40 + Math.floor(x / 20), mid = Math.floor(y / 6) * 80 + Math.floor(x / 10) + 5000, small = Math.floor(y / 3) * 160 + Math.floor(x / 5) + 30000, own = roll(big) < .16 ? big : roll(mid) < .42 ? mid : small, i = y * FW + x; when[i] = .5 * roll(big + 900) + .5 * roll(own + 1700); order.push(i); }
+    order.sort((a, b) => when[a] - when[b]).forEach((i, k) => { when[i] = k / order.length; });
+    const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH * FSTEPS; const g = cv.getContext('2d'), im = g.createImageData(FW, FH * FSTEPS), px = new Uint32Array(im.data.buffer);
+    for (let f = 0; f < FSTEPS; f++) for (let i = 0; i < when.length; i++) if (when[i] >= f / (FSTEPS - 1)) px[f * FW * FH + i] = 0xffffffff;
+    g.putImageData(im, 0, 0); const url = cv.toDataURL(), ready = new Image(); ready.src = url; return { when, url, ready };
+  }
+  dust(x, y, reach, n = 12) { for (let i = 0; i < n; i++) { const side = i & 1 ? 1 : -1; this.bits.push({ kind: 'square', x: x + side * reach + rnd(-5, 5), y, vx: side * rnd(30, 130), vy: -rnd(20, 90), g: 250, s: pick([2, 3, 4]), c: pick(DUST), t0: this.now, life: rnd(350, 650) }); } }
+
+  // --- The mockup's board: just enough rules to chain the animations.
+  begin(scene = {}) {
+    this.timers = []; this.moves.clear(); this.bits = []; this.drawn = []; this.hold = 0; this.amp = 0; this.flying = []; this.landing = null; this.dirty = true; this.stage.style.transform = '';
+    this.root.querySelectorAll('.unit,.fly,.grit,.held').forEach(el => el.remove()); this.root.querySelectorAll('.veil').forEach(v => { v.hidden = true; });
+    this.units = {}; this.held = []; this.sel = null; this.drag = null; this.over = false; this.lead = scene.lead ?? -16; this.turnNo = 5; this.most = 6; this.energy = 6; this.piles = { me: 7, foe: 6 }; this.foeCards = 4; this.queue = { me: ['738520', '972660', '1237970', '967050'], foe: ['1144200', '1229490', '1072150', '1172470'] };
+    const rows = { foe: ['782330', '305620', '397540'], me: ['972660', '282140', '1062090'] };
+    for (const s of ['foe', 'me']) rows[s].forEach((id, k) => { if (!(scene.empty || []).includes(s + (k + 1))) this.unit(s, k + 1, id); });
+    for (const key in scene.left || {}) { const u = this.units[key]; u.left = scene.left[key]; u.life.textContent = u.left; u.life.className = 'down'; }
+    ['413150', '313120', '274520'].forEach(id => this.deal(id)); this.drawLead(); this.drawEnergy(); this.tally(); this.lock(false);
+  }
+  lock(on) { this.busy = on; this.stage.querySelector('[data-do=turn]').classList.toggle('key-off', on); this.light(); }
+  spot(s, i) { return this.root.querySelector(`.spot[data-s=${s}][data-i="${i}"]`); }
+  stored(kind, id) { return this.root.querySelector(`.store [data-${kind}="${id}"]`).firstElementChild.cloneNode(true); }
+  unit(s, i, id) {
+    const el = document.createElement('div'), card = this.stored('on', id), scan = document.createElement('span'); el.className = 'unit'; el.dataset.s = s; el.dataset.i = i; scan.className = 'scan'; el.append(card, scan); this.spot(s, i).append(el);
+    const life = card.querySelector('.st-l b'), full = +life.textContent;
+    return this.units[s + i] = { s, i, id, el, card, life, full, left: full, attack: +card.querySelector('.st-a b').textContent, rank: +card.className.match(/\br(\d)/)[1], rim: hex(getComputedStyle(card).getPropertyValue('--r').trim()), sync: this.syncs[s + i] };
+  }
+  deal(id, fly) {
+    const el = document.createElement('span'), card = this.stored('hc', id); el.className = 'held'; el.dataset.id = id; el.append(card); this.root.querySelector('.cards').append(el); const h = { id, el, card, cost: +card.querySelector('.st-c b').textContent }; this.held.push(h);
+    if (fly && !this.calm) { el.style.transition = 'none'; el.style.transform = 'translate(520px,-150px) rotate(14deg)'; el.getBoundingClientRect(); el.style.transition = ''; }
+    this.fan();
+  }
+  fan() { const m = (this.held.length - 1) / 2; this.held.forEach((h, i) => { const d = i - m, on = h === this.sel; h.base = on ? 'translateY(-22px)' : `translate(0px,${(d * d * 2.5).toFixed(1)}px) rotate(${d * 3}deg)`; if (!this.drag || this.drag.h !== h) h.el.style.transform = h.base; h.el.style.zIndex = on ? 3 : ''; h.card.classList.toggle('sel', on); h.card.classList.toggle('dear', h.cost > this.energy); }); }
+  light() { const h = !this.busy && (this.sel || (this.drag && this.drag.on && this.drag.h)); this.root.querySelectorAll('.spot[data-s=me]').forEach(sp => { const slot = sp.firstElementChild, i = sp.dataset.i; slot.classList.toggle('slot-go', !!h && !this.units['me' + i]); slot.classList.toggle('slot-on', !!h && !!this.drag && this.drag.over === sp); }); }
+  drawEnergy() { const n = this.stage.querySelector('.nrj .gold:last-child'); n.textContent = `${this.energy} / ${this.most}`; this.stage.querySelectorAll('.pips i').forEach((p, i) => { p.className = i < this.energy ? 'on' : i < this.most ? 'used' : ''; }); this.fan(); }
+  tally() {
+    for (const s of ['foe', 'me']) { const n = {}; for (const i of [0, 1, 2, 3, 4]) { const u = this.units[s + i]; if (u && u.el) { const f = this.root.querySelector(`.store [data-on="${u.id}"]`).dataset.f; n[f] = (n[f] || 0) + 1; } } this.stage.querySelectorAll(`.${s === 'foe' ? 'ra' : 'rb'} .fam li`).forEach(li => { const f = li.className.match(/f-(\w+)/)[1], b = li.querySelector('b'), g = b.textContent.split('/')[1]; b.textContent = (n[f] || 0) + '/' + g; li.classList.toggle('on', !!n[f]); li.classList.toggle('hit', (n[f] || 0) >= +g); }); this.stage.querySelector(`.c3.${s === 'foe' ? 'ra' : 'rb'} .pf`).lastChild.textContent = this.piles[s]; }
+    const hand = this.stage.querySelector('.foeh'); while (hand.children.length > this.foeCards) hand.lastChild.remove(); while (hand.children.length < this.foeCards) { const b = document.createElement('span'); b.className = 'back'; hand.append(b); } [...hand.children].forEach((b, i) => { b.style.transform = `rotate(${((this.foeCards - 1) / 2 - i) * 9}deg)`; });
+    this.stage.querySelector('.cbar .inf b').textContent = this.turnNo;
+  }
+  listen() {
+    const scale = () => this.stage.getBoundingClientRect().width / 1440, find = e => { const at = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.closest && n.closest('.spot[data-s=me]')), sp = at && at.closest('.spot'); return sp && !this.units['me' + sp.dataset.i] ? sp : null; };
+    this.root.addEventListener('pointerdown', e => { const el = e.target.closest('.held'), h = el && this.held.find(x => x.el === el); if (!h || this.busy || h.cost > this.energy) return; e.preventDefault(); this.drag = { h, x: e.clientX, y: e.clientY, on: false }; });
+    this.onMove = e => { const d = this.drag; if (!d) return; const k = scale(), x = (e.clientX - d.x) / k, y = (e.clientY - d.y) / k; if (!d.on && Math.hypot(x, y) < 6) return; if (!d.on) { d.on = true; this.sel = null; this.fan(); d.h.el.dataset.drag = '1'; } d.tilt = (d.tilt || 0) * .8 + clamp((x - (d.lx ?? x)) * .5, -8, 8) * .2; d.lx = x; d.h.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${d.tilt.toFixed(1)}deg)`; d.over = find(e); this.light(); };
+    this.onUp = () => { const d = this.drag; if (!d) return; if (!d.on) { this.drag = null; this.sel = this.sel === d.h ? null : d.h; this.fan(); this.light(); return; } delete d.h.el.dataset.drag; const sp = d.over; if (sp && !this.busy) this.lay(d.h, sp); this.drag = null; this.fan(); this.light(); };
+    addEventListener('pointermove', this.onMove); addEventListener('pointerup', this.onUp); addEventListener('pointercancel', this.onUp);
+    this.root.addEventListener('click', e => {
+      const key = e.target.closest('[data-do]'), sp = e.target.closest('.spot'), un = e.target.closest('.unit');
+      if (key) return this.command(key.dataset.do); if (this.busy) return;
+      if (un) { const u = this.units[un.dataset.s + un.dataset.i]; if (u) this.strike([[u.s, u.i]]); return; }
+      if (sp && sp.dataset.s === 'me' && this.sel) this.lay(this.sel, sp);
+    });
+  }
+  async command(name) {
+    if (name === 'turn') return this.wholeTurn();
+    if (name === 'again') return this.begin();
+    const scene = { points: { empty: ['foe1'], left: { foe3: 1 } }, win: { empty: ['foe1'], lead: 95 }, lose: { empty: ['me2'], lead: -96 } }[name]; this.begin(scene); this.lock(true); await this.wait(350); this.busy = false;
+    if (name === 'points') { await this.strike([['me', 1]]); if (this.over) return; this.busy = true; await this.wait(250); this.busy = false; await this.strike([['me', 3]]); } else await this.strike([name === 'win' ? ['me', 1] : ['foe', 2]]);
+  }
+
+  // --- Placing. The card flies to its slot, slams into it, then its image switches on from top to bottom.
+  async lay(h, sp) {
+    const from = this.at(h.el), scale = 144 / 172; this.held = this.held.filter(x => x !== h); this.sel = null; h.el.remove(); this.energy -= h.cost; this.drawEnergy(); const i = +sp.dataset.i; this.units['me' + i] = { left: 0, coming: true }; this.light();
+    this.landing = Promise.all([this.landing, this.arrive('me', i, h.id, from, scale)]); await this.landing;
+  }
+  at(el) { const s = this.stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / 1440; return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k }; }
+  async arrive(s, i, id, from, scale) {
+    const sp = this.spot(s, i), to = this.at(sp), fly = document.createElement('div'); fly.className = 'slots fly'; fly.style.left = to.x - 86 + 'px'; fly.style.top = to.y - 129 + 'px';
+    if (s === 'foe') { const b = document.createElement('span'); b.className = 'back'; fly.append(b); } else fly.append(this.stored('on', id));
+    this.stage.append(fly); const dx = from.x - to.x, dy = from.y - to.y, far = clamp(Math.hypot(dx, dy) / 500);
+    if (!this.calm) {
+      await this.glide(fly, 110 + 90 * far, p => { const k = out3(p); return [dx * (1 - k), dy * (1 - k) - 14 * k, scale + (1.05 - scale) * k, clamp(dx * .02, -7, 7) * (1 - k)]; });
+      await this.glide(fly, 65, p => [0, -14 * (1 - p * p), 1.05 - .05 * p * p, 0]);
+    }
+    const u = this.unit(s, i, id); fly.remove(); this.tally(); if (this.calm) return u;
+    const c = this.centre(u), big = u.rank;
+    this.shake(1 + big * .6, 25 + big * 8, 200); this.dust(c.x, c.y + 63, 36, 6 + big * 2);
+    this.move(u.card, 220, p => ({ y: 5 * this.spring(p), sx: 1 + .02 * this.spring(p), sy: 1 - .025 * this.spring(p) }));
+    this.show(200, (p, t) => { const g = t < 40 ? 2 : t < 80 ? 4 : t < 130 ? 6 : 7; this.frame(c.x - 43 - g, c.y - 64.5 - g, 86 + g * 2, 129 + g * 2, 1, t < 40 ? ICE[0] : u.rim, t < 80 ? 1 : 1.1 - p); });
+    this.lose(u, -1, 260, 0, .07 + big * .02); this.kindle(u, 220 + big * 16); await this.wait(130); return u;
+  }
+  glide(el, ms, at) { return new Promise(go => { const draw = p => { const [x, y, k, a] = at(p); el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${k.toFixed(3)}) rotate(${a.toFixed(1)}deg)`; }; this.moves.set(el, { t0: this.now, ms, draw, go }); draw(0); }); }
+  // The screen switches on: a light line comes down, the image is off below it and clear above.
+  async kindle(u, ms) {
+    const veil = document.createElement('span'); veil.className = 'kindle'; u.el.append(veil); let was = 0;
+    await new Promise(go => { const draw = p => { const y = Math.round(258 * p * (2 - p) / 2) * 2; veil.style.transform = `translateY(${y}px)`; veil.style.height = 258 - y + 'px'; if (y - was > 16) { const c = this.centre(u); for (let k = 0; k < 2; k++) this.bits.push({ kind: 'dash', x: c.x + (k ? 43 : -43), y: c.y - 64 + y / 2, vx: (k ? 1 : -1) * rnd(40, 150), vy: 0, drag: 5, w: Math.round(rnd(2, 8)), h: 1, c: pick([ICE[1], ICE[2], u.rim]), t0: this.now, life: rnd(140, 260) }); was = y; } }; this.moves.set(veil, { t0: this.now, ms, draw, go }); draw(0); });
+    veil.remove();
+  }
+
+  // --- Points. One grain per point leaves the slot and pushes the bar one notch.
+  end(lead) { const s = this.stage.getBoundingClientRect(), r = this.stage.querySelector('.mat .rail').getBoundingClientRect(), k = s.width / 1440 * 2; return { x: (r.left - s.left + r.width * (.5 + clamp(lead, -100, 100) / 200)) / k, y: (r.top - s.top + r.height / 2) / k }; }
+  points(side, n, from) {
+    const sign = side === 'me' ? 1 : -1, tones = side === 'me' ? LIME : LOSS, gap = Math.min(34, 260 / n), ms = 300;
+    if (this.calm) { this.lead += sign * n; this.drawLead(); return; }
+    for (let i = 0; i < n; i++) {
+      const a = { x: from.x + rnd(-30, 30), y: from.y + rnd(-34, 34) }, bend = rnd(-46, 46), late = i * gap;
+      const on = p => { const b = this.end(this.lead + sign), k = p * p * (1.6 - .6 * p), m = { x: (a.x + b.x) / 2 + bend, y: (a.y + b.y) / 2 }; return [(1 - k) ** 2 * a.x + 2 * k * (1 - k) * m.x + k * k * b.x, (1 - k) ** 2 * a.y + 2 * k * (1 - k) * m.y + k * k * b.y]; };
+      this.show(ms, p => { for (let j = 14; j >= 0; j--) { const q = p - j * .02; if (q < 0) continue; const [x, y] = on(q), w = j < 2 ? 4 : j < 6 ? 3 : j < 10 ? 2 : 1; this.box(x - w / 2, y - w / 2, w, w, tones[j < 2 ? 0 : j < 5 ? 1 : 2]); } }, late); this.drawn.at(-1).fine = true;
+      this.wait(late + ms).then(() => this.notch(sign, tones));
+    }
+    this.flying.push(this.wait((n - 1) * gap + ms + 30));
+  }
+  notch(sign, tones) {
+    this.lead += sign; this.drawLead(); const e = this.end(this.lead), y = e.y;
+    this.show(70, () => this.box(e.x - 1, y - 5, 2, 10, tones[0])); for (let k = 0; k < 2; k++) this.bits.push({ kind: 'square', x: e.x, y: y + (k ? 4 : -4), vx: sign * rnd(10, 70), vy: (k ? 1 : -1) * rnd(20, 70), g: 0, drag: 4, s: 1, c: pick(tones), t0: this.now, life: rnd(180, 340) });
+    this.move(this.stage.querySelector('.mat .lead'), 130, p => ({ y: -5 * (1 - p) }));
+  }
+  drawLead() {
+    const v = clamp(this.lead, -100, 100), n = Math.abs(v), x = 50 + v / 2, bar = this.stage.querySelector('.mat .segs i'), num = this.stage.querySelector('.mat .lead'), foe = v < 0, full = n === 100;
+    bar.className = foe ? 't' : 'l'; bar.style.cssText = `${foe ? 'right' : 'left'}:50%;width:${n / 2}%`; num.className = `lead ${foe ? 'foe' : 'lime'}${full ? ' full' : ''}`; num.textContent = n; num.style.left = num.style.right = '';
+    if (full) num.style[foe ? 'left' : 'right'] = 0; else if (foe) num.style.right = `calc(${100 - x}% + 8px)`; else num.style.left = `calc(${x}% + 8px)`;
+    this.stage.querySelector('.mat .rail').setAttribute('aria-label', `Avance ${v} sur 100`);
+  }
+  // An empty column: nothing stops the strike, only the slot takes the blow.
+  through(h) {
+    const at = this.at(this.spot(h.side, h.aim)), c = { x: at.x / 2, y: at.y / 2 }, tones = h.from.s === 'me' ? LIME : LOSS;
+    this.show(170, (p, t) => { const g = t < 50 ? 0 : t < 100 ? -4 : -8; this.frame(c.x - 43 - g, c.y - 64.5 - g, 86 + g * 2, 129 + g * 2, 1, tones[t < 50 ? 0 : 2], t < 100 ? 1 : .5); });
+    for (let i = 0; i < 10; i++) this.bits.push({ kind: 'dash', x: c.x + rnd(-38, 38), y: c.y - h.up * 20, vx: 0, vy: h.up * rnd(120, 420), drag: 6, w: 1, h: Math.round(rnd(3, 14)), c: pick([ICE[0], ICE[1], ICE[2]]), t0: this.now + rnd(0, 60), life: rnd(140, 300) });
+    this.gained(h.from.s, h.n, c); this.wait(110).then(() => this.points(h.from.s, h.n, c));
+  }
+  gained(side, n, c) { const tones = side === 'me' ? LIME : LOSS; this.show(720, (p, t) => this.text('+' + n, c.x, c.y - out3(clamp(t / 220)) * 12, t < 50 ? 4 : 3, t < 50 ? [tones[0], tones[0], tones[0]] : tones, p > .8 ? (1 - p) * 5 : 1)); }
+
+  // --- The end. The bar locks, the beaten side goes, the window switches on.
+  async finish() {
+    this.over = true; this.lock(true); const win = this.lead > 0, tones = win ? LIME : LOSS, a = this.end(0), b = this.end(win ? 100 : -100), lost = win ? 'foe' : 'me', score = this.lead; this.lead = clamp(score, -100, 100); this.drawLead();
+    if (!this.calm) {
+      this.show(200, p => { const x = a.x + (b.x - a.x) * p * p, l = 34 * p + 6; for (let i = 0; i < l; i++) this.box(x - (win ? i : -i), a.y - 3, 1, 6, tones[i < 8 ? 0 : 1], 1 - i / l); }); this.drawn.at(-1).fine = true; await this.wait(200);
+      this.shake(5, 60, 280); this.show(180, (p, t) => { const g = t < 60 ? 2 : t < 120 ? 5 : 8, x = Math.min(a.x, b.x); this.frame(x - g, a.y - 3 - g, Math.abs(b.x - a.x) + 2 * g, 6 + 2 * g, 1, tones[t < 60 ? 0 : 2], t < 120 ? 1 : .5); });
+      for (let i = 0; i < 26; i++) this.bits.push({ kind: 'square', x: b.x + rnd(-6, 6), y: b.y + rnd(-4, 4), vx: (win ? -1 : 1) * rnd(10, 220), vy: rnd(-150, 90), g: 260, drag: 1, s: pick([1, 1, 2, 2, 3]), c: pick(tones), t0: this.now, life: rnd(400, 800) });
+      await this.wait(140);
+      const order = [0, 1, 2, 3, 4].map(i => this.units[lost + (win ? 4 - i : i)]).filter(u => u && u.el); for (const u of order) { u.left = 0; this.blocks(u); await this.wait(75); } await this.wait(order.length ? 470 : 120);
+    }
+    const veil = this.root.querySelector(`.veil[data-end=${win ? 'win' : 'lose'}]`), box = veil.querySelector('.con'), elo = veil.querySelector('.elo'), diff = veil.querySelector('.diff'), prize = veil.querySelector('.i-duel-trophy-6'), word = veil.querySelector('.verdict'), sum = win ? 18 : -14;
+    const say = k => { elo.textContent = (1520 + Math.round(sum * k)).toLocaleString('fr-FR').replace(/\s/g, ' '); diff.textContent = (win ? '+' : '−') + Math.abs(Math.round(sum * k)); }; veil.querySelector('.lead').textContent = (win ? '+' : '−') + Math.abs(score);
+    veil.hidden = false; if (this.calm) { say(1); return; }
+    say(0); if (prize) prize.style.opacity = 0; word.style.opacity = 0; veil.style.background = 'rgba(4,7,10,.25)'; this.steps(150, [.25, .5, .7, .8], v => { veil.style.background = `rgba(4,7,10,${v})`; });
+    // A tube switching on: a white line stretches, then the image opens around it.
+    const glow = veil.querySelector('.glow'); await new Promise(go => { const draw = p => { const w = clamp(p / .36), h = clamp((p - .36) / .64), y = p < .36 ? 'calc(50% - 1px)' : `${(50 * (1 - out3(h))).toFixed(1)}%`; box.style.clipPath = p < 1 ? `inset(${y} ${(50 * (1 - out3(w))).toFixed(1)}%)` : ''; glow.style.opacity = p < .4 ? 1 : p < .55 ? .6 : p < .7 ? .3 : p < .85 ? .1 : 0; }; this.moves.set(box, { t0: this.now, ms: 330, draw, go }); draw(0); });
+    const spark = (el, set, n, up) => { const c = this.at(el); for (let i = 0; i < n; i++) this.bits.push({ kind: 'square', x: c.x / 2 + rnd(-30, 30), y: c.y / 2 + rnd(-6, 14), vx: rnd(-110, 110), vy: -rnd(20, up), g: 260, s: pick([1, 1, 2, 2, 3]), c: pick(set), t0: this.now, life: rnd(420, 820) }); };
+    if (prize) { prize.style.opacity = ''; await this.move(prize, 130, p => ({ y: -54 * (1 - p * p) })); this.shake(3, 40, 220); spark(prize, GOLD, 30, 190); this.move(prize, 240, p => ({ y: -5 * this.spring(p) + (p < 1 ? 0 : 0) })); }
+    word.style.opacity = ''; this.move(word, 200, p => ({ x: p < .15 ? 8 : p < .3 ? -5 : p < .45 ? 3 : p < .6 ? -1 : 0 })); this.steps(160, [2.2, 1.5, 1.2, 1], v => { word.style.filter = v === 1 ? '' : `brightness(${v})`; });
+    await this.wait(120); for (let k = 1; k <= 9; k++) { say(k / 9); await this.wait(34); } this.move(diff, 160, p => ({ y: -6 * (1 - p) }));
+  }
+
+  // Effect pixels: a grid of 2 screen px, no smoothing or transparency, fades are dithered.
+  px(x, y, c, d = 1) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H || (d < 1 && BAYER[(y & 3) << 2 | (x & 3)] >= d)) return; this.b[y * W + x] = c; }
+  box(x, y, w, h, c, d) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c, d); }
+  disc(cx, cy, r, flat, each) { for (let y = Math.floor(cy - r * flat - 2); y <= cy + r * flat + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) { const dx = x - cx, dy = (y - cy) / flat; each(x, y, Math.hypot(dx, dy), Math.atan2(dy, dx)); } }
+  text(str, cx, cy, s, tones, d) {
+    const x0 = cx - (str.length * 7 - 1) * s / 2, y0 = cy - 3.5 * s, on = [];
+    [...str].forEach((ch, k) => GLYPHS[ch].split('|').forEach((row, j) => [...row].forEach((v, i) => { if (v === '#') on.push([x0 + (k * 7 + i) * s, y0 + j * s, j]); })));
+    for (const [x, y] of on) this.box(x - 2, y - 2, s + 4, s + 5, INK, d); for (const [x, y, j] of on) this.box(x, y, s, s, tones[j < 2 ? 0 : j < 4 ? 1 : 2], d);
+  }
+  line([x0, y0], [x1, y1], w, c, d) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) this.box(x0 + (x1 - x0) * i / n - w / 2, y0 + (y1 - y0) * i / n - w / 2, w, w, c, d); }
+  frame(x, y, w, h, t, c, d) { this.box(x, y, w, t, c, d); this.box(x, y + h - t, w, t, c, d); this.box(x, y + t, t, h - 2 * t, c, d); this.box(x + w - t, y + t, t, h - 2 * t, c, d); }
+  paint(s) {
+    if (!this.bits.length && !this.drawn.length && !this.dirty) return;
+    this.b.fill(0); this.dirty = this.bits.length + this.drawn.length > 0;
+    this.bits = this.bits.filter(b => this.now - b.t0 < b.life); this.drawn = this.drawn.filter(e => this.now - e.t0 < e.ms);
+    const puffs = [];
+    for (const b of this.bits) {
+      if (this.now < b.t0) continue; const p = (this.now - b.t0) / b.life, k = Math.exp(-(b.drag || 0) * s);
+      b.vx *= k; b.vy = b.vy * k + (b.g || 0) * s; b.x += b.vx * s; b.y += b.vy * s;
+      if (b.kind === 'square') { if (b.floor && b.y > b.floor) { b.y = b.floor; b.vy *= -.42; b.vx *= .7; } const age = this.now - b.t0; if (b.life - age > 400 || !(Math.floor(age / 50) & 1)) this.box(b.x, b.y, b.s, b.s, b.c); }
+      if (b.kind === 'dash') this.box(b.vx < 0 ? b.x - b.w : b.x, b.y, Math.max(1, Math.round(b.w * (1 - p * .7))), b.h || 2, b.c);
+      if (b.kind === 'puff') puffs.push([b, b.r * (p < .15 ? .6 + p * 2.7 : 1 - ((p - .15) / .85) ** 1.6), p]);
+      if (b.kind === 'streak') { const l = Math.hypot(b.vx, b.vy) * .035 + 1, a = Math.atan2(b.vy, b.vx), c = (b.ramp || FIRE)[p < .25 ? 0 : p < .5 ? 1 : p < .8 ? 2 : 3]; for (let i = 0; i < l; i++) { const w = Math.max(1, Math.round(b.s * (1 - i / l) * (1 - p * .5))); this.box(b.x - Math.cos(a) * i - w / 2, b.y - Math.sin(a) * i - w / 2, w, w, c); } }
+      if (b.kind === 'ember') { b.x += Math.sin(this.now / 90 + b.sway) * 14 * s; const z = p > .6 ? 1 : b.s; this.box(b.x, b.y, z, z, p < .18 ? FIRE[0] : b.tint && p < .75 ? b.tint : FIRE[p < .4 ? 1 : p < .75 ? 2 : 3]); }
+    }
+    for (const b of this.bits) if (b.kind === 'data' && this.now >= b.t0) { const p = (this.now - b.t0) / b.life; this.box(b.x, b.y, b.s, Math.max(1, b.h * (1 - p)), ICE[p < .2 ? 0 : p < .45 ? 1 : p < .8 ? 2 : 3]); }
+    // Smoke: clouds in square clumps, lit from above, with no outline so they stay behind the action.
+    for (const [b, r, p] of puffs) for (let j = -r; j <= r; j += 3) for (let i = -r; i <= r; i += 3) { const q = Math.hypot(i, j) / r + (noise(i * .22 + b.t0, j * .22 + b.r * 9) - .5) * .9; if (q < .92) this.box(Math.round((b.x + i) / 3) * 3, Math.round((b.y + j) / 3) * 3, 3, 3, SMOKE[clamp((j < -r * .15 ? 0 : j < r * .45 ? 1 : 2) + (p > .55 ? 1 : 0), 0, 3)], p < .35 ? 1 : 1.25 - p); }
+    for (const e of this.drawn) { const t = e.fine ? this.now - e.t0 : Math.floor((this.now - e.t0) / 33.4) * 33.4; if (this.now >= e.t0) e.draw(t / e.ms, t); }
+    this.g.putImageData(this.im, 0, 0);
+  }
+}
+</script>
+</body>
+</html>
