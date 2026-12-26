@@ -1092,7 +1092,7 @@ The hub's center: the kicker "DERNIÈRE OBTENTION" in gold with a small gold squ
 
 #### Missions panel
 
-The first panel of the right column, in place of the daily capsule's panel. Reference: [Missions sur le Pont](https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB), boards "Pont, ordinateur", "Pont, téléphone", "Panneau Missions, états" and "Bulles du « i »" (author, 2026-12-23). A quiet panel, no corner brackets, its own padding, 12px between its blocks.
+The first panel of the right column, in place of the daily capsule's panel. Reference: [Missions sur le Pont](https://claude.ai/artifact/QmAyvE6hDdzCpTJ9fwFhcB), boards "Pont, ordinateur", "Pont, téléphone", "Panneau Missions, états" and "Bulles du « i »" (author, 2026-12-23). The standard panel, like the quota's below it (author, 2026-12-26), no corner brackets, its own padding, 12px between its blocks.
 
 - **Two sections**, "MISSIONS DU JOUR" then "MISSIONS DE LA SEMAINE", parted by a 2px `{colors.line-soft}` rule. A section's head holds its title in the panel title style, the "i" help button 8px after it, and the time left at the right in `{typography.body-small}` bold `{colors.muted}` ("11 h 02", "4 j 11 h").
 - **Mission line:** at least 34px tall (`{spacing.touch-min}` on the phone), 6px apart (4px on the phone). A small canister 16 × 22px, the name in `{colors.text-bright}`, and at the right its figure in bold ("12 / 20"). No gauge. The canister is the existing small special one, lime; the daily capsule's line, always the first, wears `{colors.capsule-daily}`.
