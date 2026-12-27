@@ -62,6 +62,7 @@ function sequenceFrom(initial: BoosterState, timers: Timers, overrides: HostOver
     shake: () => null,
     fx: () => null,
     flash: () => null,
+    smoke: () => null,
     sparks: () => null,
     scanlines: () => null,
     dealFx: () => null,

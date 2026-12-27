@@ -34,6 +34,7 @@ import { NAMED_BACK_DESIGNS } from "./named_backs.mjs"
 import { baseBackDesigns } from "./base_backs.mjs"
 import { EMBLEM_SIZE, ORIGIN_LOOKS, drawEmblem, originBodyFile } from "./origin_canisters.mjs"
 import { NEBULA_HEIGHT, NEBULA_WIDTH, drawNebula } from "./nebula.mjs"
+import { drawCapsuleEmbers, drawCapsuleSmoke } from "./capsule_blast.mjs"
 import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { feedDecors } from "./feed_decors.mjs"
@@ -1852,6 +1853,8 @@ for (const [file, svg] of CREST.files) files.set(file, svg)
 const ACTION_ICONS = actionIcons()
 for (const [file, svg] of ACTION_ICONS.files) files.set(file, svg)
 files.set("nebula.png", drawNebula())
+files.set("capsule-smoke.png", drawCapsuleSmoke())
+files.set("capsule-embers.png", drawCapsuleEmbers())
 for (const { name, tones } of BASE_BACK_DESIGNS) {
   for (const [size, [w, h]] of Object.entries(CARD_SIZES)) files.set(`back-${name}-${size}.png`, baseBack(w / 2 | 0, h / 2 | 0, tones))
 }
@@ -1957,6 +1960,8 @@ const DESCRIPTIONS = {
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",
   "starfield.svg": "Star field tile, 480 × 480 CSS px, repeated under the content; a few stars faintly tinted gold, orange, blue or red",
+  "capsule-smoke.png": "Smoke of the capsule's blast: six puffs, one per row, frame by frame",
+  "capsule-embers.png": "Embers of the capsule's blast: eight tones across; hot then blue, small then large, dim then lit down",
   "nebula.png": `Nebula tile behind the star field: faint blue and violet clouds and a pale band of the galaxy, ${NEBULA_WIDTH} × ${NEBULA_HEIGHT}, drawn at 4 CSS px per pixel`,
   ...Object.fromEntries([...BASE_BACK_DESIGNS, ...NAMED_BACK_DESIGNS].flatMap(({ name, title }) => Object.entries(CARD_SIZES).map(([size, [w, h]]) =>
     [`back-${name}-${size}.png`, `${title} back for card-${size}, ${w / 2 | 0} × ${h / 2 | 0} art px`]))),
@@ -2126,6 +2131,12 @@ ${item("planet.png")}
 <h2>Nebula</h2>
 <div class="grid">
 ${item("nebula.png")}
+</div>
+
+<h2>Capsule blast</h2>
+<div class="grid">
+${item("capsule-smoke.png")}
+${item("capsule-embers.png")}
 </div>
 
 <h2>Avatars</h2>

@@ -15,6 +15,7 @@ export type BoosterStageHost = Readonly<{
   shake: () => HTMLElement | null
   fx: () => HTMLElement | null
   flash: () => HTMLElement | null
+  smoke: () => HTMLCanvasElement | null
   sparks: () => HTMLCanvasElement | null
   scanlines: () => HTMLElement | null
   dealFx: () => HTMLElement | null

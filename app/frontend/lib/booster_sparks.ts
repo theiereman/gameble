@@ -1,61 +1,56 @@
+import { Embers, type Ember } from "./booster_embers"
+
 export type SparkPoint = Readonly<{ x: number; y: number }>
 
-export type BurstLook = Readonly<{
-  colours?: readonly string[]
-  speed?: readonly [number, number]
-  lift?: number
-  life?: readonly [number, number]
-  bounces?: boolean
-}>
+type Dust = Readonly<{ size: number; colour: string }>
 
 type Spark = {
   x: number
   y: number
   vx: number
   vy: number
-  size: number
-  colour: string
+  look: Ember | Dust
   life: number
   age: number
   gravity: number
   bounces: boolean
 }
 
-const BLAST_COLOURS = ["#ffc21a", "#ffc21a", "#efe6cf", "#66c0f4", "#fff3c4", "#fff3c4", "#ff8a1f"]
 const DUST_COLOURS = ["#8fa8bf", "#c9d6e2"]
-const BLAST_SIZES = [4, 4, 6, 6, 8]
 const FLOOR_ABOVE_EDGE = 14
 const GRID = 2
+const SPEED = [260, 900] as const
+const LIFT = 380
+const LIFE = [1.3, 2.4] as const
 const BLINK_BEFORE_END = 0.4
 
 const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]
 const between = (low: number, high: number) => low + Math.random() * (high - low)
 
-// Pixels thrown on the stage's canvas, snapped to a 2 px grid, falling and
-// bouncing on the stage's floor; the loop runs only while some are alive.
+// The blast's embers, falling and bouncing on the stage's floor, and the dust
+// of a landing card, both on a 2 px grid; the loop runs only while some are alive.
 export class Sparks {
+  private readonly embers = new Embers()
   private sparks: Spark[] = []
   private frame = 0
   private last = 0
 
   constructor(private readonly canvas: () => HTMLCanvasElement | null) {}
 
-  burst(from: SparkPoint, count: number, look: BurstLook = {}): void {
-    const { colours = BLAST_COLOURS, speed = [260, 900], lift = 380, life = [1.3, 2.4], bounces = true } = look
+  burst(from: SparkPoint, count: number): void {
     for (let index = 0; index < count; index++) {
       const angle = Math.random() * Math.PI * 2
-      const pace = between(speed[0], speed[1])
+      const pace = between(...SPEED)
       this.sparks.push({
         x: from.x,
         y: from.y,
         vx: Math.cos(angle) * pace,
-        vy: Math.sin(angle) * pace - lift,
-        size: pick(BLAST_SIZES),
-        colour: pick(colours),
-        life: between(life[0], life[1]),
+        vy: Math.sin(angle) * pace - LIFT,
+        look: this.embers.pick(),
+        life: between(...LIFE),
         age: 0,
         gravity: 1500,
-        bounces,
+        bounces: true,
       })
     }
     this.run()
@@ -69,8 +64,7 @@ export class Sparks {
         y: from.y,
         vx: side * between(60, 220),
         vy: -between(40, 160),
-        size: Math.random() < 0.5 ? 4 : 6,
-        colour: pick(DUST_COLOURS),
+        look: { size: Math.random() < 0.5 ? 4 : 6, colour: pick(DUST_COLOURS) },
         life: between(0.35, 0.65),
         age: 0,
         gravity: 500,
@@ -119,7 +113,7 @@ export class Sparks {
     context.clearRect(0, 0, canvas.width, canvas.height)
     const floor = canvas.height - FLOOR_ABOVE_EDGE
     this.sparks = this.sparks.filter((spark) => this.move(spark, elapsed, floor))
-    this.sparks.forEach((spark) => this.draw(context, spark))
+    this.sparks.forEach((spark) => this.draw(context, spark, floor))
     this.frame = this.sparks.length > 0 ? requestAnimationFrame((next) => this.step(next)) : 0
   }
 
@@ -137,11 +131,16 @@ export class Sparks {
     return true
   }
 
-  private draw(context: CanvasRenderingContext2D, spark: Spark): void {
-    const blinking = spark.life - spark.age < BLINK_BEFORE_END && Math.floor(spark.age * 20) % 2 === 1
+  private draw(context: CanvasRenderingContext2D, spark: Spark, floor: number): void {
+    if ("size" in spark.look) this.drawDust(context, spark, spark.look)
+    else this.embers.draw(context, spark.look, { ...spark, age: spark.age / spark.life, seconds: spark.age, floor })
+  }
+
+  private drawDust(context: CanvasRenderingContext2D, { x, y, age, life }: Spark, { size, colour }: Dust): void {
+    const blinking = life - age < BLINK_BEFORE_END && Math.floor(age * 20) % 2 === 1
     if (blinking) return
-    context.fillStyle = spark.colour
+    context.fillStyle = colour
     const snap = (value: number) => Math.round(value / GRID) * GRID
-    context.fillRect(snap(spark.x), snap(spark.y), spark.size, spark.size)
+    context.fillRect(snap(x), snap(y), size, size)
   }
 }

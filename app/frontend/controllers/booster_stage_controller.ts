@@ -56,6 +56,7 @@ export default class BoosterStageController extends Controller<HTMLElement> {
     "shake",
     "fx",
     "flash",
+    "smoke",
     "sparks",
     "scanlines",
     "dealFx",
@@ -70,6 +71,7 @@ export default class BoosterStageController extends Controller<HTMLElement> {
   declare readonly shakeTarget: HTMLElement
   declare readonly fxTarget: HTMLElement
   declare readonly flashTarget: HTMLElement
+  declare readonly smokeTarget: HTMLCanvasElement
   declare readonly sparksTarget: HTMLCanvasElement
   declare readonly scanlinesTarget: HTMLElement
   declare readonly dealFxTarget: HTMLElement
@@ -99,6 +101,10 @@ export default class BoosterStageController extends Controller<HTMLElement> {
 
   get flash(): HTMLElement {
     return this.flashTarget
+  }
+
+  get smoke(): HTMLCanvasElement {
+    return this.smokeTarget
   }
 
   get sparks(): HTMLCanvasElement {
