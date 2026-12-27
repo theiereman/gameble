@@ -121,7 +121,7 @@
   outline-offset: 3px;
 }
 
-/* ---- The draw pile: one card back over the edge of the next, its count at the foot, a burning gap once empty. ---- */
+/* ---- The draw pile: one card back over the edge of the next, its count alone at the foot, a burning gap once empty. ---- */
 
 .arena-pile__summary {
   --pile-step: calc(5 * var(--arena-px));
@@ -156,18 +156,17 @@
 
 .arena-pile__foot {
   position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: calc(42 * var(--arena-px));
-  padding: 0 calc(8 * var(--arena-px));
-  background: var(--color-panel-sunken);
+  inset: auto 0 calc(35 * var(--arena-px));
+  display: grid;
+  place-items: center;
   color: var(--color-text-max);
-  font: 700 calc(22 * var(--arena-px)) / 1 var(--font-family-jetbrains-mono);
+  font: 700 calc(30 * var(--arena-px)) / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: calc(5 * var(--arena-px)) var(--color-outline);
+  paint-order: stroke fill;
 }
 
 .arena-pile__foot small {
+  display: none;
   color: var(--color-muted);
   font: var(--arena-label);
   letter-spacing: var(--tracking-label);
@@ -188,6 +187,10 @@
   place-items: center;
   background: color-mix(in srgb, var(--color-danger-text) 12%, var(--color-panel-sunken));
   box-shadow: inset 0 0 0 2px var(--color-danger-text);
+}
+
+.arena-pile--empty .arena-pile__count {
+  display: none;
 }
 
 .arena-pile__fatigue {

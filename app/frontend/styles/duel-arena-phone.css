@@ -147,15 +147,15 @@
 
   .arena-pile__foot {
     position: static;
+    display: flex;
+    align-items: center;
     gap: calc(8 * var(--arena-px));
-    height: auto;
-    padding: 0;
-    background: none;
     font-size: calc(14 * var(--arena-px));
+    -webkit-text-stroke: 0;
   }
 
-  .arena-pile--empty .arena-pile__count {
-    display: none;
+  .arena-pile__foot small {
+    display: inline;
   }
 
   .arena-pile__fatigue {
