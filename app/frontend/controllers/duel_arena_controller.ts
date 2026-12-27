@@ -162,10 +162,22 @@ export default class extends Controller<HTMLElement> {
       return this.start()
     }
     this.selected = null
-    this.plan = planFor(this.energyValue, this.mostValue)
+    this.layAgain(this.plan.picks)
     this.paint()
     this.element.classList.add("arena--replayed")
     restoreMarks()
+  }
+
+  private layAgain(picks: Plan["picks"]): void {
+    this.plan = planFor(this.energyValue, this.mostValue)
+    if (!this.openValue) return
+    for (const pick of picks) {
+      const card = this.handCardTargets.find((held) => this.indexOf(held) === pick.index)
+      const slot = this.slotTargets.find((open) => this.slotNumber(open) === pick.slot)
+      if (!card || !slot || refusal(this.plan, pick, this.openSlots())) continue
+      this.plan = place(this.plan, pick, this.openSlots())
+      slot.append(card)
+    }
   }
 
   selectCard(event: Event): void {
@@ -283,11 +295,10 @@ export default class extends Controller<HTMLElement> {
       return
     }
     this.plan = place(this.plan, pick, this.openSlots())
-    glide(
-      card,
-      () => slot.append(card),
-      () => slot.contains(card) && this.effects.slam(slot),
-    )
+    glide(card, () => slot.append(card), {
+      leaves: () => this.effects.darken(card),
+      lands: () => slot.contains(card) && this.effects.slam(slot),
+    })
     this.say(this.sentence(this.placedTextValue, card, pick.slot))
     this.choose(null)
   }
@@ -295,6 +306,7 @@ export default class extends Controller<HTMLElement> {
   private takeBack(card: HTMLButtonElement): void {
     if (this.guide) return this.choose(null)
     this.plan = unplace(this.plan, this.indexOf(card))
+    this.effects.light(card)
     if (this.hasFanTarget) this.fanTarget.append(card)
     this.say(this.sentence(this.removedTextValue, card))
     this.choose(null)

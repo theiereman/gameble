@@ -85,10 +85,6 @@
   --ribbon-motif: calc(var(--ribbon-height) - 9 * var(--card-px));
 }
 
-.arena-ribbon--link {
-  --ribbon-image: url("../images/pixel/duel-power-link.svg");
-}
-
 .arena-ribbon--summon {
   --ribbon-image: url("../images/pixel/duel-power-summon.svg");
 }

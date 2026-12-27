@@ -2,7 +2,7 @@ module Game
   # The practice bot's season deck: the best of one or two families, cheap and dear cards mixed, the strongest for their cost first.
   module BotArenaDeck
     CURVE = { 1 => 3, 2 => 3, 3 => 3, 4 => 3, 5 => 2, 6 => 1 }.freeze
-    RARITY_WEIGHT = 0.15
+    RARITY_WEIGHT = 0.4
 
     BotCard = Data.define(:entry, :card_id) do
       delegate :appid, :family, :rarity, :cost, :attack, :defence, :power, to: :entry

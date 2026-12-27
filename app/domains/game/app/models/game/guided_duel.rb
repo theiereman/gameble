@@ -2,8 +2,8 @@ module Game
   # The first duel a player learns on: both decks are drawn in a fixed order and the bot keeps to a script, under the season's
   # own rules. Each turn is a list of steps: something to read, a card to play, then the end of the turn.
   module GuidedDuel
-    Step = Data.define(:key, :act, :spot, :side, :slot, :card, :beside, :foe) do
-      def initialize(key:, act:, spot: nil, side: nil, slot: nil, card: nil, beside: nil, foe: nil) = super
+    Step = Data.define(:key, :act, :spot, :side, :slot, :card, :foe) do
+      def initialize(key:, act:, spot: nil, side: nil, slot: nil, card: nil, foe: nil) = super
     end
 
     SQUAD, DOOM, APEX, READY_OR_NOT, ION_FURY, COUNTER_STRIKE = 393380, 782330, 1172470, 1144200, 562860, 730
@@ -15,16 +15,14 @@ module Game
 
     def self.read(key, spot, **) = Step.new(key:, act: :read, spot:, **)
 
-    def self.play(key, appid, slot, beside: nil)
-      Step.new(key:, act: :play, spot: :slot, side: :mine, slot:, card: DECK.index(appid), beside: DECK.index(beside))
-    end
+    def self.play(key, appid, slot) = Step.new(key:, act: :play, spot: :slot, side: :mine, slot:, card: DECK.index(appid))
 
     def self.close(key) = Step.new(key:, act: :end, spot: :end)
     private_class_method :read, :play, :close
 
     TURNS = [
       [ read(:goal, :track), play(:first_card, SQUAD, 2), close(:nothing_left) ],
-      [ read(:unopposed, :track, card: DECK.index(SQUAD)), play(:linked, DOOM, 3, beside: SQUAD), close(:blind) ],
+      [ read(:unopposed, :track, card: DECK.index(SQUAD)), play(:neighbour, DOOM, 3), close(:blind) ],
       [ read(:clash, :slot, side: :theirs, slot: 2, card: DECK.index(SQUAD), foe: BOT_DECK.index(THYMESIA)), play(:power, APEX, 1), close(:summons) ],
       [ read(:family, :family), read(:edge, :slot, side: :mine, slot: 3, card: DECK.index(DOOM), foe: BOT_DECK.index(TYRANNY)),
         play(:two_cards, READY_OR_NOT, 2), play(:own_edge, ION_FURY, 4), close(:close) ],

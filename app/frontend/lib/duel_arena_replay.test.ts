@@ -60,6 +60,17 @@ describe("the playback of a revealed turn", () => {
     ])
   })
 
+  it("scores the plans after the arrival powers and before the strikes", () => {
+    const power = { cause: 0, spot: { side: "mine" as const, slot: 2 }, upkeep: false }
+
+    expect(beats([], [{ side: "mine", slot: 2 }], [power], true).map((beat) => beat.kind)).toEqual([
+      "power",
+      "plan",
+      "strike",
+      "settle",
+    ])
+  })
+
   it("lets the two edge cards of a column strike each in its turn, the opponent's first", () => {
     const played = beats(
       [],

@@ -161,11 +161,6 @@
   font: 400 12px / 18px var(--font-family-jetbrains-mono);
 }
 
-.arena-deck__power--link {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-
 .arena-pick__label {
   position: relative;
   display: block;
@@ -223,7 +218,6 @@
   justify-content: flex-end;
 }
 
-/* With room for seven cards a row, the four that link keep their explanation beside them. */
 @media (min-width: 1280px) {
   .arena-deck__specials {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -232,10 +226,6 @@
   .arena-deck__grid {
     grid-template-columns: repeat(7, 148px);
     gap: 32px 0;
-  }
-
-  .arena-deck__power--link {
-    grid-column: 5 / -1;
   }
 }
 

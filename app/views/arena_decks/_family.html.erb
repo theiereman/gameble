@@ -19,15 +19,6 @@
         </li>
       <% end %>
     </ul>
-    <ul class="arena-deck__grid arena-deck__grid--linked">
-      <% group.linked.each do |item| %>
-        <li class="<%= class_names("arena-pick", "arena-pick--locked": !item.owned) %>"><%= render "arena_decks/pick", item: %></li>
-      <% end %>
-      <li class="arena-deck__power arena-deck__power--link">
-        <h3 class="arena-deck__power-name"><%= t("duels.arena.link.name") %></h3>
-        <p class="arena-deck__power-text"><%= t("duels.arena.link.text", family: arena_family_name(group.family)) %></p>
-      </li>
-    </ul>
     <ul class="arena-deck__grid">
       <% group.plain.each do |item| %>
         <li class="<%= class_names("arena-pick", "arena-pick--locked": !item.owned) %>"><%= render "arena_decks/pick", item: %></li>

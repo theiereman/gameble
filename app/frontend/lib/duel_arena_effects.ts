@@ -208,6 +208,18 @@ export class BoardEffects {
     )
   }
 
+  // A card on its way to a slot travels with its image off, for its landing to switch it on.
+  darken(card: HTMLElement): HTMLElement | null {
+    this.light(card)
+    const veil = this.part("kindle")
+    if (veil) card.append(veil)
+    return veil
+  }
+
+  light(card: HTMLElement): void {
+    card.querySelectorAll(".arena-kindle").forEach((veil) => veil.remove())
+  }
+
   // The rarer the card, the harder it slams; its image then switches on from top to bottom.
   slam(slot: HTMLElement): void {
     this.dropBacks(slot)
@@ -229,7 +241,7 @@ export class BoardEffects {
       ),
     )
     this.loseImage(slot, { towards: -1, ms: 260, slip: 0, force: 0.07 + rank * 0.02 })
-    this.kindle(slot, 220 + rank * 16, rim)
+    this.kindle(card, 220 + rank * 16, rim)
   }
 
   shake(reach: number, hold: number, ms: number): void {
@@ -255,12 +267,11 @@ export class BoardEffects {
     if (card && tube) loseImage(card, tube, this.layer, loss)
   }
 
-  private kindle(slot: HTMLElement, ms: number, rim: Colour): void {
-    const veil = this.part("kindle")
+  private kindle(card: HTMLElement, ms: number, rim: Colour): void {
+    const veil = card.querySelector<HTMLElement>(".arena-kindle") ?? this.darken(card)
     if (!veil) return
-    slot.append(veil)
-    const height = slot.getBoundingClientRect().height
-    const { x, y } = this.layer.centre(slot)
+    const height = card.offsetHeight
+    const { x, y } = this.layer.centre(card)
     let sparked = 0
     this.layer.move(
       veil,

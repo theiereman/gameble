@@ -37,8 +37,10 @@ module Game
 
     def worth(placements)
       after = @rules.reveal(@board, @role => placements, @foe => [])
-      after.lead(@role) + (STANDING_WEIGHT * (standing(after, @role) - standing(after, @foe))) + (CARD_WEIGHT * placements.size)
+      (won?(after) ? @rules::GOAL : 0) + after.lead(@role) + (STANDING_WEIGHT * (standing(after, @role) - standing(after, @foe))) + (CARD_WEIGHT * placements.size)
     end
+
+    def won?(board) = board.over? && board.result == @role
 
     def standing(board, role)
       board.slots(role).compact.sum do |unit|

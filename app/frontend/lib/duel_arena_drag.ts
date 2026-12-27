@@ -77,8 +77,10 @@ export class CardDrag {
   }
 }
 
+type Flight = { leaves?: () => void; lands?: () => void }
+
 // Moves the card to wherever `move` puts it, then animates it from where it was on screen to its new place.
-export function glide(card: HTMLElement, move: () => void, landed: () => void = () => {}): void {
+export function glide(card: HTMLElement, move: () => void, { leaves = () => {}, lands = () => {} }: Flight = {}): void {
   const before = card.getBoundingClientRect()
   move()
   card.classList.remove(DRAGGING)
@@ -88,6 +90,7 @@ export function glide(card: HTMLElement, move: () => void, landed: () => void = 
   const dx = before.left + before.width / 2 - (after.left + after.width / 2)
   const dy = before.top + before.height / 2 - (after.top + after.height / 2)
   const scale = before.width / after.width
+  leaves()
   const flight = card.animate(
     [
       { translate: `${dx}px ${dy}px`, scale: `${scale}` },
@@ -98,5 +101,5 @@ export function glide(card: HTMLElement, move: () => void, landed: () => void = 
       easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
     },
   )
-  flight.onfinish = landed
+  flight.onfinish = lands
 }

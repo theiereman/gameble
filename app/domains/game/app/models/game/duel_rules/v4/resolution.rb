@@ -3,10 +3,11 @@ module Game
     module V4
       # One revealed turn, worked on copies of the board's sides: the placed cards arrive, their powers fire (legendaries first),
       # the columns strike from left to right, each one's damage landing before the next, and both sides draw or tire.
+      # Nothing more happens once a power or a column has filled the bar.
       class Resolution
         Blow = Data.define(:role, :slot, :by, :amount)
 
-        attr_reader :sides, :events, :gains, :stands
+        attr_reader :sides, :events, :gains, :stands, :struck
 
         def initialize(board, placements)
           @board = board
@@ -16,6 +17,7 @@ module Game
           @events = []
           @gains = ROLES.index_with { 0 }
           @stands = Stands.new
+          @struck = 0
         end
 
         def copied(value)
@@ -30,13 +32,13 @@ module Game
           arrivals = place
           @stands.note(self)
           play_powers(arrivals)
-          score_plans(counts_now)
+          score_plans(counts_now) unless decided?
           strike_by_column
           @stands.follow_strikes(self)
           turn_powers
-          settle
+          settle unless decided?
+          ROLES.each { draw(it, 1) } unless decided?
           ROLES.each { @sides[it][:score] += @gains[it] }
-          ROLES.each { draw(it, 1) }
           self
         end
 
@@ -69,7 +71,7 @@ module Game
 
         def attack(role, unit, counts)
           card = card_of(role, unit)
-          attack = card.attack + unit[:attack_bonus] + linked(role, unit)
+          attack = card.attack + unit[:attack_bonus]
           attack += Families.bonus(:fps, counts) if card.family == :fps
           attack += Families.bonus(:management, counts) * [ @turn - unit[:since], Families::MANAGEMENT_TURNS ].min if card.family == :management
           attack
@@ -77,19 +79,9 @@ module Game
 
         def defence_left(role, unit, counts)
           card = card_of(role, unit)
-          defence = card.defence + unit[:defence_bonus] + linked(role, unit)
+          defence = card.defence + unit[:defence_bonus]
           defence += Families.bonus(:rpg, counts) if card.family == :rpg
           defence - unit[:worn]
-        end
-
-        def linked(role, unit)
-          card = card_of(role, unit)
-          return 0 unless card.linked?
-
-          slot = slots(role).index { it.equal?(unit) }
-          return 0 unless slot
-
-          [ slot - 1, slot + 1 ].count { SLOTS.cover?(it) && slots(role)[it] && card_of(role, slots(role)[it]).family == card.family }
         end
 
         def hurt(role, slot, amount, counts)
@@ -138,11 +130,13 @@ module Game
           end
         end
 
+        def decided? = ROLES.map { side(it)[:score] + @gains[it] }.reduce(:-).abs >= GOAL
+
         def play_powers(arrivals)
           ranked = arrivals.each_with_index.sort_by { |(role, _, unit), order| [ -RARITIES.index(card_of(role, unit).rarity), order ] }
           ranked.each do |(role, slot, unit), _|
             power = card_of(role, unit).power
-            next unless power && slots(role)[slot].equal?(unit)
+            next unless power && slots(role)[slot].equal?(unit) && !decided?
 
             noting_power(role, slot, unit, :power) { Powers.play(self, role, slot, unit, power) }
           end
@@ -185,6 +179,9 @@ module Game
           counts = counts_now
           shown = ROLES.index_with { |role| SLOTS.map { standing(role, it) } }
           SLOTS.each do |slot|
+            break if decided?
+
+            @struck += 1
             blows = ROLES.select { slots(it)[slot] }.flat_map { [ *blows_of(it, slot, shown, counts), *answer_to(it, slot, shown) ] }
             blows.select { it.amount.positive? }.each { land(it, shown, counts) }
           end
@@ -239,20 +236,20 @@ module Game
             planned = Families.bonus(:strategy, counts.fetch(role))
             next unless planned.positive?
 
-            units_of(role, :strategy).each { |unit| score_bonus(role, slots(role).index { it.equal?(unit) }, planned, unit) }
+            units_of(role, :strategy).each { |unit| score_bonus(role, slots(role).index { it.equal?(unit) }, planned, unit, kind: :plan) }
           end
         end
 
-        def score_bonus(role, slot, points, unit)
+        def score_bonus(role, slot, points, unit, kind: :bonus, by: nil)
           gain(role, points)
-          note(role, slot, :bonus, points, unit)
+          note(role, slot, kind, points, unit, by:)
         end
 
         def turn_powers
           ROLES.each do |role|
             slots(role).each_with_index do |unit, slot|
               power = unit && card_of(role, unit).power
-              next unless power && Powers.acts_each_turn?(power)
+              next unless power && Powers.acts_each_turn?(power) && !decided?
 
               noting_power(role, slot, unit, :upkeep) { Powers.each_turn(self, role, unit, power) }
             end
@@ -278,7 +275,7 @@ module Game
           return back_to_hand(role, unit, card) if Powers.returns_to_hand?(card.power) && returnable?(role, unit)
           return if card.token? || card.family != :survival
 
-          back_under_deck(role, slot, unit, Families.bonus(:survival, counts))
+          back_under_deck(role, slot, unit, Families.bonus(:survival, counts), by:)
         end
 
         def revive(role, slot, unit)
@@ -294,10 +291,10 @@ module Game
           side(role)[:boosts][unit[:card]] = side(role)[:boosts].fetch(unit[:card], 0) + Powers.return_boost(card.power)
         end
 
-        def back_under_deck(role, slot, unit, points)
+        def back_under_deck(role, slot, unit, points, by:)
           return if points.zero? || side(role)[:recycled].include?(unit[:card])
 
-          score_bonus(role, slot, points, unit)
+          score_bonus(role, slot, points, unit, by:)
           side(role)[:recycled] << unit[:card]
           side(role)[:deck] << unit[:card]
         end

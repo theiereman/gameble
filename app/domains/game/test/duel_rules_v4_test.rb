@@ -27,7 +27,7 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
   def kinds(board, role) = board.turns.last.events.select { it.role == role }.map(&:kind)
 
   def assert_every_point_noted(turn)
-    noted = turn.events.select { %i[points overflow bonus power upkeep].include?(it.kind) }
+    noted = turn.events.select { %i[points overflow bonus plan power upkeep].include?(it.kind) }
     scored = noted.group_by { it.kind == :overflow ? rules.other(it.role) : it.role }
     rules::ROLES.each { |role| assert_equal turn.gains.fetch(role), scored.fetch(role, []).sum(&:amount) }
   end
@@ -116,6 +116,33 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal [ :points, :challenger ], [ board.ending, board.result ]
   end
 
+  test "the duel stops the moment the bar is full: the columns left, the powers of the turn's end and the draw never happen" do
+    coaster = card(0, 9, family: :management, rarity: :legendary, power: :roller_coaster)
+    board = skip_turns(start(challenger: deck(card(120, 9), card(7, 9), coaster), opponent: deck(card(50, 9))), 2)
+    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ], [ 2, 4 ]), opponent: at([ 0, 3 ]))
+    turn = board.turns.last
+
+    assert_equal [ :points, :challenger, 2 ], [ board.ending, board.result, turn.struck ]
+    assert_equal({ challenger: 120, opponent: 0 }, board.scores)
+    assert_equal [ [ 1, :points ] ], turn.events.reject { it.kind == :power }.map { [ it.slot, it.kind ] }
+    assert_equal 2, board.hand(:challenger).size
+  end
+
+  test "two cards striking in the same column both count before the bar is read" do
+    board = play(start(challenger: deck(card(120, 9)), opponent: deck(card(50, 9))), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal [ nil, { challenger: 111, opponent: 41 }, 5 ], [ board.ending, board.scores, board.turns.last.struck ]
+  end
+
+  test "a power that fills the bar ends the duel before any card strikes" do
+    expansion = card(9, 9, rarity: :legendary, power: :expansion)
+    board = without_deck(start(challenger: deck(expansion)), :challenger)
+    board = board.with(sides: board.sides.merge(challenger: board.side(:challenger).merge(score: -98)))
+    board = play(board, challenger: at([ 0, 2 ]))
+
+    assert_equal [ :points, :opponent, 0, -101 ], [ board.ending, board.result, board.turns.last.struck, board.scores.fetch(:challenger) ]
+  end
+
   test "a duel still undecided at the turn limit goes to the leader" do
     board = skip_turns(play(start(challenger: deck(card(1, 99))), challenger: at([ 0, 2 ])), rules::TURN_LIMIT - 1)
 
@@ -181,20 +208,15 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal 4, counts.fetch(:fps)
   end
 
-  test "a rare gains one attack and one defence for each neighbour of its family" do
-    rare = card(1, 1, family: :arcade, rarity: :rare)
-    board = skip_turns(start(challenger: deck(rare, card(0, 5, family: :arcade))), 1)
-    board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ]))
-
-    assert_equal 2, board.scores.fetch(:challenger)
-  end
-
   test "a falling survival card returns under its deck once and scores" do
     survivor = card(0, 1, family: :survival)
     board = skip_turns(start(challenger: deck(*[ survivor ] * 4), opponent: deck(card(1, 9))), 2)
     board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ], [ 2, 3 ], [ 3, 0 ]), opponent: at([ 0, 2 ]))
 
-    assert_equal 4, board.scores.fetch(:challenger)
+    bonus = board.turns.last.events.find { it.kind == :bonus }
+
+    assert_equal rules::Families.synergy(:survival).values.first, board.scores.fetch(:challenger)
+    assert_equal [ 2, 2 ], [ bonus.slot, bonus.by ]
     assert_equal 0, board.deck(:challenger).last
   end
 
@@ -248,14 +270,14 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal 0, board.scores.fetch(:challenger)
   end
 
-  test "a card that loses the neighbour holding it up to a power falls with it, before it can strike" do
-    held = card(2, 0, rarity: :rare)
-    breach = card(0, 9, rarity: :epic, power: :breach)
-    board = skip_turns(start(challenger: deck(held, card(0, 2)), opponent: deck(breach)), 1)
-    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ]), opponent: at([ 0, 2 ]))
+  test "a card that loses the family holding it up to a power falls with it, before it can strike" do
+    held = card(2, 0)
+    breach = card(0, 9, family: :fps, rarity: :epic, power: :breach)
+    board = skip_turns(start(challenger: deck(held, card(0, 2), card(0, 9)), opponent: deck(breach)), 1)
+    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ], [ 2, 3 ]), opponent: at([ 0, 2 ]))
 
     assert_equal({ challenger: 0, opponent: 0 }, board.scores)
-    assert_equal [ nil ] * 5, board.slots(:challenger)
+    assert_equal [ 3 ], rules::SLOTS.select { board.slots(:challenger)[it] }
   end
 
   test "a card's stand is what it showed before the strikes, and says what each power changed" do

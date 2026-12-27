@@ -6301,7 +6301,7 @@ fr:
         first_card: "Posez %{card} sur l'emplacement ouvert : elle coûte vos %{energy} énergies."
         nothing_left: "Le bouton est vert : vous n'avez plus rien à jouer, finissez le tour."
         unopposed: "%{card} n'avait personne en face : son attaque est devenue des points."
-        linked: "Posez %{card} à côté de %{beside} : son Lien la renforce pour chaque carte voisine de sa famille."
+        neighbour: "Posez %{card} sur un emplacement qui vient de s'ouvrir : elle frappera droit devant elle."
         blind: "Finissez le tour : le bot joue en même temps que vous, sans montrer ses cartes."
         clash: "%{card} et %{foe} se sont frappées : %{card} est tombée, et le dégât en trop a donné un point au bot."
         power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
@@ -6380,9 +6380,6 @@ fr:
         other: Votre adversaire a %{count} cartes en main
         zero: Votre adversaire n'a plus de carte en main
       hand: Votre main
-      link:
-        name: Lien
-        text: "+1 ATQ et +1 PV pour chaque carte %{family} voisine."
       opens_on: S'ouvre au tour %{turn}
       pile:
         name: Pioche

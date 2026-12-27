@@ -26,27 +26,17 @@ module ArenaHelper
 
   def arena_rarity_tier(face) = Game::SeasonDuels.rarities.index(face.rarity) + 1
 
-  def arena_power_kind(face)
-    return POWER_KINDS.fetch(face.power) if face.power
-
-    :link if face.rarity == :rare
-  end
+  def arena_power_kind(face) = (POWER_KINDS.fetch(face.power) if face.power)
 
   def arena_family_name(family) = t("duels.arena.families.#{family}.name")
 
   def arena_power_text(face)
     return t("duels.arena.powers.#{face.power}.text") if face.power
-    return t("duels.arena.link.text", family: arena_family_name(face.family)) if face.rarity == :rare
-    return t("duels.arena.tokens.summoned") if face.token
 
-    nil
+    t("duels.arena.tokens.summoned") if face.token
   end
 
-  def arena_power_name(face)
-    return t("duels.arena.powers.#{face.power}.name") if face.power
-
-    t("duels.arena.link.name") if face.rarity == :rare
-  end
+  def arena_power_name(face) = (t("duels.arena.powers.#{face.power}.name") if face.power)
 
   def arena_art(face, size)
     width, height = ART_SIZE.fetch(size)
@@ -63,7 +53,7 @@ module ArenaHelper
   def arena_mark_text(event)
     case event.kind
     when :hit then "−#{event.amount}"
-    when :points, :bonus, :overflow then "+#{event.amount}"
+    when :points, :bonus, :plan, :overflow then "+#{event.amount}"
     when :draw then t("duels.arena.marks.drawn", count: event.amount)
     when :power, :upkeep then [ arena_power_name(event.face), ("+#{event.amount}" if event.amount.to_i.positive?) ].compact.join(" ")
     else { revive: "↺", summon: "✚", boost: "▲" }.fetch(event.kind, "")

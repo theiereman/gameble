@@ -54,6 +54,20 @@ describe("the season duel board on the server markup", () => {
     expect(announced()).toContain(card.dataset.title)
   })
 
+  it("keeps a card dark on its way to the slot, and lights it again when it goes back to the hand", async () => {
+    await start()
+    const card = hand()[0]
+    const flight = { onfinish: null }
+    card.animate = vi.fn(() => flight as unknown as Animation)
+    vi.spyOn(card, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 150))
+    card.click()
+    slot(2).click()
+
+    expect(card.querySelectorAll(".arena-kindle")).toHaveLength(1)
+    card.click()
+    expect(card.querySelector(".arena-kindle")).toBeNull()
+  })
+
   it("leaves a closed slot empty and puts the card back down in the hand", async () => {
     await start()
     const card = hand()[0]

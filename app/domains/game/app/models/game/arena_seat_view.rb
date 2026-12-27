@@ -9,10 +9,10 @@ module Game
     Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
     Event = Data.define(:side, :slot, :kind, :amount, :face, :cause, :by)
     Arrival = Data.define(:side, :slot)
-    LastTurn = Data.define(:number, :events, :gains, :arrivals, :stands)
+    LastTurn = Data.define(:number, :events, :gains, :arrivals, :stands, :struck)
     Committed = Data.define(:face, :slot)
 
-    GuideStep = Data.define(:step, :card, :beside, :foe) do
+    GuideStep = Data.define(:step, :card, :foe) do
       delegate :key, :act, :spot, :side, :slot, to: :step
     end
 
@@ -45,8 +45,7 @@ module Game
     def self.guide(board, role, face)
       foe = DuelRules.arena.other(role)
       GuidedDuel.steps(board).map do |step|
-        GuideStep.new(step:, card: (face.call(role, step.card) if step.card), beside: (face.call(role, step.beside) if step.beside),
-          foe: (face.call(foe, step.foe) if step.foe))
+        GuideStep.new(step:, card: (face.call(role, step.card) if step.card), foe: (face.call(foe, step.foe) if step.foe))
       end
     end
 
@@ -102,7 +101,7 @@ module Game
       end
       arrivals = turn.placements.flat_map { |of, placed| (placed || []).map { Arrival.new(side: seen.call(of), slot: it.slot) } }
       LastTurn.new(number: turn.number, events:, gains: { mine: turn.gains.fetch(role), theirs: turn.gains.fetch(DuelRules.arena.other(role)) },
-        arrivals:, stands: { mine: turn.stands.of(role), theirs: turn.stands.of(DuelRules.arena.other(role)) })
+        arrivals:, struck: turn.struck, stands: { mine: turn.stands.of(role), theirs: turn.stands.of(DuelRules.arena.other(role)) })
     end
 
     def self.event_face(event, face)

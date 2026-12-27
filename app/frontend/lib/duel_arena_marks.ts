@@ -6,6 +6,7 @@ export type Fall = { spot: Spot; at: number; only: string; last: boolean }
 export const UNCAUSED = ":not([data-cause])"
 export const GONE = "arena-slot__card--gone"
 const SCORED = ':is([data-kind="points"], [data-kind="bonus"], [data-kind="fatigue"])'
+const ALL_COLUMNS = 5
 const TAKEN_FROM_BEARER = ["overflow", "fatigue"]
 
 // Reads what a turn did from the marks the server left on the board's slots.
@@ -23,10 +24,12 @@ export class BoardMarks {
     }))
   }
 
-  // Every card in play strikes, except one that fell before its column's turn.
+  // Every card in play strikes, except one that fell before its column's turn or whose column the end of the duel cut off.
   fighters(): Spot[] {
+    const struck = Number(this.root.dataset.struck ?? ALL_COLUMNS)
     return this.spots(":not(.arena-slot--committed):has(> .arena-slot__card)").filter((spot) => {
       const slot = this.slot(spot)!
+      if (spot.slot >= struck) return false
       return !slot.querySelector(":scope > .arena-slot__fallen") || !this.fellBeforeStriking(spot.slot, this.outs(slot))
     })
   }
@@ -89,8 +92,19 @@ export class BoardMarks {
     })
   }
 
-  overflows(beat: Beat): HTMLElement[] {
-    return beat.kind === "strike" ? this.dealt(beat.strikers, "overflow").map(({ mark }) => mark) : []
+  // What a strike scores once its victims fall: what went past their life, and what a survivor earns by falling.
+  spoils(beat: Beat): HTMLElement[] {
+    if (beat.kind !== "strike") return []
+    return ["overflow", "bonus"].flatMap((kind) => this.dealt(beat.strikers, kind).map(({ mark }) => mark))
+  }
+
+  plans(): HTMLElement[] {
+    return [...this.root.querySelectorAll<HTMLElement>('.arena-mark[data-kind="plan"]')]
+  }
+
+  settled(): HTMLElement[] {
+    const kinds = ':is([data-kind="bonus"], [data-kind="fatigue"])'
+    return [...this.root.querySelectorAll<HTMLElement>(`.arena-mark${kinds}${UNCAUSED}:not([data-by])`)]
   }
 
   caused(cause: number, kind: string): HTMLElement[] {

@@ -6,7 +6,7 @@ import { openResult } from "./duel_arena_ending"
 import { beats, foe, type Beat, type Side } from "./duel_arena_replay"
 import { leadState, drawLead, type LeadState } from "./duel_arena_track"
 
-const BEAT_MS = { arrive: 460, power: 1500, settle: 720, end: 1500 } as const
+const BEAT_MS = { arrive: 460, power: 1500, plan: 700, settle: 720, end: 1500 } as const
 const STRIKE_LANDS_MS = WIND_UP_MS + BLOW_MS
 const KILL_HOLDS_MS = 80
 const HIT_HOLDS_MS = 50
@@ -14,7 +14,7 @@ const MISS_HOLDS_MS = 35
 const FALL_STARTS_MS = 235
 const RETURN_MS = 290
 const FALL_GOES_ON_MS = 260
-const EXCESS_LEAVES_MS = 90
+const SPOILS_LEAVE_MS = 90
 const POINTS_LEAVE_MS = 110
 const LANDS_MS = FOE_FLIES_MS + SLAM_MS
 const POWER_ACTS_MS = 500
@@ -54,6 +54,7 @@ export class TurnStage {
       this.marks.spots('[data-arrived][data-side="theirs"]'),
       this.marks.fighters(),
       this.marks.powers(),
+      this.marks.plans().length > 0,
     )
     if (this.outcome) queue.push({ kind: "end" })
     const falls = this.marks.falls(queue)
@@ -97,10 +98,11 @@ export class TurnStage {
       this.figures.shift(beat.cause)
       this.move(this.marks.worth(this.marks.powerPoints(beat)))
     }
+    if (beat.kind === "plan") this.move(this.marks.worth(this.marks.plans()))
     if (beat.kind === "strike") {
       this.marks.dealt(beat.strikers).forEach(({ slot, mark }) => this.figures.hit(slot, Number(mark.dataset.amount)))
       const scored = this.marks.blows(beat).flatMap(({ from }) => this.marks.scored(from))
-      this.move(this.marks.worth([...scored, ...this.marks.overflows(beat)]))
+      this.move(this.marks.worth([...scored, ...this.marks.spoils(beat)]))
     }
     falling.forEach((fall) => this.leave(fall))
     falling.filter((fall) => fall.last).forEach((fall) => done(this.marks.slot(fall.spot)))
@@ -137,6 +139,7 @@ export class TurnStage {
   private show(beat: Beat, falling: Fall[]): void {
     if (beat.kind === "arrive") this.arrive(this.marks.slot(beat.spot))
     if (beat.kind === "power") this.empower(beat, falling)
+    if (beat.kind === "plan") this.sendPoints(this.marks.plans())
     if (beat.kind === "strike") this.strike(beat, falling)
     if (beat.kind === "settle") this.settle(falling)
     if (beat.kind === "end") this.end()
@@ -160,8 +163,8 @@ export class TurnStage {
     this.later(STRIKE_LANDS_MS + held + FALL_STARTS_MS, () => {
       if (falling.length) this.effects.shake(5, 0, 260)
       this.fall(falling)
-      const excess = this.marks.overflows(beat)
-      if (excess.length) this.later(EXCESS_LEAVES_MS, () => this.sendPoints(excess))
+      const spoils = this.marks.spoils(beat)
+      if (spoils.length) this.later(SPOILS_LEAVE_MS, () => this.sendPoints(spoils))
     })
   }
 
@@ -179,8 +182,7 @@ export class TurnStage {
       .forEach((mark) => this.hurt(mark.parentElement!, mark, falling))
     this.fall(falling)
     this.figures.endAll()
-    const settled = `.arena-mark:is([data-kind="bonus"], [data-kind="fatigue"])${UNCAUSED}`
-    this.sendPoints([...this.root.querySelectorAll<HTMLElement>(settled)])
+    this.sendPoints(this.marks.settled())
     this.later(SETTLED_MS, () => this.paintLead(this.after))
   }
 

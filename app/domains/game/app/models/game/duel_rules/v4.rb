@@ -1,6 +1,6 @@
 module Game
   class DuelRules
-    # The season duel: five slots a side that open over the first turns, a tug of war won by a lead of GOAL points,
+    # The season duel: five slots a side that open over the first turns, a tug of war won the moment a lead reaches GOAL points,
     # families that grow stronger together, and fatigue once a deck runs dry.
     module V4
       VERSION = 4
@@ -28,7 +28,6 @@ module Game
       Card = Data.define(:family, :rarity, :cost, :attack, :defence, :power) do
         def legendary? = rarity == :legendary
         def token? = rarity == :token
-        def linked? = rarity == :rare
         def family_weight = legendary? ? 2 : 1
       end
 
@@ -37,7 +36,8 @@ module Game
       Event = Data.define(:role, :slot, :kind, :amount, :card, :cause, :by) do
         def initialize(role:, slot:, kind:, amount:, card:, cause: nil, by: nil) = super
       end
-      Turn = Data.define(:number, :placements, :events, :gains, :stands)
+      # struck: how many columns had struck when the turn stopped, all of them unless the bar filled first.
+      Turn = Data.define(:number, :placements, :events, :gains, :stands, :struck)
 
       Board = Data.define(:mode, :cards, :sides, :empty_turns, :turns, :ending, :result) do
         def revealed_turns = turns.size
@@ -113,7 +113,7 @@ module Game
         resolution = Resolution.new(board, placements.transform_values { it || [] })
         resolution.run
         turn = Turn.new(number: board.turn, placements:, events: resolution.events, gains: resolution.gains,
-          stands: resolution.stands)
+          stands: resolution.stands, struck: resolution.struck)
         conclude(board.with(sides: resolution.sides, empty_turns: absences(board, placements), turns: board.turns + [ turn ]))
       end
 

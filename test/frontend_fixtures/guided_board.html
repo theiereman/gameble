@@ -55,7 +55,7 @@
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>2</b><span>2 cards: 5 points per card</span></li>
+              <li class=""><b>2</b><span>2 cards: 6 points per card</span></li>
               <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
           </ol>
         </div>
@@ -70,8 +70,8 @@
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: 4 points</span></li>
-              <li class=""><b>5</b><span>5 cards: 8 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 2 points</span></li>
+              <li class=""><b>5</b><span>5 cards: 18 points</span></li>
           </ol>
         </div>
       </template>
@@ -223,7 +223,7 @@
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>2</b><span>2 cards: 5 points per card</span></li>
+              <li class=""><b>2</b><span>2 cards: 6 points per card</span></li>
               <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
           </ol>
         </div>
@@ -238,8 +238,8 @@
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
           <ol class="arena-synergy__tiers">
-              <li class=""><b>3</b><span>3 cards: 4 points</span></li>
-              <li class=""><b>5</b><span>5 cards: 8 points</span></li>
+              <li class=""><b>3</b><span>3 cards: 2 points</span></li>
+              <li class=""><b>5</b><span>5 cards: 18 points</span></li>
           </ol>
         </div>
       </template>
@@ -332,7 +332,7 @@
     <span class="arena-ribbon arena-ribbon--life"><b>2</b></span>
   </span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, 6 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -354,10 +354,7 @@
     <span class="arena-ribbon arena-ribbon--cost"><b>3</b></span>
     <span class="arena-ribbon arena-ribbon--family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
     <span class="arena-ribbon arena-ribbon--attack"><b>3</b></span>
-    <span class="arena-ribbon arena-ribbon--life"><b>5</b></span>
-      <span class="arena-ribbon arena-ribbon--power arena-ribbon--link">
-        <span class="arena-card__tip"><strong>Link</strong> +1 attack and +1 HP for each FPS card next to it.</span>
-      </span>
+    <span class="arena-ribbon arena-ribbon--life"><b>6</b></span>
   </span>
 </span>
 </button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 4, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
@@ -470,15 +467,11 @@
     <span class="arena-ribbon arena-ribbon--cost"><b>3</b></span>
     <span class="arena-ribbon arena-ribbon--family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
     <span class="arena-ribbon arena-ribbon--attack"><b>3</b></span>
-    <span class="arena-ribbon arena-ribbon--life"><b>5</b></span>
-      <span class="arena-ribbon arena-ribbon--power arena-ribbon--link">
-        
-      </span>
+    <span class="arena-ribbon arena-ribbon--life"><b>6</b></span>
   </span>
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">DOOM Eternal</p>
-        <p class="arena-detail__power"><b>Link.</b> +1 attack and +1 HP for each FPS card next to it.</p>
       <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
     </div>
   </div>
@@ -578,7 +571,7 @@
 </div>
 
   </div>
-  <canvas class="arena__fx" aria-hidden="true"></canvas>
+  <canvas id="arena-fx" class="arena__fx" aria-hidden="true"></canvas>
 <template data-arena-part="tube">
   <span class="arena-tube" aria-hidden="true"><span class="arena-tube__reel"><i class="arena-tube__bar"></i><b class="arena-tube__lines"></b></span><canvas class="arena-tube__snow"></canvas></span>
 </template>

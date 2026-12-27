@@ -6,9 +6,7 @@ class ArenaDeckEditor
 
     def special = items.select(&:power)
 
-    def linked = items.select { it.rarity == :rare }
-
-    def plain = items - special - linked
+    def plain = items - special
   end
 
   attr_reader :deck

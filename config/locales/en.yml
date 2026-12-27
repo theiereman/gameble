@@ -2777,7 +2777,7 @@ en:
         first_card: "Play %{card} on the open slot: it costs your %{energy} energy."
         nothing_left: "The button is green: you have nothing left to play, so end the turn."
         unopposed: "%{card} had nothing in front of it: its attack became points."
-        linked: "Play %{card} next to %{beside}: its Link makes it stronger for each neighbour of its family."
+        neighbour: "Play %{card} on a slot that has just opened: it will strike straight ahead."
         blind: "End the turn: the bot plays at the same time as you, without showing its cards."
         clash: "%{card} and %{foe} struck each other: %{card} fell, and the damage left over gave the bot a point."
         power: "Play %{card}: its power, Squad, summons two Recruits beside it."
@@ -2855,9 +2855,6 @@ en:
         other: Your opponent holds %{count} cards
         zero: Your opponent holds no card
       hand: Your hand
-      link:
-        name: Link
-        text: "+1 attack and +1 HP for each %{family} card next to it."
       opens_on: Opens on turn %{turn}
       pile:
         name: Draw pile

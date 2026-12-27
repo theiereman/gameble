@@ -38,21 +38,6 @@ export const DUEL_ART = {
       ".....m.....",
     ],
   },
-  "duel-power-link": {
-    look: "two links, a power shared with the neighbours",
-    legend: { m: "#22303f" },
-    grid: [
-      ".mmmm......",
-      "mm..mm.....",
-      "m....m.....",
-      "m..mmmmmmm.",
-      "mm..mm...mm",
-      ".mmmm.....m",
-      "...m.....mm",
-      "...mm...mm.",
-      "....mmmmm..",
-    ],
-  },
   "duel-power-summon": {
     look: "two recruits, a power that summons",
     legend: { m: "#22303f" },

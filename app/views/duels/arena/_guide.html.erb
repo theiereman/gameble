@@ -5,7 +5,7 @@
       <%= tag.div class: "arena-guide__step", hidden: true,
         data: { duel_guide_target: "step", act: step.act, spot: step.spot, side: step.side, slot: step.slot, card: step.card&.index }.compact do %>
         <p class="arena-guide__text"><%= t("duels.arena.guide.#{step.key}", goal: board.goal, energy: board.energy,
-          **{ card: step.card, beside: step.beside, foe: step.foe }.compact.transform_values(&:title)) %></p>
+          **{ card: step.card, foe: step.foe }.compact.transform_values(&:title)) %></p>
         <% if step.act == :read %>
           <%= render ButtonComponent.new(size: :small, class: "arena-guide__next", data: { action: "duel-guide#next" }).with_content(t("duels.arena.guide.next")) %>
         <% end %>

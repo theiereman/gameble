@@ -146,6 +146,49 @@ describe("the playback of a revealed turn on the board", () => {
     expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__card--gone")
   })
 
+  it("strikes only with the columns the end of the duel let through", () => {
+    document.body.replaceChildren(
+      serverTemplate(
+        `<div class="arena" data-struck="2">${[1, 2].map((at) => slot("mine", at) + slot("theirs", at)).join("")}</div>`,
+      ).content,
+    )
+    const root = document.querySelector<HTMLElement>(".arena")!
+    const { effects, strike } = watched(root)
+    const length = new TurnStage(root, undefined, effects).play()
+
+    vi.advanceTimersByTime(length)
+
+    expect(strike.mock.calls.map(([blow]) => blow.from.dataset.slot)).toEqual(["1", "1"])
+  })
+
+  it("sends the plans' points to the bar before the strikes", () => {
+    const root = board()
+    root.append(serverTemplate(track(6)).content)
+    root.querySelector('[data-side="mine"]')!.append(mark("plan", { amount: 6 }))
+    const { effects, points, strike } = watched(root)
+    new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+
+    vi.advanceTimersByTime(ARRIVED)
+    expect(points.mock.calls).toEqual([[root.querySelector('[data-side="mine"]'), "mine", 6]])
+    vi.advanceTimersByTime(300 + 6 * 34)
+    expect(root.querySelector(".arena-track__lead")!.textContent).toBe("6")
+    expect(strike).not.toHaveBeenCalled()
+  })
+
+  it("sends what a fallen survivor earns to the bar as it falls, not as the turn settles", () => {
+    const root = board()
+    root.append(serverTemplate(track(2)).content)
+    root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
+    root.querySelector('[data-side="mine"]')!.append(mark("out", { by: 2 }), mark("bonus", { by: 2, amount: 2 }))
+    const { effects, points } = watched(root)
+    const length = new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+
+    vi.advanceTimersByTime(ARRIVED + FALLS + 90)
+    expect(points.mock.calls).toEqual([[root.querySelector('[data-side="mine"]'), "mine", 2]])
+    vi.advanceTimersByTime(length)
+    expect(points).toHaveBeenCalledOnce()
+  })
+
   it("crumbles the beaten side's cards before the result opens", () => {
     const root = board()
     root.append(serverTemplate('<section class="arena-result" data-outcome="win"></section>').content)

@@ -4,6 +4,7 @@ export type Power = { cause: number; spot: Spot; upkeep: boolean }
 export type Beat =
   | { kind: "arrive"; spot: Spot }
   | { kind: "power"; cause: number; spot: Spot }
+  | { kind: "plan" }
   | { kind: "strike"; column: number; strikers: Spot[]; struck: Spot[] }
   | { kind: "settle" }
   | { kind: "end" }
@@ -24,13 +25,14 @@ export function edge(slot: number): boolean {
 }
 
 // The order a revealed turn is shown in: the new cards land one at a time, slot by slot, their powers play in the
-// order they fired, every column strikes from left to right (an edge card on its own), the powers acting each turn play, then the fallen leave.
-export function beats(arrivals: Spot[], fighters: Spot[], powers: Power[] = []): Beat[] {
+// order they fired, strategy cards score their plans, every column strikes from left to right (an edge card on its own), the powers acting each turn play, then the fallen leave.
+export function beats(arrivals: Spot[], fighters: Spot[], powers: Power[] = [], planned = false): Beat[] {
   const landing = [...arrivals].sort((a, b) => a.slot - b.slot || (a.side === "theirs" ? -1 : 1))
   const columns = [...new Set(fighters.map((spot) => spot.slot))].sort((a, b) => a - b)
   return [
     ...landing.map((spot): Beat => ({ kind: "arrive", spot })),
     ...played(powers, false),
+    ...(planned ? [{ kind: "plan" } as const] : []),
     ...columns.flatMap((column) =>
       volleys(
         fighters.filter((spot) => spot.slot === column),
