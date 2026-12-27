@@ -92,6 +92,7 @@ All under `app/domains/game/app/` unless a path says otherwise.
 
 - `CatchUp` also drops the missions already recorded before deciding to lock; otherwise a player who finished a mission would be locked at every hourly run.
 - Release date: the first run must fall on or after Monday 2026-12-28 00:00 UTC. Before it, the last ended week is 14 December and the last ended day is 26 December, both older than the missions, and the catch-up would give capsules for them.
+- Decision (author, 2026-12-27): no release date is imposed; players may receive the capsules of those earlier periods.
 
 ## Plan Change Log
 
