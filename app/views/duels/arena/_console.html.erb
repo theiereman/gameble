@@ -1,0 +1,22 @@
+<%# locals: (board:) %>
+<div class="arena-console">
+  <% if board.turn %>
+    <div class="arena-energy" role="img" aria-label="<%= t("duels.arena.energy_label", left: board.energy - board.spent, total: board.energy) %>">
+      <span class="arena-energy__name kicker"><%= t("duels.arena.energy") %></span>
+      <span class="arena-energy__count"><span data-duel-arena-target="energy"><%= board.energy - board.spent %></span> / <%= board.energy %></span>
+      <span class="arena-energy__pips">
+        <% Game::SeasonDuels.energy.last.times do |pip| %>
+          <%= tag.i class: arena_pip_classes(pip, left: board.energy - board.spent, total: board.energy), data: { duel_arena_target: "pip" } %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+  <% if board.accepting_cards? %>
+    <%= render ButtonComponent.new(variant: :primary, class: "arena-console__end", data: { action: "duel-arena#endTurn", duel_arena_target: "endButton", menu_theme: "default" }).with_content(t("duels.arena.end_turn")) %>
+  <% elsif !board.finished? %>
+    <p class="arena-console__waiting"><%= t("duels.arena.waiting") %></p>
+  <% end %>
+  <%= render ButtonComponent.new(variant: :secondary, href: "#arena-menu", class: "arena-console__menu", data: { bottom_sheet_opens: "arena-menu" }) do %>
+    <%= pixel_icon("menu", class: "arena-console__menu-icon") %><span class="arena-console__menu-label"><%= t("duels.arena.menu.open") %></span>
+  <% end %>
+</div>

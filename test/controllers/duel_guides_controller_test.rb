@@ -11,7 +11,7 @@ class DuelGuidesControllerTest < ActionDispatch::IntegrationTest
 
   def started
     post duel_guide_path(locale: :en)
-    Game::DuelSeat.find_by!(player_id: @lea.id).duel
+    Game::DuelByToken.call(response.location[/\w+\z/])
   end
 
   def place(duel, cards)

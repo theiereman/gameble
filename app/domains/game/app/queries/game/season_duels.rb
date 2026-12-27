@@ -31,6 +31,8 @@ module Game
 
     def self.token(key) = rules::Tokens.card(key)
 
+    def self.tokens = rules::Tokens.keys
+
     def self.rules = DuelRules.arena
     private_class_method :rules
   end

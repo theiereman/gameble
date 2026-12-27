@@ -1,31 +1,37 @@
-/* ---- Family chips beside the board. ---- */
+/* ---- The six families of a side: faint until a card of theirs is in play, framed in their colour once active. ---- */
 
 .arena-families {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  align-content: center;
+  gap: 2px;
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
 .arena-chip {
   display: flex;
   align-items: center;
-  gap: clamp(3px, 0.45vw, var(--space-3));
+  gap: calc(8 * var(--arena-px));
   width: 100%;
-  min-height: 28px;
-  padding: var(--space-1) var(--space-3);
-  border: var(--arena-line, 2px) solid var(--color-line-soft);
-  background: var(--color-panel);
-  color: var(--arena-mute);
-  font: 400 12px / 1.2 var(--font-family-jetbrains-mono);
+  height: calc(30 * var(--arena-px));
+  padding: 0 calc(10 * var(--arena-px));
+  border: 0;
+  background: #0c1219;
+  box-shadow:
+    inset 0 2px 0 rgb(0 0 0 / 45%),
+    0 1px 0 rgb(255 255 255 / 5%);
+  color: var(--color-muted);
+  font: var(--arena-label);
+  letter-spacing: var(--tracking-label);
   text-align: start;
+  text-transform: uppercase;
   cursor: var(--cursor-point);
 }
 
 .arena-chip .arena-icon {
-  font-size: 16px;
+  width: calc(22 * var(--arena-px));
+  height: calc(22 * var(--arena-px));
+  opacity: 0.45;
 }
 
 .arena-chip__name {
@@ -36,35 +42,24 @@
 }
 
 .arena-chip__count {
-  font-weight: 700;
-}
-
-.arena-chip__count small {
-  color: var(--arena-mute);
-  font-size: 0.85em;
-  font-weight: 400;
+  font-size: calc(14 * var(--arena-px));
+  letter-spacing: 0;
 }
 
 .arena-chip--started {
-  border-color: color-mix(in srgb, var(--arena-family) 55%, transparent);
-  color: var(--arena-ink);
+  color: var(--color-text);
+}
+
+.arena-chip--started .arena-icon {
+  opacity: 1;
 }
 
 .arena-chip--started .arena-chip__count {
-  font-size: 1.15em;
+  color: var(--color-text-max);
 }
 
 .arena-chip--on {
-  border-color: var(--arena-family);
-  background: color-mix(in srgb, var(--arena-family) 18%, var(--color-panel));
-  color: var(--arena-ink);
-}
-
-.arena-chip--on .arena-chip__count small {
-  color: inherit;
-  opacity: 0.75;
-}
-
-.arena-chip--full {
-  box-shadow: inset 0 0 0 var(--arena-line, 2px) var(--arena-family);
+  background: color-mix(in srgb, var(--arena-family) 20%, var(--color-panel-sunken));
+  box-shadow: inset 0 0 0 2px var(--arena-family);
+  color: var(--color-text-max);
 }

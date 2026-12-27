@@ -15,7 +15,7 @@
 }
 
 @media (max-width: 719px) {
-  .duels .duel-decks {
+  .duels .panel.duel-decks {
     display: none;
   }
 
@@ -81,7 +81,7 @@
     height: var(--space-8);
   }
 
-  .duels .duel-online:not(.duel-agenda) .duel-choice__avatar {
+  .duel-friends .duel-choice__avatar {
     box-shadow: 3px 3px 0 var(--color-lime);
   }
 
@@ -91,27 +91,7 @@
     align-items: start;
   }
 
-  .duels .duel-record__heading {
-    color: var(--color-text-max);
-    font: var(--font-showcase-name-phone);
-  }
-
-  .duels .duel-record__total {
-    padding-right: 0;
-    box-shadow: none;
-  }
-
-  .duels .duel-record__stats {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .duels .duel-record__stat {
-    flex-direction: column;
-  }
-
-  .decks-screen .duel-decks {
+  .decks-screen .duel-decks:not(.duel-window) {
     padding: 0;
     background: none;
     box-shadow: none;
@@ -134,5 +114,27 @@
 
   .decks-screen .duel-decks__heading {
     color: var(--color-muted);
+  }
+}
+
+/* ---- On a phone the friends online and the last duels come after the record. ---- */
+
+@media (max-width: 719px) {
+  .duels__grid:has(.season-decks) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .duels__grid:has(.season-decks) > :is(.duels__side, .duels__main) {
+    display: contents;
+  }
+
+  .duels__grid:has(.season-decks) .duel-friends {
+    order: 1;
+  }
+
+  .duels__grid:has(.season-decks) .duel-history {
+    order: 2;
   }
 }

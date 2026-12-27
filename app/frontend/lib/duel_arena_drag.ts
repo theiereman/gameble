@@ -1,3 +1,5 @@
+import { motionReduced } from "./motion"
+
 export type Point = { x: number; y: number }
 
 export type DragHooks = {
@@ -6,8 +8,10 @@ export type DragHooks = {
   drop: (card: HTMLElement, point: Point) => void
 }
 
+export const DRAGGING = "arena-hand__card--dragging"
+
 const THRESHOLD = 6
-const GLIDE_MS = 240
+const GLIDE_MS = 200
 
 export function travelled(from: Point, to: Point): boolean {
   return Math.hypot(to.x - from.x, to.y - from.y) > THRESHOLD
@@ -50,7 +54,7 @@ export class CardDrag {
     if (!this.moved && !travelled(this.start, point)) return
     if (!this.moved) {
       this.moved = true
-      this.card.classList.add("arena-hand__card--dragging")
+      this.card.classList.add(DRAGGING)
       this.hooks.lift(this.card)
     }
     event.preventDefault()
@@ -74,17 +78,17 @@ export class CardDrag {
 }
 
 // Moves the card to wherever `move` puts it, then animates it from where it was on screen to its new place.
-export function glide(card: HTMLElement, move: () => void): void {
+export function glide(card: HTMLElement, move: () => void, landed: () => void = () => {}): void {
   const before = card.getBoundingClientRect()
   move()
-  card.classList.remove("arena-hand__card--dragging")
+  card.classList.remove(DRAGGING)
   for (const name of ["--drag-x", "--drag-y", "--drag-tilt"]) card.style.removeProperty(name)
   const after = card.getBoundingClientRect()
-  if (!after.width || typeof card.animate !== "function") return
+  if (motionReduced() || !after.width || typeof card.animate !== "function") return
   const dx = before.left + before.width / 2 - (after.left + after.width / 2)
   const dy = before.top + before.height / 2 - (after.top + after.height / 2)
   const scale = before.width / after.width
-  card.animate(
+  const flight = card.animate(
     [
       { translate: `${dx}px ${dy}px`, scale: `${scale}` },
       { translate: "0 0", scale: "1" },
@@ -94,4 +98,5 @@ export function glide(card: HTMLElement, move: () => void): void {
       easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
     },
   )
+  flight.onfinish = landed
 }

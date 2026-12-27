@@ -1,144 +1,135 @@
-/* ---- The track between the rows: a cart of gold rolls from its middle to the flag of the player ahead. ---- */
+/* ---- The score bar: forty cells that fill from the middle towards the player ahead, the lead at the end of the fill. ---- */
+
+.arena-score {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns:
+    var(--arena-side, 110px) minmax(0, calc(972 * var(--arena-px, 1px)))
+    var(--arena-side, 110px);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--arena-band, 44px);
+  border: solid var(--color-line);
+  border-width: 2px 0;
+  background: var(--arena-rail, linear-gradient(#223244, #18232f));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 8%),
+    inset 0 -2px 0 rgb(0 0 0 / 30%),
+    0 4px 0 rgb(0 0 0 / 30%);
+}
+
+.arena-score__name {
+  overflow: hidden;
+  padding: 0 4px;
+  font: var(--arena-name, 400 1.5rem / 1 var(--font-family-vt323));
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.arena-score__name--theirs {
+  color: var(--color-lanes-theirs);
+}
+
+.arena-score__name--mine {
+  color: var(--color-lanes-mine);
+}
 
 .arena-track {
-  --track-pixel: 2px;
-  --track-way: 0;
   --track-tens: 0;
   --track-units: 0;
-  --track-tint: var(--arena-mute);
-  --cart-at: calc(50% + var(--track-way) * (var(--track-tens) * 10 + var(--track-units)) * 0.5%);
-  --cart-rolls: calc(600ms * var(--motion)) ease-out;
+  --track-tint: var(--color-muted);
+  --track-reach: calc((var(--track-tens) * 10 + var(--track-units)) * 0.5%);
+  --track-figure: calc(24 * var(--arena-px, 1px));
+  --track-moves: calc(180ms * var(--motion, 1)) steps(3);
 
   position: relative;
-  flex: 1;
-  height: 34px;
+  height: calc(12 * var(--arena-px, 1px));
 }
 
 .arena-track--ahead {
-  --track-way: 1;
-  --track-tint: var(--arena-good);
+  --track-tint: var(--color-lanes-mine);
 }
 
 .arena-track--behind {
-  --track-way: -1;
-  --track-tint: var(--arena-bad);
+  --track-tint: var(--color-lanes-theirs);
 }
 
-.arena-track__flag {
-  position: absolute;
-  bottom: var(--track-pixel);
-  width: calc(10 * var(--track-pixel));
-  height: calc(14 * var(--track-pixel));
-  background: center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
-
-.arena-track__flag--mine {
-  right: 0;
-  background-image: url("../images/pixel/duel-flag-mine.svg");
-}
-
-.arena-track__flag--theirs {
-  left: 0;
-  background-image: url("../images/pixel/duel-flag-theirs.svg");
-  scale: -1 1;
-}
-
-.arena-track--ahead.arena-track--tens-10 .arena-track__flag--mine,
-.arena-track--behind.arena-track--tens-10 .arena-track__flag--theirs {
-  animation: arena-flag-hop calc(420ms * var(--motion)) ease-out 3;
-}
-
-.arena-track__rails {
-  position: absolute;
-  inset: 0 calc(18 * var(--track-pixel));
-}
-
-.arena-track__rails::before {
-  position: absolute;
-  inset: auto calc(-8 * var(--track-pixel)) var(--track-pixel);
-  height: calc(3 * var(--track-pixel));
-  background:
-    linear-gradient(#8a97a6, #8a97a6) top / 100% var(--track-pixel) no-repeat,
-    repeating-linear-gradient(
-      90deg,
-      #6b4a2a 0 calc(3 * var(--track-pixel)),
-      transparent calc(3 * var(--track-pixel)) calc(6 * var(--track-pixel))
-    );
-  content: "";
-}
-
-.arena-track__rails::after {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: var(--track-pixel);
-  height: calc(8 * var(--track-pixel));
-  margin-left: calc(var(--track-pixel) / -2);
-  background: var(--arena-ink);
-  content: "";
-}
-
-.arena-track__trail {
-  position: absolute;
-  right: min(50%, calc(100% - var(--cart-at)));
-  bottom: calc(3 * var(--track-pixel));
-  left: min(50%, var(--cart-at));
-  height: var(--track-pixel);
-  background: var(--track-tint);
-  box-shadow: 0 0 calc(3 * var(--track-pixel)) var(--track-tint);
-  transition:
-    left var(--cart-rolls),
-    right var(--cart-rolls);
-}
-
-.arena-track__cart {
-  position: absolute;
-  bottom: calc(3 * var(--track-pixel));
-  left: var(--cart-at);
-  z-index: 1;
-  width: calc(16 * var(--track-pixel));
-  height: calc(14 * var(--track-pixel));
-  translate: -50% 0;
-  transition: left var(--cart-rolls);
-}
-
-.arena-track__cart::before {
+.arena-track__cells {
   position: absolute;
   inset: 0;
-  background: url("../images/pixel/duel-cart.svg") 0 0 / 200% 100% no-repeat;
-  image-rendering: pixelated;
-  transform-origin: 50% 100%;
+  background: var(--color-panel-sunken);
+  box-shadow:
+    0 0 0 2px #0b1118,
+    0 4px 0 0 rgb(255 255 255 / 6%);
+}
+
+.arena-track__cells::after {
+  position: absolute;
+  inset: 0 -2px 0 0;
+  background: linear-gradient(90deg, var(--color-panel-raised) 2px, transparent 2px) 0 0 / 2.5% 100%;
   content: "";
+}
+
+.arena-track__fill {
+  position: absolute;
+  inset: 0 50%;
+  background: var(--track-tint);
+}
+
+.arena-track--ahead .arena-track__fill {
+  right: calc(50% - var(--track-reach));
+  transition: right var(--track-moves);
+}
+
+.arena-track--behind .arena-track__fill {
+  left: calc(50% - var(--track-reach));
+  transition: left var(--track-moves);
+}
+
+.arena-track__middle {
+  position: absolute;
+  inset: calc(-5 * var(--arena-px, 1px)) auto calc(-5 * var(--arena-px, 1px)) 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-text-bright);
 }
 
 .arena-track__lead {
   position: absolute;
   top: 50%;
   color: var(--track-tint);
-  font: 800 1.35rem / 1 var(--font-family-jetbrains-mono);
-  translate: 0 -50%;
-  -webkit-text-stroke: 0.2em var(--color-outline);
+  font: 700 var(--track-figure) / calc(var(--track-figure) + 4px) var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: 5px var(--color-panel-raised);
   paint-order: stroke fill;
+  translate: 0 -50%;
 }
 
 .arena-track--ahead .arena-track__lead {
-  right: calc(100% + 0.3em);
+  left: calc(50% + var(--track-reach) + 8px);
 }
 
 .arena-track--behind .arena-track__lead {
-  left: calc(100% + 0.3em);
+  right: calc(50% + var(--track-reach) + 8px);
 }
 
-@keyframes arena-flag-hop {
-  0%,
-  100% {
-    translate: 0 0;
-  }
+.arena-track.arena-track--tens-10 .arena-track__lead {
+  padding: 0 8px;
+  background: var(--track-tint);
+  color: var(--color-on-lime);
+  -webkit-text-stroke: 0;
+}
 
-  40% {
-    translate: 0 calc(-3 * var(--track-pixel));
-  }
+.arena-track--ahead.arena-track--tens-10 .arena-track__lead {
+  right: 0;
+  left: auto;
+}
+
+.arena-track--behind.arena-track--tens-10 .arena-track__lead {
+  right: auto;
+  left: 0;
 }
 
 .arena-track--tens-1 {

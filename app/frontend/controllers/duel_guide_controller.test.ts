@@ -15,7 +15,7 @@ const shown = () =>
 const act = () => shown().map((step) => step.dataset.act)
 const card = (index: number) => document.querySelector<HTMLElement>(`.arena-hand__card[data-index="${index}"]`)!
 const slot = (number: number) => document.querySelector<HTMLElement>(`.arena-row--mine [data-slot="${number}"]`)!
-const endButton = () => document.querySelector<HTMLButtonElement>(".arena-dock__end")!
+const endButton = () => document.querySelector<HTMLButtonElement>(".arena-console__end")!
 const readOn = () => shown()[0].querySelector("button")!.click()
 
 describe("the guided duel on the server markup", () => {

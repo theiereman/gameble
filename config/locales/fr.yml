@@ -6115,9 +6115,9 @@ fr:
       delete_confirm: Supprimer le deck %{name} ?
       name: Nom du deck
       not_owned: Pas encore possédée
-      owned:
-        one: "%{count} sur %{total} possédée"
-        other: "%{count} sur %{total} possédées"
+      owned_html:
+        one: "<b>%{count}</b> sur %{total} possédée"
+        other: "<b>%{count}</b> sur %{total} possédées"
         zero: "Aucune sur %{total} possédée"
       save: Enregistrer
       title: Deck de saison
@@ -6297,7 +6297,7 @@ fr:
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     arena:
       guide:
-        goal: "Amenez le chariot à votre drapeau : avec %{goal} points d'avance, vous gagnez."
+        goal: "Remplissez la barre de votre côté : avec %{goal} points d'avance, vous gagnez."
         first_card: "Posez %{card} sur l'emplacement ouvert : elle coûte vos %{energy} énergies."
         nothing_left: "Le bouton est vert : vous n'avez plus rien à jouer, finissez le tour."
         unopposed: "%{card} n'avait personne en face : son attaque est devenue des points."
@@ -6313,16 +6313,15 @@ fr:
         legendary: "Posez %{card}, une légendaire : son pouvoir, Ace, blesse toutes les cartes adverses, même celles du bord."
         fatigue: "Vous piochez une carte par tour : une fois la pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois."
         close: "Finissez le tour."
-        win: "Le chariot est presque à votre drapeau : finissez le tour pour gagner."
+        win: "La barre est presque pleine de votre côté : finissez le tour pour gagner."
         next: "Continuer"
       you: Vous
-      energy_most: "max %{count}"
+      energy: Énergie
       marks:
         drawn:
           zero: "+0 carte"
           one: "+1 carte"
           other: "+%{count} cartes"
-      rating_label: "Classement de saison %{rating}"
       menu:
         open: Menu
         title: Duel de saison
@@ -6338,10 +6337,7 @@ fr:
         label: Avance aux points, le premier à %{goal} gagne
         value: "%{lead} sur %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, %{defence} PV"
-      cost:
-        one: coûte %{count} énergie
-        other: coûte %{count} énergie
-        zero: ne coûte rien
+      card_sheet: "Fiche de la carte"
       end_turn: Fin du tour
       end_turn_dialog:
         text: "Vous pouvez encore jouer une carte."
@@ -6389,6 +6385,7 @@ fr:
         text: "+1 ATQ et +1 PV pour chaque carte %{family} voisine."
       opens_on: S'ouvre au tour %{turn}
       pile:
+        name: Pioche
         count:
           mine:
             one: "%{count} carte dans votre pioche"
@@ -6491,17 +6488,18 @@ fr:
         again: Rejouer
         back: Retour aux duels
         draw: Égalité
+        title: "Fin du duel"
+        against_html: "Contre <b>%{name}</b>"
+        capsule: "Capsule de duel gagnée"
         ending:
-          absence: Le duel s'est terminé parce qu'un joueur ne jouait plus. Avance finale %{lead}.
-          points: Le chariot est arrivé à un drapeau. Avance finale %{lead}.
-          removed: Le duel s'est terminé avec les nouvelles règles. Avance finale %{lead}.
-          spent: "Plus de cartes, ou tour %{limit} atteint : l'avance finale décide. %{lead}."
+          absence: "Un joueur ne jouait plus."
+          removed: "Le duel s'est terminé avec les nouvelles règles."
+          spent: "Plus de cartes, ou tour %{limit} atteint : l'avance décide."
         lost: Défaite
         won: Victoire
       rows:
         mine: Vos emplacements
         theirs: Emplacements adverses
-      stats: Attaque %{attack}, %{defence} PV sur %{full}
       title: Duel de saison contre %{name}
       tokens:
         ant: Fourmi
@@ -6515,14 +6513,20 @@ fr:
         titan: BT-7274
         zombie: Zombie
       turn: Tour %{number}
+      turn_html: "Tour <b>%{number}</b>"
+      turn_short: "T%{number}"
       waiting: En attente de votre adversaire…
     season_decks:
       heading: Decks de saison
       incomplete: "%{count} / %{total} jeux"
       unusable: Un jeu n'est plus possédé
     season_ranking:
-      link: Classement de saison · %{rating}
-      rank: "%{rank}e"
+      heading: "Classement"
+      season_html: "Saison <b>%{number}</b>"
+      rank:
+        zero: "%{count}e"
+        one: "%{count}er"
+        other: "%{count}e"
     guided_duel:
       button: "Partie guidée"
       offer: "Apprenez en jouant"
@@ -6532,7 +6536,7 @@ fr:
       foe: Adversaire
       lead:
         title: Gagner
-        caption: "Amenez le chariot à votre drapeau : le premier à %{goal} points d'avance gagne."
+        caption: "Remplissez la barre de votre côté : le premier à %{goal} points d'avance gagne."
       cards:
         title: Jouer une carte
         caption: "Vous avez %{first} énergies au premier tour, puis une de plus par tour, jusqu'à %{most}."
@@ -6818,7 +6822,14 @@ fr:
         loss: "Défaite"
         draw: "Égalité"
     record:
-      label: "Bilan des duels"
+      label: "Bilan"
+      short:
+        played: "Duels"
+        rate: "Taux"
+        wins: "Vict."
+        losses: "Déf."
+        draws: "Égal."
+      percent: " %"
       played:
         zero: "duel joué"
         one: "duel joué"
@@ -6866,7 +6877,7 @@ fr:
     online:
       challenge: "DÉFIER"
       challenge_spoken: "Défier %{name}"
-      heading: "En ligne · %{count}"
+      heading: "En ligne"
       none: "Aucun ami en ligne pour l'instant."
     play:
       title: "Duel"

@@ -28,7 +28,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck/
     assert_select ".season-deck__cover", 15
-    assert_select ".season-deck .deck-row__note", 0
+    assert_select ".season-deck__missing", 0
     assert_select "#season-tutorial .duel-tutorial__step", 6
     assert_select ".duel-tutorial__opener[data-bottom-sheet-opens=season-tutorial]"
     assert_select "#season-tutorial" do
@@ -36,7 +36,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "#guided-duel-offer form[action=?]", duel_guide_path(locale: :en)
     assert_html_fixture("guided_duel_offer", ".duel-guide")
-    assert_select "a.deck-new[href=?]", new_arena_deck_path(locale: :en)
+    assert_select ".season-decks a[href=?]", new_arena_deck_path(locale: :en)
     assert_select "form[action=?] input[type=radio][name=deck_token][value=?][checked]", duel_practice_path(locale: :en), @deck.token
     assert_select "a.duel-decks-link[href=?]", arena_decks_path(locale: :en)
 

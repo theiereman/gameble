@@ -15,13 +15,18 @@
         <span class="visually-hidden"><%= t(".name") %></span>
         <%= text_field_tag :name, @editor.name, maxlength: @editor.name_limit, placeholder: t(".name"), class: "arena-deck__name-field", autocomplete: "off" %>
       </label>
-      <p class="arena-deck__count" aria-live="polite">
-        <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
-      </p>
+      <div class="arena-deck__progress">
+        <p class="arena-deck__count" aria-live="polite">
+          <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
+        </p>
+        <span class="arena-deck__pips" aria-hidden="true">
+          <% @editor.pips.each do |filled| %><%= tag.i class: class_names("arena-deck__pip", "arena-deck__pip--filled": filled), data: { arena_deck_target: "pip" } %><% end %>
+        </span>
+      </div>
       <ul class="arena-deck__tally" aria-label="<%= t(".tally") %>">
         <% @editor.groups.each do |group| %>
           <li class="arena-deck__tally-item arena-family--<%= group.family %>">
-            <a href="#arena-deck-family-<%= group.family %>" data-tip="<%= arena_family_name(group.family) %>">
+            <a class="arena-deck__tally-link" href="#arena-deck-family-<%= group.family %>" data-tip="<%= arena_family_name(group.family) %>">
               <%= arena_family_icon(group.family) %><span class="visually-hidden"><%= arena_family_name(group.family) %></span>
               <span data-arena-deck-target="tally" data-family="<%= group.family %>"><%= group.items.count(&:picked) %></span>
             </a>

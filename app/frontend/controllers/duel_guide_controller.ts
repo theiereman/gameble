@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { placeBubble, type Box } from "../lib/bubble_place"
 
 const LIT = "guideLit"
-const IN_SIGHT = ".arena-energy--mine, .arena-dock__end, .arena-hand__card, .arena-slot__card"
+const IN_SIGHT = ".arena-energy, .arena-console__end, .arena-hand__card, .arena-slot__card"
 
 function boxOf(element: Element, origin: DOMRect): Box {
   const { left, top, width, height } = element.getBoundingClientRect()
@@ -100,7 +100,7 @@ export default class extends Controller<HTMLElement> {
       slot: `.arena-slot[data-side="${side}"][data-slot="${slot}"]`,
       family: ".arena-side--mine .arena-chip--on",
       pile: ".arena-pile--mine",
-      end: ".arena-dock__end",
+      end: ".arena-console__end",
     }
     const place = this.board.querySelector<HTMLElement>(selectors[spot ?? ""] ?? ".arena-mat")
     const card = act === "play" ? this.cardOf(step) : null

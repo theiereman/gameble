@@ -23,7 +23,7 @@ class ArenaDeckList
 
   def count = rows.size
 
-  def incomplete_count = rows.count { !it.complete? }
+  def first_incomplete = rows.find { !it.complete? }
 
   def limit = Game::SeasonDecks.limit
 

@@ -2,12 +2,12 @@
 class SeasonTutorial
   SCENES = %w[lead cards strike edges families fatigue].freeze
 
-  Face = Data.define(:token, :family, :rarity, :cost, :attack, :defence, :power, :title, :image_url)
+  Face = Data.define(:token, :family, :rarity, :cost, :attack, :defence, :power, :title, :image_url, :printed)
   Cell = Data.define(:face, :defence, :mark, :kind)
 
   def self.face(token, cost: 0)
     card = Game::SeasonDuels.token(token)
-    Face.new(token:, family: card.family, rarity: card.rarity, cost:, attack: card.attack, defence: card.defence, power: nil, title: nil, image_url: nil)
+    Face.new(token:, family: card.family, rarity: card.rarity, cost:, attack: card.attack, defence: card.defence, power: nil, title: nil, image_url: nil, printed: nil)
   end
 
   def scenes = SCENES

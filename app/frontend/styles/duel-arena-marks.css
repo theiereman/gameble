@@ -15,17 +15,16 @@
   animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
 }
 
-.arena-mark--hit,
-.arena-mark--fatigue {
-  color: var(--color-danger-text);
-}
+/* ---- What the effects draw themselves: the marks only carry it. ---- */
 
-.arena-mark--points,
-.arena-mark--bonus {
-  color: var(--color-lime);
-}
-
-.arena-mark--out {
+.arena-mark:is(
+  .arena-mark--hit,
+  .arena-mark--points,
+  .arena-mark--bonus,
+  .arena-mark--overflow,
+  .arena-mark--fatigue,
+  .arena-mark--out
+) {
   display: none;
 }
 

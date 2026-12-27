@@ -56,7 +56,7 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".arena-foe-hand .arena-back", 4
     assert_select ".arena-hand__fan ~ template[data-duel-arena-target=detail]", 4
     assert_select ".arena-side--mine .arena-chip", 6
-    assert_select ".arena-dock__end", text: "End turn"
+    assert_select ".arena-console__end", text: "End turn"
     assert_html_fixture("arena_board", "#duel-board")
     assert_html_fixture("arena_sheets", "#arena-sheets")
   end
@@ -72,7 +72,7 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=duel-board]"
     assert_select ".arena-slot--committed .arena-card", 1
     assert_select ".arena-hand__card", 3
-    assert_select ".arena-dock__end", 0
+    assert_select ".arena-console__end", 0
   end
 
   test "a revealed turn marks the slots its cards arrived on, so the board can play the turn back" do
@@ -106,9 +106,9 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(duel)
 
-    assert_select ".arena-result .lanes-result__verdict", text: I18n.t("duels.arena.result.#{{ "challenger" => "won", "opponent" => "lost", "draw" => "draw" }.fetch(duel.result)}", locale: :en)
+    assert_select ".arena-result__verdict", text: I18n.t("duels.arena.result.#{{ "challenger" => "won", "opponent" => "lost", "draw" => "draw" }.fetch(duel.result)}", locale: :en)
     assert_select ".arena-result form[action=?]", duel_practice_path(locale: :en)
-    assert_select ".arena-dock__end", 0
+    assert_select ".arena-console__end", 0
   end
 
   test "a rated season duel won shows the duel capsule and the rating it moved" do
@@ -118,7 +118,7 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(duel)
 
-    assert_select ".arena-result[data-outcome=win] .arena-result__rating", /1220\s*\+20/
-    assert_select ".arena-result .duel-capsule a[href=?]", booster_path(locale: :en)
+    assert_select ".arena-result[data-outcome=win] .arena-result__rating", /1,220\s*\+20/
+    assert_select "a.arena-result__capsule[href=?]", booster_path(locale: :en)
   end
 end

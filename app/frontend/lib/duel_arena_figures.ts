@@ -1,5 +1,10 @@
 type Figures = { attack: number; defence: number; full: number }
-type Stand = Figures & { base: number; shifts: (Figures & { cause: number })[]; end: Figures | null }
+type Stand = Figures & {
+  base: number
+  base_defence: number
+  shifts: (Figures & { cause: number })[]
+  end: Figures | null
+}
 
 const STANDING = ".arena-slot[data-stand]"
 
@@ -52,10 +57,9 @@ export class CardFigures {
     for (const card of slot.querySelectorAll(".arena-card")) {
       card.classList.toggle("arena-card--worn", left < full)
       card.classList.toggle("arena-card--boosted", attack > stand.base)
-      this.write(card, ".arena-card__stat--attack", String(attack))
-      this.write(card, ".arena-card__left", String(left))
-      this.write(card, ".arena-card__full", `/${full}`)
-      card.querySelector(".arena-card__full")?.toggleAttribute("hidden", left >= full)
+      card.classList.toggle("arena-card--tougher", full > stand.base_defence)
+      this.write(card, ".arena-ribbon--attack > b", String(attack))
+      this.write(card, ".arena-ribbon--life > b", String(left))
     }
   }
 

@@ -1,147 +1,73 @@
-/* ---- The Duels record: the duels played and the win rate as big figures, then the wins, losses and draws over
-   a thin bar shared out between them ---- */
-
-.duel-record {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.duel-record__heading {
-  padding-bottom: var(--space-4);
-  box-shadow: 0 2px 0 0 var(--color-line-soft);
-}
+/* ---- The Duels record: five figures side by side, named in short on a phone. ---- */
 
 .duel-record__body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-6) var(--space-8);
-}
-
-.duel-record__total {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
   margin: 0;
-  padding-right: var(--space-8);
-  box-shadow: 2px 0 0 0 var(--color-line-soft);
+  padding: 12px;
 }
 
-.duel-record__big {
-  color: var(--color-text-max);
-  font: var(--font-banner);
-  letter-spacing: var(--tracking-banner);
-  line-height: 0.8;
-  text-shadow: 3px 3px 0 var(--color-line);
-}
-
-.duel-record__big--rate {
-  color: var(--color-gain-gold);
-  text-shadow: 3px 3px 0 var(--color-gain-gold-deep);
-}
-
-.duel-record__unit {
-  margin-left: var(--space-3);
-  font: var(--font-showcase-name);
-  letter-spacing: var(--tracking-showcase-name);
-}
-
-.duel-record__caption,
-.duel-record__kind {
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.duel-record__split {
-  display: flex;
-  flex: 1 1 20rem;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 560px;
-}
-
-.duel-record__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-  margin: 0;
-}
-
-.duel-record__stat {
-  --kind-colour: var(--color-muted);
-  --kind-figure: var(--color-text);
-
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-3);
-}
-
-.duel-record__stat[data-kind="wins"],
-.duel-record__segment[data-kind="wins"] {
-  --kind-colour: var(--color-gain);
-  --kind-figure: var(--color-gain);
-}
-
-.duel-record__stat[data-kind="losses"],
-.duel-record__segment[data-kind="losses"] {
-  --kind-colour: var(--color-loss);
-  --kind-figure: var(--color-danger-text);
+.duel-record__cell {
+  padding: 12px 14px;
+  background: var(--color-panel-sunken);
 }
 
 .duel-record__count {
   margin: 0;
-  color: var(--kind-figure);
-  font: var(--font-banner-small);
-  letter-spacing: var(--tracking-banner-small);
-  line-height: 0.8;
+  color: var(--color-text-max);
+  font: 700 28px / 32px var(--font-family-jetbrains-mono);
 }
 
 .duel-record__kind {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  overflow: hidden;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
 }
 
-.duel-record__kind::before {
-  content: "";
-  width: var(--space-3);
-  height: var(--space-3);
-  background: var(--kind-colour);
+.duel-record__kind small {
+  display: none;
+  font: inherit;
 }
 
 .duel-record__figure {
   color: var(--color-text-max);
 }
 
-.duel-record__ratio {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  height: var(--space-3);
-}
+@media (max-width: 719px) {
+  .duel-record__body {
+    padding: 8px;
+  }
 
-.duel-record__segment {
-  --kind-colour: var(--color-muted);
+  .duel-record__cell {
+    padding: 8px 4px;
+    text-align: center;
+  }
 
-  background: var(--kind-colour);
-}
+  .duel-record__count {
+    font-size: 18px;
+    line-height: 26px;
+  }
 
-.duel-record__segment[data-kind="none"] {
-  --kind-colour: var(--color-line-soft);
-}
+  .duel-record__kind {
+    letter-spacing: 0;
+  }
 
-/* A gap where one outcome hands over to the next. */
-.duel-record__segment[data-kind="wins"] + .duel-record__segment:not([data-kind="wins"]),
-.duel-record__segment[data-kind="losses"] + .duel-record__segment[data-kind="draws"] {
-  box-shadow: inset var(--space-1) 0 0 var(--color-panel);
+  .duel-record__kind > span {
+    display: none;
+  }
+
+  .duel-record__kind small {
+    display: inline;
+  }
 }
 
 /* ---- The last duels: the score in its outcome's colour, the opponent, the outcome stamped ---- */
 
-.duel-history {
+.duel-history:not(.duel-window) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -153,6 +79,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.duel-window > .duel-history__list {
+  padding: 8px 12px;
 }
 
 .duel-history__item + .duel-history__item {

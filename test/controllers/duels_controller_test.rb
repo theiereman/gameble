@@ -235,11 +235,10 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :en)
 
-    assert_select "h2#duel-record-heading", "Duel summary"
+    assert_select "h2#duel-record-heading", "Record"
     assert_select ".duel-record .duel-record__line", "Duels: 0 wins, 0 losses, 0 draws"
     assert_select ".duel-record .duel-record__figure", 3
-    assert_equal %w[0 0%], css_select(".duel-record__body[aria-hidden=true] .duel-record__big").map(&:text)
-    assert_select ".duel-record__segment[data-kind=none]", DuelsHelper::RECORD_SEGMENTS
+    assert_equal %w[0 0% 0 0 0], css_select(".duel-record__body[aria-hidden=true] .duel-record__count").map(&:text)
     assert_select ".duel-record a", 0
     assert_select "h2#duel-history-heading", "Recent duels"
     names = css_select(".duel-history__row .visually-hidden").map(&:text)

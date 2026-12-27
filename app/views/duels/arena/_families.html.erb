@@ -5,12 +5,11 @@
     <% goal = family.tiers.find { it > family.count } || family.tiers.last %>
     <% key = "family-#{side}-#{family.family}" %>
     <li>
-      <%= tag.button type: "button", class: class_names("arena-chip", "arena-family--#{family.family}", "arena-chip--started": family.count.positive?, "arena-chip--on": family.tier.positive?,
-        "arena-chip--full": family.tier == family.tiers.size), data: { action: "duel-arena#showDetail", detail_key: key },
+      <%= tag.button type: "button", class: class_names("arena-chip", "arena-family--#{family.family}", "arena-chip--started": family.count.positive?, "arena-chip--on": family.tier.positive?), data: { action: "duel-arena#showDetail", detail_key: key },
         aria: { label: t("duels.arena.families.chip", family: arena_family_name(family.family), count: family.count, goal:) } do %>
         <%= arena_family_icon(family.family) %>
         <span class="arena-chip__name"><%= arena_family_name(family.family) %></span>
-        <span class="arena-chip__count"><%= family.count %><small>/<%= goal %></small></span>
+        <span class="arena-chip__count"><%= family.count %>/<%= goal %></span>
       <% end %>
       <template data-duel-arena-target="detail" data-key="<%= key %>" data-title="<%= arena_family_name(family.family) %>">
         <div class="arena-synergy arena-family--<%= family.family %>">

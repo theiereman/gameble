@@ -27,7 +27,7 @@ const DARK_SHADE_OF_A_SIDE = { "--color-gain-gold-deep": "good", "--color-danger
 const DRAWN_AS_THE_ACCENT = ["--color-tier-bronze"]
 const DRAWN_IN_THE_ACCENT_HUE = ["--color-capsule-pixel"]
 const DRAWN_AS_A_GREY = { "--color-middling": "--color-muted", "--color-preview": "--color-text-bright" }
-const COLOURS_NO_THEME_TURNS = /rarity|family|iridescence|legendaire|goal|crest/
+const COLOURS_NO_THEME_TURNS = /rarity|family|iridescence|legendaire|goal|crest|ribbon/
 const COLOURLESS_CHROMA = 0.004
 const LINE = /^--color-line/
 

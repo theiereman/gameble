@@ -4,12 +4,14 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
+require_relative "../../app/domains/game/test/support/lanes_in_force"
 
 # A player at a free limit buys the next slot where they meet it: the goal button marks the set as the new goal, and
 # + NEW DECK opens the start picker.
 class CapacitySlotsTest < ApplicationSystemTestCase
   include Decks
   include GameSets
+  include LanesInForce
   include MarketAuctions
   include MarketSettings
   include SteamSignIn

@@ -1,6 +1,13 @@
 <% mine = Game::SeasonRanking.of(current_player) %>
-<%= link_to duel_ranking_path, class: "duel-decks-link season-ranking-link" do %>
-  <span class="duel-decks-link__title"><%= t("duels.season_ranking.link", rating: mine.rating) %></span>
-  <% if mine.rank %><span class="duel-decks-link__note"><%= t("duels.season_ranking.rank", rank: mine.rank) %></span><% end %>
-  <%= chevron_icon(class: "duel-decks-link__chevron") %>
+<%= link_to duel_ranking_path, class: "panel duel-window season-ranking-link" do %>
+  <span class="duel-window__bar">
+    <span class="kicker"><%= t("duels.season_ranking.heading") %></span>
+    <span class="duel-window__note"><%= t("duels.season_ranking.season_html", number: Game::SeasonDuels.season) %></span>
+  </span>
+  <span class="season-ranking-link__floor duel-floor">
+    <%= pixel_icon("duel-trophy", class: "season-ranking-link__trophy") %>
+    <b class="season-ranking-link__rating"><%= number_with_delimiter(mine.rating) %></b>
+    <% if mine.rank %><b class="season-ranking-link__rank"><%= t("duels.season_ranking.rank", count: mine.rank, ordinal: I18n.with_locale(:en) { mine.rank.ordinalize }) %></b><% end %>
+    <%= chevron_icon(class: "season-ranking-link__chevron") %>
+  </span>
 <% end %>

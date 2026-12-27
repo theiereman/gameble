@@ -3,7 +3,7 @@ module Game
   # as counts, and the last revealed turn as events seen from this seat.
   class ArenaSeatView < Data.define(:token, :stream_key, :state, :practice, :deferred, :move_number, :role, :turn, :energy, :goal,
     :mine, :theirs, :ready, :committed, :other_ready, :last_turn, :deadline, :ending, :outcome, :capsule, :rating_change, :guided, :guide)
-    Face = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token)
+    Face = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token, :printed)
     Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
     Family = Data.define(:family, :count, :tier, :tiers, :values)
     Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
@@ -59,14 +59,14 @@ module Game
         shown = catalog[entry[:card_id]]
         Face.new(index:, card_id: entry[:card_id], appid: entry[:appid], title: shown&.title || DuelRules.arena::Pool.of(entry[:appid])&.title,
           image_url: shown&.image_url, family: card.family, rarity: card.rarity, cost: card.cost, attack: card.attack, defence: card.defence,
-          power: card.power, token: nil)
+          power: card.power, token: nil, printed: shown)
       end
     end
 
     def self.token_face(key)
       card = DuelRules.arena::Tokens.card(key)
       Face.new(index: nil, card_id: nil, appid: nil, title: nil, image_url: nil, family: card.family, rarity: card.rarity, cost: 0,
-        attack: card.attack, defence: card.defence, power: nil, token: key.to_sym)
+        attack: card.attack, defence: card.defence, power: nil, token: key.to_sym, printed: nil)
     end
 
     def self.side(rules, board, role, face, hand:)

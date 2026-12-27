@@ -39,7 +39,7 @@
   --guide-glow: var(--color-accent-hi);
 }
 
-.arena :is(.arena-track, .arena-slot, .arena-pile, .arena-dock__end)[data-guide-lit] {
+.arena :is(.arena-track, .arena-slot, .arena-pile, .arena-console__end)[data-guide-lit] {
   outline: 3px solid var(--guide-glow);
   outline-offset: 3px;
   animation: arena-guide-glow calc(1200ms * var(--motion)) ease-in-out infinite;
@@ -61,7 +61,7 @@
   filter: saturate(0.45) brightness(0.6);
 }
 
-.arena[data-guide-act] .arena-hand__fan .arena-hand__card:not([data-guide-lit]) .arena-card__cost {
+.arena[data-guide-act] .arena-hand__fan .arena-hand__card:not([data-guide-lit]) .arena-ribbon--cost {
   animation: none;
 }
 

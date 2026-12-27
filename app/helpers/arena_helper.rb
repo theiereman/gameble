@@ -1,30 +1,35 @@
 module ArenaHelper
-  ART_SIZE = { hand: [ 44, 40 ], slot: [ 44, 40 ], deck: [ 40, 36 ] }.freeze
-  SHARDS = 12
+  ART_SIZE = { hand: [ 64, 62 ], slot: [ 78, 83 ], deck: [ 66, 65 ] }.freeze
 
-  LOCK_PATH = '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
-
-  ARROW_PATHS = { up_right: "M7 17 17 7M9 7h8v8", up_left: "M17 17 7 7M15 7H7v8", down_right: "M7 7l10 10M17 9v8H9", down_left: "M17 7 7 17M7 9v8h8" }.freeze
+  POWER_KINDS = {
+    summon: %i[squad titan companions army anthill colony duo horde],
+    damage: %i[ace breach overwatch escape dash],
+    gain: %i[cultural_victory expansion harvest roller_coaster elden_lord],
+    ward: %i[endurance infirmary remedy puppeteer second_life death_loop]
+  }.flat_map { |kind, powers| powers.map { [ it, kind ] } }.to_h.freeze
 
   def arena_family_icon(family) = image_tag(vite_asset_path("images/pixel/family-#{family}.svg"), alt: "", class: "arena-icon arena-icon--family")
 
-  def arena_lock_icon = arena_svg(LOCK_PATH, class: "arena-icon arena-icon--lock")
+  def arena_lock_icon = pixel_icon("duel-lock", class: "arena-slot__padlock")
 
-  def arena_edge_arrow(side, edge)
-    vertical = side == :mine ? "up" : "down"
-    horizontal = edge == :left ? "right" : "left"
-    arena_svg(%(<path d="#{ARROW_PATHS.fetch(:"#{vertical}_#{horizontal}")}"/>), class: "arena-slot__arrow arena-slot__arrow--#{edge}")
+  def arena_opening_turn(turn)
+    safe_join([ tag.span(t("duels.arena.turn", number: turn), class: "arena-slot__turn"), tag.span(t("duels.arena.turn_short", number: turn), class: "arena-slot__turn arena-slot__turn--short") ])
   end
+
+  def arena_edge_arrow(edge) = tag.span(class: "arena-slot__aim arena-slot__aim--#{edge}", aria: { hidden: true })
 
   def native_arena? = hotwire_native_app? && app_bridge_components.include?("arena")
 
   def arena_card_title(face) = face.token ? t("duels.arena.tokens.#{face.token}") : face.title
 
-  def arena_title_fit(title)
-    longest = title.split.map(&:length).max.to_i
-    if longest >= 11 then "arena-card__name--longer"
-    elsif longest >= 9 then "arena-card__name--long"
-    end
+  def arena_card_genre(face) = (genre = face.printed&.genre) ? SetLabel.genre(genre) : arena_family_name(face.family)
+
+  def arena_rarity_tier(face) = Game::SeasonDuels.rarities.index(face.rarity) + 1
+
+  def arena_power_kind(face)
+    return POWER_KINDS.fetch(face.power) if face.power
+
+    :link if face.rarity == :rare
   end
 
   def arena_family_name(family) = t("duels.arena.families.#{family}.name")
@@ -72,22 +77,17 @@ module ArenaHelper
       rarity: t("duels.arena.rarities.#{face.rarity}"), cost: face.cost, attack:, defence:)
   end
 
-  def arena_pile_layers(cards) = [ cards, 1 + ((cards + 3) / 4), 4 ].min
-
   def arena_track_classes(lead, goal)
     tens, units = (lead.abs * 100 / goal).clamp(0, 100).divmod(10)
     class_names("arena-track", "arena-track--tens-#{tens}", "arena-track--units-#{units}",
       "arena-track--ahead": lead.positive?, "arena-track--behind": lead.negative?)
   end
 
-  def arena_back_image(back, size)
-    image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "arena-back"
+  def arena_pip_classes(pip, left:, total:)
+    class_names("arena-energy__pip", "arena-energy__pip--left": pip < left, "arena-energy__pip--spent": pip >= left && pip < total)
   end
 
-  private
-
-  def arena_svg(paths, **attrs)
-    tag.svg(paths.html_safe, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round",
-      "stroke-linejoin": "round", aria: { hidden: true }, focusable: false, **attrs)
+  def arena_back_image(back, size)
+    image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "arena-back"
   end
 end

@@ -1,41 +1,38 @@
 <%# locals: (decks:, titled: true) %>
-<%= render PanelComponent.new(tag: :section, class: "duel-decks season-decks", aria: { labelledby: "season-decks-heading" }) do %>
-  <div class="duel-decks__head">
-    <h2 id="season-decks-heading" class="duel-decks__heading kicker"><%= "#{t("duels.season_decks.heading")} · " if titled %><%= t("duels.decks.count", count: decks.count, max: decks.limit) %></h2>
-  </div>
-  <ul class="duel-decks__list">
+<%= render PanelComponent.new(tag: :section, class: "duel-window duel-decks season-decks", aria: { labelledby: "season-decks-heading" }) do %>
+  <header class="duel-window__bar">
+    <h2 id="season-decks-heading" class="<%= class_names("kicker", "visually-hidden": !titled) %>"><%= t("duels.season_decks.heading") %></h2>
+    <p class="duel-window__note"><b><%= decks.count %></b> / <%= decks.limit %></p>
+  </header>
+  <ul class="season-decks__list">
     <% decks.rows.each do |row| %>
-      <li class="duel-decks__item">
-        <%= link_to edit_arena_deck_path(token: row.token), class: class_names("deck-row", "season-deck", "deck-row--incomplete": !row.usable) do %>
-          <span class="deck-row__info">
-            <span class="deck-row__name"><%= row.name %></span>
-            <% unless row.usable %>
-              <span class="deck-row__note"><%= row.complete? ? t("duels.season_decks.unusable") : t("duels.season_decks.incomplete", count: row.count, total: Game::SeasonDuels.deck_size) %></span>
-            <% end %>
+      <li>
+        <%= link_to edit_arena_deck_path(token: row.token), class: "season-deck" do %>
+          <span class="season-deck__info">
+            <span class="season-deck__name"><%= row.name %></span>
             <span class="season-deck__families">
               <% row.families.sort_by { -it.last }.each do |family, count| %>
-                <span class="season-deck__family arena-family--<%= family %>"><%= arena_family_icon(family) %><%= arena_family_name(family) %><b class="season-deck__family-count"><%= count %></b></span>
+                <span class="season-deck__family"><%= arena_family_icon(family) %><span class="visually-hidden"><%= arena_family_name(family) %></span><%= count %></span>
               <% end %>
             </span>
+            <% unless row.usable %>
+              <span class="season-deck__missing"><%= row.complete? ? t("duels.season_decks.unusable") : t("duels.season_decks.incomplete", count: row.count, total: Game::SeasonDuels.deck_size) %></span>
+            <% end %>
           </span>
           <span class="season-deck__covers" aria-hidden="true">
             <% decks.covers(row).each do |url| %>
-              <span class="season-deck__cover"><%= tag.img src: url, alt: "", loading: "lazy", width: 92, height: 43, class: "season-deck__art" if url %></span>
+              <span class="season-deck__cover"><%= tag.img src: url, alt: "", loading: "lazy", width: 80, height: 37, class: "season-deck__art" if url %></span>
             <% end %>
           </span>
-        <% end %>
-      </li>
-    <% end %>
-    <% if decks.room_left? %>
-      <li class="duel-decks__item">
-        <%= link_to new_arena_deck_path, class: "deck-new" do %>
-          <span class="deck-new__plus" aria-hidden="true">+</span>
-          <span class="deck-new__label"><%= t("duels.decks.new") %></span>
         <% end %>
       </li>
     <% end %>
   </ul>
-  <% unless decks.room_left? %>
-    <p class="duel-decks__full"><%= Game::SaveArenaDeck.failure_message(:too_many_decks) %></p>
-  <% end %>
+  <footer class="duel-window__foot">
+    <% if decks.room_left? %>
+      <%= render ButtonComponent.new(variant: :secondary, href: new_arena_deck_path) do %>+ <%= t("duels.decks.new") %><% end %>
+    <% else %>
+      <p class="duel-window__line"><%= Game::SaveArenaDeck.failure_message(:too_many_decks) %></p>
+    <% end %>
+  </footer>
 <% end %>

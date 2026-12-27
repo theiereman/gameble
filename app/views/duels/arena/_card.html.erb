@@ -1,18 +1,33 @@
 <%# locals: (face:, attack: face.attack, defence: face.defence, full: face.defence, place: :hand) %>
 <%= tag.span class: class_names("arena-card", "arena-family--#{face.family}", "arena-card--#{face.rarity}", "arena-card--#{place}",
-  "arena-card--worn": defence < full, "arena-card--boosted": attack > face.attack) do %>
+  "arena-card--worn": defence < full, "arena-card--boosted": attack > face.attack, "arena-card--tougher": full > face.defence) do %>
   <span class="arena-card__body">
     <span class="arena-card__head">
-      <% title = arena_card_title(face) %>
-      <span class="<%= class_names("arena-card__name", arena_title_fit(title)) %>"><%= title %></span>
+      <span class="arena-card__name"><%= arena_card_title(face) %></span>
+      <% if face.printed&.publisher.present? %><span class="arena-card__publisher"><%= face.printed.publisher %></span><% end %>
     </span>
     <%= arena_art(face, place) %>
-    <span class="arena-card__stats">
-      <span class="arena-card__stat arena-card__stat--attack"><%= attack %></span>
-      <span class="arena-card__stat arena-card__stat--defence"><span class="arena-card__left"><%= defence %></span><% if defence < full || place == :slot %><%= tag.span "/#{full}", class: "arena-card__full", hidden: defence >= full %><% end %></span>
+    <span class="arena-card__line">
+      <span class="arena-card__genre"><%= arena_card_genre(face) %></span>
+      <% if face.printed&.year %><span class="arena-card__note"><%= face.printed.year %></span><% end %>
     </span>
-    <% if (power = arena_power_name(face)) %><span class="arena-card__power"><%= power %></span><% end %>
+    <% unless face.token %>
+      <span class="arena-card__line arena-card__line--rarity">
+        <%= pixel_icon("rarity-compact-#{arena_rarity_tier(face)}", class: "arena-card__rarity-icon") %>
+        <span class="arena-card__genre"><%= t("duels.arena.rarities.#{face.rarity}") %></span>
+        <% if face.printed&.number_label %><span class="arena-card__note"><%= face.printed.number_label %></span><% end %>
+      </span>
+    <% end %>
   </span>
-  <% if place != :slot %><span class="arena-card__cost"><%= face.cost %></span><% end %>
-  <span class="arena-card__family"><%= arena_family_icon(face.family) %></span>
+  <span class="arena-card__ribbons">
+    <% if place != :slot %><span class="arena-ribbon arena-ribbon--cost"><b><%= face.cost %></b></span><% end %>
+    <span class="arena-ribbon arena-ribbon--family"><%= arena_family_icon(face.family) %></span>
+    <span class="arena-ribbon arena-ribbon--attack"><b><%= attack %></b></span>
+    <span class="arena-ribbon arena-ribbon--life"><b><%= defence %></b></span>
+    <% if (kind = arena_power_kind(face)) %>
+      <span class="arena-ribbon arena-ribbon--power arena-ribbon--<%= kind %>">
+        <% if place != :deck %><span class="arena-card__tip"><strong><%= arena_power_name(face) %></strong> <%= arena_power_text(face) %></span><% end %>
+      </span>
+    <% end %>
+  </span>
 <% end %>

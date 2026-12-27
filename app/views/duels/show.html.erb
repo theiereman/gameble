@@ -2,32 +2,36 @@
 <% content_for :title, t(".title") %>
 <% content_for :screen_title, t(".title") %>
 <% content_for :back_button, true %>
+<% season = @decks.is_a?(ArenaDeckList) %>
 <section class="duels page page--wide" aria-labelledby="duels-heading" data-controller="live-refresh" data-live-refresh-signal-value="duels-updated">
   <h1 id="duels-heading" class="visually-hidden"><%= t(".title") %></h1>
   <%= render "duels/beta" %>
-  <%= render "duels/record", record: @history.record %>
   <div class="duels__grid">
     <div class="duels__side">
       <%= render "duels/agenda", agenda: @agenda %>
       <div class="duels__actions">
         <%= render "duels/challenge_friend", sheet: @challenge, waiting: @waiting %>
         <%= render "duels/practice", sheet: @challenge %>
-        <%= render(@decks.is_a?(ArenaDeckList) ? "duels/season_decks_link" : "duels/decks_link", decks: @decks) %>
-        <% if @decks.is_a?(ArenaDeckList) %>
-          <%= render "duels/season_ranking_link" %>
+        <% if season %>
           <div class="duels__learn">
             <%= render "duels/guided_duel" %>
             <%= render "duels/season_tutorial" %>
           </div>
         <% else %>
+          <%= render "duels/decks_link", decks: @decks %>
           <%= render "duels/tutorial" %>
         <% end %>
       </div>
+      <% if season %>
+        <%= render "duels/season_ranking_link" %>
+        <%= render "duels/season_decks_link", decks: @decks %>
+      <% end %>
       <%= render "duels/waiting", agenda: @agenda %>
       <%= render "duels/online", sheet: @challenge if @challenge.ready? %>
     </div>
     <div class="duels__main">
-      <% if @decks.is_a?(ArenaDeckList) %>
+      <%= render "duels/record", record: @history.record %>
+      <% if season %>
         <%= render "duels/season_decks", decks: @decks %>
       <% else %>
         <%= render "duels/decks", decks: @decks, landing: @landing %>

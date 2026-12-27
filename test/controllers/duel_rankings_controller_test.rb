@@ -37,6 +37,6 @@ class DuelRankingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".register__rows", 0
 
     get duels_path(locale: :en)
-    assert_select "a.season-ranking-link[href=?]", duel_ranking_path(locale: :en), text: /Season ranking · 1200/
+    assert_select "a.season-ranking-link[href=?]", duel_ranking_path(locale: :en), text: /Ranking\s+Season 1\s+1,200/
   end
 end

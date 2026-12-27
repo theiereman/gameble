@@ -94,13 +94,12 @@ describe("the season duel board on the server markup", () => {
 
   it("shows the end button in gold while a card can still be played, in green once none can", async () => {
     await start()
-    expect(endButton().classList).toContain("button--beta")
+    expect(endButton().classList).toContain("arena-console__end--early")
 
     hand()[0].click()
     slot(2).click()
 
-    expect(endButton().classList).toContain("button--primary")
-    expect(endButton().classList).not.toContain("button--beta")
+    expect(endButton().classList).not.toContain("arena-console__end--early")
   })
 
   it("asks before ending a turn with a card left to play, and ends it only once confirmed", async () => {
@@ -134,7 +133,7 @@ describe("the season duel board on the server markup", () => {
     expect(localStorage.getItem(END_TURN_SILENCED_KEY)).toBeNull()
   })
 
-  it("opens a card's details in the sheet, under the card's name", async () => {
+  it("opens a card's details in the sheet, with its name", async () => {
     await start()
     const card = hand()[1]
 
@@ -142,7 +141,8 @@ describe("the season duel board on the server markup", () => {
 
     const sheet = document.querySelector<HTMLDialogElement>("#arena-detail-sheet")!
     expect(sheet.open).toBe(true)
-    expect(sheet.querySelector(".modal__title")!.textContent).toBe(card.dataset.title)
+    expect(sheet.querySelector(".modal__title")!.textContent).toBe("Card details")
+    expect(sheet.querySelector(".arena-detail__name")!.textContent).toBe(card.dataset.title)
     expect(sheet.querySelector(".arena-detail .arena-card")).not.toBeNull()
   })
 

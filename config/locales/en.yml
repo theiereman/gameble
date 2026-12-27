@@ -2474,9 +2474,9 @@ en:
       delete_confirm: Delete the deck %{name}?
       name: Deck name
       not_owned: Not owned yet
-      owned:
-        one: "%{count} of %{total} owned"
-        other: "%{count} of %{total} owned"
+      owned_html:
+        one: "<b>%{count}</b> of %{total} owned"
+        other: "<b>%{count}</b> of %{total} owned"
       save: Save
       title: Season deck
       tally: Games picked by family
@@ -2773,7 +2773,7 @@ en:
         win: Win
     arena:
       guide:
-        goal: "Bring the cart to your flag: a lead of %{goal} points wins."
+        goal: "Fill the bar on your side: a lead of %{goal} points wins."
         first_card: "Play %{card} on the open slot: it costs your %{energy} energy."
         nothing_left: "The button is green: you have nothing left to play, so end the turn."
         unopposed: "%{card} had nothing in front of it: its attack became points."
@@ -2789,15 +2789,14 @@ en:
         legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
         fatigue: "You draw a card each turn: once your pile is empty, every card you draw costs you points, one more each time."
         close: "End the turn."
-        win: "The cart is almost at your flag: end the turn to win."
+        win: "The bar is almost full on your side: end the turn to win."
         next: "Continue"
       you: You
-      energy_most: "max %{count}"
+      energy: Energy
       marks:
         drawn:
           one: "+1 card"
           other: "+%{count} cards"
-      rating_label: "Season rating %{rating}"
       menu:
         open: Menu
         title: Season duel
@@ -2813,9 +2812,7 @@ en:
         label: Points lead, first to %{goal} wins
         value: "%{lead} out of %{goal}"
       card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, %{defence} HP"
-      cost:
-        one: costs %{count} energy
-        other: costs %{count} energy
+      card_sheet: Card details
       end_turn: End turn
       end_turn_dialog:
         text: "You can still play a card."
@@ -2863,6 +2860,7 @@ en:
         text: "+1 attack and +1 HP for each %{family} card next to it."
       opens_on: Opens on turn %{turn}
       pile:
+        name: Draw pile
         count:
           mine:
             one: "%{count} card left in your deck"
@@ -2963,17 +2961,18 @@ en:
         again: Play again
         back: Back to duels
         draw: Draw
+        title: "End of the duel"
+        against_html: "Against <b>%{name}</b>"
+        capsule: "Duel capsule won"
         ending:
-          absence: The duel ended because a player stayed away. Final lead %{lead}.
-          points: The cart reached a flag. Final lead %{lead}.
-          removed: The duel ended with the new rules. Final lead %{lead}.
-          spent: "No cards left, or turn %{limit} reached: the final lead decides. %{lead}."
+          absence: "The duel ended because a player stayed away."
+          removed: "The duel ended with the new rules."
+          spent: "No cards left, or turn %{limit} reached: the lead decides."
         lost: Defeat
         won: Victory
       rows:
         mine: Your slots
         theirs: Your opponent's slots
-      stats: Attack %{attack}, %{defence} HP out of %{full}
       title: Season duel against %{name}
       tokens:
         ant: Ant
@@ -2987,14 +2986,19 @@ en:
         titan: BT-7274
         zombie: Zombie
       turn: Turn %{number}
+      turn_html: "Turn <b>%{number}</b>"
+      turn_short: "T%{number}"
       waiting: Waiting for your opponent…
     season_decks:
       heading: Season decks
       incomplete: "%{count} / %{total} games"
       unusable: A game is no longer owned
     season_ranking:
-      link: Season ranking · %{rating}
-      rank: "#%{rank}"
+      heading: Ranking
+      season_html: "Season <b>%{number}</b>"
+      rank:
+        one: "%{ordinal}"
+        other: "%{ordinal}"
     guided_duel:
       button: "Guided duel"
       offer: "Learn by playing"
@@ -3004,7 +3008,7 @@ en:
       foe: Opponent
       lead:
         title: Winning
-        caption: "Bring the cart to your flag: the first player %{goal} points ahead wins."
+        caption: "Fill the bar on your side: the first player %{goal} points ahead wins."
       cards:
         title: Playing a card
         caption: "You have %{first} energy on the first turn, then one more each turn, up to %{most}."
@@ -3188,7 +3192,7 @@ en:
     online:
       challenge: CHALLENGE
       challenge_spoken: Challenge %{name}
-      heading: Online · %{count}
+      heading: Online
       none: No friend online right now.
     play:
       title: Duel
@@ -3208,7 +3212,14 @@ en:
         draws: Draws
         losses: Losses
         wins: Wins
-      label: Duel summary
+      label: Record
+      short:
+        draws: Draws
+        losses: Losses
+        played: Duels
+        rate: Rate
+        wins: Wins
+      percent: "%"
       line_html: "Duels: %{wins}, %{losses}, %{draws}"
       losses_html:
         one: "%{figure} loss"

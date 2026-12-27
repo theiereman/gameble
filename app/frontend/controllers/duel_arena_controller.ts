@@ -12,9 +12,11 @@ import {
   type Plan,
 } from "../lib/duel_arena"
 import { DEALT, DRAWN, keepPlaybackMarks, playOnce } from "../lib/duel_arena_arrivals"
-import { CardDrag, glide } from "../lib/duel_arena_drag"
+import { CardDrag, DRAGGING, glide } from "../lib/duel_arena_drag"
+import { BoardEffects } from "../lib/duel_arena_effects"
 import { TurnStage } from "../lib/duel_arena_stage"
 import { leadState, type LeadState } from "../lib/duel_arena_track"
+import { motionReduced } from "../lib/motion"
 import { cloneContent } from "../lib/templates"
 
 type EndTurnPrompt = { allows(): Promise<boolean>; withdraw(): void }
@@ -25,6 +27,8 @@ type DetailSheet = { element: HTMLElement; bodyTarget: HTMLElement; open(opener:
 
 type SeenTurn = { turn: number; lead: LeadState | undefined; from?: LeadState; startedAt?: number; length?: number }
 
+const GRAIN_WAITS_MS = 400
+
 const seenTurns = new Map<string, SeenTurn>()
 
 export default class extends Controller<HTMLElement> {
@@ -32,6 +36,7 @@ export default class extends Controller<HTMLElement> {
     "handCard",
     "slot",
     "energy",
+    "pip",
     "endButton",
     "form",
     "cardInput",
@@ -58,6 +63,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly slotTargets: HTMLElement[]
   declare readonly energyTarget: HTMLElement
   declare readonly hasEnergyTarget: boolean
+  declare readonly pipTargets: HTMLElement[]
   declare readonly endButtonTarget: HTMLButtonElement
   declare readonly hasEndButtonTarget: boolean
   declare readonly formTarget: HTMLFormElement
@@ -86,16 +92,20 @@ export default class extends Controller<HTMLElement> {
   private selected: HTMLButtonElement | null = null
   private drag: CardDrag | null = null
   private stage: TurnStage | null = null
+  private effects!: BoardEffects
 
   connect(): void {
     document.addEventListener("turbo:before-stream-render", this.morphBoard)
+    this.effects = new BoardEffects(this.element)
     this.start()
+    window.setTimeout(() => this.effects.prepare(), GRAIN_WAITS_MS)
   }
 
   disconnect(): void {
     document.removeEventListener("turbo:before-stream-render", this.morphBoard)
     this.drag?.cancel()
     this.stage?.finish()
+    this.effects.clear()
   }
 
   duelGuideOutletConnected(guide: Guide): void {
@@ -219,7 +229,7 @@ export default class extends Controller<HTMLElement> {
     const previous = seenTurns.get(this.tokenValue)
     const seen: SeenTurn = { turn: this.turnValue, lead: leadState(this.element) }
     seenTurns.set(this.tokenValue, seen)
-    if (!previous || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    if (!previous || motionReduced()) return
     if (this.turnValue > previous.turn) return this.replay(seen, previous.lead, 0)
     if (this.turnValue !== previous.turn || !previous.length) return
     const elapsed = Date.now() - (previous.startedAt ?? 0)
@@ -229,7 +239,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private replay(seen: SeenTurn, from: LeadState | undefined, elapsed: number): void {
-    this.stage = new TurnStage(this.element, from)
+    this.stage = new TurnStage(this.element, from, this.effects)
     void this.stage.done.then(() => this.guide?.follow())
     Object.assign(seen, { from, startedAt: Date.now() - elapsed, length: this.stage.play(elapsed) })
     this.guide?.follow()
@@ -244,9 +254,9 @@ export default class extends Controller<HTMLElement> {
     this.aim({ x: -1, y: -1 })
     const slot = this.slotAt(point)
     const placed = slotOf(this.plan, this.indexOf(card)) !== undefined
+    if (slot) return this.put(card, slot)
     glide(card, () => {
-      if (slot) this.put(card, slot)
-      else if (placed && this.overHand(point)) this.takeBack(card)
+      if (placed && this.overHand(point)) this.takeBack(card)
       else this.choose(null)
     })
   }
@@ -267,12 +277,17 @@ export default class extends Controller<HTMLElement> {
     const refused = refusal(this.plan, pick, this.openSlots())
     if (refused || this.guide?.allows(pick.index, pick.slot) === false) {
       if (refused === "too_expensive") this.say(this.expensiveTextValue)
+      if (card.classList.contains(DRAGGING)) return glide(card, () => this.choose(null))
       this.choose(null)
       card.animate?.([{ translate: "0" }, { translate: "-6px" }, { translate: "6px" }, { translate: "0" }], 260)
       return
     }
     this.plan = place(this.plan, pick, this.openSlots())
-    slot.append(card)
+    glide(
+      card,
+      () => slot.append(card),
+      () => slot.contains(card) && this.effects.slam(slot),
+    )
     this.say(this.sentence(this.placedTextValue, card, pick.slot))
     this.choose(null)
   }
@@ -292,7 +307,7 @@ export default class extends Controller<HTMLElement> {
 
   private paint(): void {
     const left = energyLeft(this.plan)
-    if (this.hasEnergyTarget) this.energyTarget.textContent = String(left)
+    if (this.hasEnergyTarget) this.paintEnergy(left)
     for (const card of this.handCardTargets) {
       const index = this.indexOf(card)
       const placed = slotOf(this.plan, index) !== undefined
@@ -313,10 +328,17 @@ export default class extends Controller<HTMLElement> {
       this.fanTarget.dataset.count = String(this.fanTarget.querySelectorAll(".arena-hand__card").length)
   }
 
+  private paintEnergy(left: number): void {
+    this.energyTarget.textContent = String(left)
+    this.pipTargets.forEach((pip, at) => {
+      pip.classList.toggle("arena-energy__pip--left", at < left)
+      pip.classList.toggle("arena-energy__pip--spent", at >= left && at < this.energyValue)
+    })
+  }
+
   private paintEndButton(): void {
     if (!this.hasEndButtonTarget) return
-    this.endButtonTarget.classList.toggle("button--beta", this.canStillPlay)
-    this.endButtonTarget.classList.toggle("button--primary", !this.canStillPlay)
+    this.endButtonTarget.classList.toggle("arena-console__end--early", this.canStillPlay)
   }
 
   private get guide(): Guide | null {

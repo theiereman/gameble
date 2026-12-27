@@ -6,10 +6,9 @@ export type Beat =
   | { kind: "power"; cause: number; spot: Spot }
   | { kind: "strike"; column: number; strikers: Spot[]; struck: Spot[] }
   | { kind: "settle" }
+  | { kind: "end" }
 
 const LAST_SLOT = 4
-const BEAT_MS = { arrive: 520, power: 1500, strike: 1440, settle: 1300 } as const
-
 export function foe(side: Side): Side {
   return side === "mine" ? "theirs" : "mine"
 }
@@ -69,8 +68,4 @@ export function strikeOf(queue: Beat[], striker: Spot): number {
     (beat) =>
       beat.kind === "strike" && beat.strikers.some((spot) => spot.side === striker.side && spot.slot === striker.slot),
   )
-}
-
-export function duration(beat: Beat): number {
-  return BEAT_MS[beat.kind]
 }

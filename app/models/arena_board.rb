@@ -60,7 +60,7 @@ class ArenaBoard
     return unless stand
 
     face = slot.face || fallen_at(side, slot.number)
-    { **stand.to_h, base: face.attack, shifts: stand.shifts.map(&:to_h), end: (slot.to_h.slice(:attack, :defence, :full) if slot.face) }
+    { **stand.to_h, base: face.attack, base_defence: face.defence, shifts: stand.shifts.map(&:to_h), end: (slot.to_h.slice(:attack, :defence, :full) if slot.face) }
   end
 
   def last_turn_number = last_turn&.number

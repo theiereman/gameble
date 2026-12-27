@@ -26,13 +26,13 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#challenge-friend-sheet input[name=days][value='1'][checked]"
     assert_select "#challenge-friend-sheet input[name=deck_token][checked]", 1
     assert_select "#challenge-friend-sheet button[type=submit]", text: "CHALLENGE"
-    assert_select "#duel-online-heading", "Online · 1"
+    assert_select ".duel-friends .duel-window__note", "1"
 
     Accounts::Presence.where(player_id: @hugo.id).update_all(expires_at: 1.minute.ago)
     get duels_path(locale: :en)
     assert_select "#challenge-friend-sheet .duel-challenge__friend[data-reachable=false] input[value='#{@hugo.token}']"
     assert_select "#challenge-friend-sheet .duel-challenge__live-only"
-    assert_select ".duel-online__note", "No friend online right now."
+    assert_select ".duel-friends .duel-window__line", "No friend online right now."
   end
 
   test "a friend's challenge button opens the sheet on them, live when they are online and deferred otherwise" do
