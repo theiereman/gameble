@@ -3,7 +3,7 @@ type: story
 title: "The mission capsules are held by tests"
 context: [AGENTS.md]
 after: []
-refined: false
+refined: true
 hitl: false
 risk: low
 ---

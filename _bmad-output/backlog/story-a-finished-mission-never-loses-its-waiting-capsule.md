@@ -3,7 +3,7 @@ type: story
 title: "A finished mission never loses its waiting capsule"
 context: [_bmad-output/initiative-gameble/spec-gameble/personal-missions.md, _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md]
 after: []
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -57,6 +57,6 @@ Verify: finish a mission with the recording job stopped, pass midnight UTC, run 
 
 ## Notes
 
-- Assumption: a tie between two accounts is read when the catch-up runs, so a mission finished only because staff set a tie aside before the change is recorded too.
-- Assumption: the catch-up covers the periods that have just ended, not older ones.
+- Decision (author, 2026-12-27): a tie between two accounts is read when the catch-up runs, so a mission finished only because staff set a tie aside before the change is recorded too.
+- Decision (author, 2026-12-27): the catch-up covers the periods that have just ended, not older ones.
 - Note: read in the code on 2026-12-27; no lost capsule was observed.
