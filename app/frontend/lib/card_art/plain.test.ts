@@ -42,6 +42,9 @@ class FakeCanvas {
   readonly context = {
     imageSmoothingEnabled: false,
     imageSmoothingQuality: "low",
+    clearRect: () => {},
+    getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+    putImageData: () => {},
     drawImage: (...args: unknown[]) => this.draws.push(args),
   }
 
@@ -70,6 +73,15 @@ afterEach(() => {
 })
 
 describe("renderPlain", () => {
+  it("draws a card's planes level, from the farthest to the nearest", async () => {
+    const canvas = new FakeCanvas()
+
+    await renderPlain("/planes.png", canvas as unknown as HTMLCanvasElement, { width: 109, height: 112, planes: 3 })
+
+    expect([canvas.width, canvas.height]).toEqual([109, 112])
+    expect(canvas.draws).toEqual([0, 125, 250].map((x) => [scratches[0], x, 0, 125, 128, -8, -8, 125, 128]))
+  })
+
   it("loads a plain image without CORS and without referrer", async () => {
     await renderPlain("https://cdn.test/a.jpg", new FakeCanvas() as unknown as HTMLCanvasElement, {
       width: 68,

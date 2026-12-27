@@ -72,6 +72,7 @@ describe("cardFrom", () => {
       season: "1",
       tier: "epic",
       coverUrl: "/portal.jpg",
+      coverDepths: "[-7,3.5]",
       title: "Portal",
       number: "S1 · #4",
       year: "2007",
@@ -81,6 +82,7 @@ describe("cardFrom", () => {
     }
     expect(cardFrom(data)).toEqual({
       ...data,
+      coverDepths: [-7, 3.5],
       season: 1,
       year: 2007,
       firstCopy: true,
@@ -92,6 +94,7 @@ describe("cardFrom", () => {
       year: null,
       label: "X",
       coverUrl: "",
+      coverDepths: [],
       goals: "",
       firstCopy: false,
     })

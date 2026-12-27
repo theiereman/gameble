@@ -112,6 +112,31 @@ describe("createArtRenderer", () => {
     expect(result.fake.closed).toBe(false)
   })
 
+  it("leans the planes of an art it has drawn, and leaves alone one it has not", async () => {
+    const { renderer, worker } = setup()
+    const { canvas, element } = target()
+    const drawImage = vi.fn()
+    canvas.getContext.mockReturnValue({ drawImage, clearRect: vi.fn() } as never)
+    const options = { ...SIZE, depths: [-7, 7] }
+    const lean = { dx: 0.5, dy: 0 }
+
+    const rendering = renderer.render(url(1), element, options)
+    expect(worker().posted[0]).toMatchObject({ planes: 2 })
+    expect(renderer.lean(url(1), element, lean, { ...options, zoom: 2 })).toBe(false)
+    const result = drawn()
+    worker().answer(url(1), result)
+    await rendering
+    expect(drawImage).toHaveBeenCalledTimes(2)
+    drawImage.mockClear()
+
+    expect(renderer.lean(url(1), element, lean, { ...options, zoom: 2 })).toBe(true)
+    expect([canvas.width, canvas.height]).toEqual([136, 216])
+    const [far, near] = drawImage.mock.calls
+    expect(far[0]).toBe(result.bitmap)
+    expect(near[5]).toBeGreaterThan(far[5])
+    expect(near[6]).toBe(far[6])
+  })
+
   it("passes the palette size and colour count", () => {
     const { renderer, worker } = setup()
 

@@ -302,6 +302,7 @@ export class BoosterRenderer {
         slots: cards.map((card, index) => ({
           tier: card.tier,
           coverUrl: card.coverUrl,
+          coverDepths: card.coverDepths,
           name: t(card.goals ? this.strings.traySlotGoals : this.strings.traySlot, {
             card: card.label,
             rarity: this.host.rarityNames()[card.tier],

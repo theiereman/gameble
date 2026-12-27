@@ -8,6 +8,7 @@ export type OpeningCard = {
   season: number
   tier: Rarity
   coverUrl: string
+  coverDepths: number[]
   title: string
   number: string
   year: number | null
