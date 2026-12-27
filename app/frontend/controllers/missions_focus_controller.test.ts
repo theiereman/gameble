@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vitest"
+import hubPage from "../../../test/frontend_fixtures/hub.html?raw"
 import allDone from "../../../test/frontend_fixtures/missions_all_done.html?raw"
 import bothSections from "../../../test/frontend_fixtures/missions_both_sections.html?raw"
 import doneFolded from "../../../test/frontend_fixtures/missions_done.html?raw"
@@ -8,16 +9,9 @@ import oneLeft from "../../../test/frontend_fixtures/missions_one_left.html?raw"
 import twoLeft from "../../../test/frontend_fixtures/missions_two_left.html?raw"
 import waitingOnly from "../../../test/frontend_fixtures/missions_waiting.html?raw"
 import weekLeft from "../../../test/frontend_fixtures/missions_week_left.html?raw"
-import { serverTemplate } from "../lib/server_html"
+import { serverTemplate, templateMarkup } from "../lib/server_html"
 import { mount } from "../test/mount"
 import MissionsFocusController from "./missions_focus_controller"
-
-const HUB_ACTIONS = [
-  "submit->missions-focus#pressed",
-  "turbo:before-stream-render@document->missions-focus#streamed",
-  "turbo:before-render@document->missions-focus#leaving",
-  "turbo:morph@document->missions-focus#morphed",
-].join(" ")
 
 type StreamDetail = { newStream: HTMLElement; render: (stream: HTMLElement) => Promise<void> | void }
 
@@ -29,11 +23,14 @@ const elsewhere = () => document.getElementById("elsewhere")!
 
 const show = (html: string) => panel().replaceWith(serverTemplate(html).content)
 
+function hubHolding(html: string): string {
+  const page = serverTemplate(hubPage)
+  page.content.querySelector(".hub")!.replaceChildren(serverTemplate(html).content)
+  return templateMarkup(page)
+}
+
 const openHub = (html: string) =>
-  mount(
-    `<div data-controller="missions-focus" data-action="${HUB_ACTIONS}">${html}</div><button id="elsewhere">x</button>`,
-    { "missions-focus": MissionsFocusController },
-  )
+  mount(`${hubHolding(html)}<button id="elsewhere">x</button>`, { "missions-focus": MissionsFocusController })
 
 function press(line: string) {
   const pressed = button(line)!

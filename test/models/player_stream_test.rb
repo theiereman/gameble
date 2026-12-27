@@ -61,9 +61,11 @@ class PlayerStreamTest < ActiveSupport::TestCase
     end
   end
 
-  test "a daily capsule collected tells its collector's open screens" do
-    assert_equal [ { player_id: @alice.id, topic: "bank" } ], PlayerStream.notices(Game::DailyBonusCollected.new(data: { player_id: @alice.id, pack_id: 1 }))
-    assert_includes PlayerStream::EVENTS, Game::DailyBonusCollected
+  test "a daily capsule or a mission's capsules collected tell their collector's open screens" do
+    { Game::DailyBonusCollected => { pack_id: 1 }, Game::MissionCapsulesCollected => { pack_ids: [ 1, 2 ] } }.each do |type, packs|
+      assert_equal [ { player_id: @alice.id, topic: "bank" } ], PlayerStream.notices(type.new(data: { player_id: @alice.id, **packs })), type.name
+      assert_includes PlayerStream::EVENTS, type
+    end
   end
 
   test "opening a trade tells only the player who opened it" do

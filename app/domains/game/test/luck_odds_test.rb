@@ -77,6 +77,20 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_equal Game::LuckOdds.of(:war), Game::LuckOdds.of("weekly_mission")
   end
 
+  { daily_mission: 264, weekly_mission: 265 }.each do |kind, seed|
+    test "a #{kind} capsule is drawn at its published odds" do
+      pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
+      random = Random.new(seed)
+      scores = Array.new(60_000) { Game::Missions::Capsules.cards(kind, pool:, random:).sum { Game::LuckOdds.points(it) } }
+      mean = scores.sum.fdiv(scores.size)
+      variance = scores.sum { (it - mean)**2 }.fdiv(scores.size)
+      published = Game::LuckOdds.of(kind)
+
+      assert_in_delta published.points, mean, 0.25
+      assert_in_delta published.variance, variance, 8
+    end
+  end
+
   test "the tenth pack after nine without a Rare promises the first session's guarantee, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(262)
