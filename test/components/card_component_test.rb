@@ -28,6 +28,30 @@ class CardComponentTest < ViewComponent::TestCase
     end
   end
 
+  test "a legendary card with planes draws them on every face, and leans them on its large and booster faces" do
+    hades = card(id: "hades", rarity: "legendary")
+    depths = CardPlanes.of(hades).depths
+
+    [ [ :s, false ], [ :m, false ], [ :grid, false ], [ :l, true ], [ :xl, true ], [ :s, true, booster: true ], [ :m, true, booster: true ] ].each do |size, leans, options|
+      render_card(hades, size:, **options.to_h)
+      art = page.find(".card__art")
+      assert_match %r{/assets/hades-}, art["data-card-art-url-value"]
+      assert_equal depths, JSON.parse(art["data-card-art-depths-value"])
+      assert_equal leans, page.has_selector?(".card__art[data-tilt-target=art][data-action='tilt:lean->card-art#lean']"), "#{size} #{options}"
+    end
+    render_card(hades, size: :xl)
+    assert_html_fixture "legendary_card", ".card", html: page.native.to_html
+  end
+
+  test "planes never lean without a tilt, nor when there is a single one; a card of another rarity keeps its cover" do
+    render_card(card(id: "hades", rarity: "legendary"), size: :xl, owned: false)
+    assert_no_selector "[data-tilt-target=art]"
+    render_card(card(id: "factorio", rarity: "legendary"), size: :xl)
+    assert_no_selector "[data-tilt-target=art]"
+    render_card(card(id: "hades", rarity: "epic"), size: :xl)
+    assert_selector ".card__art[data-card-art-url-value='/art.png']:not([data-card-art-depths-value])"
+  end
+
   test "a duel face draws attack left and defence right, a dash when absent; any other face neither" do
     %i[s m l xl grid].each do |size|
       render_card(card(attack: 7, defence: 4), size:)

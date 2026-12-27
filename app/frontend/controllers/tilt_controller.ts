@@ -10,11 +10,13 @@ const pixels = (value: string): number | undefined => {
 
 export default class extends Controller<HTMLElement> {
   static values = { max: { type: Number, default: 10 } }
-  static targets = ["glitter"]
+  static targets = ["glitter", "art"]
 
   declare readonly maxValue: number
   declare readonly hasGlitterTarget: boolean
   declare readonly glitterTarget: HTMLElement
+  declare readonly hasArtTarget: boolean
+  declare readonly artTarget: HTMLElement
 
   private detach?: () => void
   private unobserve?: () => void
@@ -27,7 +29,7 @@ export default class extends Controller<HTMLElement> {
     })
     this.glitter = this.attachGlitter()
     this.glitter?.update(0, 0)
-    this.detach = attachTilt(this.element, { max: this.maxValue, onTilt: this.glitter?.update })
+    this.detach = attachTilt(this.element, { max: this.maxValue, onTilt: this.lean })
   }
 
   disconnect(): void {
@@ -36,6 +38,11 @@ export default class extends Controller<HTMLElement> {
     this.glitter?.detach()
     this.detach = this.unobserve = this.glitter = undefined
     this.reset()
+  }
+
+  private readonly lean = (dx: number, dy: number): void => {
+    this.glitter?.update(dx, dy)
+    if (this.hasArtTarget) this.dispatch("lean", { target: this.artTarget, detail: { dx, dy }, bubbles: false })
   }
 
   private attachGlitter(): Glitter | undefined {

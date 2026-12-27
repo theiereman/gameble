@@ -58,6 +58,10 @@ class CardComponent < ViewComponent::Base
 
     def art = ART.fetch(size)
 
+    def planes = @planes ||= CardPlanes.of(card)
+
+    def art_leans? = tilted? && (large? || booster) && planes&.moving?
+
     def iridescent? = IRIDESCENT.include?(card.rarity)
 
     def glitter_seed = card.season_number.to_i * GLITTER_SEED_SEASON_STRIDE + card.number

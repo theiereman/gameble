@@ -3,10 +3,17 @@ import { drawCardArt } from "../lib/card_art"
 import { type Approach, drawSettled, nearNow, sighted } from "../lib/card_art/approach"
 import { type ArtSize, artPixels, sameArtSize, type Settle, settle } from "../lib/card_art/fluid_size"
 import { keepsArtThroughMorph } from "../lib/card_art/morph"
+import type { Lean } from "../lib/card_art/planes"
+import { leanArt } from "../lib/card_art/renderer"
 
 const NEAR_VIEWPORT = "300px"
 
 const RESIZE_SETTLE_MS = 150
+
+const CSS_PIXELS_PER_ART_PIXEL = 2
+const SHARPEST_RATIO = 2
+
+const leanZoom = () => CSS_PIXELS_PER_ART_PIXEL * Math.min(SHARPEST_RATIO, Math.ceil(window.devicePixelRatio || 1))
 
 export default class extends Controller<HTMLElement> {
   static targets = ["canvas"]
@@ -17,6 +24,7 @@ export default class extends Controller<HTMLElement> {
     paletteWidth: Number,
     paletteHeight: Number,
     fluid: Boolean,
+    depths: Array,
   }
 
   declare readonly canvasTarget: HTMLCanvasElement
@@ -26,6 +34,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly paletteWidthValue: number
   declare readonly paletteHeightValue: number
   declare readonly fluidValue: boolean
+  declare readonly depthsValue: number[]
 
   private abort?: AbortController
   private observer?: IntersectionObserver
@@ -45,6 +54,17 @@ export default class extends Controller<HTMLElement> {
     this.element.removeEventListener("turbo:before-morph-element", this.keepDrawnArt)
     this.element.removeEventListener("turbo:morph-element", this.redrawMorphedArt)
     this.stop()
+  }
+
+  lean({ detail }: CustomEvent<Lean>): void {
+    if (!this.drawn || this.element.dataset.art !== "drawn") return
+    const level = detail.dx === 0 && detail.dy === 0
+    leanArt(this.urlValue, this.canvasTarget, detail, {
+      ...this.drawn,
+      ...this.palette(),
+      depths: this.depthsValue,
+      zoom: level ? 1 : leanZoom(),
+    })
   }
 
   private readonly keepDrawnArt = (event: Event): void => {
@@ -106,12 +126,19 @@ export default class extends Controller<HTMLElement> {
     this.drawn = size
     void drawCardArt(this.element, this.canvasTarget, this.urlValue, {
       ...size,
-      paletteWidth: this.paletteWidthValue || this.widthValue,
-      paletteHeight: this.paletteHeightValue || this.heightValue,
+      ...this.palette(),
+      depths: this.depthsValue,
       signal,
     }).then(() => {
       if (!signal.aborted) this.settled()
     })
+  }
+
+  private palette(): { paletteWidth: number; paletteHeight: number } {
+    return {
+      paletteWidth: this.paletteWidthValue || this.widthValue,
+      paletteHeight: this.paletteHeightValue || this.heightValue,
+    }
   }
 
   private settled(): void {

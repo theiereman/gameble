@@ -11,8 +11,16 @@ export async function drawCardArt(
     height,
     paletteWidth = width,
     paletteHeight = height,
+    depths,
     signal,
-  }: { width: number; height: number; paletteWidth?: number; paletteHeight?: number; signal: AbortSignal },
+  }: {
+    width: number
+    height: number
+    paletteWidth?: number
+    paletteHeight?: number
+    depths?: readonly number[]
+    signal: AbortSignal
+  },
 ): Promise<void> {
   delete container.dataset.art
   canvas.hidden = false
@@ -24,6 +32,7 @@ export async function drawCardArt(
       paletteWidth,
       paletteHeight,
       colors: COLORS,
+      depths,
       signal,
     })
   } catch (error) {

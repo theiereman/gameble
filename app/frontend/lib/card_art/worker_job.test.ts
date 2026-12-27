@@ -99,6 +99,21 @@ describe("runJob", () => {
     expect(bitmaps.every((bitmap) => bitmap.closed)).toBe(true)
   })
 
+  it("returns a card's planes side by side at the size asked for, whatever the size of their image", async () => {
+    images.set(
+      "https://app.test/planes.png",
+      image(250, 128, (x) => (x < 125 ? [200, 40, 40, 255] : [0, 0, 0, 0])),
+    )
+
+    const pixels = drawnPixels(
+      await runJob({ ...job("https://app.test/planes.png", { width: 72, height: 74 }), planes: 2 }, environment),
+    )
+
+    expect([pixels.width, pixels.height]).toEqual([2 * 82, 84])
+    expect(opaqueColors(pixels)).toEqual(new Set(["200,40,40"]))
+    expect(bitmaps.every((bitmap) => bitmap.closed)).toBe(true)
+  })
+
   it("halves on scratch canvases to within twice the art size, cropping anchored at 42 %", async () => {
     // 300 × 600 is taller than the art: the crop keeps 300 × 476.5, 42 % of the way down.
     images.set(

@@ -1,5 +1,6 @@
 import { abortError, ArtMissingError } from "./errors"
 import { renderPlain, type PlainRenderer } from "./plain"
+import { drawPlanes, type Lean } from "./planes"
 import type { ArtJob, JobRequest, JobResponse, JobResult } from "./worker_job"
 
 export type RenderArtOptions = {
@@ -8,7 +9,13 @@ export type RenderArtOptions = {
   paletteWidth?: number
   paletteHeight?: number
   colors?: number
+  depths?: readonly number[]
   signal?: AbortSignal
+}
+
+export type LeanOptions = Pick<RenderArtOptions, "width" | "height" | "paletteWidth" | "paletteHeight"> & {
+  depths: readonly number[]
+  zoom: number
 }
 
 export type RenderResult = "drawn" | "plain"
@@ -30,6 +37,7 @@ export type ArtRendererOptions = {
 
 export type ArtRenderer = {
   render(url: string, canvas: HTMLCanvasElement, options: RenderArtOptions): Promise<RenderResult>
+  lean(url: string, canvas: HTMLCanvasElement, lean: Lean, options: LeanOptions): boolean
   dispose(): void
 }
 
@@ -132,6 +140,15 @@ export function createArtRenderer({
     }
   }
 
+  function recall(key: string): ImageBitmap | undefined {
+    const bitmap = cache.get(key)
+    if (bitmap) {
+      cache.delete(key)
+      cache.set(key, bitmap)
+    }
+    return bitmap
+  }
+
   function pump(): void {
     while (running.size < concurrency && queue.length > 0) {
       const started = ensureWorker()
@@ -182,7 +199,9 @@ export function createArtRenderer({
   }
 
   async function render(url: string, canvas: HTMLCanvasElement, options: RenderArtOptions): Promise<RenderResult> {
-    const { width, height, paletteWidth = width, paletteHeight = height, colors = DEFAULT_COLORS, signal } = options
+    const { width, height, paletteWidth = width, paletteHeight = height, colors = DEFAULT_COLORS } = options
+    const { depths = [], signal } = options
+    const planes = depths.length || undefined
     assertSize("width", width)
     assertSize("height", height)
     assertSize("paletteWidth", paletteWidth)
@@ -190,26 +209,24 @@ export function createArtRenderer({
     assertColors(colors)
     if (signal?.aborted) throw abortError()
 
-    const key = `${url}|${width}x${height}|${colors}|${paletteWidth}x${paletteHeight}`
-    const cached = cache.get(key)
+    const key = keyOf(url, { width, height, paletteWidth, paletteHeight, colors, planes })
+    const cached = recall(key)
     if (cached) {
-      cache.delete(key)
-      cache.set(key, cached)
-      draw(canvas, cached, width, height)
+      draw(canvas, cached, width, height, depths)
       return "drawn"
     }
 
     const plainly = async (): Promise<RenderResult> => {
-      await plain(url, canvas, { width, height, signal })
+      await plain(url, canvas, { width, height, planes, signal })
       return "plain"
     }
     if (!useWorker()) return plainly()
 
-    const result = await wait(jobFor(key, { url, width, height, paletteWidth, paletteHeight, colors }), signal)
+    const result = await wait(jobFor(key, { url, width, height, paletteWidth, paletteHeight, colors, planes }), signal)
     if (signal?.aborted) throw abortError()
     switch (result.status) {
       case "drawn":
-        draw(canvas, result.bitmap, width, height)
+        draw(canvas, result.bitmap, width, height, depths)
         return "drawn"
       case "missing":
         throw new ArtMissingError(url)
@@ -221,6 +238,15 @@ export function createArtRenderer({
     }
   }
 
+  function lean(url: string, canvas: HTMLCanvasElement, lean: Lean, options: LeanOptions): boolean {
+    const { width, height, paletteWidth = width, paletteHeight = height, depths, zoom } = options
+    const planes = depths.length
+    const sprite = recall(keyOf(url, { width, height, paletteWidth, paletteHeight, colors: DEFAULT_COLORS, planes }))
+    if (!sprite) return false
+    drawPlanes(sized(canvas, width * zoom, height * zoom), sprite, depths, { width, height, lean, zoom })
+    return true
+  }
+
   function dispose(): void {
     stop({ status: "disposed" })
     for (const bitmap of cache.values()) bitmap.close()
@@ -228,15 +254,35 @@ export function createArtRenderer({
     mode = undefined
   }
 
-  return { render, dispose }
+  return { render, lean, dispose }
 }
 
-function draw(canvas: HTMLCanvasElement, bitmap: ImageBitmap, width: number, height: number): void {
+function keyOf(url: string, job: Omit<ArtJob, "url">): string {
+  const { width, height, paletteWidth, paletteHeight, colors, planes } = job
+  return `${url}|${width}x${height}|${colors}|${paletteWidth}x${paletteHeight}|${planes ?? 0}`
+}
+
+function sized(canvas: HTMLCanvasElement, width: number, height: number): CanvasRenderingContext2D {
+  const context = canvas.getContext("2d")
+  if (!context) throw new Error("No 2D context on the target canvas")
+  if (canvas.width !== width) canvas.width = width
+  if (canvas.height !== height) canvas.height = height
+  return context
+}
+
+function draw(
+  canvas: HTMLCanvasElement,
+  bitmap: ImageBitmap,
+  width: number,
+  height: number,
+  depths: readonly number[],
+): void {
   const context = canvas.getContext("2d")
   if (!context) throw new Error("No 2D context on the target canvas")
   canvas.width = width
   canvas.height = height
-  context.drawImage(bitmap, 0, 0)
+  if (depths.length > 0) drawPlanes(context, bitmap, depths, { width, height })
+  else context.drawImage(bitmap, 0, 0)
 }
 
 function assertSize(name: string, value: number): void {
@@ -262,6 +308,10 @@ function startWorker(): ArtWorker {
 }
 
 let shared: ArtRenderer | undefined
+
+export function leanArt(url: string, canvas: HTMLCanvasElement, lean: Lean, options: LeanOptions): boolean {
+  return shared?.lean(url, canvas, lean, options) ?? false
+}
 
 export function renderArt(url: string, canvas: HTMLCanvasElement, options: RenderArtOptions): Promise<RenderResult> {
   shared ??= createArtRenderer()
