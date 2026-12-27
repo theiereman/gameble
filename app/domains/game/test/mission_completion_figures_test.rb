@@ -75,7 +75,7 @@ class Game::MissionCompletionFiguresTest < ActiveSupport::TestCase
   end
 
   test "the figures start with the missions themselves: the days on their first one, the weeks on their first Monday" do
-    assert_equal [ TODAY, Date.new(2026, 12, 25) ], figures.days.map(&:date).values_at(0, -1)
+    assert_equal [ TODAY, Date.new(2026, 12, 27) ], figures.days.map(&:date).values_at(0, -1)
     assert_equal [ MONDAY, Date.new(2027, 1, 4), Date.new(2026, 12, 28), Date.new(2026, 12, 21) ], figures.weeks.map(&:date)
   end
 

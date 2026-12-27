@@ -1,7 +1,7 @@
 module Game
   module Missions
     module CompletionFigures
-      FIRST_DAY = Date.new(2026, 12, 25)
+      FIRST_DAY = Date.new(2026, 12, 27)
       FIRST_WEEK = Date.new(2026, 12, 21)
       DAYS = 30
       WEEKS = 8
