@@ -3,7 +3,7 @@ title: 'Seven daily missions take turns'
 type: feature
 ticket: '3'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '1074721db676c5d7b3bb8c3c11ceb53069a886cb'
 route: full
 route_source: auto

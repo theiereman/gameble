@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Personal missions, daily and weekly"
 parent: initiative-gameble
+status: done
 covers: [CAP-61, CAP-4, CAP-12, CAP-14, CAP-16, CAP-60]
 sources: [_bmad-output/initiative-gameble/spec-gameble/spec-gameble.md, _bmad-output/initiative-gameble/forge-personal-missions/forge-personal-missions.md]
 companions: [_bmad-output/initiative-gameble/spec-gameble/personal-missions.md]

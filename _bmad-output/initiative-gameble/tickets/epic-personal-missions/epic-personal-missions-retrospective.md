@@ -11,7 +11,7 @@ headless: false
 ## Epic summary
 
 - Epic file: [epic-personal-missions.md](epic-personal-missions.md), requirements E65-REQ-01 to 22, invariants INV-1 to INV-4 and five `Done when` criteria.
-- Five tickets, all finished by the build and still at `built`: 65.1 weekly quota, 65.2 daily missions and their capsule, 65.3 seven missions in turn, 65.4 weekly missions and figures, 65.5 notice and waiting capsules. No ticket is unfinished.
+- Five tickets, all at `built` when reviewed, `done` since the author closed the epic on 2026-12-27: 65.1 weekly quota, 65.2 daily missions and their capsule, 65.3 seven missions in turn, 65.4 weekly missions and figures, 65.5 notice and waiting capsules. No ticket is unfinished.
 - State at the time of review: on staging as v1.9.0-rc.1 (`f5b775166`). The author released it to production as v1.9.0 the same day.
 - Trace: every requirement is covered, no dangling id, no invariant left out. The epic declares no OKR. The report is marked not clean only because the plans do not list all the context files of their stories.
 - Ranges: the baseline of 65.1 (`05591ed8d`) is on the history of `develop`; those of 65.2 to 65.5 are gone (rebased). Each story was recovered as one commit, measured as `<sha>~1..<sha>`:
@@ -92,8 +92,8 @@ From [epic-personal-communications-from-the-direction-retrospective.md](../epic-
 ## Action items
 
 1. After the release of 27 December, set `CompletionFigures::FIRST_DAY` and the legal page to that day. `FIRST_FRIENDS_WEEK` and `FIRST_WEEK` stay at 21 December. Done on `develop` on 2026-12-27, on the author's word.
-2. Record at each change the finished missions that have no row, widen the job's retries, and leave before the lock when the row exists (findings 4 to 7). Owner: Amelia. Proposed.
-3. Add the four missing tests (findings 9 to 12). Owner: Amelia. Proposed.
+2. Record at each change the finished missions that have no row, widen the job's retries, and leave before the lock when the row exists (findings 4 to 7). Ticket: [A finished mission never loses its waiting capsule](../../../backlog/story-a-finished-mission-never-loses-its-waiting-capsule.md).
+3. Add the four missing tests (findings 9 to 12). Ticket: [The mission capsules are held by tests](../../../backlog/story-the-mission-capsules-are-held-by-tests.md).
 4. After the deploy, check the failed jobs for `Game::Missions::CompleteJob`. Owner: author. Proposed.
 5. Process: a story that writes a release date in code or copy names it in one place the release step reads. Here three constants in two files and the legal date in both locales waited on notes in stories 65.1 and 65.4. Owner: author. Proposed.
 6. Read the completion rates four weeks after the release, as the epic's outcome says. Owner: author.
@@ -104,7 +104,7 @@ None proposed. The lasting decisions (progress read live and completion stored o
 
 ## Acceptance verdict
 
-**accepted-with-open-items**, on the declared criteria; the author has not ruled yet.
+**accepted-with-open-items**, on the declared criteria. The author closed the epic on 2026-12-27.
 
 1. Same missions for all, none back before the others: **met** (calendar tests, 14 days read).
 2. Notice away from the hub, each capsule collected once, opened at its published odds: **met**, with the draw itself read in code and not measured (finding 9).

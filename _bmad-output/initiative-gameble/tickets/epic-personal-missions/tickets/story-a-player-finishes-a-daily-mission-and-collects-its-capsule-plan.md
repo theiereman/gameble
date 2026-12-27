@@ -3,7 +3,7 @@ title: 'A player finishes a daily mission and collects its capsule'
 type: feature
 ticket: '2'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '711b20cd0f04e54bcb69b4c5ce21a21c85f7ef61'
 route: full
 route_source: auto

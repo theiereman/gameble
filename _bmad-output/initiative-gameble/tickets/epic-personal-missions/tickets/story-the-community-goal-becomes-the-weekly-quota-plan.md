@@ -3,7 +3,7 @@ title: 'The community goal becomes the weekly quota'
 type: feature
 ticket: '1'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '05591ed8d015a271f1a7c9198675965a140573e4'
 route: full
 route_source: auto

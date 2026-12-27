@@ -3,7 +3,7 @@ title: 'Two weekly missions pay a guaranteed Épique'
 type: feature
 ticket: '4'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '9fc10c353073a4c3748479955defdcf55324ed4a'
 route: full
 route_source: auto

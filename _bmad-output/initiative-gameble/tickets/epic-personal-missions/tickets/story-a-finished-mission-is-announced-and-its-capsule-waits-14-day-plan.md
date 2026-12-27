@@ -3,7 +3,7 @@ title: 'A finished mission is announced, and its capsule waits 14 days'
 type: feature
 ticket: '5'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '906483c040e15d694f24991c7cfc07387b1bfa66'
 route: full
 route_source: auto
