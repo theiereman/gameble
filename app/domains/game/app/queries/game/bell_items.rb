@@ -16,7 +16,8 @@ module Game
       def initialize(result: nil, **rest) = super
     end
     MessageLine = Data.define(:trade_token, :player, :newest_token, :count)
-    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels, :squads, :messages)
+    ReferralLine = Data.define(:count, :newcomer, :earned_at)
+    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :referrals, :daily, :goal, :duels, :squads, :messages)
     FINISHED_FOR = 7.days
     NOTICE_JOIN = "LEFT JOIN game_duel_notices ON game_duel_notices.duel_id = game_duel_seats.duel_id AND game_duel_notices.player_id = game_duel_seats.player_id"
     FINISHED_OR_NOTICED = <<~SQL.squish.freeze
@@ -30,8 +31,9 @@ module Game
       invitations = invitations_waiting(player).to_a
       duels = duel_seats(player, now)
       unread = Conversations::UnreadMessages.call(player, limit: PER_KIND)
+      referrals = Referral.waiting.where(referrer_id: player.id).order(:earned_at, :id).pluck(:referee_id, :earned_at)
       senders = Accounts::PlayerDirectory.call.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
-        unread.map(&:author_id) | duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
+        unread.map(&:author_id) | referrals.map(&:first) | duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
 
       Result.new(
         trades: trades.map { TradeLine.new(token: it.token, player: senders[it.proposer_id], revision: it.revision) },
@@ -41,6 +43,7 @@ module Game
         **MarketPort.bell_notices(player, locale:),
         promotions: promotions(player, now),
         seat_losses: seat_losses(player, now),
+        referrals: referral_line(referrals, senders),
         daily: daily(player, now),
         goal: goal(player, now),
         duels: duels.map { duel_line(it, senders) },
@@ -114,6 +117,15 @@ module Game
         .pluck(:season_number).map { SeatLossLine.new(season_number: it, player_token: player.token) }
     end
     private_class_method :seat_losses
+
+    def self.referral_line(waiting, players)
+      return if waiting.empty?
+
+      referee_id, earned_at = waiting.last
+      newcomer = players[referee_id] if waiting.one?
+      ReferralLine.new(count: waiting.size, newcomer: (newcomer unless newcomer&.banned?), earned_at:)
+    end
+    private_class_method :referral_line
 
     def self.daily(player, now)
       day = DailyBonusClaim.day_of(now)

@@ -205,6 +205,7 @@ button.friend-search__pick:focus-visible {
 
 .referral-slots {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -232,4 +233,13 @@ button.friend-search__pick:focus-visible {
   font-family: var(--font-family-vt323);
   font-size: 1.5rem;
   line-height: 1;
+}
+
+.referral-slots__collect {
+  flex-basis: 100%;
+}
+
+.referral-slots__collect .button {
+  width: 100%;
+  margin: 0;
 }

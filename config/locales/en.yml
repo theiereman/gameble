@@ -1364,6 +1364,7 @@ en:
     canister_season: Season %{number}
     canister_kind:
       standard: STANDARD
+      referral: REFERRAL CAPSULE
       bonus: DAILY
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
@@ -1387,6 +1388,7 @@ en:
     open_next: Open the next one
     origin:
       bonus: DAILY CAPSULE
+      referral: REFERRAL CAPSULE
       duel: DUEL CAPSULE
       mission: MISSION CAPSULE
       pixel: PIXEL CAPSULE
@@ -1483,6 +1485,7 @@ en:
       origin_mission: MISSION CAPSULE
       origin_opening: 'OPENING · %{origin}'
       origin_pixel: PIXEL CAPSULE
+      origin_referral: REFERRAL CAPSULE
       origin_reward: QUOTA CAPSULE
       origin_war: WAR CAPSULE
       reserve_unit:
@@ -3224,6 +3227,8 @@ en:
       mission_already_collected: You have already collected this mission capsule.
       mission_no_season: No card season is open. Come back later for your mission capsule.
       mission_none_waiting: No mission capsule is waiting for you.
+      referral_no_season: No card season is open. Come back later for your referral capsule.
+      referral_none_waiting: No referral capsule is waiting for you.
       mission_not_finished: This mission is not finished yet.
       mission_not_running: This mission is no longer running.
       no_pack_available: Your reserve is empty. The next capsule is on its way.
@@ -3755,6 +3760,10 @@ en:
           one: "%{count} standard capsule"
           other: "%{count} standard capsules"
           zero: "%{count} standard capsules"
+        referral:
+          one: "%{count} referral"
+          other: "%{count} referral"
+          zero: "%{count} referral"
         reward:
           one: "%{count} quota capsule"
           other: "%{count} quota capsules"
@@ -3890,6 +3899,9 @@ en:
       trade: Trade
       trade_with: Trade with %{name}
     referral:
+      collect:
+        one: Collect the capsule
+        other: Collect the capsules
       earned: "%{earned}/%{cap}"
       help: "When a new player joins through your link and opens their first capsule, you get a capsule. %{cap} a week at most."
       help_button: How referral works
@@ -5639,7 +5651,7 @@ en:
           other: 'A capsule holds %{count} cards. Each card is drawn on its own: first
             its rarity, with the odds below, then a game of that rarity. The same
             card can therefore come up more than once.'
-        reward: 'The quota capsule:'
+        reward: 'The quota and referral capsules:'
         tables:
           bonus: Daily capsule
           daily_mission: Mission capsule
@@ -5647,7 +5659,7 @@ en:
           pixel_floor: Pixel capsule, at worst
           pixel_top: Pixel capsule, at best
           regular: Standard capsule
-          reward: Quota capsule
+          reward: Quota and referral capsules
           weekly_mission: Weekly mission
         title: Capsules and odds
       rarity:
@@ -6418,6 +6430,9 @@ en:
       body: This profile is not available. The link leads nowhere, or its owner no
         longer shows it.
       title: Profile not available
+  referral_capsules:
+    create:
+      throttled: Too many attempts in a minute. Try again in a moment.
   rate_limit:
     reading_throttled: Too many pages read in a minute. Try again in a moment.
     writes_throttled: Too many changes in a minute. Try again in a moment.
@@ -6819,6 +6834,10 @@ en:
       mission: "This week's quota: open %{target} capsules together."
       mission_reached: "This week's quota is met: %{target} capsules opened together."
       mission_reward: 'The weekly quota is met: a quota capsule awaits you.'
+      referral:
+        one: A referral capsule awaits you.
+        other: "%{count} referral capsules await you."
+      referral_named: "%{name} opened their first capsule. A referral capsule awaits you."
       reaction_anonymous:
         one: "%{count} player reacted to your post."
         other: "%{count} players reacted to your post."

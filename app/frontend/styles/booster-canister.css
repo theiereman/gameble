@@ -26,6 +26,11 @@
   color: var(--color-capsule-war);
 }
 
+.booster[data-origin="referral"] .booster__origin,
+.booster[data-origin="referral"] .booster__row--origin .booster__value {
+  color: var(--color-capsule-referral);
+}
+
 .booster[data-origin="mission"] .booster__origin,
 .booster[data-origin="mission"] .booster__row--origin .booster__value {
   color: var(--color-capsule-mission);

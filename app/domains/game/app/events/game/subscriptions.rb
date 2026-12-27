@@ -16,7 +16,6 @@ module Game
       play: {
         Handlers::PackOpened => [ Game::PackOpened ],
         Handlers::PackOpenedFeed => [ Game::PackOpened ],
-        Handlers::Referrals => [ Game::PackOpened ],
         Handlers::CardRepostedFeed => [ Game::CardReposted ],
         Handlers::WeeklyVerdictFeed => [ Game::WeeklyVerdictReached ],
         Handlers::Promotions => [ Game::MemberGraded ],
@@ -50,6 +49,11 @@ module Game
     # The block delivers the notices to the entry's owners, which only the web layer can do.
     def self.subscribe_reaction_notices(event_store, &deliver)
       event_store.subscribe(->(event) { deliver.call(Handlers::ReactionNotices.call(event)) }, to: [ Game::FeedEntryReacted ])
+    end
+
+    # The block tells the referrers who have just earned a capsule, which only the web layer can do.
+    def self.subscribe_referral_notices(event_store, &deliver)
+      event_store.subscribe(->(event) { deliver.call(Handlers::Referrals.call(event)) }, to: [ Game::PackOpened ])
     end
   end
 end

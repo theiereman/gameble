@@ -503,6 +503,19 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a referral capsule is named on the capsule screen, in both languages" do
+    create_pack(@player, kind: :referral, available_at: 1.hour.ago)
+    sign_in(@player)
+
+    { fr: "CAPSULE DE PARRAINAGE", en: "REFERRAL CAPSULE" }.each do |locale, name|
+      get booster_path(locale:, reserve: "special")
+
+      assert_select "#{ROOT}[data-origin=referral]"
+      assert_select "#{ROOT} .booster__origin:not([hidden])", name
+      assert_select "#{ROOT} .booster-canister__kind--referral", name
+    end
+  end
+
   test "asking for the special reserve while it is empty falls back to standard" do
     create_pack(@player, available_at: 1.hour.ago)
     sign_in(@player)

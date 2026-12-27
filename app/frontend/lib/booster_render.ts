@@ -87,6 +87,7 @@ export class BoosterRenderer {
       duel: this.strings.originDuel,
       mission: this.strings.originMission,
       pixel: this.strings.originPixel,
+      referral: this.strings.originReferral,
       reward: this.strings.originReward,
       war: this.strings.originWar,
     }

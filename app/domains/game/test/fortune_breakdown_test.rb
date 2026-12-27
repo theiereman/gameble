@@ -36,6 +36,16 @@ class Game::FortuneBreakdownTest < ActiveSupport::TestCase
     assert_in_delta 13.08, line.total
   end
 
+  test "the referral capsules are counted on their own line, with the chances of a quota capsule" do
+    detail = breakdown(packs: { "reward" => 1, "referral" => 2 })
+    lines = detail.pack_lines.index_by(&:kind)
+
+    assert_equal [ 1, 2 ], [ lines["reward"].count, lines["referral"].count ]
+    assert_equal lines["reward"].card_chances, lines["referral"].card_chances
+    assert_equal [ lines["reward"].size, lines["reward"].guaranteed_tier ], [ lines["referral"].size, lines["referral"].guaranteed_tier ]
+    assert_in_delta 2 * lines["reward"].total, lines["referral"].total
+  end
+
   test "the weekly mission capsules have their own line beside the daily ones, with the chances of a war capsule" do
     detail = breakdown(packs: { "war" => 1, "daily_mission" => 2, "weekly_mission" => 1 })
     lines = detail.pack_lines.index_by(&:kind)

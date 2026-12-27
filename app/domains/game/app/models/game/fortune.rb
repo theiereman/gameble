@@ -4,7 +4,7 @@ module Game
 
     PACK_COLUMNS = { "regular" => :regular_packs, "bonus" => :bonus_packs, "reward" => :reward_packs, "duel" => :duel_packs,
                      "pixel" => :pixel_packs, "war" => :war_packs, "daily_mission" => :daily_mission_packs,
-                     "weekly_mission" => :weekly_mission_packs }.freeze
+                     "weekly_mission" => :weekly_mission_packs, "referral" => :referral_packs }.freeze
 
     CARD_COLUMNS = Catalog::Rarity::TIERS.transform_values { |rarity| :"#{rarity}_cards" }.freeze
 

@@ -223,6 +223,11 @@ fr:
       mission: "Quota de la semaine : ouvrir %{target} capsules ensemble."
       mission_reached: "Le quota de la semaine est atteint : %{target} capsules ouvertes ensemble."
       mission_reward: "Le quota de la semaine est atteint : une capsule de quota vous attend."
+      referral:
+        zero: "Une capsule de parrainage vous attend."
+        one: "Une capsule de parrainage vous attend."
+        other: "%{count} capsules de parrainage vous attendent."
+      referral_named: "%{name} a ouvert sa première capsule. Une capsule de parrainage vous attend."
       answer: "Répondre"
       see: "Voir"
       resume: "Reprendre"
@@ -656,7 +661,7 @@ fr:
           one: "Une capsule contient %{count} carte. Chaque carte est tirée séparément : d'abord sa rareté, avec les chances ci-dessous, puis un jeu de cette rareté. Une même carte peut donc sortir plusieurs fois."
           other: "Une capsule contient %{count} cartes. Chaque carte est tirée séparément : d'abord sa rareté, avec les chances ci-dessous, puis un jeu de cette rareté. Une même carte peut donc sortir plusieurs fois."
         bonus: "La capsule quotidienne a de meilleures chances et ne contient jamais de carte %{common} :"
-        reward: "La capsule de quota :"
+        reward: "La capsule de quota et la capsule de parrainage :"
         pixel: "La capsule Pixel, gagnée en trouvant le jeu du Daily Pixel, contient %{size} cartes tirées dans tout le catalogue publié. Au mieux, elle ne contient jamais de carte %{common} :"
         pixel_floor: "Au pire, ou après cinq mauvaises réponses, elle a les chances de la capsule standard :"
         pixel_rule: "Entre les deux, les chances dépendent du moment de la bonne réponse, à l'heure de Paris : elles restent au mieux jusqu'à 7 h, baissent jusqu'à 21 h, et baissent encore à chaque mauvaise réponse."
@@ -666,7 +671,7 @@ fr:
         tables:
           regular: "Capsule standard"
           bonus: "Capsule quotidienne"
-          reward: "Capsule de quota"
+          reward: "Capsule de quota et de parrainage"
           daily_mission: "Capsule de mission"
           weekly_mission: "Mission de la semaine"
           epic_or_better: "Carte de remplacement"
@@ -2621,6 +2626,7 @@ fr:
     open_next: "Ouvrir la suivante"
     origin:
       bonus: "CAPSULE QUOTIDIENNE"
+      referral: "CAPSULE DE PARRAINAGE"
       reward: "CAPSULE DE QUOTA"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
@@ -2643,6 +2649,7 @@ fr:
     canister_season: "Saison %{number}"
     canister_kind:
       standard: "STANDARD"
+      referral: "CAPSULE DE PARRAINAGE"
       bonus: "QUOTIDIEN"
       reward: "QUOTA"
       duel: "CAPSULE DE DUEL"
@@ -2667,6 +2674,7 @@ fr:
       origin_mission: "CAPSULE DE MISSION"
       origin_opening: "EN OUVERTURE · %{origin}"
       origin_pixel: "CAPSULE PIXEL"
+      origin_referral: "CAPSULE DE PARRAINAGE"
       origin_reward: "CAPSULE DE QUOTA"
       origin_war: "CAPSULE DE GUERRE"
       special_arrived: "Une capsule spéciale est arrivée."
@@ -4028,6 +4036,10 @@ fr:
           one: "%{count} capsule standard"
           other: "%{count} capsules standard"
           zero: "%{count} capsule standard"
+        referral:
+          one: "%{count} de parrainage"
+          other: "%{count} de parrainage"
+          zero: "%{count} de parrainage"
         reward:
           one: "%{count} de quota"
           other: "%{count} de quota"
@@ -4148,6 +4160,10 @@ fr:
       accept_from: "Accepter l'invitation de %{name}"
   friends:
     referral:
+      collect:
+        zero: "Récupérer la capsule"
+        one: "Récupérer la capsule"
+        other: "Récupérer les capsules"
       earned: "%{earned}/%{cap}"
       help: "Quand un nouveau joueur s'inscrit par votre lien et ouvre sa première capsule : vous gagnez une capsule. %{cap} par semaine au plus."
       help_button: "Comment marche le parrainage"
@@ -6805,6 +6821,9 @@ fr:
   authorization:
     sign_in_required: "Connectez-vous pour faire cela."
     forbidden: "Votre compte n'a pas accès à cette page."
+  referral_capsules:
+    create:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   rate_limit:
     throttled: "Trop de tentatives de connexion. Réessayez dans une minute."
     reading_throttled: "Trop de pages consultées en une minute. Réessayez dans un instant."
@@ -7088,6 +7107,8 @@ fr:
       reward_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de quota."
       mission_not_finished: "Cette mission n'est pas encore terminée."
       mission_none_waiting: "Aucune capsule de mission ne vous attend."
+      referral_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de parrainage."
+      referral_none_waiting: "Aucune capsule de parrainage ne vous attend."
       mission_already_collected: "Vous avez déjà récupéré cette capsule de mission."
       mission_not_running: "Cette mission n'est plus en cours."
       mission_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de mission."

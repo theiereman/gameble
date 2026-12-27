@@ -42,6 +42,7 @@ export type BoosterStrings = {
   originMission: string
   originOpening: string
   originPixel: string
+  originReferral: string
   originReward: string
   originWar: string
   reserveUnit: Template

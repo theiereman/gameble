@@ -60,6 +60,8 @@ Rails.configuration.to_prepare do
   Game::Subscriptions.subscribe(event_store, :squads)
   # A player's first reaction to an entry is recorded once, and only then do the entry's owners hear of it.
   Game::Subscriptions.subscribe_reaction_notices(event_store) { PlayerStream.reacted(it) }
+  # A newcomer's first opening earns their referrer a capsule, which the referrer's bell announces.
+  Game::Subscriptions.subscribe_referral_notices(event_store) { PlayerStream.referral_earned(it) }
 
   # What awaits staff changes with these events: each staff account has the count sent again once the change commits.
   event_store.subscribe(StaffQueueStream, to: StaffQueueStream::EVENTS)

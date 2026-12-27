@@ -25,7 +25,8 @@ module Game
     has_secure_token :token
 
     enum :kind, { regular: "regular", bonus: "bonus", reward: "reward", duel: "duel", pixel: "pixel", war: "war",
-                 daily_mission: "daily_mission", weekly_mission: "weekly_mission" }, validate: true
+                 daily_mission: "daily_mission", weekly_mission: "weekly_mission",
+                 referral: "referral" }, validate: true
 
     validates :reveal_mode, inclusion: { in: REVEAL_MODES }, allow_nil: true
 

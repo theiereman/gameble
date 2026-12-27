@@ -1,6 +1,6 @@
 <%# locals: (referral:) %>
 <% help = t(".help", cap: referral.cap) %>
-<section class="invite-panel__referral" aria-labelledby="referral-label">
+<section id="friends-referral" class="invite-panel__referral" aria-labelledby="referral-label">
   <div class="invite-panel__referral-head">
     <p class="friends__label" id="referral-label"><%= t(".title") %></p>
     <button type="button" class="help-button" data-tip="<%= help %>" aria-label="<%= t(".help_button") %>" aria-describedby="referral-help">i</button>
@@ -14,5 +14,8 @@
       <% end %>
     </p>
     <p class="referral-slots__count"><%= t(".earned", earned: referral.earned, cap: referral.cap) %></p>
+    <% if referral.waiting.positive? %>
+      <%= render ButtonComponent.new(href: referral_capsules_path, method: :post, form_class: "referral-slots__collect") do %><%= t(".collect", count: referral.waiting) %><% end %>
+    <% end %>
   </div>
 </section>

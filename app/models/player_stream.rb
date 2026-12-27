@@ -33,7 +33,7 @@ module PlayerStream
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS + SQUAD_CHANGE_EVENTS + WAR_EVENTS +
     PROFILE_EVENTS + LIBRARY_EVENTS + GOAL_REWARD_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted,
-      Game::MissionCompleted, Game::MissionCapsulesCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
+      Game::MissionCompleted, Game::MissionCapsulesCollected, Game::ReferralCapsulesCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
   PRIVACY_EVENTS = [ Accounts::VisibilityChanged ].freeze
@@ -72,6 +72,10 @@ module PlayerStream
 
     def reacted(owner_ids)
       BATCH.add(owner_ids.map { reactions_notice(it) })
+    end
+
+    def referral_earned(referrer_ids)
+      BATCH.add(referrer_ids.map { friends_notice(it) })
     end
 
     def notices(event)
@@ -121,6 +125,8 @@ module PlayerStream
         [ { player_id: data[:player_id], mission: data[:mission], period_start: data[:period_start], topic: "bank" } ]
       when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted, Game::MissionCapsulesCollected
         [ { player_id: data[:player_id], topic: "bank" } ]
+      when Game::ReferralCapsulesCollected
+        [ { player_id: data[:player_id], topic: "bank" }, friends_notice(data[:player_id]) ]
       when Game::Market::CardListed
         owners = Game::Market::ConvertedOrders.owner_ids(data)
         balance_notices([ data[:seller_id], *owners ]) + market_notices(Game::Market::WantedNoticePlayers.call(data[:listing_id]) + owners)

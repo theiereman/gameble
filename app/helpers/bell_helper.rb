@@ -19,6 +19,7 @@ module BellHelper
       *items.seat_losses.map { bell_seat_loss_line(it) },
       *items.squads.map { bell_squad_line(it) },
       *items.messages.map { bell_message_line(it) },
+      (bell_referral_line(items.referrals) if items.referrals),
       (bell_daily_line(items.daily) if items.daily),
       bell_goal_line(items.goal)
     ].compact
@@ -146,6 +147,16 @@ module BellHelper
     elsif subject.card && subject.partner_card then t("shell.bell.reaction_trade", card: subject.card, partner_card: subject.partner_card)
     else subject.card
     end
+  end
+
+  def bell_referral_line(referrals)
+    sentence = if referrals.newcomer
+      t("shell.bell.referral_named", name: friend_name(referrals.newcomer))
+    else
+      t("shell.bell.referral", count: referrals.count)
+    end
+    BellLine.new(key: "referral-capsules:#{referrals.earned_at.utc.iso8601(6)}", path: friends_path, href: friends_path(anchor: "friends-referral"),
+      sentence:, action: t("shell.bell.collect"), lasting: true, dom_id: "bell-referral-capsules")
   end
 
   def bell_daily_line(day)
