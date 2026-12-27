@@ -5,6 +5,7 @@ module Game
         player = step require_player(player)
         period = step running(mission, period_start)
         mission = period.mission(mission)
+        return false if MissionCompletion.of_period(player.id, period_start).exists?(mission: mission.key)
 
         transaction do
           step lock_bank(player)

@@ -87,6 +87,10 @@ Every squad name goes to Claude when it is chosen or changed (`Accounts::NameScr
 
 Messages of a trade thread are never checked automatically; a player reports one and staff read it in the same queue.
 
+### Missions
+
+Every hour at minute 5 `Game::Missions::CatchUpJob` (`config/recurring.yml`) records the finished missions of the last ended day and week that have no record, so their capsules wait; it can be run again without harm. It must not run in production before Monday 2026-12-28 00:00 UTC: an earlier run records the week of 14 December, and on 27 December the day of 26 December, both older than the missions, and gives their capsules.
+
 ### Retention
 
 Every day at 4am `Accounts::ApplyRetentionJob` (`config/recurring.yml`) keeps personal data no longer than the privacy notice says, and logs how many accounts, reports and history rows it removed:

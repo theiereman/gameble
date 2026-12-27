@@ -1,9 +1,9 @@
 module Game
   module Missions
     class CompleteJob < ActiveJob::Base
-      queue_as :default
+      include RetriesDatabaseErrors
 
-      retry_on ActiveRecord::Deadlocked, wait: 5.seconds, attempts: 5
+      queue_as :default
 
       def perform(player_id, mission_keys, at)
         player = Accounts::PlayerById.call(player_id)

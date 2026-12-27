@@ -191,6 +191,76 @@ class Game::MissionProgressTest < ActiveSupport::TestCase
   def leave_practice(duel) = Game::EndPracticeDuel.new.call(player: @player, token: duel.token).value!
   def replace_practice = start_practice(@player)
 
+  def reading_fails(error, times:)
+    original = Game::Missions::Progress.method(:reached?)
+    attempts = []
+    Game::Missions::Progress.define_singleton_method(:reached?) do |*args|
+      attempts << Time.current
+      raise error, "passing" if attempts.size <= times
+
+      original.call(*args)
+    end
+    yield attempts
+  ensure
+    Game::Missions::Progress.define_singleton_method(:reached?, original)
+  end
+
+  {
+    "a lost connection" => ActiveRecord::ConnectionFailed,
+    "no connection" => ActiveRecord::ConnectionNotEstablished,
+    "a cancelled statement" => ActiveRecord::QueryCanceled,
+    "a deadlock" => ActiveRecord::Deadlocked,
+    "a lock timeout" => ActiveRecord::LockWaitTimeout
+  }.each do |name, error|
+    test "#{name} on the first try runs the recording job again, which records the mission" do
+      travel_to(afternoon) do
+        open_capsules!(@player, 20, on: @day)
+
+        reading_fails(error, times: 1) { record_missions { record_mission(@player, "capsules") } }
+
+        assert_equal [ "capsules" ], mission_completions(@player).map(&:mission)
+      end
+    end
+  end
+
+  test "the recording job gives up after five attempts, waiting longer before each" do
+    travel_to(afternoon) do
+      reading_fails(ActiveRecord::Deadlocked, times: Float::INFINITY) do |attempts|
+        record_mission(@player, "capsules")
+        waits = []
+        assert_raises(ActiveRecord::Deadlocked) do
+          loop do
+            job = enqueued_jobs.shift
+            waits << job["scheduled_at"].then { Time.iso8601(it) - Time.current } if job["scheduled_at"]
+            ActiveJob::Base.execute(job)
+          end
+        end
+
+        assert_equal 5, attempts.size
+        assert_equal waits.sort.uniq, waits
+        assert_equal 4, waits.size
+      end
+    end
+  end
+
+  test "a mission already recorded takes no lock and leaves its one record and event" do
+    travel_to(afternoon) do
+      open_capsules!(@player, 19, on: @day)
+      record_missions { open_one }
+      completion = mission_completions(@player).sole.attributes
+
+      sql = []
+      result = ActiveSupport::Notifications.subscribed(->(*, payload) { sql << payload[:sql] }, "sql.active_record") do
+        Game::Missions::Complete.new.call(player: @player, mission: "capsules", period_start: @day, completed_at: Time.current)
+      end
+
+      assert_equal false, result.value!
+      assert_empty sql.grep(/pg_advisory_xact_lock/)
+      assert_equal completion, mission_completions(@player).sole.attributes
+      assert_equal 1, recorded_events.size
+    end
+  end
+
   test "recording a mission refuses one that does not run that day, and writes nothing under its target" do
     travel_to(afternoon) do
       open_capsules!(@player, 19, on: @day)
