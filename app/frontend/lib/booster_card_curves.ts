@@ -15,7 +15,7 @@ export type FlightCurves = Readonly<{
 
 export const PILE_CURVES: FlightCurves = {
   height: [
-    { at: [0, 0], after: [63.64, 95.92] },
+    { at: [0, 0], after: [63.64, 75] },
     { at: [378, -3.42], before: [-9.53, 4.35] },
     { at: [492, 4.79], before: [-47.88, 0], after: [45.36, 0] },
     { at: [600, 0], before: [-45.36, 0] },

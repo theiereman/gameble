@@ -1,7 +1,6 @@
-// The capsule's blast, drawn ahead as two sheets the opening stamps on its
-// canvases: its smoke (one row per puff, one column per frame) and its
-// embers (one column per tone, one row per ramp, size and glow).
-// app/frontend/lib/booster_smoke.ts and booster_embers.ts read the same cells.
+// The smoke of the capsule's blast, drawn ahead as one sheet the opening
+// stamps on its canvas: one row per puff, one column per frame.
+// app/frontend/lib/booster_smoke.ts reads the same cells.
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16)
 const COLD = ["#8496a6", "#5f7284", "#435463", "#2c3a47"]
@@ -46,7 +45,7 @@ function billow(x, y, z) {
 
 function sheet(width, height) {
   const rgba = Buffer.alloc(width * height * 4)
-  const set = (x, y, colour, alpha = 255) => rgba.set([...colour, alpha], (y * width + x) * 4)
+  const set = (x, y, colour) => rgba.set([...colour, 255], (y * width + x) * 4)
   return { width, height, rgba, set }
 }
 
@@ -75,30 +74,5 @@ export function drawCapsuleSmoke() {
     for (let frame = 0; frame < puff.frames; frame++) drawPuff(set, frame * puff.radius * 2, top, puff, frame / (puff.frames - 1))
     top += puff.radius * 2
   }
-  return picture
-}
-
-const HOT = ["#fffdf0", "#fff3c4", "#ffd75e", "#ffb02a", "#ff8a1f", "#d9541e", "#8c2f18", "#4a1d18"]
-const BLUE = ["#ffffff", "#d2efff", "#9ad6f8", "#66c0f4", "#4796c6", "#2a6f9a", "#1f4a68", "#17324a"]
-const CELL = 8
-const GLOW = 77
-
-export function drawCapsuleEmbers() {
-  const { set, ...picture } = sheet(CELL * HOT.length, CELL * 8)
-  const fill = (x, y, w, h, colour, alpha) => {
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, colour, alpha)
-  }
-  ;[HOT, BLUE].forEach((ramp, r) => [1, 2].forEach((body, b) => [false, true].forEach((lit, l) => {
-    for (let tone = 0; tone < ramp.length; tone++) {
-      const x = tone * CELL + (body === 1 ? 4 : 3), y = (r * 4 + b * 2 + l) * CELL + (body === 1 ? 4 : 3)
-      if (lit) {
-        const glow = rgb(ramp[Math.min(7, tone + 3)])
-        fill(x - 2, y, body + 4, body, glow, GLOW)
-        fill(x, y - 2, body, body + 4, glow, GLOW)
-        for (const [dx, dy] of [[-1, -1], [body, -1], [-1, body], [body, body]]) set(x + dx, y + dy, glow, GLOW)
-      }
-      fill(x, y, body, body, rgb(ramp[Math.min(7, lit ? tone : tone + 2)]), 255)
-    }
-  })))
   return picture
 }
