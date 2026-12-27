@@ -12,6 +12,7 @@ module PlayerFootprint
       feed: Game::FeedEntry.where(mine).count,
       claims: Game::DailyBonusClaim.where(mine).count,
       codes: Game::FriendCode.where(mine).count,
+      missions: Game::MissionCompletion.where(mine).count,
       rewards: Game::GoalReward.where(mine).count,
       achievements: Game::AchievementUnlock.where(mine).count,
       card_backs: Game::CardBackUnlock.where(mine).count,

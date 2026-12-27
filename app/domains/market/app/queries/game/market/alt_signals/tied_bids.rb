@@ -5,7 +5,7 @@ module Game
         def self.call(now:, ties:)
           return [] if ties.empty?
 
-          placed = Bid.history_visible.where(created_at: (now - MARKET_WINDOW_DAYS.days)..).joins(:listing)
+          placed = Bid.history_visible.where(created_at: (now - MARKET_WINDOW_DAYS.days)..).joins(:listing).where.not(game_market_listings: { seller_id: nil })
             .group(:player_id, "game_market_listings.seller_id")
             .pluck(:player_id, "game_market_listings.seller_id", Arel.sql("COUNT(DISTINCT game_market_bids.listing_id)"), Arel.sql("COUNT(*)"))
           placed.filter_map { |bidder_id, seller_id, listings, bids| detected(bidder_id, seller_id, listings, bids, ties) }

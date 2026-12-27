@@ -53,7 +53,7 @@ class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
     assert_equal [ 0, 0 ], [ quantity(@common), quantity(@rare) ]
     assert_equal [ 70, 0 ], wallet.values_at(:available, :committed)
     mint = Game::Market::LedgerEntry.find_by!(player_id: @player.id)
-    assert_equal [ "mint", 70, @settings.id ], mint.values_at(:kind, :available_delta, :settings_id)
+    assert_equal [ "mint", 70, @settings.id, 3 ], mint.values_at(:kind, :available_delta, :settings_id, :copies)
     assert_equal({ @common.id => 2, @rare.id => 1 }, Game::Market::ArchiveDeposit.where(player_id: @player.id).pluck(:card_season_id, :quantity).to_h)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@player.id)).of_type([ Game::Market::CardsEntrusted ]).count
   end

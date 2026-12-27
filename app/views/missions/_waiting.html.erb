@@ -1,0 +1,6 @@
+<%# locals: (count:, primary:) %>
+<div id="missions-waiting" class="missions__waiting missions__line" data-mission-line="waiting">
+  <span class="missions__name"><%= t("missions.panel.waiting", count:) %></span>
+  <%= render ButtonComponent.new(variant: primary ? :primary : :secondary, size: :small, href: waiting_mission_capsules_path, method: :post,
+        aria_label: t("missions.panel.collect_waiting_label", count:)) do %><%= t("missions.panel.collect") %><% end %>
+</div>

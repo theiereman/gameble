@@ -34,6 +34,7 @@ import { NAMED_BACK_DESIGNS } from "./named_backs.mjs"
 import { baseBackDesigns } from "./base_backs.mjs"
 import { EMBLEM_SIZE, ORIGIN_LOOKS, drawEmblem, originBodyFile } from "./origin_canisters.mjs"
 import { NEBULA_HEIGHT, NEBULA_WIDTH, drawNebula } from "./nebula.mjs"
+import { drawCapsuleSmoke } from "./capsule_blast.mjs"
 import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { FAMILY_ICONS } from "./family_icons.mjs"
@@ -614,6 +615,24 @@ const ICONS = {
   // with the special capsule's lime label bands and a pale spark.
   "canister-small-special": {
     legend: { o: OUTLINE, S: "#dfe6ec", d: "#5d6b7c", b: "#5c7a0c", B: "#3a4d08", a: "#a4d007", g: "#f4ffd6" },
+    grid: [
+      ".oooooo.",
+      "oSSSSSSo",
+      "oddddddo",
+      "obbbbbBo",
+      "oaaaaaao",
+      "obbgbbBo",
+      "oaaaaaao",
+      "obbbbbBo",
+      "oSSSSSSo",
+      "oddddddo",
+      ".oooooo.",
+    ],
+  },
+  // The daily capsule's small canister (8 × 11): the packs chip's canister
+  // with the daily capsule's gold label bands and a pale spark.
+  "canister-small-daily": {
+    legend: { o: OUTLINE, S: "#dfe6ec", d: "#5d6b7c", b: "#a8842a", B: "#7d611c", a: "#f4c542", g: "#fff3c4" },
     grid: [
       ".oooooo.",
       "oSSSSSSo",
@@ -1648,7 +1667,7 @@ const CANISTER = (() => {
     for (let x = 8; x < 54; x++) { if ((x * 7) % 5 < 2) continue; rc(g, x, 99, 1, (x * 3) % 4 ? 3 : 5, "#5d6b7c") } // barcode
     return g
   }
-  return { top: cap(true), body: body(), bottom: cap(false), origins: ORIGIN_LOOKS.map((look) => [look, body(look.band, look)]) }
+  return { top: cap(true), body: body(), bottom: cap(false), origins: ORIGIN_LOOKS.map((look) => [look, body(look.band, look.emblem ? look : null)]) }
 })()
 
 // The ringed planet under the hub showcase (showcase), 200 × 200.
@@ -1839,6 +1858,7 @@ for (const [file, svg] of CREST.files) files.set(file, svg)
 const ACTION_ICONS = actionIcons()
 for (const [file, svg] of ACTION_ICONS.files) files.set(file, svg)
 files.set("nebula.png", drawNebula())
+files.set("capsule-smoke.png", drawCapsuleSmoke())
 for (const { name, tones } of BASE_BACK_DESIGNS) {
   for (const [size, [w, h]] of Object.entries(CARD_SIZES)) files.set(`back-${name}-${size}.png`, baseBack(w / 2 | 0, h / 2 | 0, tones))
 }
@@ -1916,6 +1936,7 @@ const DESCRIPTIONS = {
   "canister-small.svg": "The packs chip's small canister, 8 × 11",
   "canister-small-special.svg": "The special reserve's small canister: the packs chip's canister in the special capsule's lime, 8 × 11",
   "canister-small-duel.svg": "The duel result's small canister: the packs chip's canister in the duel capsule's steel blue, 8 × 11",
+  "canister-small-daily.svg": "The daily capsule's small canister: the packs chip's canister in the daily capsule's gold, 8 × 11",
   "duel-trophy.svg": "The trophy of a won duel: a gold cup with two handles, 14 × 12",
   "avatar-default.svg": "The player's portrait until they choose an avatar, 16 × 16",
   "avatar-novice.svg": "Avatar: the novice, a blue hood, the face in shadow, a gold clasp, 16 × 16",
@@ -1958,6 +1979,7 @@ const DESCRIPTIONS = {
   ...Object.fromEntries(Object.entries(FAMILY_ICONS).map(([key, { look }]) => [`family-${key}.svg`, `Season duel family, ${key}: ${look}, 11 × 11`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",
   "starfield.svg": "Star field tile, 480 × 480 CSS px, repeated under the content; a few stars faintly tinted gold, orange, blue or red",
+  "capsule-smoke.png": "Smoke of the capsule's blast: six puffs, one per row, frame by frame",
   "nebula.png": `Nebula tile behind the star field: faint blue and violet clouds and a pale band of the galaxy, ${NEBULA_WIDTH} × ${NEBULA_HEIGHT}, drawn at 4 CSS px per pixel`,
   ...Object.fromEntries([...BASE_BACK_DESIGNS, ...NAMED_BACK_DESIGNS].flatMap(({ name, title }) => Object.entries(CARD_SIZES).map(([size, [w, h]]) =>
     [`back-${name}-${size}.png`, `${title} back for card-${size}, ${w / 2 | 0} × ${h / 2 | 0} art px`]))),
@@ -1967,7 +1989,7 @@ const DESCRIPTIONS = {
   "canister-body.png": "Canister body: slate cylinder, label band, emblem window with the gold G monogram, rivets, LED plate, barcode, 100 × 110",
   "canister-cap-bottom.png": "Canister bottom cap: steel grip and collar, 100 × 20",
   ...Object.fromEntries(ORIGIN_LOOKS.map((look) => [originBodyFile(look),
-    `${look.title} canister body: the label band and the window's ${look.emblemName} emblem in the origin's colour, 100 × 110`])),
+    `${look.title} canister body: ${look.emblem ? `the label band and the window's ${look.emblemName} emblem` : "the label band, over the standard gold G,"} in the origin's colour, 100 × 110`])),
   "planet.png": "Ringed planet under the hub showcase: slate and blue bands, a lit ring, 200 × 200",
   "favicon.png": "Home-screen icon: the wordmark's gold G, 20 screen pixels per glyph pixel, 180 × 180",
   ...FEED_DECORS.descriptions,
@@ -2132,6 +2154,11 @@ ${item("planet.png")}
 <h2>Nebula</h2>
 <div class="grid">
 ${item("nebula.png")}
+</div>
+
+<h2>Capsule blast</h2>
+<div class="grid">
+${item("capsule-smoke.png")}
 </div>
 
 <h2>Avatars</h2>

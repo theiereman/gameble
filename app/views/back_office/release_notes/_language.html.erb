@@ -8,7 +8,7 @@
   <p class="announcement-editor__field">
     <span class="with-help">
       <label for="release-note-body-<%= locale %>"><%= t("back_office.release_notes.edit.body") %></label>
-      <%= render "shell/help", id: "release-note-format-help-#{locale}", text: t("back_office.release_notes.edit.format_hint", length: Accounts::ReleaseNoteContent::BODY_LENGTH), label: t("back_office.release_notes.edit.body"), align: "start" %>
+      <%= render "shell/help", id: "release-note-format-help-#{locale}", text: t("back_office.release_notes.edit.format_hint", length: Accounts::ReleaseNoteContent::BODY_LENGTH), label: t("back_office.release_notes.edit.body") %>
     </span>
     <%= text_area_tag :"body_#{locale}", texts[:"body_#{locale}"], id: "release-note-body-#{locale}",
           class: "ban-form__field release-note-editor__body", rows: 14, maxlength: Accounts::ReleaseNoteContent::BODY_LENGTH,

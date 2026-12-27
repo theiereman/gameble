@@ -6,9 +6,6 @@ export default class extends Controller<HTMLElement> {
 
   connect(): void {
     this.stopListening = [
-      onGameble("gameble:phone-back-changed", ({ href }) => {
-        this.element.querySelector(".top-bar__phone-back")?.setAttribute("href", href)
-      }),
       onGameble("gameble:home-link-requested", ({ answer }) => {
         answer(this.element.querySelector<HTMLElement>(".top-bar__home"))
       }),

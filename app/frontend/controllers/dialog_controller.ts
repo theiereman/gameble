@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { takeOpener } from "../lib/dialog"
+import { slideOut } from "../lib/sheet_drag"
 
 export default class extends Controller<HTMLDialogElement> {
   private readonly closed = (): void => {
@@ -35,6 +36,6 @@ export default class extends Controller<HTMLDialogElement> {
   }
 
   closeOnScrim(event: MouseEvent): void {
-    if (event.target === this.element) this.close()
+    if (event.target === this.element) slideOut(this.element, () => this.close())
   }
 }

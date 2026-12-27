@@ -85,8 +85,8 @@ module BackOffice
 
       get back_office_path(locale: :fr)
 
-      assert_equal %w[Modération Duels Pixel\ du\ jour Marché], css_select(".office-group__heading").map(&:text)
-      assert_select "a.office-tile", 7
+      assert_equal %w[Modération Duels Pixel\ du\ jour Missions Marché], css_select(".office-group__heading").map(&:text)
+      assert_select "a.office-tile", 8
       assert_select "a[href='/fr/back-office/themes']", false
     end
 
@@ -95,8 +95,8 @@ module BackOffice
 
       get back_office_path(locale: :fr)
 
-      assert_equal %w[Modération Catalogue Communication Duels Pixel\ du\ jour Marché Technique], css_select(".office-group__heading").map(&:text)
-      assert_select "a.office-tile", 18
+      assert_equal %w[Modération Catalogue Communication Duels Pixel\ du\ jour Missions Marché Technique], css_select(".office-group__heading").map(&:text)
+      assert_select "a.office-tile", 19
       assert_select "a.office-tile[data-office-tile='jobs'][data-turbo='false'][href='/back-office/jobs/']"
     end
 

@@ -2,17 +2,17 @@
 <% dialog_id = squad_dialog_id("leave") %>
 <dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title" aria-describedby="<%= dialog_id %>-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="<%= dialog_id %>-title" class="modal__title kicker"><%= t("squads.leave.title_for", name: squad_name(squad)) %></p>
       <button type="button" class="modal__close" aria-label="<%= t("bottom_sheet.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: leave_squad_path, class: "squad__dialog-form", data: { turbo: false } do %>
       <p id="<%= dialog_id %>-text"><% if alone %><%= t("squads.leave.text_alone") %><% elsif war_seat %><%= t("squads.leave.text_for_war") %><% else %><%= t("squads.leave.text_for") %><% end %></p>
-      <div class="squad__dialog-actions">
+      <div class="key-row squad__dialog-actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leave.confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, autofocus: true, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
       </div>

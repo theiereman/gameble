@@ -91,7 +91,7 @@ module FeedHelper
   end
 
   def feed_register_link(label)
-    link_to(label, fortune_register_path, class: "feed__game", data: { turbo_prefetch: false })
+    link_to(label, fortune_register_path, class: "feed__game", data: card_window_link)
   end
 
   def feed_set_sentence(item, set, links:, titles:)
@@ -152,6 +152,6 @@ module FeedHelper
   def feed_game(card, links:)
     return tag.strong(card.title) unless links
 
-    link_to card.title, card_path(slug: card.id), class: "feed__game", data: { turbo_prefetch: false }
+    link_to card.title, card_path(slug: card.id), class: "feed__game", data: card_window_link
   end
 end

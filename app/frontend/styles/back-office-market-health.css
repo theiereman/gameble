@@ -33,9 +33,7 @@
 }
 
 .market-health__rarity-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  align-self: flex-start;
 }
 
 @media (min-width: 720px) {
@@ -143,6 +141,6 @@
 .market-health__alert-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--key-gap);
   margin: 0;
 }

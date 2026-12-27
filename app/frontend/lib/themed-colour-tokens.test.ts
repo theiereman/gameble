@@ -20,7 +20,14 @@ const THEMED_TOKENS = [
   "--color-input",
 ]
 
-const OTHER_TOKENS_OF_A_THEMED_COLOUR = ["--color-chart-destroyed", "--color-rarity-rare", "--color-rarity-rare-lo"]
+const OTHER_TOKENS_OF_A_THEMED_COLOUR = [
+  "--color-chart-destroyed",
+  "--color-crest-deep",
+  "--color-crest-night",
+  "--color-middling",
+  "--color-rarity-rare",
+  "--color-rarity-rare-lo",
+]
 
 const SHEETS_THAT_SET_THE_TOKENS = ["styles/tokens.css", "styles/menu-themes.css"]
 
@@ -49,6 +56,15 @@ const colourLiterals = (source: string) => [
   ...Array.from(source.matchAll(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/g), ([, ...channels]) => hex(channels)),
 ]
 
+const NAMES_OF_A_GOOD_OUTCOME = /leading|leader\b|--won\b|"won"|"win"|"wins"|--hit\b|--up\b|__ours\b/
+const COLOURS_A_THEME_DRAWS_LIKE_A_BAD_OUTCOME = /var\(--color-(?:lime|gold|attention)\)/
+
+const rulesOf = (sheet: string) =>
+  Array.from(sheet.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{([^{}]*)\}/g), ([, selector, body]) => ({
+    selector: selector.trim(),
+    body,
+  }))
+
 const themedColours = THEMED_TOKENS.map((token) => tokens.match(new RegExp(`${token}: (#[0-9a-f]{6});`))?.[1])
 
 const themedLiterals = (source: string) =>
@@ -74,5 +90,16 @@ describe("the colours a menu theme sets", () => {
     )
 
     expect(raw).toEqual(Object.assign({}, ...Object.values(OTHER_USES_OF_A_THEMED_COLOUR)))
+  })
+
+  it("draw no good outcome in a colour that some theme also gives to a bad one", () => {
+    const misread = Object.entries(sources)
+      .filter(([path]) => path.endsWith(".css"))
+      .flatMap(([, sheet]) => rulesOf(sheet))
+      .filter(({ selector }) => NAMES_OF_A_GOOD_OUTCOME.test(selector))
+      .filter(({ body }) => COLOURS_A_THEME_DRAWS_LIKE_A_BAD_OUTCOME.test(body))
+      .map(({ selector }) => selector)
+
+    expect(misread).toEqual([])
   })
 })

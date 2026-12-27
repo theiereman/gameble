@@ -156,6 +156,12 @@ weekly_wars: &weekly_wars
   queue: default
   schedule: every hour
 
+# A finished mission whose recording was lost is recorded after its day or week ends, so its capsule waits.
+catch_up_missions: &catch_up_missions
+  class: Game::Missions::CatchUpJob
+  queue: default
+  schedule: every hour at minute 5
+
 development:
   draw_daily_pixel: *draw_daily_pixel
   recover_stalled_imports: *recover_stalled_imports
@@ -181,6 +187,7 @@ development:
   sweep_duel_deadlines: *sweep_duel_deadlines
   sweep_squads: *sweep_squads
   weekly_wars: *weekly_wars
+  catch_up_missions: *catch_up_missions
   purge_personal_message_views: *purge_personal_message_views
 
 production:
@@ -208,6 +215,7 @@ production:
   sweep_duel_deadlines: *sweep_duel_deadlines
   sweep_squads: *sweep_squads
   weekly_wars: *weekly_wars
+  catch_up_missions: *catch_up_missions
   purge_personal_message_views: *purge_personal_message_views
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"

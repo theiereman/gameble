@@ -43,7 +43,7 @@
           </div>
           <% if covers.any? %>
             <button type="button" class="button button--secondary button--small landing-reveal__button" hidden
-              data-reveal-demo-target="button" data-action="reveal-demo#toggle"><%= t("landings.show.how.discover.reveal") %></button>
+              data-reveal-demo-target="button" data-action="reveal-demo#toggle"><%= key_label(t("landings.show.how.discover.reveal"), t("landings.show.how.discover.restart")) %></button>
             <p class="visually-hidden" role="status" data-reveal-demo-target="status"></p>
           <% end %>
         </div>

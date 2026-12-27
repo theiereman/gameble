@@ -1,5 +1,6 @@
 <div class="booster__action-set" data-controller="booster-actions">
-  <%= render ButtonComponent.new(class: "booster__open", data: { booster_actions_target: "open", action: "booster-actions#open" }) do %><span class="booster__open-label" data-variant="open"><%= t("booster.open") %></span><span class="booster__open-label" data-variant="next"><%= t("booster.open_next") %></span><span class="booster__open-label" data-variant="empty"><%= t("booster.reserve_empty") %></span><span class="booster__open-label" data-variant="skip"><%= t("booster.skip") %></span><% end %>
+  <% labels = { open: t("booster.open"), next: t("booster.open_next"), empty: t("booster.reserve_empty"), skip: t("booster.skip") } %>
+  <%= render ButtonComponent.new(class: "booster__open", data: { booster_actions_target: "open", action: "booster-actions#open", **labels.transform_keys { "#{it}_label" } }) do %><%= key_label("", *labels.values) %><% end %>
   <div class="booster__actions-row" data-booster-actions-target="row">
     <%= render ButtonComponent.new(variant: :secondary, disabled: true, class: "booster__reveal-all", data: { booster_actions_target: "revealAll", action: "booster-actions#revealAll" }) do %><%= t("booster.reveal_all") %><% end %>
   </div>

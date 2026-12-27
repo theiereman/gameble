@@ -70,7 +70,7 @@ class MenuThemePickerTest < ApplicationSystemTestCase
   def assert_primary_button_of(theme)
     expected = primary_of(theme)
     eventually("a primary button should be drawn in #{expected}, the #{theme} theme's") do
-      evaluate_script("getComputedStyle(document.querySelector(#{PRIMARY_BUTTON.to_json})).backgroundColor") == expected
+      evaluate_script("getComputedStyle(document.querySelector(#{PRIMARY_BUTTON.to_json}), '::before').backgroundColor") == expected
     end
   end
 

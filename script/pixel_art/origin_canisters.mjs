@@ -1,5 +1,6 @@
 // The canister of each special origin: the standard body with its label band
-// in the origin's colour and an emblem in the window instead of the gold G.
+// in the origin's colour and an emblem in the window instead of the gold G,
+// which an origin without an emblem of its own keeps.
 // An emblem is a 17 × 17 character grid, one art pixel per cell, "." being
 // transparent; its palette maps each character to a colour.
 
@@ -134,6 +135,11 @@ export const ORIGIN_LOOKS = [
     band: { top: "#e4daf5", second: "#b59ce6", body: "#7b4fd0", stripe: "#7048c2", dark: "#442b72", edge: "#35215a" },
     emblem: TOWER,
     palette: { o: "#06090d", p: "#7b4fd0", s: "#442b72" },
+  },
+  {
+    key: "mission",
+    title: "Mission capsule",
+    band: { top: "#f1f9d6", second: "#d3e887", body: "#a4d007", stripe: "#99c206", dark: "#5c7a0c", edge: "#4a620a" },
   },
 ]
 

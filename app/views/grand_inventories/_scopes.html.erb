@@ -1,10 +1,10 @@
 <%# locals: (inventory:) %>
 <%= form_with url: grand_inventory_path, method: :get, class: "grand-inventory__scopes",
   data: { turbo_frame: "grand-inventory", turbo_action: "advance", action: "submit->grand-inventory#chooseScope" } do %>
-  <div class="grand-inventory__chips" role="group" aria-label="<%= t("grand_inventories.show.scopes.label") %>">
+  <div class="segmented grand-inventory__scope-keys" role="group" aria-label="<%= t("grand_inventories.show.scopes.label") %>">
     <% Game::GrandInventory::SCOPES.each do |scope| %>
       <%= button_tag t("grand_inventories.show.scopes.#{scope}"), type: :submit, name: ("seasons" unless scope == :all), value: (scope unless scope == :all),
-        class: "grand-inventory__chip", aria: { pressed: inventory.scope == scope }, data: { grand_inventory_target: "chip" } %>
+        class: "segmented__option", aria: { pressed: inventory.scope == scope }, data: { grand_inventory_target: "chip" } %>
     <% end %>
   </div>
 <% end %>

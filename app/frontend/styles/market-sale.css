@@ -2,7 +2,10 @@
   display: contents;
 }
 
-.market-sale__header,
+.market-sale__header {
+  display: contents;
+}
+
 .market-sale__form {
   display: flex;
   flex-direction: column;
@@ -22,14 +25,6 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-}
-
-.market-sale__step {
-  display: none;
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-  text-transform: uppercase;
 }
 
 .market-sale__refusal,
@@ -189,26 +184,10 @@
   box-shadow: var(--panel-border);
 }
 
-[data-layout="phone"] [data-chosen="false"] .sale-form {
-  opacity: 0.6;
-}
-
 .sale-fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.sale-fields__back {
-  display: none;
-  align-self: flex-start;
-  min-height: var(--space-touch-min);
-  padding: 0 var(--space-3);
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: var(--font-body);
-  cursor: var(--cursor-point);
 }
 
 .sale-field {
@@ -282,7 +261,6 @@
 
 .sale-durations__options .sale-durations__choice {
   min-width: 5.5rem;
-  min-height: calc(var(--space-touch-min) - 2 * var(--space-unit));
 }
 
 .sale-summary {
@@ -363,7 +341,7 @@
 }
 
 .sale-cell[aria-disabled="true"] {
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .sale-cell__reserved {

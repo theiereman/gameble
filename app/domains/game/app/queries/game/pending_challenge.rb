@@ -1,5 +1,7 @@
 module Game
   module PendingChallenge
+    ANSWER_SECONDS = DuelClock::ACCEPT.to_i
+
     def self.sent(player) = find(player, "seated", "challenger", DuelClock::CHALLENGE_STATES)
 
     def self.received(player) = find(player, "invited", "opponent", "challenged")

@@ -1,0 +1,17 @@
+/* The words of a key that changes them (key_label.ts) swap at once, at the width of the longest. */
+.key-label {
+  display: block;
+  white-space: pre;
+}
+
+.key-label__words {
+  display: block;
+}
+
+.key-label__words::after {
+  content: attr(data-room);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

@@ -61,9 +61,32 @@ class PlayerStreamTest < ActiveSupport::TestCase
     end
   end
 
-  test "a daily capsule collected tells its collector's open screens" do
-    assert_equal [ { player_id: @alice.id, topic: "bank" } ], PlayerStream.notices(Game::DailyBonusCollected.new(data: { player_id: @alice.id, pack_id: 1 }))
-    assert_includes PlayerStream::EVENTS, Game::DailyBonusCollected
+  test "a daily capsule, or a mission's capsules, collected tell their collector's open screens" do
+    { Game::DailyBonusCollected => { pack_id: 1 }, Game::MissionCapsulesCollected => { pack_ids: [ 1, 2 ] } }.each do |type, packs|
+      assert_equal [ { player_id: @alice.id, topic: "bank" } ], PlayerStream.notices(type.new(data: { player_id: @alice.id, **packs })), type.name
+      assert_includes PlayerStream::EVENTS, type
+    end
+  end
+
+  test "referral capsules collected refresh their owner's reserve, bell and Friends screen" do
+    notices = PlayerStream.notices(Game::ReferralCapsulesCollected.new(data: { player_id: @alice.id, pack_ids: [ 3 ] }))
+
+    assert_equal %w[bank friends], notices.map { it[:topic] }
+    assert_equal [ @alice.id ], notices.map { it[:player_id] }.uniq
+    assert_includes PlayerStream::EVENTS, Game::ReferralCapsulesCollected
+  end
+
+  test "a newcomer's first opening refreshes their referrer's bell, and a second opening no one's" do
+    @bob.update_columns(created_at: 1.hour.ago)
+    2.times { create_pack(@bob) }
+    Game::RecordReferral.new.call(player: @bob, referrer_token: @alice.token).value!
+
+    assert_enqueued_with(job: PlayerStreamJob, args: ->(args) { args.first.include?({ player_id: @alice.id, topic: "friends" }) }) do
+      Game::OpenPack.new.call(player: @bob).value!
+    end
+    clear_enqueued_jobs
+    Game::OpenPack.new.call(player: @bob).value!
+    assert_empty enqueued_jobs.select { it["job_class"] == "PlayerStreamJob" && it["arguments"].to_s.include?("friends") }
   end
 
   test "opening a trade tells only the player who opened it" do

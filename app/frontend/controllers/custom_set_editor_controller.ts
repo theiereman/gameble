@@ -21,6 +21,7 @@ import { columnsOf } from "../lib/grid_keys"
 import { t, type Template } from "../lib/i18n"
 import { Debounce } from "../lib/set_search"
 import { cloneContent, cloneFirstElement } from "../lib/templates"
+import { slideOut } from "../lib/sheet_drag"
 
 type EditorStrings = { games: Template; inSet: string; nameCount: string; picked: Template }
 
@@ -158,7 +159,9 @@ export default class CustomSetEditorController extends Controller<HTMLDialogElem
   }
 
   closeOnScrim(event: MouseEvent): void {
-    if (event.target === this.element) this.requestClose()
+    if (event.target !== this.element) return
+    if (this.unsaved()) this.requestClose()
+    else slideOut(this.element, () => this.requestClose())
   }
 
   cancel(event: Event): void {

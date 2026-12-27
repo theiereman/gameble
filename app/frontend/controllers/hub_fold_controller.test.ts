@@ -46,6 +46,24 @@ describe("the hub panel fold", () => {
     expect(animate).not.toHaveBeenCalled()
   })
 
+  it("animates the section it folds, not the panel around it", async () => {
+    application.stop()
+    document.body.replaceChildren(
+      serverTemplate(`
+      <section class="panel">
+        <div data-hub-fold-region>
+          <button type="button" aria-expanded="false" data-controller="hub-fold" data-action="hub-fold#toggle"></button>
+        </div>
+      </section>`).content,
+    )
+    application = Application.start()
+    application.register("hub-fold", HubFoldController)
+    await Promise.resolve()
+
+    button().click()
+    expect(animate.mock.contexts).toEqual([document.querySelector("[data-hub-fold-region]")])
+  })
+
   describe("with a remembered fold", () => {
     const mount = async (saved?: string): Promise<void> => {
       application.stop()

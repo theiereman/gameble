@@ -1,10 +1,10 @@
 <dialog id="share-sheet" class="modal" aria-labelledby="share-sheet-title" data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="share-sheet-title" class="modal__title kicker"><%= t("card_details.share.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("card_details.share.close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <div class="share-sheet__body">

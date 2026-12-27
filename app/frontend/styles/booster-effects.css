@@ -142,8 +142,8 @@
 .booster-celebration [data-tier="bronze"] {
   --celebration-tier: var(--color-tier-bronze);
   --celebration-on: var(--color-on-gold);
-  --celebration-light: #ecc896;
-  --celebration-dark: #7a5530;
+  --celebration-light: color-mix(in srgb, var(--celebration-tier) 50%, var(--color-text-max));
+  --celebration-dark: color-mix(in srgb, var(--celebration-tier) 62%, #000);
 }
 
 .booster-celebration [data-tier="silver"] {
@@ -156,8 +156,8 @@
 .booster-celebration [data-tier="gold"] {
   --celebration-tier: var(--color-gold);
   --celebration-on: var(--color-on-gold);
-  --celebration-light: #fff3c4;
-  --celebration-dark: #8f5e0a;
+  --celebration-light: color-mix(in srgb, var(--celebration-tier) 32%, var(--color-text-max));
+  --celebration-dark: var(--color-gold-deep);
 }
 
 .booster-celebration [data-tier="novice"],
@@ -174,8 +174,8 @@
 .booster-celebration [data-tier="complete"] {
   --celebration-tier: var(--color-lime);
   --celebration-on: var(--color-on-lime);
-  --celebration-light: #d8ff9a;
-  --celebration-dark: #4e6a00;
+  --celebration-light: color-mix(in srgb, var(--celebration-tier) 40%, var(--color-text-max));
+  --celebration-dark: color-mix(in srgb, var(--celebration-tier) 48%, #000);
 }
 
 .booster-celebration [data-tier="folded"] {

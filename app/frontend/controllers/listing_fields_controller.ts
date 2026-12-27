@@ -78,10 +78,6 @@ export default class ListingFieldsController extends Controller<HTMLElement> {
     this.dispatch("entered", { detail: { field } })
   }
 
-  back(): void {
-    this.dispatch("back")
-  }
-
   // The chosen edition's price, drawn from its cell's template; one already drawn stays when its cell is gone.
   showPrice(ref: string, template: HTMLTemplateElement | null): void {
     if (this.hasPriceSlotTarget) this.showIn(this.priceSlotTarget, ref, template)

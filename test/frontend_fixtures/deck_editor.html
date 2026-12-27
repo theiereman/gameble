@@ -15,7 +15,7 @@
     <input type="hidden" name="places[]" data-deck-editor-target="placeField">
     <input type="hidden" name="places[]" data-deck-editor-target="placeField">
     <input type="hidden" name="places[]" data-deck-editor-target="placeField">
-  <div class="deck-save__actions">
+  <div class="key-row deck-save__actions">
     <span data-deck-editor-target="save"><button type="submit" class="button button--primary" aria-describedby="deck-save-over deck-save-refusal">Save</button>
 </span>
       <button type="button" class="button button--danger" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="delete-deck">Delete the deck</button>
@@ -496,7 +496,8 @@
   </div>
   <section class="deck-collection" aria-labelledby="deck-collection-heading" data-controller="deck-filters">
     <p class="deck-collection__drop" aria-hidden="true">Drop here to take it out of the deck</p>
-    <form class="filters deck-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-deck-filters-target="form" data-action="keydown.esc-&gt;deck-filters#keep:stop change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" id="deck-filters" autocomplete="off" action="/en/duels/decks/collection" accept-charset="UTF-8" method="get">
+    <div class="filter-module">
+      <form class="filters deck-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-deck-filters-target="form" data-action="keydown.esc-&gt;deck-filters#keep:stop change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" id="deck-filters" autocomplete="off" action="/en/duels/decks/collection" accept-charset="UTF-8" method="get">
   <input type="hidden" name="credits" value="13" data-deck-editor-target="credits">
   <ul class="filter-row" aria-label="Filters">
       <li>
@@ -520,18 +521,20 @@
       </label>
     </li>
   </ul>
-  <dialog id="filters-rarity" class="modal bottom-sheet" aria-labelledby="filters-rarity-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
-  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
-    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+  <dialog id="filters-rarity" class="modal bottom-sheet" aria-labelledby="filters-rarity-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown">
+  <div class="panel modal__panel bottom-sheet__panel">
+    <div class="bottom-sheet__grip">
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
         <p id="filters-rarity-title" class="modal__title kicker">Rarity</p>
+        <p class="modal__info"><span role="status" data-collection-filters-target="sheetStatus">11 cards shown</span></p>
         <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
-          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+          <span class="action-icon" aria-hidden="true"><svg class="pixel-icon action-icon__small" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H9V5H10V4H11V3H12V2H13V1H14V0H16V2H15V3H14V4H13V5H12V6H11V7H10V9H11V10H12V11H13V12H14V13H15V14H16V16H14V15H13V14H12V13H11V12H10V11H9V10H7V11H6V12H5V13H4V14H3V15H2V16H0V14H1V13H2V12H3V11H4V10H5V9H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg><svg class="pixel-icon action-icon__large" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H11V7H12V6H13V5H14V4H15V3H16V2H17V1H18V0H20V2H19V3H18V4H17V5H16V6H15V7H14V8H13V9H12V11H13V12H14V13H15V14H16V15H17V16H18V17H19V18H20V20H18V19H17V18H16V17H15V16H14V15H13V14H12V13H11V12H9V13H8V14H7V15H6V16H5V17H4V18H3V19H2V20H0V18H1V17H2V16H3V15H4V14H5V13H6V12H7V11H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg></span>
         </button>
       </div>
     </div>
     <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    
     <div class="filter-sheet">
       <fieldset class="filters__group" data-collection-filters-target="group" data-group="rarity">
   <legend class="filters__legend kicker visually-hidden">Rarity</legend>
@@ -557,23 +560,24 @@
     </label>
 </fieldset>
 
-      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">11 cards shown.</p>
     </div>
 </div>
 </div>
 </dialog>
-  <dialog id="filters-stats" class="modal bottom-sheet" aria-labelledby="filters-stats-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
-  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
-    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+  <dialog id="filters-stats" class="modal bottom-sheet" aria-labelledby="filters-stats-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown">
+  <div class="panel modal__panel bottom-sheet__panel">
+    <div class="bottom-sheet__grip">
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
         <p id="filters-stats-title" class="modal__title kicker">Attack, defence, cost</p>
+        <p class="modal__info"><span role="status" data-collection-filters-target="sheetStatus">11 cards shown</span></p>
         <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
-          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+          <span class="action-icon" aria-hidden="true"><svg class="pixel-icon action-icon__small" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H9V5H10V4H11V3H12V2H13V1H14V0H16V2H15V3H14V4H13V5H12V6H11V7H10V9H11V10H12V11H13V12H14V13H15V14H16V16H14V15H13V14H12V13H11V12H10V11H9V10H7V11H6V12H5V13H4V14H3V15H2V16H0V14H1V13H2V12H3V11H4V10H5V9H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg><svg class="pixel-icon action-icon__large" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H11V7H12V6H13V5H14V4H15V3H16V2H17V1H18V0H20V2H19V3H18V4H17V5H16V6H15V7H14V8H13V9H12V11H13V12H14V13H15V14H16V15H17V16H18V17H19V18H20V20H18V19H17V18H16V17H15V16H14V15H13V14H12V13H11V12H9V13H8V14H7V15H6V16H5V17H4V18H3V19H2V20H0V18H1V17H2V16H3V15H4V14H5V13H6V12H7V11H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg></span>
         </button>
       </div>
     </div>
     <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    
     <div class="filter-sheet">
       <div class="filter-sheet" data-collection-filters-target="group" data-group="stats" data-deck-filters-target="values" data-action="input-&gt;deck-filters#valuesChanged">
           <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved change-&gt;range-slider#released">
@@ -605,17 +609,15 @@
 
       </div>
       <button type="button" class="filters__clear" data-deck-filters-target="valuesReset" data-action="deck-filters#resetValues" hidden="">Reset values</button>
-      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">11 cards shown.</p>
     </div>
 </div>
 </div>
 </dialog>
   <button type="button" class="filters__clear" data-collection-filters-target="clear" data-action="deck-filters#clear" hidden="">Clear all</button>
 </form>
-    <turbo-frame class="deck-collection__page" data-controller="next-page" data-action="focusout-&gt;next-page#focusLeft" id="collection-results">
-  <p id="collection-results-status" class="visually-hidden" role="status">11 cards shown.</p>
-  <div class="deck-collection__head">
-    <h2 id="deck-collection-heading" class="deck-collection__heading kicker">All your cards · 11</h2>
+      <turbo-frame data-controller="next-page" data-action="focusout-&gt;next-page#focusLeft" id="collection-results">
+  <p id="collection-results-status" class="visually-hidden" role="status">11 cards shown</p>
+  <div class="filter-module__sorts">
     <details class="sort" data-controller="sort-menu" data-action="click@window-&gt;sort-menu#closeOutside keydown.esc-&gt;sort-menu#close">
   <summary class="sort__button">Sort <b class="sort__current">Attack, high first</b></summary>
   <nav class="sort__menu" aria-label="Sort the collection">
@@ -632,8 +634,10 @@
     <input type="hidden" name="sort" value="attack" form="deck-filters">
     <input type="hidden" name="dir" value="desc" form="deck-filters">
   </div>
-  <ul id="deck-collection-entries" class="deck-collection__list" data-deck-editor-target="collectionList">
-    <li class="deck-entry">
+  <div class="deck-collection__page">
+    <h2 id="deck-collection-heading" class="deck-collection__heading kicker">All your cards · 11</h2>
+    <ul id="deck-collection-entries" class="deck-collection__list" data-deck-editor-target="collectionList">
+      <li class="deck-entry">
   <button type="button" class="deck-entry__button" tabindex="0" aria-pressed="false" aria-label="Game 10, S2, cost 16" data-deck-editor-target="entry" data-ref="board-2-9:2" data-season="S2" data-game="board-2-9" data-cost="16" data-title="Game 10" data-attack="10" data-defence="5" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
     <span class="deck-face"><span class="card card--grid card--rarity-common">
   <span class="card__body">
@@ -1041,11 +1045,13 @@
 </button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
 </li>
 
-  </ul>
-    <nav id="deck-collection-pages" hidden=""></nav>
+    </ul>
+      <nav id="deck-collection-pages" hidden=""></nav>
 
 
+  </div>
 </turbo-frame>
+    </div>
   </section>
   <div class="deck-dock" hidden="hidden" data-deck-editor-target="dock">
   <p class="deck-dock__line" data-dock-line=""></p>
@@ -1063,17 +1069,17 @@
   </div>
 </div>
     <dialog id="delete-deck" class="modal" aria-labelledby="delete-deck-title" aria-describedby="delete-deck-text" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
-  <div class="panel panel--brackets modal__panel">
+  <div class="panel modal__panel">
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="delete-deck-title" class="modal__title kicker" data-deck-editor-target="deleteTitle">Delete the deck "Vieux"?</p>
       <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
-        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        <span class="action-icon" aria-hidden="true"><svg class="pixel-icon action-icon__small" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H9V5H10V4H11V3H12V2H13V1H14V0H16V2H15V3H14V4H13V5H12V6H11V7H10V9H11V10H12V11H13V12H14V13H15V14H16V16H14V15H13V14H12V13H11V12H10V11H9V10H7V11H6V12H5V13H4V14H3V15H2V16H0V14H1V13H2V12H3V11H4V10H5V9H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg><svg class="pixel-icon action-icon__large" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="currentColor" d="M0 0H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H11V7H12V6H13V5H14V4H15V3H16V2H17V1H18V0H20V2H19V3H18V4H17V5H16V6H15V7H14V8H13V9H12V11H13V12H14V13H15V14H16V15H17V16H18V17H19V18H20V20H18V19H17V18H16V17H15V16H14V15H13V14H12V13H11V12H9V13H8V14H7V15H6V16H5V17H4V18H3V19H2V20H0V18H1V17H2V16H3V15H4V14H5V13H6V12H7V11H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z"></path></svg></span>
       </button>
     </div>
     <form class="delete-deck__form" data-turbo="false" data-action="submit-&gt;deck-editor#leave" action="/en/duels/decks/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="delete">
       <p id="delete-deck-text" class="delete-deck__text">The cards stay in your collection.</p>
-      <div class="delete-deck__actions">
+      <div class="key-row delete-deck__actions">
         <button type="submit" class="button button--primary">Delete</button>
 
         <button type="button" class="button button--secondary" data-action="dialog#close">Cancel</button>

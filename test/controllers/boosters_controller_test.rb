@@ -163,7 +163,9 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".booster__state-word", 0
     end
     assert_select "#{ROOT} .booster-strip h2#booster-title", "Season 1 · Grand catalogue"
-    assert_select "#{ROOT} .booster__actions button.booster__open", "Open the capsuleOpen the next oneReserve emptySkip"
+    assert_select "#{ROOT} .booster__actions button.booster__open" do |(button)|
+      assert_equal [ "Open the capsule", "Open the next one", "Reserve empty", "Skip" ], %w[open next empty skip].map { button["data-#{it}-label"] }
+    end
     assert_select "#{ROOT} .booster__actions button.booster__reveal-all[disabled]", "Reveal all"
     assert_select "#{ROOT} .booster__actions a", 0
 
@@ -350,7 +352,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "0", bank_data("available")
     assert_equal "\u00A0", value("delimiter")
     assert_select "#{ROOT} .booster__empty:not([hidden]) .booster__empty-title", "Réserve vide"
-    assert_select "#{ROOT} button.booster__open", /Ouvrir la capsule.*Réserve vide/
+    assert_select "#{ROOT} button.booster__open[data-open-label='Ouvrir la capsule'][data-empty-label='Réserve vide']"
     assert_select "#{ROOT} .booster__count", "0"
     assert_select "#{ROOT} .booster__unit", "capsule en réserve"
     celebration = strings["celebration"]
@@ -480,9 +482,38 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
 
     get booster_path(locale: :en, reserve: "special")
     assert_equal "special", value("reserve")
+    assert_select "#{ROOT} .booster__origin:not([hidden])", "QUOTA CAPSULE"
 
     get booster_path(locale: :en, reserve: "nonsense")
     assert_equal "standard", value("reserve")
+  end
+
+  %i[daily_mission weekly_mission].each do |kind|
+    test "a #{kind.to_s.humanize(capitalize: false)} capsule shows as a mission capsule, on its label and in the origin's name, in both languages" do
+      create_pack(@player, kind:, available_at: 1.hour.ago)
+      sign_in(@player)
+
+      { fr: "CAPSULE DE MISSION", en: "MISSION CAPSULE" }.each do |locale, name|
+        get booster_path(locale:, reserve: "special")
+
+        assert_select "#{ROOT}[data-origin=mission]"
+        assert_select "#{ROOT} .booster__origin:not([hidden])", name
+        assert_select "#{ROOT} .booster-canister__kind--mission", name
+      end
+    end
+  end
+
+  test "a referral capsule is named on the capsule screen, in both languages" do
+    create_pack(@player, kind: :referral, available_at: 1.hour.ago)
+    sign_in(@player)
+
+    { fr: "CAPSULE DE PARRAINAGE", en: "REFERRAL CAPSULE" }.each do |locale, name|
+      get booster_path(locale:, reserve: "special")
+
+      assert_select "#{ROOT}[data-origin=referral]"
+      assert_select "#{ROOT} .booster__origin:not([hidden])", name
+      assert_select "#{ROOT} .booster-canister__kind--referral", name
+    end
   end
 
   test "asking for the special reserve while it is empty falls back to standard" do

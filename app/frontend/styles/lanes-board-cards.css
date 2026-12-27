@@ -81,7 +81,6 @@
 
 .lanes-player__reveal {
   width: 144px;
-  min-height: var(--space-button-height-lg);
 }
 
 /* A missing art's words stand above the duel values on cards this small. */

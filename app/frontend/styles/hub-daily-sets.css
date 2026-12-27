@@ -1,58 +1,4 @@
-/* ---- Daily booster panel: a quiet panel with its state word ---- */
-
-.daily-booster {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.daily-booster__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  align-self: stretch;
-}
-
-.daily-booster__state {
-  margin: 0;
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.daily-booster__state--ready {
-  color: var(--color-lime);
-}
-
-.daily-booster__state--collected {
-  color: var(--color-muted);
-}
-
-/* Collected: "Prochain dans", the clock and the segmented gauge
-   filling toward 00:00 UTC (the countdown controller). */
-.daily-booster__next {
-  display: grid;
-  gap: var(--space-2);
-  align-self: stretch;
-}
-
-.daily-booster__next-label {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.daily-booster__clock {
-  margin: 0;
-  color: var(--color-text-max);
-  font: var(--font-clock);
-  letter-spacing: var(--tracking-clock);
-  font-variant-numeric: tabular-nums;
-}
+/* ---- The canister of a collected capsule ---- */
 
 /* The canister flying to the packs chip (bonus_arc_controller.ts): moved by
    transform only, over everything, never in the way of a click. */
@@ -78,18 +24,6 @@
 .packs-chip__count.is-bumped,
 .packs-chip__special-count.is-bumped {
   color: var(--color-accent-hi);
-}
-
-.daily-booster__text {
-  margin: 0;
-  color: var(--color-text);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
-.daily-booster .button,
-.daily-booster .button-form {
-  margin: 0;
 }
 
 /* ---- Goals in progress: compact goal rows, then "Tout voir" ---- */

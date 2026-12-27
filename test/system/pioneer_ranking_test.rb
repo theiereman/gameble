@@ -78,7 +78,10 @@ class PioneerRankingTest < ApplicationSystemTestCase
 
     resize_to(390, 844)
     stack = "#pioneer-ranking-periods, #pioneer-ranking-search, .org-place, .register__board"
-    eventually("the switch, the search, the place and the board should stack") { rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] } }
+    key_side = 6
+    eventually("the switch, the search over the side of its keys, the place and the board should stack") do
+      rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] - key_side }
+    end
     assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the phone screen should not scroll sideways"
   end
 end

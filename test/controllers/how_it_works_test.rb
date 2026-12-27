@@ -17,14 +17,14 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   FRENCH_HEADINGS = [
     "Quels jeux deviennent des cartes", "La rareté", "Capsules et probabilités", "Le rythme des capsules",
-    "La capsule quotidienne", "La mission hebdo", "Les saisons", "Les sets", "Compléter un set", "Les duels"
+    "La capsule quotidienne", "Les missions", "Le quota de la semaine", "Les saisons", "Les sets", "Compléter un set", "Les duels"
   ].freeze
 
   FRENCH_MARKET_HEADINGS = [ "Le marché", "Les ordres d'achat", "Les cartes voulues", "La boutique de la Confrérie" ].freeze
 
   ENGLISH_HEADINGS = [
     "Which games become cards", "Rarity", "Capsules and odds", "The pace of capsules",
-    "The daily capsule", "The weekly mission", "Seasons", "Sets", "Completing a set", "Duels"
+    "The daily capsule", "Missions", "The weekly quota", "Seasons", "Sets", "Completing a set", "Duels"
   ].freeze
 
   ENGLISH_MARKET_HEADINGS = [ "The market", "Buy orders", "Wanted cards", "The Brotherhood's shop" ].freeze
@@ -50,7 +50,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     {
       "regular" => Game::PackRules.call.regular_odds, "bonus" => Game::PackRules.call.bonus_odds,
       "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds,
-      "pixel_top" => { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }, "pixel_floor" => Game::PackRules.call.regular_odds
+      "pixel_top" => { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }, "pixel_floor" => Game::PackRules.call.regular_odds,
+      "daily_mission" => { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }, "weekly_mission" => { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }
     }
   end
 
@@ -212,6 +213,57 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
       "[data-local-time-suffix-value=', heure locale']", "2026-10-19 00:00 UTC"
     assert_select "p", /\AChaque semaine, pendant sept jours à partir du 2026-10-19 00:00 UTC, tous les joueurs/
     assert_select "p", text: /heure locale/, count: 0
+  end
+
+  test "the missions section says when they change and what they pay, then lists the seven and what a duel must be to count" do
+    copy = {
+      fr: [ "Chaque jour à 00:00 UTC, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission\u202F: 3 cartes, jamais de #{rarity_name(1, :fr)}.",
+            [ "Ouvrir 20 capsules", "Faire un échange", "Terminer un duel", "Confier 5 cartes", "Mettre une carte en vente", "Jouer au Daily Pixel", "Terminer un entraînement" ],
+            "Un duel compte s'il est joué jusqu'au bout." ],
+      en: [ "Every day at 00:00 UTC, three missions change, the same for all players. Each one pays a mission capsule: 3 cards, never a #{rarity_name(1, :en)}.",
+            [ "Open 20 capsules", "Make a trade", "Finish a duel", "Entrust 5 cards", "Put a card up for sale", "Play the Daily Pixel", "Finish a practice duel" ],
+            "A duel counts when it is played to its end." ]
+    }
+
+    copy.each do |locale, (change, missions, duels)|
+      get how_it_works_path(locale:)
+
+      assert_select "section[aria-labelledby=how-it-works-missions]" do
+        assert_select ".how-it-works__missions-change", change
+        assert_select ".how-it-works__missions-change time[data-controller=local-time]", "00:00 UTC"
+        assert_equal missions, css_select(".how-it-works__daily-missions li").map { it.text.strip }
+        assert_select ".how-it-works__daily-missions + .how-it-works__missions-duels", duels
+        assert_select "table[data-odds=daily_mission]"
+      end
+    end
+  end
+
+  test "the missions section goes on with the week's: when they change, what they pay, all three and their odds" do
+    travel_to(Time.utc(2026, 10, 14, 10))
+    {
+      fr: [ "Chaque semaine, le 2026-10-19 00:00 UTC, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de 3 cartes, dont au moins une Épique ou mieux.",
+            [ "Ouvrir 350 capsules", "Échanger avec 3 amis", "Terminer 5 duels" ], "Mission de la semaine" ],
+      en: [ "Every week, on 2026-10-19 00:00 UTC, two longer missions change in turn. Each one pays a mission capsule of 3 cards, at least one of them Epic or better.",
+            [ "Open 350 capsules", "Trade with 3 friends", "Finish 5 duels" ], "Weekly mission" ]
+    }.each do |locale, (sentence, missions, table)|
+      get how_it_works_path(locale:)
+
+      assert_select "section[aria-labelledby=how-it-works-missions]" do
+        assert_select "table[data-odds=daily_mission] ~ .how-it-works__missions-week", sentence
+        assert_select ".how-it-works__missions-week time[data-local-time-style-value=weekday-time]"
+        assert_equal missions, css_select(".how-it-works__weekly-missions li").map { it.text.strip }
+        assert_select "table[data-odds=weekly_mission]", /#{table}/
+      end
+    end
+  end
+
+  test "the missions section ends on how long an uncollected capsule waits" do
+    { fr: "Une capsule non récupérée vous attend 14 jours après le changement de mission.",
+      en: "A capsule you have not collected waits for you 14 days after the mission changes." }.each do |locale, sentence|
+      get how_it_works_path(locale:)
+
+      assert_select "section[aria-labelledby=how-it-works-missions] > .how-it-works__missions-waiting:last-child", sentence
+    end
   end
 
   test "the screen sits under no tab, its phone back to the profile" do

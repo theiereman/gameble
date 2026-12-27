@@ -411,7 +411,6 @@
   .lanes-player__reveal {
     width: 136px;
     max-width: 100%;
-    min-height: var(--space-button-height-phone);
     order: 2;
     margin: 0 0 0 auto;
   }

@@ -1,0 +1,11 @@
+<%# locals: (rows:) %>
+<table class="goal-odds__table">
+  <tbody>
+    <% rows.each do |row| %>
+      <tr class="goal-odds__row goal-odds__row--<%= row.tier %>">
+        <th scope="row" class="goal-odds__name"><%= t("catalog.rarity.#{row.key}") %></th>
+        <td class="goal-odds__percent"><%= row.percent %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

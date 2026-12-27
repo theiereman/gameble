@@ -44,7 +44,7 @@
 /* The bar fills from the listing on the left to the end on the right, each end named under it. */
 .market-listing__timeline {
   display: grid;
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   grid-template-columns: auto auto;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
@@ -73,11 +73,11 @@
 }
 
 .market-listing__progress--soon::-webkit-progress-value {
-  background: var(--color-alert);
+  background: var(--color-attention);
 }
 
 .market-listing__progress--soon::-moz-progress-bar {
-  background: var(--color-alert);
+  background: var(--color-attention);
 }
 
 .market-listing__title {
@@ -129,8 +129,8 @@
 }
 
 .market-listing__figures {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-5);
   padding: var(--space-5);
   background: var(--color-panel);
@@ -139,8 +139,14 @@
 
 .market-listing__figure {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-2);
+  max-width: 100%;
+}
+
+.market-listing__figure--time {
+  flex-grow: 0;
 }
 
 .market-listing__label {
@@ -163,7 +169,7 @@
 }
 
 .market-listing__time--soon {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .market-listing__start,
@@ -178,15 +184,8 @@
   text-align: right;
 }
 
-@media (min-width: 400px) {
-  .market-listing__figures {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .market-listing__figure--time {
-    align-items: flex-end;
-    text-align: right;
-  }
+.market-listing__figure--seller {
+  display: none;
 }
 
 @media (min-width: 720px) {

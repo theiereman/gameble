@@ -238,8 +238,7 @@
 /* ---- The fuse, hidden until lit ---- */
 
 .booster-canister__burn,
-.booster-canister__spark,
-.booster-canister__flash {
+.booster-canister__spark {
   opacity: 0;
 }
 
@@ -279,28 +278,6 @@
   top: 352px;
 }
 
-.booster-canister__flash {
-  left: -40px;
-  width: 400px;
-  height: 8px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 243, 196, 0),
-    #fff3c4 30%,
-    #fff 50%,
-    #fff3c4 70%,
-    rgba(255, 243, 196, 0)
-  );
-}
-
-.booster-canister__flash--top {
-  top: 84px;
-}
-
-.booster-canister__flash--bottom {
-  top: 354px;
-}
-
 /* ---- The row's twinkles, behind the dealt cards; the opening
    places them on the row ---- */
 
@@ -325,9 +302,4 @@
   height: 6px;
   background: #fff3c4;
   box-shadow: 0 0 8px #ffc21a;
-}
-
-/* Thrown at the blast from the capsule's layer, placed and moved by script. */
-.booster-canister__puff {
-  background: rgba(200, 212, 224, 0.5);
 }

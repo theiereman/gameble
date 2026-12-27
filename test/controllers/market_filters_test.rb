@@ -1,8 +1,10 @@
 require "test_helper"
+require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 
 class MarketFiltersTest < ActionDispatch::IntegrationTest
+  include GameSets
   include MarketListings
   include MarketSettings
 
@@ -28,7 +30,7 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
       assert_select ".filter-row__pastille[aria-controls=filters-more]", text: /More/
       assert_select "fieldset[data-group=rarity] input[name='rarity[]']", 5
       assert_select "fieldset[data-group=genre]", 0
-      assert_select "fieldset[data-group=season] input[name='season[]'][value='1']"
+      assert_select "input[name='season[]'], input[name=set_kind]", 0
       assert_select "fieldset[data-group=price] label", text: /Minimum price/
       assert_select "fieldset[data-group=price] label", text: /Maximum price/
       assert_select "fieldset[data-group=price] input[type=text][inputmode=numeric][data-controller=amount-field]", 2
@@ -57,6 +59,24 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
 
     get market_path(locale: :en, min_price: "12,5")
     assert_select "input[name=min_price][value='']"
+  end
+
+  test "a set is searched by its name among every kind, listed once something is typed, and stays listed once chosen" do
+    cards = [ catalog_card_seasons(:rare_card_one).id ]
+    insert_set(cards, {}, kind: "studio", key: "deep-studio", params: { "studio" => "Deep Studio" })
+    insert_set(cards, {}, kind: "franchise", key: "deep-blue", params: { "franchise" => "Deep Blue" })
+
+    get market_path(locale: :en)
+    assert_select "input[name='sets[]']", 0
+    assert_select ".set-filter__status", ""
+
+    get market_path(locale: :en, set_q: "deep")
+    assert_equal %w[franchise:deep-blue studio:deep-studio], css_select("input[name='sets[]']").map { it["value"] }
+    assert_select ".set-filter__status", "2 sets found"
+
+    get market_path(locale: :en, sets: [ "studio:deep-studio" ], season: [ "2" ])
+    assert_equal [ @blue.token ], tokens
+    assert_select "input[name='sets[]'][checked]", 1
   end
 
   test "the sorts and Charger plus carry the filters" do

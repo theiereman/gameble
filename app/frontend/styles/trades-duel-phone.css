@@ -65,7 +65,7 @@
   .trade-board--shown .trade-board__middle {
     flex-flow: row wrap;
     gap: var(--space-4);
-    min-height: var(--space-button-height-phone);
+    min-height: var(--space-button-height);
     padding: var(--space-2) var(--space-3);
   }
 
@@ -236,7 +236,7 @@
   }
 
   .trade-duel__life--mine {
-    color: var(--color-lime);
+    color: var(--color-gain);
   }
 
   .trade-duel__life--theirs {
@@ -255,7 +255,7 @@
   .trade-board--shown .trade-board__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
+    gap: var(--key-gap);
     padding: var(--space-5);
     background: var(--color-steam-bar);
     box-shadow: inset 0 0 0 2px var(--color-line);
@@ -271,7 +271,6 @@
 
   .trade-board--shown .trade-board__actions .button {
     margin: 0;
-    justify-content: center;
     gap: var(--space-2);
     padding-inline: var(--space-2);
     font: var(--font-button-sm);
@@ -311,24 +310,12 @@
     height: 16px;
   }
 
-  .trade-board--shown .trade-board__duel .button {
-    background: var(--color-gold-ground);
-  }
-
   .trade-board.trade-board--shown .trade-board__wide-only {
     display: none;
   }
 
-  /* The sheet that proposes the duel */
-  #trade-duel-sheet .modal__title {
-    color: var(--color-text-max);
-    font: var(--font-showcase-name-phone);
-    letter-spacing: normal;
-    text-transform: uppercase;
-  }
-
   .trade-duel-form .duel-challenge__deck {
-    min-height: var(--space-button-height-lg);
+    min-height: var(--space-plus-row-height);
     padding: var(--space-2) var(--space-4);
     box-shadow: inset 0 0 0 2px var(--color-line-soft);
   }

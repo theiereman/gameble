@@ -220,9 +220,14 @@ fr:
       daily: "Votre capsule du jour est prête."
       promotion: "La Direction a le plaisir de vous affecter au poste %{post_after_de}."
       seat_lost: "Nous vous remercions pour votre contribution exceptionnelle. Vous retrouvez votre poste."
-      mission: "Mission de la semaine : ouvrir %{target} capsules ensemble."
-      mission_reached: "La mission de la semaine est accomplie : %{target} capsules ouvertes ensemble."
-      mission_reward: "La mission hebdo est accomplie : une capsule rare vous attend."
+      mission: "Quota de la semaine : ouvrir %{target} capsules ensemble."
+      mission_reached: "Le quota de la semaine est atteint : %{target} capsules ouvertes ensemble."
+      mission_reward: "Le quota de la semaine est atteint : une capsule de quota vous attend."
+      referral:
+        zero: "Une capsule de parrainage vous attend."
+        one: "Une capsule de parrainage vous attend."
+        other: "%{count} capsules de parrainage vous attendent."
+      referral_named: "%{name} a ouvert sa première capsule. Une capsule de parrainage vous attend."
       answer: "Répondre"
       see: "Voir"
       resume: "Reprendre"
@@ -452,29 +457,21 @@ fr:
           text: "Votre plus belle carte s'affichera ici."
           open: "Ouvrir une capsule"
           reserve_empty: "Réserve vide"
-      daily:
-        title: "Capsule quotidienne"
-        ready: "Prête"
-        text: "Une capsule offerte chaque jour. Elle rejoint votre réserve."
-        collect: "Récupérer"
-        collected: "Récupérée"
-        next_in: "Prochaine dans"
-        next_at: "Prochaine capsule : %{time}"
       fold: "%{title} : détails"
       goal:
-        title: "Mission hebdo"
-        line: "Ouvrez %{target} capsules cette semaine."
+        title: "Quota de la semaine"
+        line: "Ouvrez %{target} capsules ensemble."
         odds:
-          label: "Chances de la capsule de récompense"
-          title: "Chances de la capsule de récompense"
+          label: "Chances de la capsule de quota"
+          title: "Chances de la capsule de quota"
         progress: "%{total} contributions sur %{target} cette semaine"
         reward: "Récompense : %{reward}"
-        reward_text: "capsule rare"
-        reached: "Accomplie"
+        reward_text: "capsule de quota"
+        reached: "Atteint"
         previous_reached: "Semaine dernière : %{figures}"
-        previous_missed: "Semaine dernière : %{figures}, manquée"
+        previous_missed: "Semaine dernière : %{figures}, manqué"
         collect: "Récupérer"
-        collect_label: "Récupérer la capsule de récompense"
+        collect_label: "Récupérer la capsule de quota"
         collected: "Récupérée"
       goals:
         title: "Objectifs en cours"
@@ -533,7 +530,7 @@ fr:
         title: "Testeurs de la bêta"
     legal:
       title: "Mentions légales et confidentialité"
-      updated: "Dernière mise à jour : 22 décembre 2026"
+      updated: "Dernière mise à jour : 27 décembre 2026"
       publisher:
         title: "Éditeur et hébergeur"
         publisher: "Éditeur"
@@ -567,7 +564,7 @@ fr:
           steam: "votre identifiant Steam et votre nom de profil Steam ;"
           steam_library: "si vous vous connectez avec Steam et laissez « Synchroniser mes jeux Steam » activé dans les paramètres : la liste des jeux du catalogue que contient votre bibliothèque Steam, lue chez Steam une fois par jour pour votre set « Ma bibliothèque Steam », avec la date de sa dernière synchronisation et, quand Steam ne partage plus votre bibliothèque, depuis quand ;"
           identities: "vos modes de connexion : Steam, Apple, Discord, Google ou code par e-mail, chacun avec son identifiant chez ce fournisseur, la date de son ajout et, pour les trois derniers, une empreinte irréversible de votre adresse e-mail vérifiée, jamais l'adresse elle-même ;"
-          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, sets suivis, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses de la mission hebdo, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
+          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, sets suivis, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses du quota de la semaine, missions terminées, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
           market: "votre activité sur le marché : votre portefeuille de PiCoins (solde disponible et solde engagé), chaque mouvement de PiCoins, vos annonces, vos enchères avec les maximums que vous avez fixés, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, et vos notifications du marché ;"
           signals: "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement ; quand la modération examine une paire de comptes, sa décision, son auteur et sa date sont aussi conservés ;"
           moderation: "les signalements que vous faites, ceux qui visent votre profil (leur auteur ne vous est pas communiqué) et les décisions de modération qui vous concernent, avec leur motif ;"
@@ -610,8 +607,8 @@ fr:
           logs: "les journaux du serveur : 30 jours ;"
           errors: "les erreurs techniques reçues par Sentry : 30 jours ;"
           backups: "les sauvegardes de la base de données, chiffrées et conservées en France : les 7 dernières sauvegardes quotidiennes, soit 7 jours en temps normal ; un compte supprimé en disparaît au bout de 7 jours, un peu plus si une sauvegarde a échoué ;"
-          leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions à la mission hebdo, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
-        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
+          leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions au quota de la semaine, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
+        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses du quota de la semaine, vos missions terminées, vos amitiés, vos invitations, vos parrainages, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions au quota de la semaine, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
@@ -664,7 +661,7 @@ fr:
           one: "Une capsule contient %{count} carte. Chaque carte est tirée séparément : d'abord sa rareté, avec les chances ci-dessous, puis un jeu de cette rareté. Une même carte peut donc sortir plusieurs fois."
           other: "Une capsule contient %{count} cartes. Chaque carte est tirée séparément : d'abord sa rareté, avec les chances ci-dessous, puis un jeu de cette rareté. Une même carte peut donc sortir plusieurs fois."
         bonus: "La capsule quotidienne a de meilleures chances et ne contient jamais de carte %{common} :"
-        reward: "La capsule de récompense de la mission hebdo :"
+        reward: "La capsule de quota et la capsule de parrainage :"
         pixel: "La capsule Pixel, gagnée en trouvant le jeu du Daily Pixel, contient %{size} cartes tirées dans tout le catalogue publié. Au mieux, elle ne contient jamais de carte %{common} :"
         pixel_floor: "Au pire, ou après cinq mauvaises réponses, elle a les chances de la capsule standard :"
         pixel_rule: "Entre les deux, les chances dépendent du moment de la bonne réponse, à l'heure de Paris : elles restent au mieux jusqu'à 7 h, baissent jusqu'à 21 h, et baissent encore à chaque mauvaise réponse."
@@ -674,7 +671,9 @@ fr:
         tables:
           regular: "Capsule standard"
           bonus: "Capsule quotidienne"
-          reward: "Capsule de récompense"
+          reward: "Capsule de quota et de parrainage"
+          daily_mission: "Capsule de mission"
+          weekly_mission: "Mission de la semaine"
           epic_or_better: "Carte de remplacement"
           pixel_top: "Capsule Pixel, au mieux"
           pixel_floor: "Capsule Pixel, au pire"
@@ -698,15 +697,29 @@ fr:
           other: "Elle contient %{count} cartes, aucune %{common}."
         outside: "Elle s'ajoute aux capsules standard, sans compter dans leur limite et sans les retarder."
         special: "Elle rejoint votre réserve spéciale, qui n'a pas de limite : elle n'est jamais refusée, même quand votre réserve standard est pleine."
+      missions:
+        title: "Les missions"
+        # French keeps the singular for 0, which the plural rule here does not.
+        change:
+          zero: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
+          one: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} carte, jamais de %{common}."
+          other: "Chaque jour à %{time}, trois missions changent, les mêmes pour tous les joueurs. Chacune rapporte une capsule de mission : %{count} cartes, jamais de %{common}."
+        duels: "Un duel compte s'il est joué jusqu'au bout."
+        waiting: "Une capsule non récupérée vous attend %{days} jours après le changement de mission."
+        # French keeps the singular for 0, which the plural rule here does not.
+        week:
+          zero: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} carte, dont au moins une %{rarity} ou mieux."
+          one: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} carte, dont au moins une %{rarity} ou mieux."
+          other: "Chaque semaine, le %{time}, deux missions plus longues changent à leur tour. Chacune rapporte une capsule de mission de %{count} cartes, dont au moins une %{rarity} ou mieux."
       goal:
-        title: "La mission hebdo"
-        week: "Chaque semaine, pendant sept jours à partir du %{time}, tous les joueurs mènent ensemble une même mission."
+        title: "Le quota de la semaine"
+        week: "Chaque semaine, pendant sept jours à partir du %{time}, tous les joueurs remplissent ensemble un même quota."
         counts: "Chaque capsule ouverte y compte, de même que chaque échange conclu, qui fait des deux joueurs des contributeurs."
         # French keeps the singular for 0, which the plural rule here does not.
         reward:
-          zero: "Si la mission est accomplie, chaque joueur qui y a contribué gagne une capsule de récompense : %{count} carte, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
-          one: "Si la mission est accomplie, chaque joueur qui y a contribué gagne une capsule de récompense : %{count} carte, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
-          other: "Si la mission est accomplie, chaque joueur qui y a contribué gagne une capsule de récompense : %{count} cartes, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
+          zero: "Si le quota est atteint, chaque joueur qui y a contribué gagne une capsule de quota : %{count} carte, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
+          one: "Si le quota est atteint, chaque joueur qui y a contribué gagne une capsule de quota : %{count} carte, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
+          other: "Si le quota est atteint, chaque joueur qui y a contribué gagne une capsule de quota : %{count} cartes, dont au moins une %{rarity} ou mieux. Si vous y avez contribué, vous la récupérez sur le pont et elle rejoint votre réserve spéciale."
       seasons:
         title: "Les saisons"
         frozen: "Une saison est tirée de Steam. Dès sa publication, la rareté, le numéro et les sets de chacune de ses cartes sont figés : ils ne changent plus pendant la saison."
@@ -1321,6 +1334,17 @@ fr:
           open: "Le marché est ouvert. Première ouverture :"
           suspended: "Le marché est suspendu. Rien ne peut être confié avant sa réouverture."
         state_heading: "État"
+    missions:
+      no_share: "—"
+      show:
+        columns:
+          active: "Joueurs actifs"
+          day: "Jour"
+          finished: "L'ont terminée"
+          mission: "Mission"
+          share: "Part"
+          week: "Semaine du"
+        heading: "Les missions"
     dashboard:
       show:
         heading: "Le back-office de la Confrérie"
@@ -1330,6 +1354,7 @@ fr:
           communication: "Communication"
           duels: "Duels"
           daily_pixel: "Pixel du jour"
+          missions: "Missions"
           market: "Marché"
           technical: "Technique"
         tiles:
@@ -1355,6 +1380,8 @@ fr:
             title: "Testing"
           daily_pixel:
             title: "Le Pixel du jour"
+          missions:
+            title: "Les missions"
           duels:
             title: "Les duels"
           exceptional_communications:
@@ -1921,9 +1948,9 @@ fr:
       past_the_end: "Plus de sets ici : la liste s'arrête à une page précédente. Revenez à la dernière page."
       pages_label: "Pages de sets"
       result:
-        zero: "Aucun set affiché."
-        one: "1 set affiché."
-        other: "%{count} sets affichés."
+        zero: "Aucun set affiché"
+        one: "1 set affiché"
+        other: "%{count} sets affichés"
       shown:
         zero: "Plus aucun set affiché."
         one: "Set %{from} sur %{total} affiché."
@@ -2049,9 +2076,9 @@ fr:
       label: "Cartes"
       empty: "Aucune carte ne correspond à ces filtres."
       result:
-        zero: "Aucune carte affichée."
-        one: "1 carte affichée."
-        other: "%{count} cartes affichées."
+        zero: "Aucune carte affichée"
+        one: "1 carte affichée"
+        other: "%{count} cartes affichées"
       past_the_end: "Plus aucune carte ici : la grille s'arrête sur une page précédente. Revenez à la dernière page."
       new: "Nouveau"
       reserved:
@@ -2599,10 +2626,12 @@ fr:
     open_next: "Ouvrir la suivante"
     origin:
       bonus: "CAPSULE QUOTIDIENNE"
-      reward: "RÉCOMPENSE DE MISSION"
+      referral: "CAPSULE DE PARRAINAGE"
+      reward: "CAPSULE DE QUOTA"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
       war: "CAPSULE DE GUERRE"
+      mission: "CAPSULE DE MISSION"
     origin_label: "Origine"
     reserves:
       label: "Réserves de capsules"
@@ -2620,11 +2649,13 @@ fr:
     canister_season: "Saison %{number}"
     canister_kind:
       standard: "STANDARD"
+      referral: "CAPSULE DE PARRAINAGE"
       bonus: "QUOTIDIEN"
-      reward: "OBJECTIF"
+      reward: "QUOTA"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
       war: "CAPSULE DE GUERRE"
+      mission: "CAPSULE DE MISSION"
     result: "Résultat de la capsule"
     card_label: "%{title} — %{details}"
     legendary_banner: "%{rarity} !"
@@ -2640,9 +2671,11 @@ fr:
     strings:
       origin_bonus: "CAPSULE QUOTIDIENNE"
       origin_duel: "CAPSULE DE DUEL"
+      origin_mission: "CAPSULE DE MISSION"
       origin_opening: "EN OUVERTURE · %{origin}"
       origin_pixel: "CAPSULE PIXEL"
-      origin_reward: "RÉCOMPENSE DE MISSION"
+      origin_referral: "CAPSULE DE PARRAINAGE"
+      origin_reward: "CAPSULE DE QUOTA"
       origin_war: "CAPSULE DE GUERRE"
       special_arrived: "Une capsule spéciale est arrivée."
       standard_ready: "Une capsule standard est prête."
@@ -3082,16 +3115,15 @@ fr:
           body_html: "Votre maximum : %{maximum}. Le prix ne change pas."
           title: "MAXIMUM RELEVÉ"
       form:
-        available: "DISPONIBLE"
-        fixed: "C'est le plus que vous acceptez de payer. Si vous gagnez, vous paierez le moins possible."
-        final: "Une offre ne peut pas être annulée."
         label: "MON MAXIMUM"
         minimum_html: "Au moins %{amount}"
         minimum_raise_html: "Plus que votre maximum actuel, %{amount}"
+        placeholder: "Au moins %{amount}"
+        placeholder_raise: "Plus de %{amount}"
         shortcuts:
           label: "Montants rapides"
-          minimum: "MINIMUM · %{amount}"
-          raise: "+%{percent} % · %{amount}"
+          minimum: "MINIMUM"
+          raise: "+%{percent} %"
         sign_in: "Connectez-vous pour enchérir"
         soft_close: "Une offre dans les %{minutes} dernières minutes reporte la fin à %{minutes} minutes après cette offre."
       not_recorded: "Votre montant n'a pas été enregistré."
@@ -3099,10 +3131,9 @@ fr:
         price_moved: "Le prix vient de changer. Il faut maintenant au moins %{amount}."
         throttled: "Trop d'offres d'un coup. Patientez un instant."
       strings:
-        button_bid: "ENCHÉRIR · %{amount}"
         button_idle: "ENCHÉRIR"
         button_name: "Enchérir, maximum %{amount} PiCoins"
-        button_raise: "RELEVER · %{amount}"
+        button_raise: "RELEVER"
         live_hold: "%{amount} PiCoins seront bloqués, puis rendus si un autre joueur fait mieux."
         live_raise: "%{amount} PiCoins de plus seront bloqués. Le prix ne change pas."
       unusual:
@@ -3161,6 +3192,7 @@ fr:
         leader: "En tête :"
         price: "PRIX ACTUEL"
         seller: "Vendeur"
+        sold_by: "VENDU PAR"
         time: "FIN DANS"
       status:
         leading: "Prix %{amount}, en tête %{name}. Fin à %{time}."
@@ -3489,7 +3521,6 @@ fr:
           other: "demandée par %{count} joueurs"
         all_cards: "Toutes les cartes"
         average_price: "Prix moyen"
-        back: "◀ Retour aux cartes"
         buy_slot: "PRENDRE L'EMPLACEMENT %{number}"
         card_only: "Seulement %{title}."
         cell_minimum: "minimum %{amount}"
@@ -3524,7 +3555,6 @@ fr:
         stamp_name: "Timbre Fiscal du Gamebler"
         stamp_text: "payé maintenant, jamais remboursé"
         start_label: "PRIX DE DÉPART"
-        step: "Étape %{step} sur 2"
         submit: "METTRE EN VENTE"
       orders:
         summary_html:
@@ -3540,7 +3570,6 @@ fr:
         order_left: "L'ordre à %{amount} reste ouvert."
         stamp_short: "Il vous manque %{amount} PiCoins pour le timbre."
         status: "Vous recevez %{amount} PiCoins"
-        step: "Étape %{step} sur 2"
     wanted_choices:
       create:
         throttled: "Doucement, les Archives comptent. Réessayez dans une minute."
@@ -3645,7 +3674,6 @@ fr:
       search_placeholder: "Rechercher un jeu"
       groups:
         mine: "Vos cartes"
-        season: "Saison"
       season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
       nobody: "Personne ne vend « %{query} »"
@@ -3803,7 +3831,6 @@ fr:
       title: "La Confrérie · Gameble"
       heading: "La Confrérie"
       season: "Saison %{number} · %{name}"
-      back: "La Confrérie"
       screen_tabs:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
@@ -3993,6 +4020,10 @@ fr:
           one: "%{count} quotidienne"
           other: "%{count} quotidiennes"
           zero: "%{count} quotidienne"
+        daily_mission:
+          one: "%{count} de mission du jour"
+          other: "%{count} de mission du jour"
+          zero: "%{count} de mission du jour"
         duel:
           one: "%{count} de duel"
           other: "%{count} de duel"
@@ -4005,14 +4036,22 @@ fr:
           one: "%{count} capsule standard"
           other: "%{count} capsules standard"
           zero: "%{count} capsule standard"
+        referral:
+          one: "%{count} de parrainage"
+          other: "%{count} de parrainage"
+          zero: "%{count} de parrainage"
         reward:
-          one: "%{count} de mission"
-          other: "%{count} de mission"
-          zero: "%{count} de mission"
+          one: "%{count} de quota"
+          other: "%{count} de quota"
+          zero: "%{count} de quota"
         war:
           one: "%{count} de guerre"
           other: "%{count} de guerre"
           zero: "%{count} de guerre"
+        weekly_mission:
+          one: "%{count} de mission de la semaine"
+          other: "%{count} de mission de la semaine"
+          zero: "%{count} de mission de la semaine"
         welcome:
           one: "%{count} de bienvenue"
           other: "%{count} de bienvenue"
@@ -4121,6 +4160,10 @@ fr:
       accept_from: "Accepter l'invitation de %{name}"
   friends:
     referral:
+      collect:
+        zero: "Récupérer la capsule"
+        one: "Récupérer la capsule"
+        other: "Récupérer les capsules"
       earned: "%{earned}/%{cap}"
       help: "Quand un nouveau joueur s'inscrit par votre lien et ouvre sa première capsule : vous gagnez une capsule. %{cap} par semaine au plus."
       help_button: "Comment marche le parrainage"
@@ -4547,9 +4590,9 @@ fr:
         one: "%{count} exemplaire"
         other: "%{count} exemplaires"
       results:
-        zero: "Aucune carte affichée."
-        one: "1 carte affichée."
-        other: "%{count} cartes affichées."
+        zero: "Aucune carte affichée"
+        one: "1 carte affichée"
+        other: "%{count} cartes affichées"
   trades:
     rail:
       tip: "%{name} · %{status}"
@@ -4806,8 +4849,8 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
-      kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos sets suivis, vos decks, vos decks de saison, vos classements Elo de saison, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour, vos récompenses du quota de la semaine et vos missions terminées, vos amis, votre escouade, vos messages d'échange, vos invitations, vos parrainages, votre code ami, vos parties du Daily Pixel, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, les messages de la Direction que vous avez vus, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés. Si vous dirigez une escouade, son commandement passe au membre arrivé en premier, ou l'escouade se dissout si vous en êtes le dernier membre."
+      kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos guerres d'escouade, vos premières découvertes, vos contributions au quota de la semaine, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
       submit: "Supprimer définitivement"
@@ -5256,7 +5299,7 @@ fr:
       collective_achievements_credit: "Les efforts de chacun rendent possibles les réussites de tous. La Direction vous remercie de lui permettre d'en assurer la coordination et la communication officielle."
       common_cards_reputation: "La Confrérie tient à réhabiliter les cartes communes, trop souvent sous-estimées. Sans leur présence nombreuse et dévouée, aucune carte rare ne pourrait prétendre l'être."
       communications_renewed_regularly: "La Direction veille à renouveler régulièrement ses communications. Elle espère ainsi que chacune vous parvienne au moment précis où vous n'aviez rien demandé."
-      community_goals_responsibility: "Les objectifs communautaires témoignent de la capacité de nos membres à unir leurs efforts. La Direction se charge de fixer la hauteur de leurs ambitions."
+      community_goals_responsibility: "Les quotas communautaires témoignent de la capacité de nos membres à unir leurs efforts. La Direction se charge de fixer la hauteur de leurs ambitions."
       daily_bonus_expects_nothing: "La Confrérie offre chaque jour un bonus à ses membres, sans rien attendre en retour. Elle note simplement, avec beaucoup de délicatesse, qui est venu le chercher."
       decisions_communicated_in_transparency: "Dans un souci de transparence, la Direction s'engage à communiquer ses décisions dès leur adoption. Cette procédure permet d'éviter toute incertitude pendant leur élaboration."
       desirability_research: "Les services de la Confrérie étudient depuis longtemps ce qui rend une carte désirable. Leurs conclusions provisoires indiquent qu'il s'agit, pour l'essentiel, de ne pas encore la posséder."
@@ -5292,7 +5335,7 @@ fr:
       management_acknowledges_mistakes: "La Direction reconnaît volontiers qu'elle peut commettre des erreurs. Aucune n'ayant été constatée à ce jour, elle se tient prête à assumer la première avec dignité."
       market_value_never_commented: "La Confrérie ne se prononce jamais sur la valeur des cartes proposées sur le marché. Elle se contente d'accompagner chaque transaction, avec la discrétion qui caractérise ses services."
       members_enthusiasm_thanks: "La Confrérie remercie l'ensemble de ses membres pour leur enthousiasme. Chaque collection, quelle que soit sa taille, participe à faire vivre notre passion commune pour les jeux vidéo."
-      members_work_together_weekly: "Chaque semaine, des membres qui ne se connaissent pas œuvrent ensemble au même objectif. La Confrérie y voit l'une des plus belles choses qu'elle ait eu la bonne idée d'organiser."
+      members_work_together_weekly: "Chaque semaine, des membres qui ne se connaissent pas œuvrent ensemble au même quota. La Confrérie y voit l'une des plus belles choses qu'elle ait eu la bonne idée d'organiser."
       mission_in_one_sentence: "La mission de la Confrérie tient en une phrase : retrouver les jeux perdus et les confier à ceux qui les aiment. Le règlement qui l'accompagne est sensiblement plus long."
       modest_week_on_flukeometer: "Une semaine modeste au Chattomètre ne préjuge en rien de la suivante. La Direction s'abstient toutefois de tout pronostic, la chance ne relevant pas encore de ses services."
       modesty_founding_value: "La modestie compte parmi les valeurs fondatrices de la Confrérie. La Direction estime, en toute objectivité, qu'aucune autre institution ne l'a jamais pratiquée avec autant d'excellence."
@@ -5317,7 +5360,7 @@ fr:
       successful_trade_two_members_pleased: "Un échange réussi laisse deux membres satisfaits de leur nouvelle carte. La Confrérie, qui a rendu leur rencontre possible, s'autorise à en compter un troisième."
       survey_collectors_like_rare_cards: "Notre dernière consultation confirme que les collectionneurs apprécient particulièrement les cartes rares. La Direction étudie donc les moyens de rendre certaines cartes encore plus difficiles à obtenir."
       trades_fairness_not_ruled_on: "La Confrérie ne juge jamais l'équité d'un échange conclu entre deux membres. Elle constate simplement que chacun repart convaincu d'avoir fait la meilleure affaire, et s'en félicite."
-      weekly_goal_credit: "Lorsque l'objectif communautaire de la semaine est atteint, le mérite en revient à l'ensemble des membres. Lorsqu'il ne l'est pas, la Direction veille à ce que la responsabilité reste tout aussi collective."
+      weekly_goal_credit: "Lorsque le quota de la semaine est atteint, le mérite en revient à l'ensemble des membres. Lorsqu'il ne l'est pas, la Direction veille à ce que la responsabilité reste tout aussi collective."
     personal:
       templates:
         very_rare_card:
@@ -5733,10 +5776,11 @@ fr:
       time: "%{hour} h %{minute}"
     hub:
       capsule_ready: "Capsule prête"
-      capsule_where: "dans vos capsules spéciales"
       capsule_consolation: "Capsule de consolation"
       capsule_earlier: "Capsule d'un jour précédent"
       capsule_won: "Capsule Pixel gagnée"
+      collect_consolation: "Récupérer la capsule de consolation"
+      collect_pixel: "Récupérer la capsule Pixel"
       cover_alt: "Jaquette du jour, netteté %{step} sur %{count}"
       next_puzzle: "Prochain puzzle"
       next_puzzle_in: "dans %{time}"
@@ -5810,8 +5854,8 @@ fr:
       title: "Daily Pixel"
   goal_rewards:
     create:
-      title: "Mission accomplie"
-      collected: "La Direction vous remercie pour votre participation. Une capsule rare a rejoint votre réserve."
+      title: "Quota atteint"
+      collected: "La Direction vous remercie pour votre participation. Une capsule de quota a rejoint votre réserve."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   goals:
     button:
@@ -5906,10 +5950,10 @@ fr:
           link: "Participer à l'écriture"
         goal:
           kicker: "Cette semaine"
-          title: "Une mission pour tous"
+          title: "Un quota pour tous"
           text: "Chaque capsule ouverte et chaque échange conclu font avancer la même jauge."
-          reached: "Mission accomplie : tous les participants sont récompensés."
-          ends: "Fin %{time}. La prochaine mission s'ouvre aussitôt."
+          reached: "Quota atteint : tous les participants sont récompensés."
+          ends: "Fin %{time}. Le prochain quota s'ouvre aussitôt."
           local_time: ", heure locale"
           participants:
             zero: "%{count} participant"
@@ -5973,7 +6017,7 @@ fr:
       unlock:
         label: "05 · À faire et à débloquer"
         title: "De quoi remplir la soute"
-        subtitle: "Des sets à compléter, des amis avec qui échanger, une mission commune chaque semaine."
+        subtitle: "Des sets à compléter, des amis avec qui échanger, un quota commun chaque semaine."
         soon: "Bientôt"
         tiles:
           sets:
@@ -5988,8 +6032,8 @@ fr:
             gives: "Léa donne"
             you_give: "Vous donnez"
           goal:
-            title: "Mission hebdo"
-            text: "Chaque lundi, une nouvelle mission pour toute la Confrérie. Chaque capsule ouverte et chaque échange comptent."
+            title: "Quota de la semaine"
+            text: "Chaque lundi, un nouveau quota pour toute la Confrérie. Chaque capsule ouverte et chaque échange comptent."
             week: "Semaine 41"
             reached: "Atteint"
             reward: "Chaque participant a reçu une capsule avec au moins une Épique."
@@ -6251,7 +6295,6 @@ fr:
       waiting_until: "En attente de %{name} · jusqu'à %{time}"
     beta: "BÊTA"
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
-    feedback: "Envoyer un feedback"
     arena:
       guide:
         goal: "Amenez le chariot à votre drapeau : avec %{goal} points d'avance, vous gagnez."
@@ -7015,10 +7058,6 @@ fr:
       pitch_title: "Vos jeux Steam, en cartes à collectionner."
       sign_in: "Ouvrir mes premières capsules"
       update_browser: "Votre navigateur est trop ancien pour se connecter à Gameble. Mettez-le à jour pour jouer."
-      grid: "Grille"
-      booster: "Capsule"
-      profile: "Profil"
-      trade: "Échange"
       live:
         title: "En ce moment sur Gameble"
       legal: "Mentions légales"
@@ -7074,6 +7113,9 @@ fr:
   authorization:
     sign_in_required: "Connectez-vous pour faire cela."
     forbidden: "Votre compte n'a pas accès à cette page."
+  referral_capsules:
+    create:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   rate_limit:
     throttled: "Trop de tentatives de connexion. Réessayez dans une minute."
     reading_throttled: "Trop de pages consultées en une minute. Réessayez dans un instant."
@@ -7082,6 +7124,46 @@ fr:
   # number_to_percentage). Defined here so test and production render the
   # same (production falls back to en). The delimiter is a no-break space
   # (U+00A0), grouping digits as "31 420".
+  mission_capsules:
+    create:
+      collected: "Une capsule de mission rejoint votre réserve."
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  missions:
+    completed:
+      title: "Mission accomplie"
+    names:
+      capsules: "Ouvrir %{target} capsules"
+      trade: "Faire un échange"
+      duel: "Terminer un duel"
+      entrust: "Confier %{target} cartes"
+      sale: "Mettre une carte en vente"
+      daily_pixel: "Jouer au Daily Pixel"
+      practice_duel: "Terminer un entraînement"
+      weekly_capsules: "Ouvrir %{target} capsules"
+      weekly_friends: "Échanger avec %{target} amis"
+      weekly_duels: "Terminer %{target} duels"
+    panel:
+      daily: "Missions du jour"
+      weekly: "Missions de la semaine"
+      time_left: "Temps restant"
+      odds_label: "Chances de la capsule de mission"
+      odds_title: "Capsule de mission"
+      weekly_odds_label: "Chances de la capsule des missions de la semaine"
+      weekly_odds_title: "Mission de la semaine"
+      guarantee: "Une %{rarity} ou mieux garantie"
+      daily_capsule: "Capsule du jour"
+      collect: "Récupérer"
+      # French keeps the singular for 0, which the plural rule here does not.
+      waiting:
+        zero: "%{count} capsule en attente"
+        one: "%{count} capsule en attente"
+        other: "%{count} capsules en attente"
+      collect_waiting_label:
+        zero: "Récupérer %{count} capsule en attente"
+        one: "Récupérer %{count} capsule en attente"
+        other: "Récupérer %{count} capsules en attente"
+      collect_label: "Récupérer la capsule : %{name}"
+      collected: "Récupérée"
   number:
     format:
       separator: ","
@@ -7277,13 +7359,13 @@ fr:
       name_refused: "NOM REFUSÉ · Renommez le set pour l'afficher sur votre profil."
       not_a_newcomer: "Seul un nouveau joueur peut être parrainé."
       already_unlocked: "Tout le monde possède déjà ce dos de carte."
-      goal_not_reached: "La Confrérie n'a pas atteint l'objectif de la semaine."
+      goal_not_reached: "La Confrérie n'a pas atteint le quota de la semaine."
       invalid_keys: "Ces notifications n'ont pas pu être marquées comme lues."
       lead_not_voidable: "Cette enchère en tête ne peut plus être annulée."
       library_sync_off: "Activez d'abord la synchronisation de votre bibliothèque Steam."
       listing_not_withdrawable: "Cette vente ne peut plus être retirée."
       market_pending: "Le marché n'est pas encore ouvert : il n'y a rien à abandonner."
-      not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
+      not_contributor: "Vous n'avez pas participé au quota de la semaine."
       not_deferred: "Ce duel n'attend aucun tour."
       not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
       not_superseded: "Ce duel n'est pas un duel encore ouvert de règles remplacées."
@@ -7313,9 +7395,16 @@ fr:
       pack_not_available: "Cette capsule n'est plus dans votre réserve."
       already_collected: "Vous avez déjà récupéré la capsule du jour. La prochaine sera prête le %{time}."
       no_season: "Aucune saison de cartes n'est encore ouverte. Revenez plus tard pour la capsule du jour."
-      reward_already_claimed: "Vous avez déjà récupéré cette capsule rare."
-      reward_not_earned: "Aucune capsule rare ne vous attend pour cette semaine."
-      reward_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule rare."
+      reward_already_claimed: "Vous avez déjà récupéré cette capsule de quota."
+      reward_not_earned: "Aucune capsule de quota ne vous attend pour cette semaine."
+      reward_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de quota."
+      mission_not_finished: "Cette mission n'est pas encore terminée."
+      mission_none_waiting: "Aucune capsule de mission ne vous attend."
+      referral_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de parrainage."
+      referral_none_waiting: "Aucune capsule de parrainage ne vous attend."
+      mission_already_collected: "Vous avez déjà récupéré cette capsule de mission."
+      mission_not_running: "Cette mission n'est plus en cours."
+      mission_no_season: "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule de mission."
       invalid_idempotency_key: "La demande d'ouverture est mal formée. Rechargez la page et réessayez."
       invalid_reserve: "Cette réserve n'existe pas. Rechargez la page et réessayez."
       invalid_reveal_mode: "La façon dont la capsule a été révélée n'a pas pu être lue. Rechargez la page."
@@ -7537,6 +7626,13 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  waiting_mission_capsules:
+    create:
+      # French keeps the singular for 0, which the plural rule here does not.
+      collected:
+        zero: "Une capsule de mission rejoint votre réserve."
+        one: "Une capsule de mission rejoint votre réserve."
+        other: "%{count} capsules de mission rejoignent votre réserve."
   war_duels:
     show:
       no_turn: Aucun tour joué.

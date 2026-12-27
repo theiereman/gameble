@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
@@ -7,6 +8,7 @@ require_relative "../../app/domains/game/test/support/set_tiers"
 require_relative "../../app/domains/game/test/support/cosmetics"
 
 class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include ActiveTitles
   include SteamSignIn
   include CatalogSets
@@ -106,7 +108,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog#me-theme-sheet:not([open]).bottom-sheet", 1
     assert_select "#me-theme-sheet-title", "Menu theme"
     assert_select "#me-theme-sheet .me-sheet__intro", "Only you see it, in your menus. Each theme set completed at 100% unlocks its own."
-    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "1 of 44 unlocked"
+    assert_select "#me-theme-sheet .modal__info .visually-hidden", "1 of 44 unlocked"
     assert_select "#me-theme-sheet [data-controller=menu-theme-picker][data-menu-theme-picker-active-value=default][data-action='keydown->menu-theme-picker#move submit->menu-theme-picker#choose']" do
       assert_select "[role=radiogroup][aria-labelledby=me-theme-sheet-title] [role=radio]", 44
       assert_select "[role=radio][aria-checked=true]", 1
@@ -145,7 +147,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "html[data-menu-theme=rpg]"
     assert_select "a[href='#me-theme-sheet'] .me-opener__value", "RPG"
-    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "2 of 44 unlocked"
+    assert_select "#me-theme-sheet .modal__info .visually-hidden", "2 of 44 unlocked"
     assert_select "[data-controller=menu-theme-picker][data-menu-theme-picker-active-value=rpg]"
     assert_select "[data-key=rpg] form input[name=theme][value=rpg]", 1
     assert_html_fixture "menu_theme_sheet", "[data-controller=menu-theme-picker]"
@@ -353,12 +355,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal card_season_path(locale: :en, slug: "portal", number: 1, from: "me"), href
 
     get href
-    assert_response :success
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en), /My profile/
-
-    delete session_path(locale: :en)
-    get card_season_path(locale: :en, slug: "portal", number: 1, from: "me")
-    assert_select ".top-bar__phone-back[href=?]", me_path(locale: :en), false
+    assert_redirected_to me_path(locale: :en)
   end
 
   test "the old Personalization address redirects for good to Me in its locale" do
@@ -387,7 +384,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#me-theme-sheet'] .me-opener__value", "Bleu d'origine"
     assert_select "#me-theme-sheet-title", "Thème de menu"
     assert_select "#me-theme-sheet .me-sheet__intro", "Vous seul le voyez, dans vos menus. Chaque set de thème complété à 100 % débloque le sien."
-    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "1 sur 44 débloqué"
+    assert_select "#me-theme-sheet .modal__info .visually-hidden", "1 sur 44 débloqué"
     assert_select "[data-key=default] .menu-theme-picker__choose", "Choisir"
     assert_select "[data-key=rpg] [data-menu-theme-picker-target=note]", "Complétez le set RPG à 100 % pour débloquer ce thème."
     assert_select ".profile-stage a.button[href='/fr/me/showcase']", "Modifier la vitrine"

@@ -7,7 +7,7 @@
     <% end %>
   <% else %>
     <% if @listed %>
-      <%= render PanelComponent.new(class: "market-sale__notice market-sale__listed", role: "status") do %>
+      <%= render PanelComponent.new(class: "market-sale__notice market-sale__listed", role: "status", tabindex: -1, autofocus: true) do %>
         <p><%= t("market.sales.new.listed", card: @listed.title) %></p>
         <%= render ButtonComponent.new(variant: :link, href: market_listing_path(token: @listed.token)) do %><%= t("market.sales.new.see_listing") %><% end %>
       <% end %>
@@ -29,31 +29,34 @@
       <% end %>
     <% else %>
       <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form",
-            data: { layout: "wide", chosen: @chosen_ref.present?.to_s, step: (@chosen_ref ? "2" : "1"),
-                    **sale_root_data(open: @open && !@slots_full, available: @available, figures: sale_figures) } do %>
+            data: { layout: "wide", chosen: @chosen_ref.present?.to_s,
+                    **sale_root_data(open: @open && !@slots_full, available: @available, figures: sale_figures, sheet_open: @chosen_ref.present? && @listed.nil?) } do %>
         <%= hidden_field_tag :settings, @settings.token, id: nil %>
         <%= hidden_field_tag :card, @card_slug, id: nil if @card_slug %>
         <%= hidden_field_tag :ref, @chosen_ref.to_s, id: nil, data: { listing_form_target: "ref" } %>
         <% if @chosen_copy %>
           <%= tag.span hidden: true, data: { listing_form_target: "edition", **sale_edition_data(@chosen_copy, @settings, orders: @order_prices.fetch(@chosen_ref, [])) } %>
         <% end %>
-        <p class="market-sale__step" data-listing-form-target="step"><%= t("market.sales.new.step", step: @chosen_ref ? 2 : 1) %></p>
         <% if @card_slug %>
           <p class="market-sale__card-only">
             <%= t("market.sales.new.card_only", title: @card_title) %>
             <%= render ButtonComponent.new(variant: :link, href: new_market_sale_path) do %><%= t("market.sales.new.all_cards") %><% end %>
           </p>
         <% end %>
-        <div class="market-sale__layout">
+        <div class="market-sale__layout" data-listing-form-target="layout">
           <div class="market-sale__main">
             <%= render "market/copy_filters", filter: @filter, form: "sale-filter", search_id: "sale-search", wanted: @wanted.size, rarities: Game::Market::SoldRarities::RARITIES %>
             <%= render "market/sales/grid" %>
           </div>
-          <div class="sale-form dock">
+          <div class="sale-form dock" data-listing-form-target="dock">
             <%= render "market/sales/fields" %>
             <%= render "market/sales/summary" %>
           </div>
         </div>
+        <%= render BottomSheetComponent.new(id: "sale-sheet", title: t("markets.screen.sell_short")) do |sheet| %>
+          <% sheet.with_info do %><span data-listing-form-target="sheetCard"><%= @chosen_copy&.card&.title %></span><% end %>
+          <div data-listing-form-target="sheetBody"></div>
+        <% end %>
       <% end %>
       <%= tag.form id: "sale-filter", action: @grid_path, method: :get, hidden: true, data: { turbo_frame: "sale-results" } %>
       <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @sale_slot %>

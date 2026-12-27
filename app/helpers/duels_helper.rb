@@ -1,4 +1,11 @@
 module DuelsHelper
+  def challenge_countdown_data(challenge)
+    return {} if challenge.deferred?
+
+    { controller: "countdown", countdown_seconds_value: challenge.seconds_left, countdown_refresh_value: false,
+      countdown_total_value: Game::PendingChallenge::ANSWER_SECONDS, countdown_draining_value: true, countdown_bare_value: true }
+  end
+
   def duel_player_name(player, supporters: nil)
     return tag.span(t("player_name.anonymous"), class: "player-name player-name--anonymous") if player.nil?
 

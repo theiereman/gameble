@@ -75,7 +75,7 @@
         app:itemIconSize="22dp"
         app:itemIconTint="@color/tab_item"
         app:itemTextColor="@color/tab_item"
-        app:itemBackground="@drawable/tab_item_background"
+        app:itemBackground="@android:color/transparent"
         app:itemRippleColor="@android:color/transparent"
         app:itemPaddingTop="10dp"
         app:itemPaddingBottom="8dp"

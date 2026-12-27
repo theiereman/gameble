@@ -71,9 +71,6 @@
       <% end %>
     </ol>
   <% end %>
-  <p class="lanes-result__feedback">
-    <%= render ButtonComponent.new(variant: :quiet, size: :small, href: new_feedback_path(feature: "duels")) do %><%= t("duels.feedback") %><% end %>
-  </p>
   <% if result.won? %>
     <span class="lanes-stage__flash" data-result-flash aria-hidden="true" hidden></span>
     <canvas class="lanes-stage__sparks" data-result-sparks aria-hidden="true" hidden></canvas>

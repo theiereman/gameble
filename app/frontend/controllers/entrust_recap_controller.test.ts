@@ -30,7 +30,7 @@ const MARKUP = `
     <p data-entrust-recap-target="full" hidden>Full</p>
     <p id="rare-note" data-entrust-recap-target="rare" hidden></p>
     <p id="not-returned" data-entrust-recap-target="sentence">Not given back.</p>
-    <div data-entrust-recap-target="submitSlot"><button type="submit">Entrust</button></div>
+    <div data-entrust-recap-target="submitSlot"><button type="submit"><span class="key-label"><span class="key-label__words">Entrust</span></span></button></div>
     <div id="set-apart" data-entrust-recap-target="setApart" hidden>
       <p data-entrust-recap-target="setApartHeading"></p>
       <ul id="set-apart-lines" data-entrust-recap-target="setApartLines"></ul>

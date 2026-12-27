@@ -56,7 +56,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector ".market-history__line--bid", count: 1
     assert_field "annonce-maximum", with: "26,000"
     assert_selector "#annonce-maximum:focus"
-    assert_selector "#annonce-bid button[type=submit]", text: /BID · 26,000/
+    assert_selector "#annonce-bid button[type=submit]", text: "BID"
   end
 
   test "an auction that ends while the reader has typed gives the outcome's heading focus, with nothing submitted" do

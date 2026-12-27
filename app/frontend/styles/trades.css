@@ -78,7 +78,7 @@
   right: calc(-1 * var(--space-3));
   min-width: 16px;
   padding: 0 var(--space-2);
-  background: var(--color-alert);
+  background: var(--color-attention);
   color: var(--color-on-alert);
   font: var(--font-button-sm);
   letter-spacing: 0;
@@ -272,7 +272,7 @@ a.trade-chooser__row:hover .trade-chooser__name {
 }
 
 .trade-chip--alert {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .trade-chip--accent {

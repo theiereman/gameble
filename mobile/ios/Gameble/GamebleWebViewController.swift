@@ -16,8 +16,6 @@ final class GamebleWebViewController: HotwireWebViewController {
     private var topBarScroll = TopBarScroll()
     private var scrollObservation: NSKeyValueObservation?
     private var becameActiveObserver: NSObjectProtocol?
-    private lazy var aboveTabs = visitableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
-    private lazy var toScreenEdge = visitableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
     private var isSheet: Bool {
         tabBarController == nil && !TopBarNavigation.shared.isLayer(navigationController)
@@ -26,10 +24,9 @@ final class GamebleWebViewController: HotwireWebViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         NSLayoutConstraint.deactivate(view.constraints.filter {
-            $0.firstItem === visitableView && [.top, .bottom].contains($0.firstAttribute)
+            $0.firstItem === visitableView && $0.firstAttribute == .top
         })
         visitableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
-        fitBottom()
         becameActiveObserver = NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -45,12 +42,22 @@ final class GamebleWebViewController: HotwireWebViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         view.backgroundColor = isSheet ? Palette.panel : Palette.ground
-        fitBottom()
+        dropSystemTabBarInset()
         if !isSheet { tellBarAboutThisScreen() }
         // A cancelled edge swipe leaves this screen covered again by the one it was revealing.
         transitionCoordinator?.animate(alongsideTransition: nil) { context in
             if context.isCancelled { TopBarNavigation.shared.shell?.refreshLeftSide() }
         }
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        dropSystemTabBarInset()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        dropSystemTabBarInset()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -91,8 +98,13 @@ final class GamebleWebViewController: HotwireWebViewController {
 
     func showTabs(_ shown: Bool) {
         tabsShown = shown
-        tabBarController?.tabBar.isHidden = !shown
-        fitBottom()
+        if TopBarNavigation.shared.isOnView(self) { fitTabBar() }
+    }
+
+    private func fitTabBar() {
+        guard tabBarController != nil else { return }
+        TopBarNavigation.shared.shell?.setTabBarShown(tabsShown)
+        dropSystemTabBarInset()
     }
 
     func holdPullToRefresh() {
@@ -181,6 +193,7 @@ final class GamebleWebViewController: HotwireWebViewController {
         let shell = TopBarNavigation.shared.shell
         shell?.screenWillAppear(self)
         shell?.setBarDimmed(dialogOpen)
+        fitTabBar()
         topBarScroll.reset(at: visitableView.webView?.scrollView.contentOffset.y ?? 0)
     }
 
@@ -213,17 +226,11 @@ final class GamebleWebViewController: HotwireWebViewController {
         }
     }
 
-    private func fitBottom() {
-        let keepsClearOfTabs = tabBarController != nil && tabsShown
-        toScreenEdge.isActive = !keepsClearOfTabs
-        aboveTabs.isActive = keepsClearOfTabs
-        additionalSafeAreaInsets.bottom = tabBarController != nil && !tabsShown ? -hiddenTabsInset : 0
-    }
-
-    // UIKit keeps a hidden tab bar's height in its children's safe area, which the page would pad as empty space.
-    private var hiddenTabsInset: CGFloat {
-        let screenEdgeInset = view.window?.safeAreaInsets.bottom ?? 0
-        let inheritedInset = view.safeAreaInsets.bottom - additionalSafeAreaInsets.bottom
-        return max(0, inheritedInset - screenEdgeInset)
+    // UIKit keeps the hidden system tab bar's height in its children's safe area, which the page would pad as empty space.
+    private func dropSystemTabBarInset() {
+        guard tabBarController != nil, let stack = navigationController else { return }
+        let wanted = tabsShown ? 0 : view.window?.safeAreaInsets.bottom ?? 0
+        let correction = min(0, wanted - stack.view.safeAreaInsets.bottom)
+        if additionalSafeAreaInsets.bottom != correction { additionalSafeAreaInsets.bottom = correction }
     }
 }

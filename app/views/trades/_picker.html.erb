@@ -1,7 +1,7 @@
 <% name = friend_name(friend) %>
 <dialog id="trade-picker" class="modal modal--wide trade-picker" aria-labelledby="trade-picker-title"
         data-controller="trade-board-picker" data-action="click->trade-board-picker#backdrop close->trade-board-picker#closed">
-  <div class="panel panel--brackets modal__panel trade-picker__panel">
+  <div class="panel modal__panel trade-picker__panel">
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <h2 id="trade-picker-title" class="modal__title kicker">
@@ -10,8 +10,9 @@
         <span class="trade-picker__title-short" data-for="friend"><%= t("trade_board.picker_short.friend", name:) %></span>
         <span class="trade-picker__title-short" data-for="own"><%= t("trade_board.picker_short.own") %></span>
       </h2>
+      <p class="modal__info trade-picker__count" aria-live="polite" data-trade-board-picker-target="count"></p>
       <button type="button" class="modal__close" aria-label="<%= t("trade_board.close") %>" data-action="trade-board-picker#cancel">
-        <%= pixel_icon("close", class: "trade-board__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <p class="trade-picker__note" data-for="friend"><%= t("trade_board.note.friend", name:) %></p>
@@ -19,7 +20,7 @@
     <div class="trade-picker__body" data-trade-board-picker-target="body">
       <div class="trade-picker__filters" role="search" data-trade-board-picker-target="filters">
         <label class="visually-hidden" for="trade-picker-search"><%= t("trade_board.search_label") %></label>
-        <input id="trade-picker-search" type="search" class="filters__search-field" autocomplete="off"
+        <input id="trade-picker-search" type="search" class="filters__search-field key-field" autocomplete="off"
                placeholder="<%= t("trade_board.search_placeholder") %>"
                data-trade-board-picker-target="search" data-action="input->trade-board-picker#typed">
         <div class="trade-picker__filter-foot">
@@ -29,11 +30,12 @@
               <span class="filter-row__count" data-trade-board-picker-target="filterCount" hidden><span class="visually-hidden"><%= t("trade_board.filters_active") %></span> <span data-trade-board-picker-target="chipCount">0</span></span>
             </span>
           <% end %>
-          <p class="trade-picker__results" aria-live="polite" data-trade-board-picker-target="results"></p>
+          <p class="trade-picker__results key-note" aria-live="polite" data-trade-board-picker-target="results"></p>
           <button type="button" class="filters__clear trade-picker__clear" data-trade-board-picker-target="clear"
                   data-action="trade-board-picker#clear" hidden><%= t("trade_board.clear_filters") %></button>
         </div>
-        <%= render BottomSheetComponent.new(id: "trade-picker-filter-sheet", title: t("trade_board.filters_title")) do %>
+        <%= render BottomSheetComponent.new(id: "trade-picker-filter-sheet", title: t("trade_board.filters_title")) do |sheet| %>
+          <% sheet.with_info do %><span role="status" data-trade-board-picker-target="results"></span><% end %>
           <div class="filter-sheet">
             <fieldset class="filters__group trade-picker__rarities">
               <legend class="filters__legend kicker"><%= t("trade_board.rarities_legend") %></legend>
@@ -58,7 +60,6 @@
               <% end %>
             </fieldset>
             <%= render "trades/picker_extra", editor: %>
-            <p class="filter-sheet__status" role="status" data-trade-board-picker-target="results"></p>
           </div>
         <% end %>
       </div>
@@ -81,10 +82,9 @@
       <%= trade_price_templates if editor[:priced] %>
     </div>
     <p class="trade-picker__refusal" role="alert"><span data-trade-board-picker-target="refusal" hidden><b><%= t("trade_board.limit_title") %></b> · <%= t("trade_board.limit_text") %></span></p>
-    <div class="trade-picker__actions">
-      <p class="trade-picker__count" aria-live="polite" data-trade-board-picker-target="count"></p>
-      <%= render ButtonComponent.new(data: { trade_board_picker_target: "place", action: "trade-board-picker#place" }) do %><%= t("trade_board.place") %><% end %>
+    <div class="key-row trade-picker__actions">
       <%= render ButtonComponent.new(variant: :secondary, data: { action: "trade-board-picker#cancel" }) do %><%= t("trade_board.cancel") %><% end %>
+      <%= render ButtonComponent.new(data: { trade_board_picker_target: "place", action: "trade-board-picker#place" }) do %><%= t("trade_board.place") %><% end %>
     </div>
   </div>
   <template data-trade-board-picker-target="stepperTemplate"><%= render "trades/stepper", controller: "trade-board-picker" %></template>

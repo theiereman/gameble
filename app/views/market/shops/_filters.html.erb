@@ -6,7 +6,7 @@
 } do %>
   <div class="filters__search">
     <label class="visually-hidden" for="shop-search"><%= t(".search_label") %></label>
-    <%= search_field_tag "q", filters.query, id: "shop-search", class: "filters__search-field", autocomplete: "off",
+    <%= search_field_tag "q", filters.query, id: "shop-search", class: "filters__search-field key-field", autocomplete: "off",
       maxlength: Game::Market::ListingFilters::MAX_QUERY, placeholder: t(".search_label"), data: { collection_filters_target: "search" } %>
   </div>
   <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
@@ -30,7 +30,8 @@
     <% end %>
   </ul>
   <% if rarities.any? %>
-    <%= render BottomSheetComponent.new(id: filter_sheet_id(:rarity), title: filter_sheet_title(:rarity)) do %>
+    <%= render BottomSheetComponent.new(id: filter_sheet_id(:rarity), title: filter_sheet_title(:rarity)) do |sheet| %>
+      <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= results %></span><% end %>
       <div class="filter-sheet">
         <fieldset class="filters__group market-shop__rarities" data-collection-filters-target="group" data-group="rarity">
           <legend class="visually-hidden"><%= t("library.filters.groups.rarity") %></legend>
@@ -42,7 +43,6 @@
             </label>
           <% end %>
         </fieldset>
-        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= results %></p>
       </div>
     <% end %>
   <% end %>

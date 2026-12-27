@@ -25,6 +25,7 @@ import {
 import {
   BLAST_AT,
   OPENED_AT,
+  SHATTERS_AFTER_BLAST,
   breakCapsule,
   holdAll,
   lightFuse,
@@ -62,6 +63,7 @@ import {
 } from "./booster_motion"
 import { newKey, rememberPack } from "./booster_page"
 import { csrfToken } from "./request"
+import { SmokeBreath } from "./booster_smoke"
 import { Sparks, type SparkPoint } from "./booster_sparks"
 import { dispatchGameble } from "./events"
 import { motionReduced } from "./motion"
@@ -87,9 +89,11 @@ export class OpeningSequence {
   private skipped: Promise<void> = new Promise(() => {})
   private skipNow = (): void => {}
   private fuse: Animation[] = []
+  private readonly smoke: SmokeBreath
   private readonly sparks: Sparks
 
   constructor(private readonly host: OpeningSequenceHost) {
+    this.smoke = new SmokeBreath(() => host.smoke())
     this.sparks = new Sparks(() => host.sparks())
   }
 
@@ -206,6 +210,7 @@ export class OpeningSequence {
   }
 
   private finishAnimations(): void {
+    this.smoke.clear()
     this.sparks.clear()
     for (const animation of this.host.root.getAnimations?.({ subtree: true }) ?? []) {
       if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish()
@@ -304,6 +309,9 @@ export class OpeningSequence {
     shakeScreen(host.shake(), phone)
     glitchScreen(host.shake(), host.scanlines())
     const centre = origin && this.onSparks(origin.left + origin.width / 2, origin.top + origin.height / 2)
+    if (origin) {
+      this.smoke.breathe({ x: origin.left + origin.width / 2, y: origin.top + origin.height / 2 }, SHATTERS_AFTER_BLAST)
+    }
     if (centre) this.sparks.burst(centre, phone ? 70 : 110)
   }
 

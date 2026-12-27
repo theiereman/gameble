@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/custom_sets"
 require_relative "../support/library_requests"
@@ -25,6 +26,7 @@ require_relative "../../app/domains/game/test/support/player_states"
 # public card page instead, which, with the preview tags, is
 # covered in card_preview_tags_test.rb.
 class CardsControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include CustomSets
   include LibraryRequests
@@ -104,17 +106,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     with_main_theme(:portal_one, "puzzle")
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_response :success
-    assert_select "title", "Portal — Epic"
-    assert_select "main > turbo-frame#card-detail[target=_top] > article.card-detail[aria-labelledby=card-detail-heading] > .card-window.panel"
+    assert_select "turbo-frame#card-window[target=_top] > article.card-detail > .card-window.panel"
     assert_select "article.card-detail.panel", false
     assert_select ".card-window > .card-window__bar + .card-window__main > .card-detail__stage + .card-detail__info > turbo-frame#card-facts .card-window__details + .card-window__foot"
-    assert_select ".card-window__close", false
+    assert_select ".card-window__close[data-action='dialog#close']"
     assert_select ".card-detail__kicker", "Card file"
     assert_select ".card-detail__number", "S1 · #4"
-    assert_select ".card-detail h1#card-detail-heading", "Portal"
+    assert_select ".card-detail h2#card-detail-heading", "Portal"
     assert_select ".card-detail__card .card.card--xl.card--rarity-epic .card__title", "Portal"
     assert_select "[style]", 0
     assert_select ".card-detail__description", "A puzzle game of portals."
@@ -133,18 +134,17 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     # The description is never on the face.
     assert_no_match(/portals/, css_select(".card-detail__card").sole.text)
     assert_no_match(/collection of/i, response.body)
-    assert_select ".top-bar__start > a.button--secondary[href='/en']", "Bridge"
   end
 
   test "a card's franchise and studio sets are named and lead to their grids, in English and French" do
     season = publish_franchises_and_studios_draft
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "seed-#{season.number}-0")
+    get_card_window card_path(locale: :en, slug: "seed-#{season.number}-0")
     assert_equal [ [ "RPG", "/en/library/theme/rpg" ], [ "Tom Clancy", "/en/library/franchise/tom-clancy" ] ],
       css_select(".card-detail__sets a").map { [ it.text, it["href"] ] }
 
-    get card_path(locale: :fr, slug: "seed-#{season.number}-3")
+    get_card_window card_path(locale: :fr, slug: "seed-#{season.number}-3")
     assert_equal [ [ "RPG", "/fr/library/theme/rpg" ], [ "CAPCOM", "/fr/library/studio/capcom" ] ],
       css_select(".card-detail__sets a").map { [ it.text, it["href"] ] }
   end
@@ -153,11 +153,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     season = publish_hall_of_fame_draft
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "seed-#{season.number}-5")
+    get_card_window card_path(locale: :en, slug: "seed-#{season.number}-5")
     assert_equal [ [ "RPG", "/en/library/theme/rpg" ], [ "The Untouchables", "/en/library/hall_of_fame/intouchables" ],
       [ "The Phenomena", "/en/library/hall_of_fame/phenomenes" ] ], css_select(".card-detail__sets a").map { [ it.text, it["href"] ] }
 
-    get card_path(locale: :fr, slug: "seed-#{season.number}-1")
+    get_card_window card_path(locale: :fr, slug: "seed-#{season.number}-1")
     assert_equal [ [ "RPG", "/fr/library/theme/rpg" ], [ "Les Pépites", "/fr/library/hall_of_fame/pepites" ] ],
       css_select(".card-detail__sets a").map { [ it.text, it["href"] ] }
   end
@@ -169,10 +169,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in_viewer
     catalog_cards(:common_card).update_columns(store_url: "https://store.steampowered.com/app/401/Tin_Soldier/?snr=1_7&l=english")
 
-    get card_path(locale: :fr, slug: "tin-soldier")
+    get_card_window card_path(locale: :fr, slug: "tin-soldier")
 
-    assert_select ".card-detail h1", "Soldat de plomb"
-    assert_select "title", "Soldat de plomb — Commune"
+    assert_select ".card-detail h2", "Soldat de plomb"
     assert_select ".card-detail__kicker", "Fiche de la carte"
     assert_equal [ [ "Rareté", "Commune" ], [ "Genre", "Horreur" ], [ "Année", "2024" ], [ "Saison", "Saison 1" ], fixture_pioneer(locale: :fr), [ "Sets", "Réflexion" ], [ "Exemplaires", "Aucun" ], [ "Éditions", "Aucune" ] ], facts
     assert_equal [ "Steam (nouvel onglet)", "https://store.steampowered.com/app/401/Tin_Soldier/?snr=1_7&l=french" ],
@@ -180,7 +179,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Carte précédente", "Carte suivante" ], css_select(".card-detail__nav").map { it["aria-label"] }
     assert_equal "1 / 3 · glissez pour parcourir", position
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_select ".card-detail__description", "Un jeu de casse-tête à portails."
     assert_equal "https://store.example.test/400?l=french", store_link["href"]
     assert_equal [ "Éditeur", "Rareté", "Genre", "Année", "Saison", "Pionnier", "Sets", "Exemplaires", "Éditions" ], facts.map(&:first)
@@ -188,7 +187,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   test "a card without publisher, description, genre or set leaves those rows out, without ◀ ▶ or position line" do
     sign_in_viewer
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
 
     assert_response :success
     assert_equal [ "Rarity", "Year", "Season", "Pioneer", "Copies", "Editions" ], facts.map(&:first)
@@ -208,16 +207,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal [ "Steam reviews", "93% positive · 12,345 reviews" ], facts.last
     assert_select ".card-detail .card", text: /12,345|93%/, count: 0
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_equal [ "Avis Steam", "93 % positifs · 12 345 avis" ], facts.last
     assert_includes response.body, "93\u00A0% positifs · 12\u00A0345 avis"
 
     set_review_figures(catalog_card_seasons(:portal_one).id, review_count: 1, rating: 99.8)
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal [ "Steam reviews", "99% positive · 1 review" ], facts.last
   end
 
@@ -228,19 +227,19 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:common_card_one).id, 0)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal [ [ "Copies", "2 copies" ], [ "Editions", "Epic: S1" ] ], facts.to_h.slice("Copies", "Editions").to_a
 
-    get card_path(locale: :en, slug: "golden-crown")
+    get_card_window card_path(locale: :en, slug: "golden-crown")
     assert_equal [ [ "Copies", "1 copy" ], [ "Editions", "Legendary: S1" ] ], facts.to_h.slice("Copies", "Editions").to_a
 
-    get card_path(locale: :fr, slug: "golden-crown")
+    get_card_window card_path(locale: :fr, slug: "golden-crown")
     assert_equal [ [ "Exemplaires", "1 exemplaire" ], [ "Éditions", "Légendaire\u202F: S1" ] ], facts.to_h.slice("Exemplaires", "Éditions").to_a
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
     assert_equal [ [ "Copies", "None" ], [ "Editions", "None" ] ], facts.to_h.slice("Copies", "Editions").to_a
 
-    get card_path(locale: :fr, slug: "green-hills")
+    get_card_window card_path(locale: :fr, slug: "green-hills")
     assert_equal [ [ "Exemplaires", "Aucun" ], [ "Éditions", "Aucune" ] ], facts.to_h.slice("Exemplaires", "Éditions").to_a
   end
 
@@ -269,49 +268,69 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     add_a_theme_set
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_equal [ [ "a", in_theme("tin-soldier") ], [ "a", in_theme("blue-depths") ] ], navs
     assert_equal [ "Previous card", "Next card" ], css_select(".card-detail__nav").map { it["aria-label"] }
     css_select("a.card-detail__nav").each do |link|
-      assert_equal [ "card-detail", "replace", "false" ], [ link["data-turbo-frame"], link["data-turbo-action"], link["data-turbo-prefetch"] ]
+      assert_equal [ "card-window", "false" ], [ link["data-turbo-frame"], link["data-turbo-prefetch"] ]
     end
     assert_equal "2 / 3 · swipe to browse", position
-    back = css_select(".top-bar__start.top-bar__start--phone-back > a.top-bar__phone-back").sole
-    assert_equal [ "/en/library/theme/puzzle", "history-back", "Grid" ], [ back["href"], back["data-controller"], back.text.squish ]
-    assert_equal "/en/library/theme/puzzle", css_select(".card-detail").sole["data-sub-view-back-value"]
-    # The bridge stays, for the desktop.
-    assert_select ".top-bar__start > a.button--secondary[href='/en']", "Bridge"
+    assert_equal "/en/library/theme/puzzle", screen_behind
     # Without a set in the query, the face shows to everyone.
     assert_select ".card-detail__card .card.card--xl"
+  end
+
+  test "a player's visit to a card's address lands on the screen holding the card, which asks for the window over it, once" do
+    add_a_theme_set
+    sign_in_viewer
+    address = in_theme("portal")
+
+    get address
+    assert_redirected_to "/en/library/theme/puzzle"
+    follow_redirect!
+    assert_select "dialog#card-window-dialog > turbo-frame#card-window", ""
+    assert_select "a[hidden][data-controller=card-window-arrival][data-turbo-frame=card-window][href=?]", address
+
+    get library_path(locale: :en)
+    assert_select "[data-controller=card-window-arrival]", false
+  end
+
+  test "the window the browser tests are mounted on" do
+    sign_in_viewer
+
+    get home_path(locale: :en)
+
+    assert_html_fixture "card_window", "#card-window-dialog"
   end
 
   test "a set named in the query is browsed; its ends are disabled buttons; a card alone in its set has no position line" do
     add_a_theme_set
     sign_in_viewer
 
-    get in_theme("tin-soldier")
+    get_card_window in_theme("tin-soldier")
     assert_equal [ [ "button", "disabled" ], [ "a", in_theme("portal") ] ], navs
     assert_equal "1 / 3 · swipe to browse", position
 
-    get in_theme("blue-depths")
+    get_card_window in_theme("blue-depths")
     assert_equal [ [ "a", in_theme("portal") ], [ "button", "disabled" ] ], navs
 
     valve = card_season_path(locale: :en, slug: "portal", number: 1, set_kind: "studio", set_key: "valve")
-    get valve
+    get_card_window valve
     assert_equal [ [ "button", "disabled" ], [ "button", "disabled" ] ], navs
     assert_select ".card-detail__position", false
-    assert_equal "/en/library/studio/valve", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/studio/valve", screen_behind
   end
 
   test "a visitor browsing a set has no way back to its album, closed to visitors" do
     add_a_theme_set
 
-    get in_theme("portal")
+    get_card_window in_theme("portal")
 
     assert_equal [ [ "a", in_theme("tin-soldier") ], [ "a", in_theme("blue-depths") ] ], navs
-    assert_select ".top-bar__phone-back[href^='/en/library/theme/puzzle']", false
-    assert_nil css_select(".card-detail").sole["data-sub-view-back-value"]
+
+    get in_theme("portal")
+    assert_select ".public-card"
   end
 
   test "a set's way back leads to the page of its album holding the card" do
@@ -321,13 +340,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     detail = ->(id) { card_season_path(locale: :en, slug: slugs.fetch(id), number: season.number, set_kind: "theme", set_key: "roguelike") }
     sign_in_viewer
 
-    get detail.(cards[59])
+    get_card_window detail.(cards[59])
     assert_equal "60 / 70", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/theme/roguelike", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/theme/roguelike", screen_behind
 
-    get detail.(cards[60])
+    get_card_window detail.(cards[60])
     assert_equal "61 / 70", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/theme/roguelike?page=2", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/theme/roguelike?page=2", screen_behind
   end
 
   test "a card opened from the player's own set walks it in the set's order, its ends disabled; the way back is that set's album" do
@@ -337,15 +356,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     in_custom_set = ->(name) { card_season_path(locale: :en, slug: catalog_cards(name).slug, number: 1, custom_set: custom_set.token) }
     sign_in(player)
 
-    get in_custom_set.(:portal)
+    get_card_window in_custom_set.(:portal)
     assert_equal [ [ "a", in_custom_set.(:rare_card) ], [ "a", in_custom_set.(:common_card) ] ], navs
     assert_equal "2 / 3", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/custom-sets/#{custom_set.token}", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/custom-sets/#{custom_set.token}", screen_behind
 
-    get in_custom_set.(:rare_card)
+    get_card_window in_custom_set.(:rare_card)
     assert_equal [ [ "button", "disabled" ], [ "a", in_custom_set.(:portal) ] ], navs
 
-    get in_custom_set.(:common_card)
+    get_card_window in_custom_set.(:common_card)
     assert_equal [ [ "a", in_custom_set.(:portal) ], [ "button", "disabled" ] ], navs
   end
 
@@ -357,7 +376,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in(player)
 
     [ theirs.token, "nope", without_portal.token, [ theirs.token ] ].each do |token|
-      get card_season_path(locale: :en, slug: "portal", number: 1, custom_set: token)
+      get_card_window card_season_path(locale: :en, slug: "portal", number: 1, custom_set: token)
       assert_equal [ [ "a", in_theme("tin-soldier") ], [ "a", in_theme("blue-depths") ] ], navs, token.inspect
     end
   end
@@ -370,14 +389,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     slugs = Catalog::CardSeasonFacts.call.where(id: cards).includes(:card).index_by(&:id).transform_values { it.card.slug }
     detail = ->(id) { card_season_path(locale: :en, slug: slugs.fetch(id), number: season.number, set_kind: "theme", set_key: "roguelike", brother: owner.token) }
 
-    get detail.(cards[60])
+    get_card_window detail.(cards[60])
 
-    assert_equal "/en/brothers/#{owner.token}/library/theme/roguelike?page=2", css_select(".top-bar__phone-back").sole["href"]
     assert_equal [ [ "a", detail.(cards[59]) ], [ "a", detail.(cards[61]) ] ], navs
     assert_equal [ "/en/brothers/#{owner.token}/library/theme/roguelike" ], css_select(".card-detail__sets a").map { it["href"] }
     assert_select ".card-detail__card .card.card--xl", 1
 
-    get detail.(cards[59])
+    get_card_window detail.(cards[59])
 
     assert_select ".card-detail__card .card.card--xl", 1
     assert_select ".card-detail__card .card--not-owned", false
@@ -386,10 +404,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     viewer = accounts_players(:moderator)
     hold_all(viewer, [ cards[59] ])
     sign_in(viewer)
-    get detail.(cards[59])
+    get_card_window detail.(cards[59])
     assert_select ".card-detail__card .card.card--xl:not(.card--not-owned)", 1
-    get detail.(cards[60])
+    get_card_window detail.(cards[60])
     assert_select ".card-detail__card .card.card--xl.card--not-owned", 1
+    assert_equal "/en/brothers/#{owner.token}/library/theme/roguelike?page=2", screen_behind
   end
 
   test "a card opened from the album of a player whose profile may not be shown browses the viewer's own album" do
@@ -400,9 +419,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     slug = Catalog::CardSeasonFacts.call.find(cards[0]).card.slug
     sign_in(create_player(steam_id: "76561197960287991"))
 
-    get card_season_path(locale: :en, slug:, number: season.number, set_kind: "theme", set_key: "roguelike", brother: owner.token)
+    get_card_window card_season_path(locale: :en, slug:, number: season.number, set_kind: "theme", set_key: "roguelike", brother: owner.token)
 
-    assert_equal "/en/library/theme/roguelike", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/theme/roguelike", screen_behind
     assert_select "a.card-detail__nav[href*=brother]", false
     assert_equal [ "/en/library/theme/roguelike" ], css_select(".card-detail__sets a").map { it["href"] }
   end
@@ -414,7 +433,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     [ { set_kind: "nope", set_key: "puzzle" }, { set_kind: "studio", set_key: "nope" }, { set_kind: "theme", set_key: "valve" },
       { set_kind: [ "theme" ], set_key: "puzzle" }, { set_kind: "theme" } ].each do |query|
-      get card_season_path(locale: :en, slug: "portal", number: 1, **query)
+      get_card_window card_season_path(locale: :en, slug: "portal", number: 1, **query)
 
       assert_response :success, query.inspect
       assert_equal "2 / 3 · swipe to browse", position, query.inspect
@@ -429,13 +448,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:common_card_one).id, 0)
     sign_in(player)
 
-    get in_theme("tin-soldier")
+    get_card_window in_theme("tin-soldier")
 
     assert_select ".card-detail__card .card.card--xl.card--rarity-common.card--not-owned .card__title", "Tin Soldier"
     assert_select ".card-detail__card .card--not-owned > .card__lock > svg.pixel-icon[aria-hidden=true]", 1
     assert_select ".card-detail__card .card--not-owned[data-controller], .card-detail__card .card--not-owned .card__effects", false
     assert_select "#share-sheet .share-sheet__thumb .card.card--s:not(.card--not-owned)", 1
-    assert_select ".card-detail h1", "Tin Soldier"
+    assert_select ".card-detail h2", "Tin Soldier"
     # A card-season without a main theme shows no genre.
     assert_equal [ [ "Rarity", "Common" ], [ "Year", "2024" ], [ "Season", "Season 1" ], fixture_pioneer, [ "Sets", "Puzzle" ], [ "Copies", "None" ],
       [ "Editions", "None" ] ], facts
@@ -446,12 +465,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail__showcase", false
 
     # A card held shows its plain face, and its share block, within the set too.
-    get in_theme("portal")
+    get_card_window in_theme("portal")
     assert_select ".card-detail__card .card.card--xl.card--rarity-epic:not(.card--not-owned)[data-controller=tilt]"
     assert_select ".card-detail__share-button", "Share"
     assert_select "form[action='/en/cards/portal/seasons/1/repost'] button", "Repost"
 
-    get in_theme("tin-soldier", locale: :fr)
+    get_card_window in_theme("tin-soldier", locale: :fr)
     assert_equal [ [ "Exemplaires", "Aucun" ], [ "Éditions", "Aucune" ] ], facts.to_h.slice("Exemplaires", "Éditions").to_a
     assert_select ".card-detail__share-button", "Partager"
   end
@@ -459,7 +478,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a visitor within a set sees the card's face, its share block and its sets by name, without copies, editions, repost, showcase or set links; the card's own page is the public one" do
     add_a_theme_set
 
-    get in_theme("portal")
+    get_card_window in_theme("portal")
     assert_select ".card-detail__card .card-float .card-rays.card-rays--epic", 1
     assert_select ".card-detail__card .card.card--xl.card--rarity-epic", 1
     assert_select ".card-detail__card .card--not-owned", false
@@ -484,28 +503,27 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     publish_season_two_with_portal
     sign_in_viewer
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__card .card.card--rarity-legendary"
     assert_equal [ "Legendary", "Season 2" ], facts.to_h.values_at("Rarity", "Season")
     assert_equal [ [ "Puzzle", "/en/library/theme/puzzle" ] ], css_select(".card-detail__sets a").map { [ it.text, it["href"] ] }
-    assert_select ".top-bar__phone-back"
+    assert_equal "/en/library/theme/puzzle", screen_behind
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_response :success
     assert_select ".card-detail__card .card.card--rarity-epic"
     assert_equal [ "Epic", "Season 1", "Valve" ], facts.to_h.values_at("Rarity", "Season", "Sets")
     assert_select ".card-detail__sets a", false
     assert_select ".card-detail__sets li", "Valve"
     assert_select ".card-detail__position", false
-    assert_select ".top-bar__phone-back", false
-    assert_select ".top-bar__start--phone-back", false
+    assert_equal "/en", screen_behind
   end
 
   test "a card-season of an older season holding no set and no main theme shows neither sets nor genre" do
     publish_season_two_with_portal
     sign_in_viewer
 
-    get card_season_path(locale: :en, slug: "tin-soldier", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "tin-soldier", number: 1)
 
     assert_response :success
     assert_equal [ "Rarity", "Year", "Season", "Pioneer", "Copies", "Editions" ], facts.map(&:first)
@@ -520,7 +538,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:player))
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 1)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_html_fixture "card_detail_share", ".card-detail"
   end
@@ -544,7 +562,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in_viewer
 
     [ "/en/cards/portal?number[]=1", "/en/cards/portal?number=abc", "/en/cards/portal?number=1" ].each do |path|
-      get path
+      get_card_window path
       assert_response :success, path
       assert_equal "Season 2", facts.to_h["Season"], path
     end
@@ -553,7 +571,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "with no season published no card is found" do
     catalog_seasons(:one).update_columns(status: "draft", published_at: nil)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_response :not_found
   end
 
@@ -562,7 +580,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:portal_one).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     url = "http://www.example.com/en/cards/portal/seasons/1"
     detail = css_select("turbo-frame#card-facts > [data-controller=share]").sole
@@ -595,10 +613,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#share-sheet a.share-sheet__public .visually-hidden", "(new tab)"
     # Only the player's own menu, in the top bar, links their profile.
     assert_not_includes css_select("head, main").to_s, player.token
-    # The share link is the page's own og:url.
-    assert_equal url, css_select("head meta[property='og:url']").sole["content"]
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_select "#share-sheet input[value=?]", "http://www.example.com/fr/cards/portal/seasons/1"
     assert_select ".card-detail__share-button", "Partager"
     assert_select ".card-window__foot form[action='/fr/cards/portal/seasons/1/repost'] button", "Reposter"
@@ -616,13 +632,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     host! "evil.example"
     sign_in(player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_select "#share-sheet input[value=?]", "https://gameble.example/en/cards/portal/seasons/1"
     assert_not_includes response.body, "evil.example"
 
     assert_select "form[action='/en/cards/portal/seasons/1/repost']"
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select "#share-sheet input[value=?]", "https://gameble.example/en/cards/portal/seasons/2"
     assert_select "form[action*='/repost']", false
   ensure
@@ -635,7 +651,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:moderator), catalog_card_seasons(:portal_one).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select "#share-sheet input[value=?]", "http://www.example.com/en/cards/portal/seasons/1"
     assert_select ".card-detail__share-button", "Share"
     assert_select "form[action*='/repost']", false
@@ -660,24 +676,21 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pack = create_pack(player, cards: fixture_tier_ids, opened_at: 1.minute.ago)
     sign_in(player)
 
-    get pack_detail("blue-depths", pack, slot: 3)
+    get_card_window pack_detail("blue-depths", pack, slot: 3)
 
     assert_response :success
     assert_equal [ [ "a", pack_detail("green-hills", pack, slot: 2) ], [ "a", pack_detail("portal", pack, slot: 4) ] ], navs
     assert_equal "3 / 5 · swipe to browse", position
     assert_select ".card-detail__card .card.card--xl"
-    back = css_select(".top-bar__phone-back").sole
-    assert_equal [ "/en/booster?pack=#{pack.token}", "history-back", "Capsule" ], [ back["href"], back["data-controller"], back.text.squish ]
-    assert_equal back["href"], css_select(".card-detail").sole["data-sub-view-back-value"]
+    assert_equal "/en/booster?pack=#{pack.token}", screen_behind
 
-    get pack_detail("tin-soldier", pack, slot: 1)
+    get_card_window pack_detail("tin-soldier", pack, slot: 1)
     assert_equal [ [ "button", "disabled" ], [ "a", pack_detail("green-hills", pack, slot: 2) ] ], navs
     assert_equal "1 / 5 · swipe to browse", position
 
-    get pack_detail("golden-crown", pack, slot: 5, locale: :fr)
+    get_card_window pack_detail("golden-crown", pack, slot: 5, locale: :fr)
     assert_equal [ [ "a", pack_detail("portal", pack, slot: 4, locale: :fr) ], [ "button", "disabled" ] ], navs
-    assert_equal "Capsule", css_select(".top-bar__phone-back").sole.text.squish
-    assert_equal "/fr/booster?pack=#{pack.token}", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/fr/booster?pack=#{pack.token}", screen_behind
   end
 
   test "a card drawn twice is placed by its slot, else at its first place; a card of the pack not held shows as not owned" do
@@ -686,13 +699,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pack = create_pack(player, cards:, opened_at: 1.minute.ago)
     sign_in(player)
 
-    get pack_detail("portal", pack, slot: 3)
+    get_card_window pack_detail("portal", pack, slot: 3)
     assert_equal [ [ "a", pack_detail("tin-soldier", pack, slot: 2) ], [ "a", pack_detail("blue-depths", pack, slot: 4) ] ], navs
     assert_equal "3 / 5 · swipe to browse", position
     assert_select ".card-detail__card .card.card--xl.card--rarity-epic.card--not-owned", 1
 
     [ nil, 2, 9, "x" ].each do |slot|
-      get pack_detail("portal", pack, slot:)
+      get_card_window pack_detail("portal", pack, slot:)
       assert_equal [ [ "button", "disabled" ], [ "a", pack_detail("tin-soldier", pack, slot: 2) ] ], navs, slot.inspect
       assert_equal "1 / 5 · swipe to browse", position, slot.inspect
     end
@@ -708,16 +721,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     without = create_pack(player, cards: Array.new(5, catalog_card_seasons(:common_card_one).id), opened_at: 1.minute.ago)
 
     [ foreign.token, sealed.token, without.token, "nope", "" ].each do |token|
-      get card_season_path(locale: :en, slug: "portal", number: 1, pack: token, slot: 4)
+      get_card_window card_season_path(locale: :en, slug: "portal", number: 1, pack: token, slot: 4)
 
       assert_response :success, token
       assert_equal first_set, navs, token
       assert_equal "2 / 3 · swipe to browse", position, token
-      assert_equal "/en/library/theme/puzzle", css_select(".top-bar__phone-back").sole["href"], token
+      assert_equal "/en/library/theme/puzzle", screen_behind, token
       assert_select ".card-detail__card .card.card--xl", 1, token
     end
 
-    get card_season_path(locale: :en, slug: "portal", number: 1, pack: { token: foreign.token })
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, pack: { token: foreign.token })
     assert_response :success
     assert_equal first_set, navs
 
@@ -752,12 +765,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     context = { q: "", state: %w[all] }
 
     # The last card of the first page: the first of the second follows it.
-    get grid_detail(slugs[59], season.number, context)
+    get_card_window grid_detail(slugs[59], season.number, context)
 
     assert_equal [ [ "a", grid_detail(slugs[58], season.number, context) ], [ "a", grid_detail(slugs[60], season.number, context) ] ], navs
     assert_equal "60 / 150", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/cards?state%5B%5D=all", css_select(".top-bar__phone-back").sole["href"]
-    assert_equal "Grid", css_select(".top-bar__phone-back").sole.text.squish
+    assert_equal "/en/library/cards?state%5B%5D=all", screen_behind
     assert_select ".card-detail__card .card.card--xl.card--not-owned", 1
     assert_equal [ [ "Copies", "None" ], [ "Editions", "None" ] ], facts.to_h.slice("Copies", "Editions").to_a
     assert_select ".card-detail__share-button", "Share"
@@ -765,15 +777,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action*='/repost']", false
     assert_select ".card-detail__showcase", false
 
-    get grid_detail(slugs[60], season.number, context)
+    get_card_window grid_detail(slugs[60], season.number, context)
     assert_equal "61 / 150", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/cards?page=2&state%5B%5D=all", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/cards?page=2&state%5B%5D=all", screen_behind
 
     # The newest held card opens the grid; every slot by default.
-    get grid_detail(slugs[0], season.number, { q: "" })
+    get_card_window grid_detail(slugs[0], season.number, { q: "" })
     assert_equal [ [ "button", "disabled" ], [ "a", grid_detail(slugs[1], season.number, { q: "" }) ] ], navs
     assert_equal "1 / 150", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/cards", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/cards", screen_behind
     assert_select ".card-detail__card .card.card--xl"
   end
 
@@ -788,20 +800,19 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     slugs = css_select(".collection-grid a.card-link").map { it["href"][%r{/cards/([^/]+)/}, 1] }
     context = { q: "", brother: owner.token }
 
-    get grid_detail(slugs[1], season.number, context)
+    get_card_window grid_detail(slugs[1], season.number, context)
 
     assert_equal [ [ "a", grid_detail(slugs[0], season.number, context) ], [ "a", grid_detail(slugs[2], season.number, context) ] ], navs
-    assert_equal "/en/brothers/#{owner.token}/library", css_select(".top-bar__phone-back").sole["href"]
-    assert_equal "Grid", css_select(".top-bar__phone-back").sole.text.squish
+    assert_equal "/en/brothers/#{owner.token}/library", screen_behind
 
     get brother_collection_path(locale: :en, token: owner.token, page: 2)
     second = css_select(".collection-grid a.card-link").first["href"][%r{/cards/([^/]+)/}, 1]
-    get grid_detail(second, season.number, context)
-    assert_equal "/en/brothers/#{owner.token}/library?page=2", css_select(".top-bar__phone-back").sole["href"]
+    get_card_window grid_detail(second, season.number, context)
+    assert_equal "/en/brothers/#{owner.token}/library?page=2", screen_behind
 
-    get grid_detail(slugs[0], season.number, context.merge(state: %w[owned new]))
+    get_card_window grid_detail(slugs[0], season.number, context.merge(state: %w[owned new]))
     assert_select ".card-detail__position", false
-    assert_equal "/en/brothers/#{owner.token}/library?state%5B%5D=owned", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/brothers/#{owner.token}/library?state%5B%5D=owned", screen_behind
   end
 
   test "an owner's grid in a card's context is ignored when the owner is hidden or unknown" do
@@ -811,13 +822,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:player))
     slug = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).first.card.slug
 
-    get card_season_path(locale: :en, slug:, number: season.number, grid: { q: "", brother: owner.token })
+    get_card_window card_season_path(locale: :en, slug:, number: season.number, grid: { q: "", brother: owner.token })
     assert_select ".card-detail__nav" do |navs|
       assert_not navs.any? { it["href"].to_s.include?(owner.token) }
     end
-    assert_not_includes css_select(".top-bar__phone-back").map { it["href"] }.join, owner.token
+    assert_not_includes screen_behind, owner.token
 
-    get card_season_path(locale: :en, slug:, number: season.number, grid: { q: "", brother: "A" * 24 })
+    get_card_window card_season_path(locale: :en, slug:, number: season.number, grid: { q: "", brother: "A" * 24 })
     assert_response :success
     assert_not_includes response.body, "A" * 24
   end
@@ -831,10 +842,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     # A visitor owns nothing: a state the grid's context names, even one
     # no card of theirs is in, is ignored, the detail walking every card
     # the filters and search show, and its links naming no state.
-    get grid_detail(slugs[1], season.number, context.merge(state: %w[owned]))
+    get_card_window grid_detail(slugs[1], season.number, context.merge(state: %w[owned]))
     assert_equal [ [ "a", grid_detail(slugs[0], season.number, context) ], [ "a", grid_detail(slugs[2], season.number, context) ] ], navs
     assert_equal "2 / #{slugs.size}", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/cards?genre%5B%5D=roguelike&q=Seed+1", css_select(".top-bar__phone-back").sole["href"]
     # A visitor browsing a grid gets the detail: the card's face and its
     # share block, without copies, editions, repost or showcase.
     assert_select ".card-detail__card .card.card--xl", 1
@@ -855,11 +865,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     rpg = Catalog::CardSeasonFacts.call.where(id: set_members(season, "rpg")).includes(:card).map { it.card.slug }
     index = season_slugs[0...-1].index { it.in?(rpg) }
     rpg_slug = season_slugs[index]
-    get grid_detail(rpg_slug, season.number, filtered.merge(kind: "theme", key: "rpg"))
+    get_card_window grid_detail(rpg_slug, season.number, filtered.merge(kind: "theme", key: "rpg"))
     assert_equal "#{index + 1} / #{season_slugs.size}", position[%r{\d+ / \d+}]
     assert_equal grid_detail(season_slugs[index + 1], season.number, filtered), navs.last.last
     page = (index / CollectionGridLoading::GRID_SIZE) + 1
-    assert_equal library_cards_path(locale: :en, rarity: %w[common rare], page: (page if page > 1)), css_select(".top-bar__phone-back").sole["href"]
+    sign_in_viewer
+    get grid_detail(rpg_slug, season.number, filtered.merge(kind: "theme", key: "rpg"))
+    assert_redirected_to library_cards_path(locale: :en, rarity: %w[common rare], page: (page if page > 1))
+    delete session_path(locale: :en)
 
     # A grid that does not show the card: no context, so the visitor gets
     # the public card page.
@@ -882,20 +895,20 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     # The grid posts the latest gain it showed: none of its cards is new any more.
     mark_collection_seen!(player, Time.current)
 
-    get links[1]
+    get_card_window links[1]
     assert_equal links.values_at(0, 2), navs.map(&:second)
     assert_equal "2 / 3", position[%r{\d+ / \d+}]
-    assert_equal "/en/library/cards?state%5B%5D=new", css_select(".top-bar__phone-back").sole["href"]
+    assert_equal "/en/library/cards?state%5B%5D=new", screen_behind
 
     # A watermark that is not a time is the player's current one: no new
     # card, so the card's own page, as without a grid.
     slug = links[1][%r{/cards/([^/]+)/}, 1]
-    get card_season_path(locale: :en, slug:, number: season.number)
+    get_card_window card_season_path(locale: :en, slug:, number: season.number)
     # A seeded card may belong to no set: then it browses nothing.
     browsed = -> { [ navs, css_select(".card-detail__position").map(&:text) ] }
     own = browsed.()
     context = Rack::Utils.parse_nested_query(URI(links[1]).query)["grid"].merge("seen" => "yesterday")
-    get card_season_path(locale: :en, slug:, number: season.number, grid: context)
+    get_card_window card_season_path(locale: :en, slug:, number: season.number, grid: context)
     assert_response :success
     assert_equal own, browsed.()
   end
@@ -905,26 +918,23 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     publish_season_two_with_portal
     sign_in_viewer
 
-    get card_season_path(locale: :en, slug: "tin-soldier", number: 1, grid: { q: "", state: %w[all] })
+    get_card_window card_season_path(locale: :en, slug: "tin-soldier", number: 1, grid: { q: "", state: %w[all] })
     assert_response :success
     assert_equal "1 / 3 · swipe to browse", position
-    assert_select ".top-bar__phone-back", false
+    assert_equal "/en", screen_behind
   end
 
-  test "a player's request costs twenty-one queries, a visitor's eight; a frame visit (◀ ▶) skips the top bar's" do
+  test "a card's window costs a player eleven queries, the public page a visitor's eight" do
     player = accounts_players(:player)
     hold(player, catalog_card_seasons(:portal_one).id, 2)
     sign_in(player)
 
     # Player lookup, card detail, sets, neighbours, quantities, the copies
-    # set apart, the holder's showcase, the pioneer, the friends owning it, the share image, the player's goals, and the top bar's five
-    # (reserve count, next pack, games per tier, rarity legend and its copies), and the tab bar's trades and invitations waiting.
-    assert_request_queries(24) { get card_path(locale: :en, slug: "portal") }
+    # set apart, the holder's showcase, the pioneer, the friends owning it, the share image, the player's goals.
+    assert_request_queries(11) { get_card_window card_path(locale: :en, slug: "portal") }
     assert_response :success
     assert_equal [ "Copies", "2 copies" ], facts.to_h.assoc("Copies")
     assert_select "#share-sheet"
-    assert_request_queries(11) { get card_path(locale: :en, slug: "portal"), headers: { "Turbo-Frame" => "card-detail" } }
-    assert_select "turbo-frame#card-detail .card-detail h1", "Portal"
 
     delete session_path(locale: :en)
     # The public card page: the card detail and its sets; no neighbours; the
@@ -941,15 +951,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     # The twelve and the friends of a missing card, the set's neighbours replaced by the pack and its two
     # neighbours' cards.
-    assert_request_queries(24) { get pack_detail("blue-depths", pack, slot: 3) }
+    assert_request_queries(11) { get_card_window pack_detail("blue-depths", pack, slot: 3) }
     assert_equal "3 / 5 · swipe to browse", position
 
     # The set's neighbours replaced by the published season, the grid's
     # genres, the grid's cards in order and its two neighbours' cards,
     # whether a state is asked or not.
-    assert_request_queries(26) { get card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { q: "" }) }
+    assert_request_queries(13) { get_card_window card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { q: "" }) }
     assert_select ".card-detail__nav", 2
-    assert_request_queries(26) { get card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { q: "", state: %w[all] }) }
+    assert_request_queries(13) { get_card_window card_season_path(locale: :en, slug: "blue-depths", number: 1, grid: { q: "", state: %w[all] }) }
   end
 
   # The row of a card whose fixture pioneer is the banned player.
@@ -972,7 +982,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pioneered_by(pioneer)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_equal [ "Pioneer", "Léa on March 14, 2026" ], facts.assoc("Pioneer")
     assert_select ".card-detail__pioneer a[href=?]", brother_path(locale: :en, token: pioneer.token), "Léa"
@@ -987,12 +997,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pioneer.update!(visibility: :private)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__pioneer span.player-name", "Léa"
     assert_select ".card-detail__pioneer a", false
     pioneer.update_columns(deleted_at: Time.current, steam_id: nil, visibility: visibility_value(:public))
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__pioneer .player-name--anonymous", "An anonymous player"
     assert_select ".card-detail__pioneer", text: /Léa/, count: 0
   end
@@ -1003,11 +1013,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pioneered_by(pioneer)
     owner = accounts_players(:player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
     assert_select ".card-detail__pioneer a.player-name--linked", "Léa"
 
     pioneer.update!(visibility: :friends_only)
-    get card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
     assert_select ".card-detail__pioneer span.player-name", "Léa"
     assert_select ".card-detail__pioneer a", false
   end
@@ -1023,14 +1033,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     discover!(second, portal_two.id, Time.utc(2026, 5, 2, 12))
     sign_in(accounts_players(:administrator))
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_equal "Léa on March 14, 2026", facts.assoc("Pioneer").last
     assert_select ".card-detail__pioneer a[href=?]", brother_path(locale: :en, token: first.token)
 
-    get card_season_path(locale: :en, slug: "portal", number: 2)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 2)
     assert_equal "Max on May 2, 2026", facts.assoc("Pioneer").last
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal "Max on May 2, 2026", facts.assoc("Pioneer").last
   end
 
@@ -1041,10 +1051,10 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     forget_discoveries!(catalog_card_seasons(:portal_one).id)
     sign_in(accounts_players(:player))
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_nil facts.assoc("Pioneer")
 
-    get card_season_path(locale: :en, slug: "portal", number: 2)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 2)
     assert_not_nil facts.assoc("Pioneer")
   end
 
@@ -1074,11 +1084,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     pioneered_by(accounts_players(:moderator), day: Time.utc(2026, 3, 1, 12))
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_match(/le 1er mars 2026/, pioneer_row.text)
 
     pioneered_by(accounts_players(:moderator), day: Time.utc(2026, 3, 2, 12))
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_match(/le 2 mars 2026/, pioneer_row.text)
   end
 
@@ -1091,7 +1101,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
       catalog_card_texts(:portal_en).id, catalog_card_seasons(:common_card_one).id, catalog_card_seasons(:rare_card_one).id, player.id,
       accounts_players(:banned).id ]
 
-    get in_theme("portal")
+    get_card_window in_theme("portal")
 
     assert_select ".card-detail [data-id]", false
     html = css_select(".card-detail").sole.to_html
@@ -1118,13 +1128,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, Catalog::CardSeasonFacts.call.find_by!(card_id: catalog_cards(:portal).id, season_id: Catalog::SeasonFacts.call.find_by!(number: 2).id).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal [ [ "Copies", "2 copies" ], [ "Editions", "Legendary: S2 | Epic: S1" ] ], facts.to_h.slice("Copies", "Editions").to_a
     assert_equal "Copies", facts[facts.index { it.first == "Editions" } - 1].first
     assert_select ".card-detail__editions-fold", false
     assert_select "[style]", 0
 
-    get card_season_path(locale: :fr, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1)
     assert_equal [ [ "Exemplaires", "2 exemplaires" ], [ "Éditions", "Légendaire\u202F: S2 | Épique\u202F: S1" ] ], facts.to_h.slice("Exemplaires", "Éditions").to_a
   end
 
@@ -1138,27 +1148,27 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, portal_edition(6, rarity: "uncommon"), 0)
     sign_in(player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_equal [ "Copies", "6 copies" ], facts.to_h.assoc("Copies")
     assert_equal [ "Legendary: S3", "Epic: S1", "Rare: S2, S4" ], css_select(".card-detail__fact dd > ul.card-detail__editions li").map(&:text)
     assert_select "details.card-detail__editions-fold:not([open]) > summary.card-detail__editions-more", "1 more rarity"
     assert_equal [ "Common: S5" ], css_select("details.card-detail__editions-fold li").map(&:text)
 
-    get card_season_path(locale: :fr, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1)
     assert_select "details.card-detail__editions-fold > summary", "1 autre rareté"
   end
 
   test "editions read None without a copy; no editions row for a visitor; a holder of another edition sees the card's face" do
     hold(accounts_players(:moderator), catalog_card_seasons(:rare_card_one).id, 0)
     sign_in_viewer
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_equal [ [ "Copies", "None" ], [ "Editions", "None" ] ], facts.to_h.slice("Copies", "Editions").to_a
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_equal [ [ "Exemplaires", "Aucun" ], [ "Éditions", "Aucune" ] ], facts.to_h.slice("Exemplaires", "Éditions").to_a
 
     delete session_path(locale: :en)
-    get card_season_path(locale: :en, slug: "portal", number: 1, grid: { q: "" })
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, grid: { q: "" })
     assert_select ".card-detail"
     assert_nil facts.to_h["Copies"]
     assert_nil editions_row
@@ -1167,7 +1177,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:portal_one).id, 1)
     publish_season_two_with_portal
     sign_in(player)
-    get card_path(locale: :en, slug: "portal", set_kind: "theme", set_key: "puzzle")
+    get_card_window card_path(locale: :en, slug: "portal", set_kind: "theme", set_key: "puzzle")
     assert_select ".card-detail__position", false
     assert_select ".card-detail__card .card.card--rarity-legendary:not(.card--not-owned)"
   end
@@ -1179,7 +1189,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     publish_season_two_with_portal
     sign_in(player)
 
-    get card_season_path(locale: :en, slug: "tin-soldier", number: 1, grid: { q: "" })
+    get_card_window card_season_path(locale: :en, slug: "tin-soldier", number: 1, grid: { q: "" })
     assert_response :success
     assert_equal "2 / 3 · swipe to browse", position
     assert_equal [ [ "a", "/en/cards/blue-depths/seasons/1?grid%5Bq%5D=" ], [ "a", "/en/cards/portal/seasons/2?grid%5Bq%5D=" ] ], navs
@@ -1199,13 +1209,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     fixture_tier_ids.each { hold(player, it, 1) }
     sign_in(player)
 
-    get card_season_path(locale: :fr, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1)
     assert_equal [ [ "Mettre en vitrine", "post" ] ], showcase_buttons
     assert_select ".card-window__foot form[action='/fr/cards/portal/seasons/1/showcase'][data-turbo-frame=card-facts] .card-detail__showcase"
     assert_select ".card-window__notes", false
 
     Game::AddToShowcase.new.call(player:, card_season_id: catalog_card_seasons(:portal_one).id).value!
-    get card_season_path(locale: :fr, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1)
     assert_equal [ [ "Retirer de la vitrine", "delete" ] ], showcase_buttons
 
     fixture_tier_ids.excluding(catalog_card_seasons(:portal_one).id).each { Game::AddToShowcase.new.call(player:, card_season_id: it).value! }
@@ -1215,7 +1225,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, extra.id, 1)
     Game::AddToShowcase.new.call(player:, card_season_id: extra.id).value!
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_equal [ [ "Add to showcase", "disabled" ] ], showcase_buttons
     assert_select "form .card-detail__showcase", false
     assert_select ".card-window__notes > .card-window__note", /\AShowcase full: remove a card to add another.\s+Open my showcase\z/
@@ -1228,11 +1238,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(player, catalog_card_seasons(:portal_one).id, 0)
     sign_in(player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_select ".card-detail__showcase", false
 
     delete session_path(locale: :en)
-    get card_season_path(locale: :en, slug: "portal", number: 1, set_kind: "studio", set_key: "valve")
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, set_kind: "studio", set_key: "valve")
     assert_select ".card-detail"
     assert_select ".card-detail__showcase", false
   end
@@ -1241,19 +1251,15 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     owner = accounts_players(:player)
     sign_in_viewer
 
-    get card_season_path(locale: :fr, slug: "portal", number: 1, brother: owner.token)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1, brother: owner.token)
 
-    back = css_select(".top-bar__phone-back").sole
-    assert_equal [ "/fr/brothers/#{owner.token}", "Profil" ], [ back["href"], back.text.squish ]
+    assert_equal "/fr/brothers/#{owner.token}", screen_behind
     assert_select ".card-detail__card .card.card--xl.card--not-owned", 1
     assert_select ".card-detail__position", false
 
     delete session_path(locale: :en)
-    get card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
     assert_select ".public-card", false
-    assert_equal "/en/brothers/#{owner.token}", css_select(".top-bar__phone-back").sole["href"]
-
-    owner.update!(visibility: :private)
     get card_season_path(locale: :en, slug: "portal", number: 1, brother: owner.token)
     assert_select ".public-card"
   end
@@ -1263,16 +1269,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
 
     close_market!
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
 
     open_market!(first_opened_at: 1.day.ago)
     close_market!
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
   end
 
@@ -1290,7 +1296,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 1)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-window__foot > .card-detail__market a.button--secondary[href=?]", new_market_card_entrustment_path(locale: :en, slug: "portal"), text: "Entrust"
     assert_select ".card-window__note", false
@@ -1303,7 +1309,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 2)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__market a", false
     assert_select ".card-detail__market button[disabled]", text: "Entrust"
@@ -1316,7 +1322,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:common_card_one).id, 2)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__market .button--secondary", false
   end
@@ -1327,7 +1333,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 1)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__market a.button--secondary[href=?]", new_market_card_sale_path(locale: :en, slug: "portal"), text: "Put up for sale"
     assert_select ".card-detail__market a.button--secondary", 2
@@ -1340,7 +1346,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 2)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
 
     assert_select ".card-detail__market button[disabled]", text: "Put up for sale"
     assert_select ".card-detail__market a", false
@@ -1357,7 +1363,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(accounts_players(:player))
     close_market!(first_opened_at: 2.days.ago)
-    get card_path(locale: :en, slug: "portal")
+    get_card_window card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
   end
 
@@ -1368,12 +1374,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     hold(accounts_players(:player), catalog_card_seasons(:uncommon_card_one).id, 1, reserved: 1)
     sign_in(accounts_players(:player))
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get_card_window card_path(locale: :en, slug: "tin-soldier")
     assert_select ".card-detail__market a.button--secondary[href=?]", new_market_card_entrustment_path(locale: :en, slug: "tin-soldier"), text: "Entrust"
     assert_select ".card-detail__market .button", 1
     assert_select "a[href=?]", new_market_card_sale_path(locale: :en, slug: "tin-soldier"), false
 
-    get card_path(locale: :en, slug: "green-hills")
+    get_card_window card_path(locale: :en, slug: "green-hills")
     assert_select ".card-detail__market button[disabled]", count: 1, text: "Entrust"
     assert_select ".card-detail__market .button", 1
     assert_select ".card-window__note", "1 reserved copy"

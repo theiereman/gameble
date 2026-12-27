@@ -2,12 +2,9 @@
 <% if challenge %>
   <dialog id="challenge-received-dialog" class="modal duel-offer-dialog" open aria-labelledby="challenge-received-title" aria-describedby="challenge-received-text"
           data-controller="dialog">
-    <%= render PanelComponent.new(brackets: true, class: "modal__panel duel-offer") do %>
+    <%= render PanelComponent.new(class: "modal__panel duel-offer", data: challenge_countdown_data(challenge)) do %>
       <span class="modal__handle" aria-hidden="true"></span>
-      <div class="duel-offer__head">
-        <p id="challenge-received-title" class="duel-offer__title"><%= t("duels.challenge.received.title") %></p>
-        <%= render("duels/challenge_mode", challenge:) %>
-      </div>
+      <%= render "duels/challenge_bar", challenge:, title_id: "challenge-received-title", heading: :p %>
       <div class="duel-offer__body"><%= render "duels/challenge_offer", challenge:, prefix: "challenge-received" %></div>
       <% if challenge.too_late? %><p class="duel-sheet__reason duel-challenge__too-late"><%= t("duels.challenge.too_late") %></p><% end %>
       <%= render("duels/challenge_answer", challenge:, prefix: "challenge-received") %>

@@ -41,6 +41,7 @@ class BrotherhoodSetTest < ApplicationSystemTestCase
     assert_selector ".set-album__header[data-kept]"
 
     find(".brotherhood-set__grid > li:first-child a.card-link").click
-    assert_selector "a.top-bar__phone-back[href='#{set_path}']", text: /The Brotherhood/i, visible: :all
+    assert_selector "dialog#card-window-dialog[open] .card-detail h2"
+    assert_current_path set_path, ignore_query: true
   end
 end

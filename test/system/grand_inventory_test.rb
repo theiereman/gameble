@@ -74,9 +74,9 @@ class GrandInventoryTest < ApplicationSystemTestCase
     within("dialog#filters-state") { find("button.modal__close").click }
 
     find("#collection-slots .card-link[aria-label='Golden Crown, 1998, Legendary, to discover']").click
-    back = find(".top-bar__phone-back", visible: :all)
-    assert_equal "The Brotherhood", back.text(:all).squish
-    visit back[:href]
+    assert_selector "dialog#card-window-dialog[open] .card-detail h2", text: "Golden Crown"
+    find(".card-window__close").click
+    assert_no_selector "dialog#card-window-dialog[open]"
     assert_selector "[role=group] button[aria-pressed=true]", text: /\ACurrent season\z/i
 
     resize_to(390, 844)
@@ -104,7 +104,7 @@ class GrandInventoryTest < ApplicationSystemTestCase
   test "a scope chip half scrolled away re-reads the inventory in place, keeping the scroll" do
     resize_to(1280, 560)
     visit grand_inventory_path(locale: :en)
-    half_hidden = evaluate_script("Math.round(document.querySelector('.grand-inventory__chips').getBoundingClientRect().top + scrollY + 8)")
+    half_hidden = evaluate_script("Math.round(document.querySelector('.grand-inventory__scope-keys').getBoundingClientRect().top + scrollY + 8)")
     execute_script("window.scrollTo(0, #{half_hidden})")
     eventually("the page should scroll") { evaluate_script("window.scrollY") == half_hidden }
     execute_script("document.querySelector('.brotherhood-week').dataset.kept = ''")
@@ -142,7 +142,10 @@ class GrandInventoryTest < ApplicationSystemTestCase
 
     resize_to(390, 844)
     stack = "#grand-inventory-sets-scopes, #grand-inventory-sets-search, .grand-inventory-sets__panel"
-    eventually("the switch, the search and the panel should stack") { rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] } }
+    key_side = 6
+    eventually("the switch, the search and the panel should stack, the search over the side of the switch's keys") do
+      rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] - key_side }
+    end
     assert_equal 1, rects(".grand-inventory-sets__module").map { it["left"] }.uniq.size
     assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the phone screen should not scroll sideways"
   end

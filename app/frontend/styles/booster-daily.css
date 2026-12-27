@@ -39,10 +39,6 @@
   margin: 0;
 }
 
-.booster-daily .button {
-  min-height: 44px;
-}
-
 .booster[data-layout="phone"] .booster-daily {
   flex-direction: row;
   align-items: center;

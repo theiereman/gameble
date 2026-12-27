@@ -2,7 +2,7 @@
   <div class="modal__head">
     <h2 id="<%= title_id %>" class="<%= class_names("modal__title kicker", "modal__title--alert": short?) %>" tabindex="-1" data-purchase-dialog-target="title"><%= title %></h2>
     <button type="button" class="modal__close" aria-label="<%= t("purchase_confirmation.close") %>" data-action="dialog#close">
-      <%= helpers.pixel_icon("close", class: "modal__close-icon") %>
+      <%= helpers.action_icon("close") %>
     </button>
   </div>
   <% if lead? %><p class="purchase-confirmation__lead"><%= lead %></p><% end %>
@@ -34,14 +34,14 @@
   <% if state == :buyable %>
     <%= form_with url:, class: "purchase-confirmation__form" do %>
       <% fields.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
-      <div class="market-dialog__actions">
+      <div class="key-row market-dialog__actions">
         <%= cancel %>
         <%= render ButtonComponent.new(type: :submit) do %><%= t("purchase_confirmation.buy", amount: helpers.picoins(price)) %><% end %>
       </div>
     <% end %>
   <% else %>
     <% if short? && missing_line %><p class="purchase-confirmation__missing"><%= missing_line %></p><% end %>
-    <div class="market-dialog__actions">
+    <div class="key-row market-dialog__actions">
       <%= cancel %>
       <% if short? && entrust? %>
         <%= render ButtonComponent.new(href: helpers.new_market_entrustment_path, turbo_frame: "_top") do %><%= t("purchase_confirmation.entrust") %><% end %>

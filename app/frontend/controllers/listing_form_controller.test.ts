@@ -16,7 +16,6 @@ const STRINGS = JSON.stringify({
   orderLeft: "The order at %{amount} stays open.",
   stampShort: "You are short of %{amount} PiCoins for the stamp.",
   status: "You receive %{amount} PiCoins",
-  step: "Step %{step} of 2",
 }).replaceAll('"', "&quot;")
 
 const cell = (ref: string, start = ""): string => `

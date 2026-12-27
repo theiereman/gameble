@@ -4,12 +4,6 @@
   font: var(--font-body);
 }
 
-.trade-undo__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
 .trade-board__middle {
   position: relative;
 }

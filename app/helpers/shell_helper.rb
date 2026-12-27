@@ -77,15 +77,15 @@ module ShellHelper
     "markets" => { label: :market, top_level: true, tab: :trades, current: "page" },
     "market/my_bids" => { label: :my_bids, tab: :trades, current: "page" },
     "market/my_sales" => { label: :my_sales, tab: :trades, current: "page" },
-    "market/listings" => { label: :listing, tab: :trades, current: "true" },
-    "market/shops" => { label: :shop, tab: :trades, current: "true" },
-    "market/archive_purchases" => { label: :shop, tab: :trades, current: "true" },
-    "market/orders" => { label: :order },
+    "market/listings" => { label: :listing, tab: :trades, current: "true", phone_balance: true },
+    "market/shops" => { label: :shop, tab: :trades, current: "true", phone_balance: true },
+    "market/archive_purchases" => { label: :shop, tab: :trades, current: "true", phone_balance: true },
+    "market/orders" => { label: :order, phone_balance: true },
     "market/my_orders" => { label: :my_orders },
-    "market/entrustments" => { label: :entrust },
-    "market/wanted_choices" => { label: :entrust },
-    "market/sales" => { label: :market },
-    "market/exchanges" => { label: :exchange },
+    "market/entrustments" => { label: :entrust, phone_balance: true },
+    "market/wanted_choices" => { label: :entrust, phone_balance: true },
+    "market/sales" => { label: :market, phone_balance: true },
+    "market/exchanges" => { label: :exchange, phone_balance: true },
     "slot_purchases" => { label: :slot },
     "duels" => { label: :duels, top_level: true, tab: :duels, current: "page" },
     "decks" => { label: :decks, tab: :duels, current: "true" },
@@ -129,7 +129,7 @@ module ShellHelper
   end
 
   def visitor_tabs
-    on_all_cards = (controller_path == "library" && action_name == "cards") || controller_path == "cards"
+    on_all_cards = controller_path == "library" && action_name == "cards"
     [
       [ :landing, "tab-hub", home_path, ("page" if controller_path == "pages" && action_name == "home") ],
       [ :all_cards, "tab-collection", library_cards_path, ("page" if on_all_cards) ]
@@ -146,6 +146,10 @@ module ShellHelper
 
   def native_top_bar?
     hotwire_native_app? && current_player.present? && !back_office_page? && app_bridge_components.include?("top-bar")
+  end
+
+  def native_balance?
+    native_top_bar? && app_bridge_components.include?("balance")
   end
 
   def app_bridge_components
@@ -252,16 +256,6 @@ module ShellHelper
     return if bank.nil? || bank[:reserve_full] || bank[:next_available_at].nil?
 
     [ (bank[:next_available_at] - Time.current).ceil, 0 ].max
-  end
-
-  DAY_SECONDS = 24 * 60 * 60
-
-  def daily_bonus_seconds(bank)
-    (bank[:next_bonus_at] - Time.current).ceil.clamp(0, DAY_SECONDS)
-  end
-
-  def format_clock(seconds)
-    format("%02d:%02d:%02d", seconds / 3600, seconds % 3600 / 60, seconds % 60)
   end
 
   def format_remaining(seconds)

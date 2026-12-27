@@ -176,10 +176,6 @@
     white-space: pre;
   }
 
-  .set-album__actions:not(.keypad) .friends__more-button {
-    height: var(--space-button-height-sm);
-  }
-
   .set-album__phone-menu {
     display: none;
   }
@@ -238,34 +234,6 @@
   .set-album__actions .set-album__wide-action {
     display: none;
   }
-}
-
-/* ---- The players' sets: search, filters and sort above the tiles ---- */
-
-.player-sets {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-4) var(--space-2);
-}
-
-.player-sets > *,
-.player-sets .filters > *,
-.player-sets #collection-results > :not(.player-sets__sort) {
-  grid-column: 1 / -1;
-}
-
-.player-sets .filters,
-.player-sets #collection-results {
-  display: contents;
-}
-
-.player-sets .filter-row {
-  grid-area: 2 / 1;
-  border: 0;
-}
-
-.player-sets__sort {
-  grid-area: 2 / 2;
 }
 
 .followed-sets__links {

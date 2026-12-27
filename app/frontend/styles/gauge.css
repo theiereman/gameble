@@ -1,5 +1,5 @@
 /* ---- Segmented gauge: a row of blocks lit from the left, shared by the
-   weekly mission and the daily capsule countdown ---- */
+   weekly quota and the daily capsule countdown ---- */
 
 .gauge {
   display: grid;

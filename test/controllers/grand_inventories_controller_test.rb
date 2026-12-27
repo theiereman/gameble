@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/active_titles"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
@@ -11,6 +12,7 @@ require_relative "../../app/domains/game/test/support/set_tiers"
 # La Confrérie, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
 class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include ActiveTitles
   include GameSets
   include SteamSignIn
@@ -271,10 +273,10 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     context = { seasons: "current" }
     detail = ->(name) { card_season_path(locale: :en, slug: catalog_cards(name).slug, number: 1, inventory: context) }
 
-    get detail.(:rare_card)
+    sign_in(@player)
+    get_card_window detail.(:rare_card)
 
-    back = css_select(".top-bar__phone-back").sole
-    assert_equal [ grand_inventory_path(locale: :en, seasons: "current"), "The Brotherhood" ], [ back["href"], back.text.squish ]
+    assert_equal grand_inventory_path(locale: :en, seasons: "current"), screen_behind
     assert_select "a[href=?]", detail.(:common_card)
   end
 
@@ -335,9 +337,10 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     season, cards = published_cards(61)
     last = Catalog::CardSeasonFacts.call.where(id: cards).order(:number, :id).last
 
-    get card_season_path(locale: :en, slug: last.card.slug, number: season.number, inventory: { seasons: "current" })
+    sign_in(@player)
+    get_card_window card_season_path(locale: :en, slug: last.card.slug, number: season.number, inventory: { seasons: "current" })
 
-    assert_equal grand_inventory_path(locale: :en, seasons: "current", page: 2), css_select(".top-bar__phone-back").sole["href"]
+    assert_equal grand_inventory_path(locale: :en, seasons: "current", page: 2), screen_behind
   end
 
   test "a supporter pioneer carries the VIP badge after their name, in the Pioneers tile and under their cards" do

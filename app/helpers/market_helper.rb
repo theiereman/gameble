@@ -1,17 +1,17 @@
 module MarketHelper
   SOON_SECONDS = 3600
   DAY_SECONDS = 86_400
-  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets season mine] }.freeze
-  MORE_BESIDE_TOGGLES = %i[sets season].freeze
+  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets mine] }.freeze
+  MORE_BESIDE_TOGGLES = %i[sets].freeze
 
-  def market_filter_pastilles(toggles:, sets_offered:, seasons:)
-    offered = { rarity: true, price: true, more: toggles || sets_offered || seasons.any? }
+  def market_filter_pastilles(toggles:, sets_offered:)
+    offered = { rarity: true, price: true, more: toggles || sets_offered }
     FILTER_ROW.keys.select { offered.fetch(it) }
   end
 
   def market_filter_counts(filters)
     { rarity: filters.rarities.size, price: [ filters.min_price, filters.max_price ].compact.size, sets: filters.sets.size,
-      season: filters.seasons.size, mine: [ filters.wanted_only?, filters.hides_mine? ].count(true) }
+      mine: [ filters.wanted_only?, filters.hides_mine? ].count(true) }
   end
 
   def market_filter_row_count(counts, pastille) = FILTER_ROW.fetch(pastille).sum { counts.fetch(it) }
@@ -90,6 +90,10 @@ module MarketHelper
   def market_found_note(listings)
     t("markets.screen.found_listings", count: listings, number: number_with_delimiter(listings))
   end
+
+  LONG_PRICE = 1_000_000
+
+  def long_price?(amount) = amount >= LONG_PRICE
 
   def clock_data(seconds)
     { controller: "listing-clock", listing_clock_seconds_value: seconds,

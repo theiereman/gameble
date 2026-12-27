@@ -130,7 +130,7 @@
 }
 
 .arena-result__rating-change--up {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .arena-result__rating-change--down {

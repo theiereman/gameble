@@ -35,7 +35,7 @@
 }
 
 .luck-bar--gauge.fortune-index--up {
-  fill: var(--color-lime);
+  fill: var(--color-gain);
 }
 
 .luck-bar--gauge line {
@@ -223,7 +223,7 @@
 }
 
 .luck-bell__you {
-  stroke: var(--color-alert);
+  stroke: var(--color-attention);
   stroke-width: 3px;
 }
 
@@ -241,7 +241,7 @@
 }
 
 .luck-bell__label--you {
-  fill: var(--color-alert);
+  fill: var(--color-attention);
 }
 
 .luck-bell__tip {

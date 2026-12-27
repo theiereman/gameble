@@ -117,12 +117,6 @@ app/domains/game:
     - privacy
     files:
     - test/support/duels.rb
-  "::Game::DuelClock::ACCEPT":
-    violations:
-    - privacy
-    files:
-    - app/views/duels/_challenge_offer.html.erb
-    - app/views/duels/_challenge_sent.html.erb
   "::Game::DuelClock::CHALLENGE_STATES":
     violations:
     - privacy

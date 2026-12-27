@@ -1,13 +1,4 @@
 <section id="goal-odds" class="goal-odds" popover aria-labelledby="goal-odds-title">
   <h3 id="goal-odds-title" class="visually-hidden"><%= t("pages.home.goal.odds.title") %></h3>
-  <table class="goal-odds__table">
-    <tbody>
-      <% odds_rows(Game::PackRules.call.reward_odds).reverse_each do |row| %>
-        <tr class="goal-odds__row goal-odds__row--<%= row.tier %>">
-          <th scope="row" class="goal-odds__name"><%= t("catalog.rarity.#{row.key}") %></th>
-          <td class="goal-odds__percent"><%= row.percent %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <%= render "pages/odds_rows", rows: odds_rows(Game::PackRules.call.reward_odds).reverse_each %>
 </section>

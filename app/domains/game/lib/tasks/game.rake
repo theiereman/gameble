@@ -57,6 +57,15 @@ namespace :game do
     puts "game:backfill_achievements: done; any failure went to the error tracker, and a rerun grants only what is missing"
   end
 
+  desc "Records the missions of the day and the week in progress each player has already finished, without a notice, when no finished mission was ever recorded; idempotent"
+  task record_finished_missions_first_run: :environment do
+    if Game::Missions::RecordFinished.done?
+      puts "game:record_finished_missions_first_run: finished missions are already recorded; each one is recorded as it is finished"
+    else
+      puts "game:record_finished_missions_first_run: #{Game::Missions::RecordFinished.new.call.value!} finished mission(s) recorded"
+    end
+  end
+
   desc "Runs Game::GradeMembersJob now when the reorganisation of services is not yet announced: grades every member without announcing any promotion, then announces the reorganisation; idempotent"
   task grade_members_first_run: :environment do
     if Game::FeedEntry.reorganised?

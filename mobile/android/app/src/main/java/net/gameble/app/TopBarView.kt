@@ -35,6 +35,8 @@ class TopBarView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private val home: View
     private val back: View
     private val backLabel: TextView
+    private val balance: View
+    private val balanceAmount: TextView
     private val standard: TextView
     private val special: TextView
     private val specialIcon: View
@@ -53,6 +55,8 @@ class TopBarView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         home = findViewById(R.id.top_bar_home)
         back = findViewById(R.id.top_bar_back)
         backLabel = findViewById(R.id.top_bar_back_label)
+        balance = findViewById(R.id.top_bar_balance)
+        balanceAmount = findViewById(R.id.top_bar_balance_amount)
         standard = findViewById(R.id.top_bar_standard)
         special = findViewById(R.id.top_bar_special)
         specialIcon = findViewById(R.id.top_bar_special_icon)
@@ -78,6 +82,16 @@ class TopBarView @JvmOverloads constructor(context: Context, attrs: AttributeSet
             back.contentDescription = context.getString(R.string.top_bar_back_to, left.label)
         }
     }
+
+    // The balance takes the room of the back button's label, which leaves its arrow alone.
+    fun showBalance(amount: String, name: String) {
+        balance.isVisible = amount.isNotEmpty()
+        balance.contentDescription = name
+        balanceAmount.text = amount
+        backLabel.isVisible = amount.isEmpty()
+    }
+
+    fun hideBalance() = showBalance("", "")
 
     fun render(state: TopBarReport) {
         standard.text = state.standard

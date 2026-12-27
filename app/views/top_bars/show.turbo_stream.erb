@@ -9,3 +9,6 @@
   <%= turbo_stream.update "tab-duels-badge", partial: "shell/tab_duels_badge", locals: { count: shell_duels_in_progress } %>
   <%= turbo_stream.update "player-menu-invitations-badge", partial: "pages/menu_invitations_badge", locals: { invitations: shell_invitations_waiting } %>
 <% end %>
+<% if native_balance? && shell_balance %>
+  <%= turbo_stream.update_all ".balance-chip", partial: "shell/balance_figures", locals: { balance: shell_balance } %>
+<% end %>

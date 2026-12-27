@@ -2,17 +2,19 @@ require "test_helper"
 require "support/game_packs"
 require "support/feed_reactions"
 require "support/bell_scenario"
+require_relative "support/referral_records"
 require_relative "../../accounts/test/support/player_records"
 
 # The bell's lines, from current state: the friend requests received, the
 # trades waiting on the player, the daily capsule while collectable, and the
-# weekly mission, its reward line while a reward waits, and the player's
+# weekly quota, its reward line while a reward waits, and the player's
 # feed entries that others reacted to.
 class Game::BellItemsTest < ActiveSupport::TestCase
   include GamePacks
   include FeedReactions
   include BellScenario
   include PlayerRecords
+  include ReferralRecords
 
   def invite(from, to, status: "pending")
     Game::Invitation.create!(sender_id: from.id, recipient_id: to.id, status:)
@@ -83,11 +85,36 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     assert_equal NOW.to_date + 1, items(now: NOW + 1.day).daily
   end
 
+  def waiting_referral(referee, earned_at: NOW - 1.hour) = waiting_referral!(@hugo, referee:, earned_at:)
+
+  test "one waiting referral capsule is a line naming the newcomer, until it is collected" do
+    referral = waiting_referral(@max)
+
+    line = items.referrals
+    assert_equal [ 1, @max, referral.earned_at ], [ line.count, line.newcomer, line.earned_at ]
+
+    referral.update!(pack_id: create_pack(@hugo, kind: :referral).id)
+    assert_nil items.referrals
+  end
+
+  test "a newcomer who is gone or banned is not named, and several capsules are one line with their count" do
+    waiting_referral(nil, earned_at: NOW - 2.hours)
+    assert_nil items.referrals.newcomer
+
+    Game::Referral.delete_all
+    waiting_referral(@eve)
+    @eve.update_columns(banned_at: NOW)
+    assert_nil items.referrals.newcomer
+
+    waiting_referral(@max, earned_at: NOW - 1.minute)
+    assert_equal [ 2, nil, NOW - 1.minute ], [ items.referrals.count, items.referrals.newcomer, items.referrals.earned_at ]
+  end
+
   test "with no published season there is no daily line" do
     without_published_season { assert_nil items.daily }
   end
 
-  test "the mission line is the week's, with its target, while no reward waits" do
+  test "the quota line is the week's, with its target, while no reward waits" do
     Game::WeeklyGoal.create!(week_start: Date.new(2026, 10, 5), total: 40, target: 600)
 
     goal = items.goal
@@ -98,7 +125,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     assert_not goal.reached
   end
 
-  test "the week's line knows once the mission is accomplished" do
+  test "the week's line knows once the quota is met" do
     Game::WeeklyGoal.create!(week_start: Date.new(2026, 10, 5), total: 600, target: 600)
 
     assert items.goal.reached

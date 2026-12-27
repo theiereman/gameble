@@ -5,8 +5,7 @@
   padding: var(--space-6) var(--space-7);
 }
 
-.fortune__head,
-.fortune__tabs {
+.fortune__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -37,7 +36,7 @@
 }
 
 .fortune-index--up {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .fortune-index--down {

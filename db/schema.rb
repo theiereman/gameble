@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -984,9 +984,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.integer "duel_packs", default: 0, null: false
     t.integer "pixel_packs", default: 0, null: false
     t.integer "war_packs", default: 0, null: false
+    t.integer "daily_mission_packs", default: 0, null: false
+    t.integer "weekly_mission_packs", default: 0, null: false
+    t.integer "referral_packs", default: 0, null: false
     t.index ["player_id", "week_start"], name: "index_game_fortunes_on_player_id_and_week_start", unique: true, nulls_not_distinct: true
     t.index ["week_start", "z_score", "player_id"], name: "index_game_fortunes_on_week_start_and_z_score_and_player_id", order: { z_score: :desc }
-    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0 AND pixel_packs >= 0 AND war_packs >= 0", name: "game_fortunes_packs_check"
+    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0 AND pixel_packs >= 0 AND war_packs >= 0 AND daily_mission_packs >= 0 AND weekly_mission_packs >= 0 AND referral_packs >= 0", name: "game_fortunes_packs_check"
     t.check_constraint "variance >= 0::double precision", name: "game_fortunes_variance_check"
     t.check_constraint "week_start IS NULL OR EXTRACT(isodow FROM week_start) = 1::numeric", name: "game_fortunes_week_start_monday_check"
   end
@@ -1182,11 +1185,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.bigint "settings_id", null: false
     t.datetime "created_at", null: false
     t.bigint "order_id"
+    t.integer "copies"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
     t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_sales", where: "((kind)::text = 'sale'::text)"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
+    t.check_constraint "copies IS NULL OR kind::text = 'mint'::text AND copies > 0", name: "game_market_ledger_entries_copies_check"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
     t.check_constraint "listing_id IS NULL OR order_id IS NULL", name: "game_market_ledger_entries_one_subject_check"
   end
@@ -1409,6 +1414,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.check_constraint "hidden_by IS NULL OR hidden_by::text = 'ban'::text OR hidden_by::text = 'staff'::text", name: "game_messages_hidden_by_check"
   end
 
+  create_table "game_mission_completions", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "mission", null: false
+    t.date "period_start", null: false
+    t.datetime "completed_at", null: false
+    t.bigint "pack_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pack_id"], name: "index_game_mission_completions_on_pack_id", unique: true, where: "(pack_id IS NOT NULL)"
+    t.index ["player_id", "mission", "period_start"], name: "index_game_mission_completions_uniqueness", unique: true
+  end
+
   create_table "game_packs", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "token", null: false
@@ -1435,8 +1452,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.index ["season_id"], name: "index_game_packs_on_season_id"
     t.index ["token"], name: "index_game_packs_on_token", unique: true
     t.check_constraint "(kind::text = 'duel'::text) = (duel_day IS NOT NULL)", name: "game_packs_duel_day_check"
-    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'pixel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'war'::text OR cardinality(card_season_ids) = 3)", name: "game_packs_card_season_ids_check"
-    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text OR kind::text = 'pixel'::text OR kind::text = 'war'::text", name: "game_packs_kind_check"
+    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'pixel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'war'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'daily_mission'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'weekly_mission'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'referral'::text OR cardinality(card_season_ids) = 5)", name: "game_packs_card_season_ids_check"
+    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text OR kind::text = 'pixel'::text OR kind::text = 'war'::text OR kind::text = 'daily_mission'::text OR kind::text = 'weekly_mission'::text OR kind::text = 'referral'::text", name: "game_packs_kind_check"
     t.check_constraint "reveal_mode IS NULL OR reveal_mode::text = 'all'::text OR reveal_mode::text = 'one_by_one'::text", name: "game_packs_reveal_mode_values_check"
   end
 
@@ -1518,6 +1535,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
     t.datetime "settled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "earned_at"
     t.index ["pack_id"], name: "index_game_referrals_on_pack_id"
     t.index ["referee_id"], name: "index_game_referrals_on_referee_id", unique: true
     t.index ["referrer_id"], name: "index_game_referrals_on_referrer_id"
@@ -2045,6 +2063,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
   add_foreign_key "game_market_wanted", "catalog_cards", column: "card_id"
   add_foreign_key "game_messages", "accounts_players", column: "author_id"
   add_foreign_key "game_messages", "game_conversations", column: "conversation_id"
+  add_foreign_key "game_mission_completions", "accounts_players", column: "player_id"
+  add_foreign_key "game_mission_completions", "game_packs", column: "pack_id"
   add_foreign_key "game_packs", "accounts_players", column: "player_id"
   add_foreign_key "game_packs", "catalog_seasons", column: "season_id"
   add_foreign_key "game_personal_message_views", "accounts_players", column: "player_id"

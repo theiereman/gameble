@@ -5,16 +5,22 @@ import WebKit
 final class ShellViewController: UIViewController {
     let tabs: HotwireTabBarController
 
+    private let tabBar: TabBarView
+    private let tabSlide = TabSlide()
     private let topBar = TopBarView()
     private let statusBackdrop = UIView()
     private let pullBeam = PullBeamView()
     private var barShown = true
+    private var arenaShown = false
+    private lazy var screensAboveTabBar = tabs.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor)
+    private lazy var screensToScreenEdge = tabs.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
     private static let slideDuration: TimeInterval = 0.2
     private static let layerDuration: TimeInterval = 0.26
 
-    init(tabs: HotwireTabBarController) {
+    init(tabs: HotwireTabBarController, tabBar: TabBarView) {
         self.tabs = tabs
+        self.tabBar = tabBar
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -26,10 +32,7 @@ final class ShellViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Palette.ground
-        addChild(tabs)
-        view.addSubview(tabs.view)
-        pinToEdges(tabs.view)
-        tabs.didMove(toParent: self)
+        layOutTabs()
 
         statusBackdrop.translatesAutoresizingMaskIntoConstraints = false
         statusBackdrop.backgroundColor = Palette.steamBar
@@ -50,6 +53,7 @@ final class ShellViewController: UIViewController {
             topBar.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
 
+        tabBar.onSelect = { [weak self] index in self?.tabTapped(index) }
         topBar.onBack = { [weak self] in self?.goBack() }
         topBar.onCapsules = { TopBarNavigation.shared.open("/booster") }
         topBar.onBell = { [weak self] in self?.togglePanel("bell") }
@@ -58,13 +62,88 @@ final class ShellViewController: UIViewController {
         TopBarStore.shared.onChange = { [weak self] state in self?.render(state) }
     }
 
+    // From iOS 26 the system's tab bar is a floating glass capsule, which cannot be drawn as the flat bar of the web and Android.
+    private func layOutTabs() {
+        addChild(tabs)
+        tabs.tabBar.isHidden = true
+        tabs.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tabs.view)
+        view.addSubview(tabBar)
+        NSLayoutConstraint.activate([
+            tabs.view.topAnchor.constraint(equalTo: view.topAnchor),
+            tabs.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tabs.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            screensAboveTabBar,
+            tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        tabs.didMove(toParent: self)
+        tabBar.select(tabs.selectedIndex)
+    }
+
+    func select(tab index: Int, sliding: Bool) {
+        let current = tabs.selectedIndex
+        tabBar.select(index)
+        guard index != current else { return }
+        if sliding {
+            tabSlide.slide(tabs.view, towardsRight: index > current) { tabs.selectedIndex = index }
+        } else {
+            tabs.selectedIndex = index
+        }
+    }
+
+    func setTabBarShown(_ shown: Bool) {
+        guard tabBar.isHidden == shown else { return }
+        tabBar.isHidden = !shown
+        NSLayoutConstraint.deactivate([shown ? screensToScreenEdge : screensAboveTabBar])
+        NSLayoutConstraint.activate([shown ? screensAboveTabBar : screensToScreenEdge])
+    }
+
+    var orientations: UIInterfaceOrientationMask {
+        arenaShown ? .landscape : .portrait
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { orientations }
+    override var prefersStatusBarHidden: Bool { arenaShown }
+    override var prefersHomeIndicatorAutoHidden: Bool { arenaShown }
+
+    // A season duel takes the whole screen on its side: no bars of the app or the system, and the phone held landscape.
+    func showArena(_ shown: Bool) {
+        arenaShown = shown
+        topBar.isHidden = shown
+        pullBeam.isHidden = shown
+        statusBackdrop.isHidden = shown
+        setTabBarShown(!shown)
+        setNeedsStatusBarAppearanceUpdate()
+        setNeedsUpdateOfHomeIndicatorAutoHidden()
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+        view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
+    }
+
+    private func tabTapped(_ index: Int) {
+        guard index == tabs.selectedIndex else { return select(tab: index, sliding: true) }
+        let stack = tabs.activeNavigator.rootViewController
+        if stack.viewControllers.count > 1 {
+            stack.popToRootViewController(animated: true)
+        } else {
+            setBarShown(true)
+            tabs.activeNavigator.activeWebView.scrollView.setContentOffset(.zero, animated: true)
+        }
+    }
+
     private func render(_ state: TopBarState) {
         topBar.render(state)
-        Tabs.showBadges(of: state, on: tabs.tabBar)
+        Tabs.showBadges(of: state, on: tabBar)
+    }
+
+    func showBalance(_ amount: String, name: String) {
+        topBar.showBalance(amount, name: name)
     }
 
     func screenWillAppear(_ screen: UIViewController) {
         topBar.show(leftSide(of: screen))
+        topBar.hideBalance()
         setBarShown(true)
     }
 

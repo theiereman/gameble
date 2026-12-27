@@ -25,7 +25,7 @@ class LiveGoalJobTest < ActiveSupport::TestCase
     assert_equal 6, english.css(".gauge__segment--lit").size
     assert_empty english.css("[style]")
     assert_match(/\A1[\s  ]250 \/ 5[\s  ]000\z/, panel(:fr).at_css(".hub-goal__figures").text)
-    assert_equal "Mission hebdo", panel(:fr).at_css(".hub-goal__title").text
+    assert_equal "Quota de la semaine", panel(:fr).at_css(".hub-goal__title").text
   end
 
   test "the broadcast carries the public part only, never a player's reward claim slot" do

@@ -1,0 +1,8 @@
+<dialog id="card-window-dialog" class="card-window-dialog" data-turbo-permanent aria-labelledby="card-detail-heading" data-controller="dialog card-window"
+  data-action="click->dialog#closeOnScrim close->card-window#closed click@document->card-window#remember:capture turbo:visit@document->card-window#leave">
+  <%= turbo_frame_tag CardDetailsHelper::CARD_WINDOW_FRAME, target: "_top", data: { card_window_target: "frame",
+        action: "turbo:before-fetch-request->card-window#open turbo:frame-load->card-window#arrived turbo:frame-missing->card-window#missing turbo:fetch-request-error->card-window#failed" } %>
+</dialog>
+<% if flash[:card_window] %>
+  <%= link_to "", flash[:card_window], hidden: true, data: { **card_window_link, controller: "card-window-arrival" } %>
+<% end %>

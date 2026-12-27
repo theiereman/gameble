@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/library_requests"
 require_relative "../support/game_packs"
@@ -17,6 +18,7 @@ require_relative "../../app/domains/catalog/test/support/share_image_records"
 # library its sets lead to; the old share links, which named the sharer,
 # redirected; no database id.
 class CardPreviewTagsTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include LibraryRequests
   include GamePacks
@@ -224,14 +226,13 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_equal og("image"), meta("name", "twitter:image")
   end
 
-  test "a signed-in viewer's page renders no image either and writes nothing: the render waits in the queue" do
+  test "a signed-in viewer's window renders no image either and writes nothing: the render waits in the queue" do
     sign_in(@sharer)
 
     assert_no_difference [ -> { share_image_count }, "ActiveStorage::Blob.count" ] do
-      assert_enqueued_jobs(1, only: CardShareImageJob) { get card_page }
+      assert_enqueued_jobs(1, only: CardShareImageJob) { get_card_window card_page }
     end
     assert_response :success
-    assert_text_preview
   end
 
   test "the season-less page shows the published season, its canonical the season form, without query" do
@@ -268,7 +269,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     viewer = accounts_players(:moderator)
 
     sign_in(viewer)
-    get card_page
+    get_card_window card_page
     assert_response :success
     assert_select ".card-invitation", false
     assert_select ".card-detail__copies", "None"
@@ -276,11 +277,10 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_select "#share-sheet input[value=?]", season_url
     # The card's own page shows the face to a viewer who does not hold it.
     assert_select ".card-detail__card .card.card--xl"
-    assert_equal "Blue Depths — Rare", og("title")
     delete session_path(locale: :en)
 
     sign_in(@sharer)
-    get card_page
+    get_card_window card_page
     assert_select ".card-invitation", false
     assert_select ".card-detail__copies", "2 copies"
     assert_select "#share-sheet input[value=?]", season_url

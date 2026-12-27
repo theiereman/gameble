@@ -2,12 +2,12 @@
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.sets"), library_path %><% end %>
 <% content_for :screen_title, t(".title") %>
 <% content_for :title, t(".title") %>
-<div class="player-sets page page--regular">
+<div class="filter-module page page--regular">
   <h1 class="visually-hidden"><%= t(".title") %></h1>
   <%= render "player_sets/filters", filters: @filters %>
   <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace", controller: "next-page", action: "focusout->next-page#focusLeft" } do %>
     <p id="collection-results-status" class="visually-hidden" role="status"><%= t(".result", count: @pagy.count) %></p>
-    <div class="player-sets__sort">
+    <div class="filter-module__sorts">
       <%= render SortComponent.new(prefix: t(".sort_prefix"), label: t(".sorts_label"), link_data: { turbo_frame: "collection-results", turbo_action: "advance" },
             options: Game::ListedCustomSets::SORTS.map { { label: t("player_sets.index.sorts.#{it}"), href: player_sets_path(@filters.address(sort: it)), current: it == @filters.sort } }) %>
       <%= hidden_field_tag :sort, @filters.sort, id: nil, form: "player-sets-filters" %>

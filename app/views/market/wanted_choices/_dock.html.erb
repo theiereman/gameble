@@ -47,7 +47,7 @@
   <div class="wanted-dock__actions">
     <span class="wanted-dock__all" data-wanted-dock-target="all">
       <%= render ButtonComponent.new(variant: :secondary, opens: "wanted-all-dialog", disabled: !@open,
-            describedby: [ ("market-suspended-banner" if @suspended), "wanted-not-returned" ].compact.join(" ")) do %><%= t("market.wanted_choices.new.dock.all") %><% end %>
+            describedby: [ ("market-suspended-banner" if @suspended), "wanted-not-returned" ].compact.join(" ")) do %><%= key_label(t("market.wanted_choices.new.dock.all")) %><% end %>
     </span>
     <span class="wanted-dock__validate">
       <%= render ButtonComponent.new(type: :submit, disabled: !@open,
@@ -57,17 +57,17 @@
   <p class="visually-hidden" role="status" aria-live="polite" data-wanted-dock-target="status"></p>
   <dialog id="wanted-all-dialog" class="modal" aria-labelledby="wanted-all-dialog-title" aria-describedby="wanted-all-dialog-text"
           data-controller="dialog" data-action="click->dialog#closeOnScrim">
-    <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <%= render PanelComponent.new(class: "modal__panel") do %>
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
         <p id="wanted-all-dialog-title" class="modal__title kicker"><%= t("market.wanted_choices.new.dock.all_dialog.title") %></p>
         <button type="button" class="modal__close" aria-label="<%= t("market.wanted_choices.new.dock.all_dialog.close") %>" data-action="dialog#close">
-          <%= pixel_icon("close", class: "modal__close-icon") %>
+          <%= action_icon("close") %>
         </button>
       </div>
       <p id="wanted-all-dialog-text" class="wanted-all-dialog__text"><%= t("market.wanted_choices.new.dock.all_dialog.text") %></p>
-      <div class="wanted-all-dialog__actions">
-        <%= render ButtonComponent.new(type: :submit, name: "all", value: "1", data: { wanted_dock_target: "allConfirm" }) do %><%= t("market.wanted_choices.new.dock.all") %><% end %>
+      <div class="key-row wanted-all-dialog__actions">
+        <%= render ButtonComponent.new(type: :submit, name: "all", value: "1", data: { wanted_dock_target: "allConfirm" }) do %><%= key_label(t("market.wanted_choices.new.dock.all")) %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("market.wanted_choices.new.dock.all_dialog.cancel") %><% end %>
       </div>
     <% end %>

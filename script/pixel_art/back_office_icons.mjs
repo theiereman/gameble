@@ -17,6 +17,22 @@ export const BACK_OFFICE_ICONS = {
       "...........",
     ],
   },
+  missions: {
+    look: "a list with two boxes ticked and one left",
+    grid: [
+      "ccc........",
+      "ccc.ccccccc",
+      "ccc........",
+      "...........",
+      "ccc........",
+      "ccc.ccccccc",
+      "ccc........",
+      "...........",
+      "ccc........",
+      "c.c.ccccccc",
+      "ccc........",
+    ],
+  },
   reports: {
     look: "a flag on its pole",
     grid: [

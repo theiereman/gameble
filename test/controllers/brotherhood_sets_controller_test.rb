@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
@@ -10,6 +11,7 @@ require_relative "../../app/domains/catalog/test/support/card_seasons"
 # One set judged by the whole Brotherhood's first discoveries, open to
 # visitors: no tiers, no goal, each found card with its pioneer.
 class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include GameSets
   include LibraryRequests
@@ -133,16 +135,17 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
   test "a card opened from the set goes back to it, its neighbours keeping the context" do
     season = publish_sets_draft
     members = set_members(season, "horror")
+    sign_in(accounts_players(:player))
 
-    get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory")
+    get_card_window card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory")
 
     assert_response :success
-    assert_select ".top-bar__phone-back[href='/en/brotherhood/theme/horror']", /The Brotherhood/
+    assert_equal "/en/brotherhood/theme/horror", screen_behind
     assert_select "a[href*='from=inventory'][href*='set_key=horror']"
 
-    get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory",
+    get_card_window card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory",
       seasons: "current")
-    assert_select ".top-bar__phone-back[href='/en/brotherhood/theme/horror?seasons=current']"
+    assert_equal "/en/brotherhood/theme/horror?seasons=current", screen_behind
   end
 
   test "an unknown set is not found" do

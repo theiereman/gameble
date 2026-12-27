@@ -4,6 +4,7 @@
   position: sticky;
   bottom: var(--dock-lift);
   z-index: 2;
+  margin-top: auto;
   margin-inline: calc(-1 * var(--space-7));
   padding: var(--space-4) var(--space-6);
   background: var(--color-panel-raised);
@@ -11,4 +12,37 @@
     inset 0 var(--space-unit) 0 var(--color-lime),
     var(--panel-border),
     var(--dock-shadow);
+}
+
+/* The page fills the screen down to where the dock rests, so a short list, or the end of a long one, never lifts it. */
+.main:has(.dock) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--dock-lift);
+}
+
+.page:has(.dock),
+.page :is(form, [class$="__layout"]):has(.dock) {
+  flex-grow: 1;
+}
+
+.market-entrust__dock,
+.wanted-dock {
+  margin-top: auto;
+}
+
+@media (max-width: 719px) {
+  .main:has(.dock) {
+    --page-end-gap: 0px;
+
+    padding-bottom: calc(var(--page-end-gap) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main:has(.wanted-dock) {
+    --page-end-gap: var(--dock-lift);
+  }
+
+  .main:has(.sale-form) {
+    --page-end-gap: var(--space-7);
+  }
 }

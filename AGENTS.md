@@ -17,6 +17,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 - Never hand-edit `app/frontend/images/pixel/`; run `node script/pixel_art/export.mjs` (`--check` verifies).
 - Never hand-edit `app/frontend/images/reactions/`; run `node script/reaction_icons/export.mjs` (`--check` verifies).
 - Never hand-edit `app/frontend/styles/menu-themes.css`; run `node script/menu_themes/export.mjs` (`--check` verifies).
+- The iOS and Android apps look and behave as alike as possible, always: a change to one native shell (`mobile/ios`, `mobile/android`) is made in the other in the same piece of work, with the same measures, colours, lettering, durations and easings. Never keep a platform's own look (Liquid Glass, Material) where the other app cannot have it.
 - Never edit a plan's `<frozen-after-approval>` block or settle an entry in `pending-approvals.md`; only the author does.
 
 ## Rules that break other files
@@ -36,6 +37,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 - Call an operation from another operation as `step Other.new.call(...)`, never `.value!`, `.value_or` or a result left unused, which drop its Failure: `script/check_operation_steps` refuses it, and `config/operation_steps.yml` lists the calls that skip it on purpose.
 - Never add React or build markup in script: the server renders HTML, and controllers clone server-rendered `<template>`s. A rich screen has one root controller holding its state module from `app/frontend/lib/<screen>.ts`, children talk to it by `dispatch`, and it drives them through outlets.
 - A screen talks to the page chrome only through the `gameble:*` events declared in `app/frontend/lib/events.ts`, and to browser storage only through `lib/storage.ts`; server HTML carries no `style` attribute. `script/check_markup_apis` refuses script that builds markup (`createElement`, `innerHTML`, `srcdoc`...) and `script/check_screen_boundaries` refuses chrome selectors and direct storage; their allowances are `config/element_builders.txt` and `config/screen_boundaries.txt`: shrink them, never grow them.
+- Every button, filter, sort, segmented choice and icon button has the same height (`--space-button-height`) and the same lettering (`--font-key`), set once in `app/frontend/styles/key.css`: never give one its own `height`, `min-height` or `font`, in a component, a screen or a media query.
 - An action that opens the rest of a preview (a full list or screen: "see all", "open the feed") is a `ButtonComponent` with `variant: :link`, never a filled button.
 - Make schema changes expand/contract (strong_migrations): a concurrent index in its own migration, a check added then validated in a second one.
 

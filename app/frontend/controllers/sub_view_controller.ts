@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
-import { dispatchGameble } from "../lib/events"
 import { motionReduced } from "../lib/motion"
-import { beginStep, PHONE_WIDTH, stepping, takeFocusWish, trackStepTransition } from "../lib/sub_view_step"
+import { beginStep, stepping, takeFocusWish, trackStepTransition } from "../lib/sub_view_step"
 import { swipeStep } from "../lib/swipe"
 
 type Direction = "previous" | "next"
@@ -17,7 +16,6 @@ type ViewTransitionDocument = Document & {
 
 export default class extends Controller<HTMLElement> {
   static targets = ["stage", "previous", "next", "heading"]
-  static values = { title: String, back: String }
 
   declare readonly stageTarget: HTMLElement
   declare readonly hasStageTarget: boolean
@@ -27,27 +25,16 @@ export default class extends Controller<HTMLElement> {
   declare readonly hasNextTarget: boolean
   declare readonly headingTarget: HTMLElement
   declare readonly hasHeadingTarget: boolean
-  declare readonly titleValue: string
-  declare readonly backValue: string
 
   private frame: HTMLElement | null = null
   private gesture: { id: number; x: number; y: number; tilted: boolean } | null = null
 
   connect(): void {
-    if (this.titleValue && document.title !== this.titleValue) document.title = this.titleValue
-    if (this.backValue) dispatchGameble("gameble:phone-back-changed", { href: this.backValue })
     this.frame = this.element.closest("turbo-frame")
     this.frame?.addEventListener("turbo:before-frame-render", this.beforeFrameRender)
     const wish = takeFocusWish()
-    if (wish) {
-      this.focusControl(wish)
-    } else if (
-      !document.documentElement.hasAttribute("data-turbo-preview") &&
-      this.hasHeadingTarget &&
-      this.subView()
-    ) {
-      this.headingTarget.focus({ preventScroll: true })
-    }
+    if (wish) this.focusControl(wish)
+    else if (this.hasHeadingTarget) this.headingTarget.focus({ preventScroll: true })
   }
 
   disconnect(): void {
@@ -96,14 +83,6 @@ export default class extends Controller<HTMLElement> {
     detail.render = (currentElement, newElement) => {
       trackStepTransition(doc.startViewTransition!(() => render(currentElement, newElement)))
     }
-  }
-
-  private subView(): boolean {
-    return (
-      [this.hasPreviousTarget && this.previousTarget, this.hasNextTarget && this.nextTarget].some(
-        (control) => control && shown(control),
-      ) && window.matchMedia(PHONE_WIDTH).matches
-    )
   }
 
   private focusControl(direction: Direction): void {

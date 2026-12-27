@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/custom_sets"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
@@ -14,6 +15,7 @@ require_relative "../../app/domains/game/test/support/holdings"
 # goal sets' tiles of MES SETS and the search, EN COURS leaving them out.
 # Never on another player's pages or for a visitor.
 class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CustomSets
   include GamePacks
   include GameSets
@@ -189,7 +191,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
     add(custom_set: custom_set.token)
     sign_in(@player)
 
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
 
     assert_equal [ "1", "2" ], css_select(".card-detail__card .card.card--xl > .card__goals > .goal-bookmark.goal-bookmark--large").map(&:text)
     row = css_select(".card-detail__fact:has(> dt:contains('Sets')) + .card-detail__fact.card-detail__fact--goals").sole
@@ -201,12 +203,12 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ "Objectif 1 : Valve", "Objectif 2 : Mes favoris" ], links.map { it["aria-label"] }
     assert_equal 2, row.css(".goal-bookmark.goal-bookmark--small[aria-hidden=true]").size
 
-    get card_path(locale: :fr, slug: "golden-crown")
+    get_card_window card_path(locale: :fr, slug: "golden-crown")
     assert_select ".card-detail__fact--goals", false
     assert_select ".card__goals", false
 
     delete session_path(locale: :fr)
-    get card_path(locale: :fr, slug: "portal")
+    get_card_window card_path(locale: :fr, slug: "portal")
     assert_select ".card__goals", false
     assert_select ".card-detail__fact--goals", false
   end
@@ -216,7 +218,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
     add(kind: "theme", key: "roguelike")
     sign_in(@player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1, grid: { goals: [ "theme:roguelike" ] })
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1, grid: { goals: [ "theme:roguelike" ] })
 
     assert_select ".card-detail__position", /\A2 \/ 2 ·/
   end

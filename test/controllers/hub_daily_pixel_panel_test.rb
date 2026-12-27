@@ -111,9 +111,10 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select "img", 0
       assert_select ".daily-pixel-panel__state--ready", "Capsule prête"
       assert_select ".daily-pixel-panel__frame--ready"
-      assert_select ".daily-pixel-panel__capsule-name", "Capsule Pixel gagnée"
-      assert_select ".daily-pixel-panel__capsule form[action=?][method=post] button", daily_pixel_capsule_path(locale: :fr), "Récupérer"
-      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", 0
+      assert_select ".daily-pixel-panel__body .daily-pixel__squares + form[action=?][method=post] button[aria-label=?]",
+        daily_pixel_capsule_path(locale: :fr), "Récupérer la capsule Pixel", text: "Récupérer"
+      assert_select ".daily-pixel-panel__capsule-name", 0
+      assert_select ".daily-pixel-panel__note", 0
       assert_select ".daily-pixel-panel__odds", 0
     end
     section = css_select(panel_selector).first.to_s
@@ -121,7 +122,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_not_includes section, "%"
   end
 
-  test "found and collected: the capsule line says where it is, with no button and no ready state" do
+  test "found and collected: the capsule is named beside the squares, with no note, no button and no ready state" do
     miss(1)
     answer(answer_card_slug)
     travel_to(NOW) { Game::DailyPixel::CollectCapsule.new.call(player: @player, now: NOW).value! }
@@ -132,8 +133,9 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".daily-pixel-panel__state--ready", 0
       assert_select ".daily-pixel-panel__state", "2/5 · 10 h 00"
       assert_select ".daily-pixel-panel__frame--ready", 0
-      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", "dans vos capsules spéciales"
-      assert_select ".daily-pixel-panel__capsule button", 0
+      assert_select ".daily-pixel-panel__body .daily-pixel__squares + .daily-pixel-panel__capsule-name", "Capsule Pixel gagnée"
+      assert_select ".daily-pixel-panel__note", 0
+      assert_select "button", 0
     end
   end
 
@@ -153,7 +155,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select "#{panel_selector} .daily-pixel-panel__capsule--earlier", 0
   end
 
-  test "failed: five squares and the cross score, in English" do
+  test "failed: five squares and the consolation capsule to collect, in English" do
     wrong_slugs.first(5).each { answer(it) }
 
     hub(:en)
@@ -161,11 +163,27 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select panel_selector do
       assert_select ".daily-pixel__square--miss", 5
       assert_select ".daily-pixel-panel__state", "Capsule ready"
-      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__capsule-name", "Consolation capsule"
-      assert_select ".daily-pixel-panel__capsule form[action=?]", daily_pixel_capsule_path(locale: :en)
+      assert_select ".daily-pixel-panel__body .daily-pixel__squares + form[action=?] button[aria-label=?]",
+        daily_pixel_capsule_path(locale: :en), "Collect the consolation capsule", text: "Collect"
+      assert_select ".daily-pixel-panel__capsule-name", 0
       assert_select ".daily-pixel-panel__next-label", "Next puzzle"
       assert_select ".daily-pixel-panel__next-time", "in 15:00"
       assert_select "img", 0
+    end
+  end
+
+  test "failed and collected: the cross score and the consolation capsule named beside the squares" do
+    wrong_slugs.first(5).each { answer(it) }
+    hub(:fr)
+    assert_select "#{panel_selector} button[aria-label=?]", "Récupérer la capsule de consolation", text: "Récupérer"
+
+    travel_to(NOW) { Game::DailyPixel::CollectCapsule.new.call(player: @player, now: NOW).value! }
+    hub(:fr)
+
+    assert_select panel_selector do
+      assert_select ".daily-pixel-panel__state", "✕/5"
+      assert_select ".daily-pixel-panel__body .daily-pixel__squares + .daily-pixel-panel__capsule-name", "Capsule de consolation"
+      assert_select "button", 0
     end
   end
 

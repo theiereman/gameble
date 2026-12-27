@@ -168,7 +168,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     get duel_path(token: duel.token, locale: :en)
 
     assert_select ".duel-offer--page .duel-challenge__card", 8
-    assert_select ".duel-offer--page .duel-sent__time", "2 days"
+    assert_select ".duel-offer--page .modal__info b", "2 days"
     assert_select ".duel-offer--page form[action='#{refuse_duel_challenge_path(token: duel.token, locale: :en)}'] .button--quiet"
     assert_not_includes response.body, "Lea secret deck"
   end

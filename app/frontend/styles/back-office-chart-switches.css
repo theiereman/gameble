@@ -58,7 +58,7 @@
 
 .chart-switch[aria-disabled="true"] {
   color: var(--color-disabled-text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .chart-switch[aria-disabled="true"]::before {
@@ -68,12 +68,6 @@
 .chart-switches__state {
   color: var(--color-muted);
   font: var(--font-body);
-}
-
-.chart-switches__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
 }
 
 @media (forced-colors: active) {

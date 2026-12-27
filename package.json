@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@clerk/clerk-js": "^6.50.6",
+    "@floating-ui/dom": "1.8.1",
     "@hotwired/hotwire-native-bridge": "1.2.2",
     "@hotwired/stimulus": "3.2.2",
     "@hotwired/turbo-rails": "8.0.23",
@@ -27,7 +28,7 @@
     "prettier": "3.10.3",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "^8.4.5",
     "vite-plugin-ruby": "^5.2.6",
     "vitest": "5.1.2"

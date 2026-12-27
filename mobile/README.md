@@ -27,6 +27,8 @@ sheet and haptics.
   - `push-permission`: the settings row that asks for notifications and
     registers the device token.
   - `share`: the share sheet for the friend invite link.
+  - `balance`: the native bar shows the PiCoin balance on the market's
+    sub-screens; an app without it gets the balance in the page.
   - `haptics`: a buzz on each card reveal, stronger for rarer cards.
 - **Sign-in hand-off.** Google refuses OAuth inside web views, so the app opens
   `/:locale/native/sign-in/:state` in ASWebAuthenticationSession on iOS, or in

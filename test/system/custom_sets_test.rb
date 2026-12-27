@@ -61,7 +61,7 @@ class CustomSetsTest < ApplicationSystemTestCase
       assert_selector ".custom-set-game__toggle[aria-label^='#{title(1)},'][tabindex='0']:focus"
       toggle_of(title(1)).send_keys(:space)
       toggle_of(title(2)).click
-      assert_selector ".custom-set-editor__count b", text: "3 games"
+      assert_selector ".custom-set-editor__count b", text: /\A3 games\z/i
       assert_selector ".filter-chip", text: /\Aselected · 3\z/i
       chip(/selected/i).click
       assert_selector ".custom-set-game", count: 3

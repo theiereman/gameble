@@ -3,21 +3,23 @@
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <h1 id="<%= title_id %>" class="modal__title kicker"><%= title %></h1>
+      <% if info? %><p class="modal__info"><%= info %></p><% end %>
       <a href="<%= helpers.turbo_recede_historical_location_path(locale: nil) %>" class="modal__close" aria-label="<%= t("bottom_sheet.close") %>" data-controller="bridge--sheet-close" data-action="bridge--sheet-close#close">
-        <%= helpers.pixel_icon("close", class: "modal__close-icon") %>
+        <%= helpers.action_icon("close") %>
       </a>
     </div>
     <div class="sheet-page__body"><%= content %></div>
   </section>
 <% else %>
 <dialog id="<%= id %>"<%= " open" if open? %> class="<%= classes %>" aria-labelledby="<%= title_id %>" data-controller="bottom-sheet" data-action="<%= ACTIONS %>">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel bottom-sheet__panel", data: { bottom_sheet_target: "panel" }) do %>
-    <div class="bottom-sheet__grip" data-action="pointerdown->bottom-sheet#grab">
+  <%= render PanelComponent.new(class: "modal__panel bottom-sheet__panel") do %>
+    <div class="bottom-sheet__grip">
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
         <p id="<%= title_id %>" class="modal__title kicker"><%= title %></p>
+        <% if info? %><p class="modal__info"><%= info %></p><% end %>
         <button type="button" class="modal__close" aria-label="<%= t("bottom_sheet.close") %>" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
-          <%= helpers.pixel_icon("close", class: "modal__close-icon") %>
+          <%= helpers.action_icon("close") %>
         </button>
       </div>
     </div>

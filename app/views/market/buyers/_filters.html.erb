@@ -1,0 +1,31 @@
+<%# locals: (results:) %>
+<% chosen_in_more = [ @rarity, @least_copies ].compact.size %>
+<%= form_with url: market_buyers_path, method: :get, id: "wanted-filters", class: "filters", html: { role: "search" }, data: {
+  controller: "collection-filters", turbo_frame: "collection-results",
+  action: "change->collection-filters#changed submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded"
+} do %>
+  <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
+    <li><%= render SegmentedComponent.new(name: "kind", label: t("market.buyers.show.kinds_label"), options: wanted_kind_options(@kind)) %></li>
+    <li>
+      <%= tag.a(**bottom_sheet_opener(filter_sheet_id(:more)), class: "filter-chip filter-row__pastille") do %>
+        <span class="filter-chip__text">
+          <%= filter_row_label(:more) %>
+          <%= render "markets/pastille_count", count: chosen_in_more, groups: %i[rarity copies] %>
+        </span>
+      <% end %>
+    </li>
+  </ul>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(:more), title: filter_sheet_title(:more)) do |sheet| %>
+    <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= results %></span><% end %>
+    <div class="filter-sheet">
+      <% { rarity: [ t("market.buyers.show.rarities_label"), wanted_rarity_options(@rarity) ],
+           copies: [ t("market.buyers.show.copies_label"), wanted_copies_options(@least_copies) ] }.each do |name, (label, options)| %>
+        <div class="filters__group" data-collection-filters-target="group" data-group="<%= name %>">
+          <p class="filters__legend kicker" aria-hidden="true"><%= label %></p>
+          <%= render SegmentedComponent.new(name:, label:, options:) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
+<% end %>

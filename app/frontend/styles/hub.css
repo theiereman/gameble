@@ -1,13 +1,12 @@
 /*
  * The hub, "Pont de commandement". From 1180px three columns: kicker, menu
- * and set progress on the left (340px) under the Direction's screen, the showcase in the centre, the
- * community goal and the daily booster panel on the right (340px), stacked
- * in a column of their own so neither side column waits on the other's
- * rows. From 720px two: the left column (260 to 300px) holds the kicker,
- * menu, community goal, daily booster panel and set progress; the showcase
- * stands alone in the centre. Under 720px one column, without the menu or
- * the showcase (the profile shows it): kicker, community goal, daily booster
- * panel, set progress.
+ * and set progress on the left (340px) under the Direction's screen, the
+ * showcase in the centre, the Missions panel first on the right (340px), then
+ * the weekly quota and the others, stacked in a column of their own so neither
+ * side column waits on the other's rows. From 720px two: the left column (260 to 300px) holds the
+ * kicker, menu, those panels and set progress; the showcase stands alone in
+ * the centre. Under 720px one column, without the menu or the showcase (the
+ * profile shows it), in the order of hub-responsive.css.
  */
 
 .hub {
@@ -207,7 +206,7 @@
 }
 
 .menu-item__badge--alert {
-  background: var(--color-alert);
+  background: var(--color-attention);
   color: var(--color-on-alert);
 }
 
@@ -336,7 +335,7 @@ button.menu-item:focus-visible:hover {
   text-decoration: none;
 }
 
-.hub-showcase__card:is(:hover, :focus-visible) {
+.hub-showcase__card:focus-visible {
   outline: var(--space-unit) solid var(--color-accent);
   outline-offset: 4px;
 }
@@ -437,7 +436,7 @@ button.menu-item:focus-visible:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   margin-top: var(--space-2);
 }
 

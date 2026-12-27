@@ -12,7 +12,7 @@ export function creditsFor(formation: Formation, rules: Rules, replacing: number
 // A click on these acts on the chosen card or only changes what the list shows, so the choice stands.
 export const keepsSelection = (target: Node): boolean =>
   target instanceof Element &&
-  target.closest(".deck-place, .deck-entry__button, .deck-filters, .deck-collection__head, .list-more") !== null
+  target.closest(".deck-place, .deck-entry__button, .deck-filters, .filter-module__sorts, .list-more") !== null
 
 const entryOf = (root: ParentNode, ref: string): HTMLElement | null =>
   Array.from(root.querySelectorAll<HTMLElement>(".deck-entry__button")).find((entry) => entry.dataset.ref === ref) ??

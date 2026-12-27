@@ -16,9 +16,7 @@ class MarketsController < ApplicationController
 
     @sort = params[:sort].presence_in(helpers.sort_options) || Game::Market::OpenListings::DEFAULT_SORT
     @page = asked_page
-    @options = Game::Market::ListingFilterOptions.call
-    @filters = Game::Market::ListingFilters.from(params, seasons: @options.seasons, viewer: current_player,
-      wanted_card_ids: wanted_card_ids)
+    @filters = Game::Market::ListingFilters.from(params, viewer: current_player, wanted_card_ids:)
     load_set_choices
     @listings = Game::Market::OpenListings.call(sort: @sort, page: @page, locale: I18n.locale, filters: @filters)
     @marks = ListingMarks.for(current_player, @listings.rows, goal_marks, wanted_card_ids)
@@ -56,14 +54,13 @@ class MarketsController < ApplicationController
 
     def load_set_choices
       season = Catalog::PublishedSeason.call
-      @set_kinds = Catalog::SetKind::ALL & Catalog::SeasonSets.kinds(season:)
+      @sets_offered = Catalog::SeasonSets.kinds(season:).any?
       chosen = Catalog::SetsByKey.sets(season:, keys: @filters.sets.map { [ it.kind, it.key ] })
       @filters = @filters.only_sets(chosen.keys)
-      return if @set_kinds.empty?
+      return unless @sets_offered
 
-      @set_kind = @set_kinds.include?(params[:set_kind]) ? params[:set_kind] : @set_kinds.first
       @set_query = SetSearch.clean(params[:set_q].is_a?(String) ? params[:set_q] : "")
-      found = SetSearch.in_kind(season:, kind: @set_kind, query: @set_query, locale: I18n.locale, except: chosen.keys)
+      found = SetSearch.by_name(season:, query: @set_query, locale: I18n.locale, except: chosen.keys)
       @set_options = chosen.values + found.sets
       @set_found = found.count
     end

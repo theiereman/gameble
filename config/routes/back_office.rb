@@ -96,6 +96,9 @@ scope "back-office", module: :back_office, as: :back_office do
   # The Daily Pixel's recent days, staff only: players, finders and failures per day.
   resource :daily_pixel, path: "daily-pixel", only: :show
 
+  # The missions' completion rates, staff only: active players and finishers per mission, day by day and week by week.
+  resource :missions, only: :show
+
   # The card preview, both renderers side by side, administrators only.
   resources :cards, only: :index
 

@@ -23,7 +23,7 @@
       <%= hidden_field_tag :seasons, seasons, id: nil if seasons %>
       <div class="filters__search">
         <label class="visually-hidden" for="grand-inventory-sets-search"><%= t(".search.label") %></label>
-        <%= search_field_tag "q", @sets_query, id: "grand-inventory-sets-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
+        <%= search_field_tag "q", @sets_query, id: "grand-inventory-sets-search", class: "filters__search-field key-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
           placeholder: t(".search.placeholder"), data: { collection_filters_target: "search" } %>
       </div>
       <%= link_to t("library.filters.clear"), grand_inventory_sets_path(seasons:), class: "filters__clear",

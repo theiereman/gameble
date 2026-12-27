@@ -61,7 +61,7 @@
 }
 
 .lanes-clock[data-alert] {
-  color: var(--color-alert);
+  color: var(--color-attention);
 }
 
 .lanes-clock__ring {

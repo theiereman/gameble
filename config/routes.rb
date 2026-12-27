@@ -138,7 +138,6 @@ Rails.application.routes.draw do
     # A player's season decks: fifteen games of the season pool they own, saved at once.
     resources :arena_decks, path: "duels/season-decks", only: %i[index new create edit update destroy], param: :token,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    # The season duel ranking.
     get "duels/ranking" => "duel_rankings#show", as: :duel_ranking
     # A practice duel against the bot, then a duel by its token: its board and each turn's placement.
     post "duels/practice" => "duel_practices#create", as: :duel_practice
@@ -218,6 +217,8 @@ Rails.application.routes.draw do
 
     # Collecting the daily bonus from the hub.
     resource :daily_bonus, path: "daily-bonus", only: :create
+    post "missions/waiting" => "waiting_mission_capsules#create", as: :waiting_mission_capsules
+    post "missions/:day/:mission" => "mission_capsules#create", as: :mission_capsule, constraints: { day: /\d{4}-\d{2}-\d{2}/, mission: /[a-z_]+/ }
     post "goal-rewards/:week" => "goal_rewards#create", as: :goal_reward, constraints: { week: /\d{4}-\d{2}-\d{2}/ }
     resource :welcome, only: :destroy
     # The hub says its welcome panel is on screen, which closes the welcome for good.
@@ -251,6 +252,7 @@ Rails.application.routes.draw do
     resource :account, only: :destroy
     resource :data_export, only: %i[show create], path: "settings/export", as: :settings_export
     resource :friends, only: :show
+    post "friends/referral-capsules" => "referral_capsules#create", as: :referral_capsules
     get "friends/search" => "friend_searches#show", as: :friend_search
     resource :achievements, only: :show
     post "achievements/:achievement/claim" => "achievement_claims#create", as: :claim_achievement,

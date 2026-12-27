@@ -116,11 +116,11 @@ a.packs-chip:focus-visible {
 }
 
 .packs-chips > .packs-chip:has(.packs-chip__next--full) {
-  background: color-mix(in srgb, var(--color-danger-text) 24%, transparent);
+  background: color-mix(in srgb, var(--color-reserve-full) 24%, transparent);
 }
 
 .packs-chip:has(.packs-chip__next--full) .packs-chip__count {
-  color: var(--color-danger-text);
+  color: var(--color-reserve-full);
 }
 
 .packs-chip__clock {

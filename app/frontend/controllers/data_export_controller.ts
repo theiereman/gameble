@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { dispatchGameble } from "../lib/events"
+import { writeKeyLabel } from "../lib/key_label"
 import { postJson } from "../lib/request"
 import {
   type ExportPhase,
@@ -117,7 +118,7 @@ export default class extends Controller<HTMLFormElement> {
         preparing: this.preparingValue,
         retry: this.retryValue,
       })
-      button.textContent = state.label
+      writeKeyLabel(button, state.label)
       button.disabled = state.disabled
     }
     if (phase !== "failed") {

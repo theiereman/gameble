@@ -10,8 +10,7 @@ module Market
       authorize %i[market buyer], :show?
       load_wanted_copies
       @kind = params[:kind].presence_in(KINDS) || "all"
-      @rarities = Game::Market::SettingsRules::RARITIES.select { |rarity| @wanted_copies.any? { it.rarity == rarity } }
-      @rarity = @rarities.find { it.to_s == params[:rarity] }
+      @rarity = Game::Market::SoldRarities::RARITIES.find { it.to_s == params[:rarity] }
       @least_copies = LEAST_COPIES.find { it.to_s == params[:copies] }
       @pagy, @shown_copies = row_page(shown_copies, path: market_buyers_path,
         query: { kind: (@kind unless @kind == "all"), rarity: @rarity.to_s, copies: @least_copies.to_s })

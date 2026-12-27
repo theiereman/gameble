@@ -75,10 +75,6 @@
   gap: var(--space-3);
 }
 
-.landing-support__button {
-  min-height: var(--space-button-height-lg);
-}
-
 .landing-boarding__panel {
   display: grid;
   grid-template-areas:

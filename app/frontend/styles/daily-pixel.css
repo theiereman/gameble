@@ -15,20 +15,27 @@
 }
 
 .daily-pixel--modal {
-  --corner-brackets-size: 16px;
-  --corner-brackets-stroke: 2px;
-  --corner-brackets-offset: -6px;
+  --window-edge: 0px;
+  --window-edge-inline: 0px;
+  --window-pad-block: calc(var(--space-7) - var(--space-unit));
+  --window-pad-inline: calc(var(--space-7) - var(--space-unit));
 
-  padding: var(--space-7);
+  padding: var(--space-unit);
 }
 
 .daily-pixel--modal > turbo-frame {
+  padding: 0 var(--window-pad-inline) var(--window-pad-block);
   max-height: calc(100dvh - 8 * var(--space-7));
   overflow-y: auto;
 }
 
 @media (min-width: 720px) {
   .daily-pixel.daily-pixel--page {
+    --window-edge: var(--space-unit);
+    --window-edge-inline: var(--space-unit);
+    --window-pad-block: var(--space-7);
+    --window-pad-inline: var(--space-7);
+
     max-width: var(--modal-width-wide);
     padding: var(--space-7);
     background: var(--color-panel);
@@ -70,20 +77,23 @@
 }
 
 .daily-pixel__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
+  margin-bottom: 0;
 }
 
-.daily-pixel__kicker {
-  flex: 1;
-  margin: 0;
+.daily-pixel--modal .daily-pixel__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 0;
 }
 
-.daily-pixel__count {
-  margin: 0;
-  color: var(--color-text-bright);
-  font-weight: 700;
+.daily-pixel--modal > .modal__handle {
+  z-index: 2;
+}
+
+.daily-pixel .daily-pixel__kicker {
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
 }
 
 .daily-pixel__close {
@@ -92,10 +102,6 @@
 
 .modal .daily-pixel__close {
   display: inline-flex;
-}
-
-.daily-pixel__close:hover {
-  color: #0ad8d0;
 }
 
 .daily-pixel__layout {
@@ -164,25 +170,8 @@
   margin: 0;
 }
 
-.daily-pixel .help-button,
-.daily-pixel [data-tip]::after {
+.daily-pixel .help-button {
   font-size: 0.6875rem;
-}
-
-.daily-pixel [data-tip]::after {
-  line-height: 1.4;
-}
-
-.daily-pixel__reward-head .help-button {
-  position: static;
-}
-
-.daily-pixel__reward-head .help-button::after {
-  top: calc(var(--space-6) + var(--space-2));
-  bottom: auto;
-  left: 0;
-  max-width: 100%;
-  transform: none;
 }
 
 .daily-pixel__note {
@@ -448,11 +437,11 @@
 }
 
 .daily-pixel__attempt--hit .daily-pixel__square {
-  background: var(--color-lime);
+  background: var(--color-gain);
 }
 
 .daily-pixel__attempt--hit {
-  color: var(--color-lime);
+  color: var(--color-gain);
 }
 
 .daily-pixel__attempt--open {

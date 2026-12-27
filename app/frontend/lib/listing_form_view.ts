@@ -11,7 +11,6 @@ export type ListingStrings = {
   orderLeft: string
   stampShort: string
   status: string
-  step: string
 }
 
 export type Forms = { locale: string; strings: ListingStrings }
@@ -116,8 +115,4 @@ export function slotOfferHref(href: string, ref: string | null): string {
   if (ref === null) url.searchParams.delete("ref")
   else url.searchParams.set("ref", ref)
   return url.toString()
-}
-
-export function stepText(state: ListingState, { strings }: Forms): string {
-  return t(strings.step, { step: state.step })
 }

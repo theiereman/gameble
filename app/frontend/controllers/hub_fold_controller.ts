@@ -15,7 +15,7 @@ export default class extends Controller<HTMLButtonElement> {
   }
 
   toggle(): void {
-    const panel = this.element.closest<HTMLElement>(".panel")
+    const panel = this.element.closest<HTMLElement>("[data-hub-fold-region], .panel")
     const from = panel?.offsetHeight ?? 0
     const expanded = this.element.getAttribute("aria-expanded") === "true"
     this.element.setAttribute("aria-expanded", String(!expanded))

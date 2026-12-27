@@ -193,10 +193,6 @@
     min-height: var(--space-landing-illustration-height-phone);
   }
 
-  .landing-reveal__button {
-    min-height: var(--space-button-height-sm-phone);
-  }
-
   .landing-free__columns {
     gap: var(--space-5);
   }

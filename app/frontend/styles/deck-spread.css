@@ -17,7 +17,7 @@
 }
 
 .deck-hist {
-  --hist-colour: var(--color-alert);
+  --hist-colour: var(--color-attention);
 
   display: flex;
   flex: var(--bins, 1) 1 0;
@@ -77,11 +77,11 @@
 }
 
 .deck-hist__cell[data-state="add"] {
-  background: var(--color-lime);
+  background: var(--color-preview);
 }
 
 .deck-hist__cell[data-state="gone"] {
-  box-shadow: inset 0 0 0 1px var(--color-live-red-hi);
+  box-shadow: inset 0 0 0 1px var(--color-loss);
 }
 
 .deck-hist__label {
@@ -108,7 +108,7 @@
   left: var(--space-3);
   padding: var(--space-1) 0;
   background: var(--color-danger-bg);
-  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+  box-shadow: inset 0 0 0 2px var(--color-loss);
   color: var(--color-danger-text);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);

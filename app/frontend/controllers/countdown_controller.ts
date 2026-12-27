@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import "../lib/turbo"
-import { formatClock, formatDailyClock } from "../lib/booster_clock"
+import { formatClock } from "../lib/booster_clock"
 import { atZero, fetchChip } from "../lib/countdown"
 import { onGameble } from "../lib/events"
 import { litSegments } from "../lib/gauge"
@@ -13,7 +13,6 @@ export default class extends Controller<HTMLElement> {
     seconds: Number,
     refresh: { type: Boolean, default: true },
     refreshUrl: String,
-    hours: Boolean,
     total: Number,
     draining: Boolean,
     bare: Boolean,
@@ -23,7 +22,6 @@ export default class extends Controller<HTMLElement> {
   declare readonly secondsValue: number
   declare readonly refreshValue: boolean
   declare readonly refreshUrlValue: string
-  declare readonly hoursValue: boolean
   declare readonly totalValue: number
   declare readonly drainingValue: boolean
   declare readonly bareValue: boolean
@@ -125,8 +123,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private show(seconds: number): void {
-    const format = this.hoursValue ? formatDailyClock : formatClock
-    const clock = this.bareValue ? String(seconds) : format(seconds)
+    const clock = this.bareValue ? String(seconds) : formatClock(seconds)
     this.clockTargets.forEach((target) => (target.textContent = clock))
     const shown = this.drainingValue ? seconds : this.totalValue - seconds
     const lit = litSegments(shown, this.totalValue, this.segmentTargets.length)

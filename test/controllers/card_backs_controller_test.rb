@@ -38,7 +38,7 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
       assert_select ".back-picker__tail", "à l'inscription"
     end
     assert_equal [ "De base", "Succès", "Sets · Thèmes", "Sets · Palmarès" ], css_select(".back-picker__group-name").map(&:text)
-    assert_select "#me-back-sheet .me-sheet__count .visually-hidden", "6 sur #{shelved} débloqués"
+    assert_select "#me-back-sheet .modal__info .visually-hidden", "6 sur #{shelved} débloqués"
     assert_select ".me-back-opener .me-opener__kicker", "Dos de carte · vous seul"
     assert_select ".back-picker__tile--active", 1
     assert_select ".back-picker__tile--active button[aria-label=?]", "Standard, actif. Offert à tous les joueurs, à l'inscription."

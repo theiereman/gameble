@@ -34,13 +34,13 @@
 .stat-bars__row[data-tier="4"],
 .stat-bars__row[data-tier="5"],
 .stat-bars__row[data-tier="6"] {
-  --tier-colour: var(--color-accent);
+  --tier-colour: var(--color-middling);
 }
 
 .stat-bars__row[data-tier="7"],
 .stat-bars__row[data-tier="8"],
 .stat-bars__row[data-tier="9"] {
-  --tier-colour: var(--color-lime);
+  --tier-colour: var(--color-gain);
 }
 
 .stat-bars__row--trump {

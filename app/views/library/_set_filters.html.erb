@@ -8,7 +8,7 @@
 } do %>
   <div class="filters__search">
     <label class="visually-hidden" for="collection-search"><%= t("library.sets.search.label") %></label>
-    <%= search_field_tag "q", browser.query, id: "collection-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
+    <%= search_field_tag "q", browser.query, id: "collection-search", class: "filters__search-field key-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
       placeholder: t("library.sets.search.placeholder"), data: { collection_filters_target: "search" } %>
   </div>
   <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
@@ -24,7 +24,8 @@
     <% end %>
   </ul>
   <% groups.each do |name, chips| %>
-    <%= render BottomSheetComponent.new(id: filter_sheet_id(name), title: t("library.sets.filters.#{name}")) do %>
+    <%= render BottomSheetComponent.new(id: filter_sheet_id(name), title: t("library.sets.filters.#{name}")) do |sheet| %>
+      <% sheet.with_info do %><span role="status" data-collection-filters-target="sheetStatus"><%= t("library.sets.result", count: results_count) %></span><% end %>
       <div class="filter-sheet">
         <% if name == :goals %>
           <%= render "library/goal_filter", goals: browser.goals, goals_chosen: browser.chosen_goals, titled: true %>
@@ -39,7 +40,6 @@
             <% end %>
           </fieldset>
         <% end %>
-        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.sets.result", count: results_count) %></p>
       </div>
     <% end %>
   <% end %>

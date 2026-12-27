@@ -27,28 +27,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--key-gap);
   margin: calc(-1 * var(--feed-controls-ring));
   padding: var(--feed-controls-ring);
 }
 
 .feed__tabs {
   display: flex;
-  flex: none;
-  gap: var(--space-2);
+  gap: var(--key-gap);
 }
 
 .feed__controls > .feed__type-opener,
 .feed__controls > .feed__filters--inline {
-  flex: none;
-  padding-left: var(--space-4);
-  box-shadow: inset var(--space-unit) 0 0 0 var(--color-line-deep);
+  margin-left: auto;
 }
 
 .feed__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--key-gap);
 }
 
 .feed__controls > .feed__filters--inline {
@@ -86,19 +83,6 @@
   display: flex;
   justify-content: center;
   margin-top: var(--space-3);
-}
-
-.feed__more {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--space-chip-height);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-panel);
-  box-shadow: var(--control-border);
-  color: var(--color-text);
-  font: var(--font-button-sm);
-  letter-spacing: var(--tracking-button-sm);
-  text-decoration: none;
 }
 
 .feed__entry {
@@ -399,11 +383,6 @@ html .feed__thumb > .card.card--s[data-tilt] {
 }
 
 @media (max-width: 719px) {
-  .feed__tabs,
-  .feed__filters {
-    gap: var(--space-touch-gap);
-  }
-
   .feed__controls .filter-chip__text,
   .feed__filters .filter-chip__text {
     min-height: var(--space-chip-height-touch);

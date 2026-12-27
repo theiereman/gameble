@@ -2,12 +2,12 @@
 <% name = friend_name(friend) %>
 <dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title" aria-describedby="<%= dialog_id %>-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="<%= dialog_id %>-title" class="modal__title kicker"><%= t(".title", name:) %></p>
       <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: remove_friend_path(token: friend.token), class: "remove-friend-dialog__form", data: { turbo: false } do %>
@@ -19,7 +19,7 @@
           <p class="remove-friend-dialog__trade"><%= t(".trade", name:, count: open_trades) %></p>
         <% end %>
       </div>
-      <div class="remove-friend-dialog__actions">
+      <div class="key-row remove-friend-dialog__actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t(".confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
       </div>

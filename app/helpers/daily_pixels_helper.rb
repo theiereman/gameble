@@ -18,6 +18,8 @@ module DailyPixelsHelper
 
   def daily_pixel_capsule_label(game) = game.failed? ? t("daily_pixels.hub.capsule_consolation") : t("daily_pixels.hub.capsule_won")
 
+  def daily_pixel_collect_label(game) = game.failed? ? t("daily_pixels.hub.collect_consolation") : t("daily_pixels.hub.collect_pixel")
+
   def daily_pixel_misses(game) = game.attempts.count { !it.hit }
 
   def daily_pixel_odds(frame, game, now) = Game::DailyPixel::Reward.call(date: frame.date, misses: daily_pixel_misses(game), now:)

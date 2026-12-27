@@ -24,7 +24,7 @@ class PacksChipsControllerTest < ActionDispatch::IntegrationTest
     create_pack(@player, available_at: 5.seconds.from_now)
     sign_in(@player)
 
-    get card_path(locale: :en, slug: "portal")
+    get library_path(locale: :en)
 
     assert_select "#packs-chip [data-countdown-refresh-value=false][data-countdown-seconds-value='5']"
     assert_html_fixture "packs_chip", "#packs-chip"

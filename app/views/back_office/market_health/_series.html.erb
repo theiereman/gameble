@@ -6,12 +6,12 @@
       <%= render ChartComponent.new(drawing: indicator_drawing(key, indicator, series.days), id: "health-chart-#{key.to_s.dasherize}") %>
     <% end %>
     <div class="market-health__income-chart">
-      <nav class="market-health__rarity-chips" aria-label="<%= t("back_office.market_health.show.series.rarities") %>">
+      <nav class="segmented market-health__rarity-chips" aria-label="<%= t("back_office.market_health.show.series.rarities") %>">
         <% indicator_rarities.each do |rarity| %>
           <% if rarity == income_rarity %>
-            <span class="market-screen__chip market-screen__chip--current" aria-current="true"><%= health_rarity_name(rarity) %></span>
+            <span class="segmented__option" aria-current="true"><%= health_rarity_name(rarity) %></span>
           <% else %>
-            <%= link_to health_rarity_name(rarity), back_office_market_health_path(rarity:, anchor: "health-series"), class: "market-screen__chip" %>
+            <%= link_to health_rarity_name(rarity), back_office_market_health_path(rarity:, anchor: "health-series"), class: "segmented__option" %>
           <% end %>
         <% end %>
       </nav>

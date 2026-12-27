@@ -18,9 +18,11 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
 
   def open_first_time!(**overrides) = open_market!(first_opened_at: Time.current, **overrides)
 
+  def installed_app(components) = { "User-Agent" => "Hotwire Native iOS; Turbo Native iOS; bridge-components: [#{components}]" }
+
   def give(available:, committed:) = give_picoins(@player, available:, committed:)
 
-  test "after the first opening a page has the bar chip and Confier the header chip, with compact and exact amounts" do
+  test "after the first opening a market sub-screen has the balance in the bar, on a phone too, and nowhere in the page" do
     open_first_time!
     give(available: 31_599, committed: 12_000)
     hold(@player, @rare.id, 1)
@@ -28,26 +30,55 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
 
     get new_market_entrustment_path(locale: :en)
 
-    assert_select ".top-bar__end a.balance-link[href=?]", market_path(locale: :en), 1 do
+    assert_select ".top-bar__end a.balance-link.balance-link--phone[href=?]", market_path(locale: :en), 1 do
       assert_select ".visually-hidden", "Your balance, to the market:"
       assert_select ".balance-chip--bar .balance-chip__available .picoin-amount__figure", "31.5k"
       assert_select ".balance-chip--bar .balance-chip__available[aria-label=?]", "31,599 PiCoins"
     end
+    assert_select ".balance-chip", 1
+    assert_select ".balance-chip [style]", false
+  end
+
+  test "an app whose bar shows the balance is given it on a market sub-screen, and an empty one elsewhere" do
+    open_first_time!
+    give(available: 31_599, committed: 0)
+    sign_in(@player)
+
+    get new_market_card_order_path(locale: :en, slug: @rare.card.slug), headers: installed_app("top-bar balance")
+
+    assert_select "[data-controller='bridge--balance'] .balance-chip__available[aria-label=?]", "31,599 PiCoins"
+    assert_select ".balance-chip", 1
+    assert_html_fixture "native_balance", "[data-controller='bridge--balance']"
+
+    get market_path(locale: :en), headers: installed_app("top-bar balance")
+
+    assert_select "[data-controller='bridge--balance']", 1
+    assert_select ".balance-chip", false
+  end
+
+  test "an app installed before its bar showed the balance reads it on the page, with what is committed" do
+    open_first_time!
+    give(available: 31_599, committed: 12_000)
+    hold(@player, @rare.id, 1)
+    sign_in(@player)
+
+    get new_market_entrustment_path(locale: :en), headers: installed_app("top-bar")
+
+    assert_select "[data-controller='bridge--balance']", false
     assert_select ".market-entrust__header .balance-chip--header[role=group][aria-label=Balance]", 1 do
       assert_select ".balance-chip__committed [aria-hidden=true]", /12k committed/
       assert_select ".balance-chip__committed .visually-hidden", /12,000 committed/
     end
-    assert_select ".balance-chip [style]", false
   end
 
-  test "another page shows only the bar chip" do
+  test "a page outside the market keeps the bar chip off the phone" do
     open_first_time!
     sign_in(@player)
 
     get home_path(locale: :en)
 
-    assert_select ".balance-chip--bar", 1
-    assert_select ".balance-chip--header", false
+    assert_select ".balance-chip", 1
+    assert_select ".balance-link:not(.balance-link--phone) .balance-chip--bar", 1
   end
 
   test "a market closed after its first opening still shows the chip" do
@@ -95,6 +126,6 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
     post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: "#{@rare.card.slug}:#{@rare.season.number}=1" }
 
     assert_response :success
-    assert_select ".market-entrust__header .balance-chip--header .balance-chip__available[aria-label=?]", "50 PiCoins"
+    assert_select ".balance-chip__available[aria-label=?]", "50 PiCoins"
   end
 end

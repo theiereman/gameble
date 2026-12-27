@@ -9,7 +9,7 @@
   <% editor.places.each do |entry| %>
     <%= hidden_field_tag "places[]", entry&.ref, id: nil, data: { deck_editor_target: "placeField" } %>
   <% end %>
-  <div class="deck-save__actions">
+  <div class="key-row deck-save__actions">
     <span data-deck-editor-target="save"><%= render ButtonComponent.new(type: :submit, describedby: "deck-save-over deck-save-refusal") do %><%= t("decks.editor.save") %><% end %></span>
     <% if deck %>
       <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>

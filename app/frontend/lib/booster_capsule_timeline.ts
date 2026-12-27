@@ -7,6 +7,7 @@ export const CAPSULE_T = 6000
 const ENTRY = CAPSULE_T * 0.13
 export const BLAST_AT = 900
 export const OPENED_AT = 2100
+export const SHATTERS_AFTER_BLAST = 144
 
 const THROW = "cubic-bezier(.15,.7,.3,1)"
 
@@ -98,12 +99,6 @@ const bodyFrames = (): Keyframe[] => [
   ...at([30.4, 92, 100], { opacity: 0, filter: "brightness(2.6)", transform: "scale(1.04, 1.04)" }),
 ]
 
-const flashFrames = (): Keyframe[] => [
-  ...at([0, 27.9], { opacity: 0, transform: "scaleX(0.2)" }),
-  ...at([29], { opacity: 1, transform: "scaleX(1)" }),
-  ...at([36, 100], { opacity: 0, transform: "scaleX(1.7) scaleY(4)" }),
-]
-
 // The rays around the capsule fade out right after the touch.
 const raysFrames = (): Keyframe[] => [...at([0, 13], { opacity: 1 }), ...at([20, 100], { opacity: 0 })]
 
@@ -119,8 +114,6 @@ const FUSE: ReadonlyArray<readonly [string, () => Keyframe[]]> = [
   ["top", () => thrownFrames(40, "translate(0px, -320px) rotate(-16deg)")],
   ["bottom", () => thrownFrames(40, "translate(0px, 340px) rotate(12deg)")],
   ["body", bodyFrames],
-  ["flash--top", flashFrames],
-  ["flash--bottom", flashFrames],
 ]
 
 // From the touch: the fuse burns, the capsule shakes harder and harder, then
@@ -181,17 +174,6 @@ const DEBRIS: ReadonlyArray<readonly [number, number, number, string, number, nu
   [270, 356, 4, YELLOW, 150, 110],
 ]
 
-// [left, top, dx, dy], 24 px squares of smoke.
-const PUFFS: ReadonlyArray<readonly [number, number, number, number]> = [
-  [70, 72, -40, -50],
-  [130, 72, -10, -70],
-  [190, 72, 20, -70],
-  [240, 72, 50, -50],
-  [90, 350, -40, 40],
-  [150, 350, 0, 60],
-  [210, 350, 40, 40],
-]
-
 // The body's 4 × 3 grid of 72 × 86 pieces: [colour, outline, dx, dy, turn].
 const SHARDS: ReadonlyArray<readonly [string, string, number, number, number]> = [
   [SHELL[0], "4px 8px, 40px 4px, 72px 8px, 68px 39px, 72px 86px, 44px 82px, 0px 86px, 0px 39px", -137, -93, -161],
@@ -236,14 +218,8 @@ const debrisFrames = (dx: number, dy: number): Keyframe[] => [
   ...at([46, 100], { opacity: 0, transform: `${move(dx, dy)} rotate(220deg)` }),
 ]
 
-const puffFrames = (dx: number, dy: number): Keyframe[] => [
-  ...at([0, 28], { opacity: 0, transform: `${move(0, 0)} scale(0.3)` }),
-  ...at([29], { opacity: 0.9, transform: `${move(0, 0)} scale(0.4)` }),
-  ...at([54, 100], { opacity: 0, transform: `${move(dx, dy)} scale(2.6)` }),
-]
-
-// At the blast: debris, smoke and the body breaking into pieces, all thrown
-// from the capsule's own layer.
+// At the blast: debris and the body breaking into pieces, all thrown from the
+// capsule's own layer.
 export function breakCapsule(fx: HTMLElement | null | undefined): void {
   if (!fx) return
   DEBRIS.forEach(([left, top, size, colour, dx, dy]) =>
@@ -253,9 +229,6 @@ export function breakCapsule(fx: HTMLElement | null | undefined): void {
       { left, top, width: size, height: size, look: { background: colour } },
       debrisFrames(dx, dy),
     ),
-  )
-  PUFFS.forEach(([left, top, dx, dy]) =>
-    spawn(fx, "booster-canister__puff", { left, top, width: 24, height: 24 }, puffFrames(dx, dy)),
   )
   SHARDS.forEach(([colour, outline, dx, dy, turn], index) => {
     const look = { background: colour, clipPath: `polygon(${outline})`, boxShadow: colour === LABEL ? "" : LIT_EDGE }

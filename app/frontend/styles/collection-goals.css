@@ -294,24 +294,8 @@
 }
 
 .goal-control--set .goal-button {
-  background: var(--color-panel-sunken);
-  box-shadow:
-    var(--pixel-outline-3),
-    inset 0 0 0 var(--space-unit) var(--goal),
-    var(--button-inset);
-  color: var(--goal);
-}
-
-.goal-control--set .goal-button:hover {
-  background: var(--color-panel-raised);
-  color: var(--goal);
-}
-
-.goal-control--set .goal-button:focus-visible {
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 0 0 var(--space-unit) var(--goal),
-    var(--button-inset);
+  --key-face: var(--color-panel-sunken);
+  --key-ink: var(--goal);
 }
 
 .goal-control__refusal {

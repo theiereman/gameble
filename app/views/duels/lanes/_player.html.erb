@@ -49,7 +49,7 @@
         <%= render ButtonComponent.new(variant: :ready, icon: "check", aria_disabled: true, describedby: "lanes-reveal-waiting", class: "lanes-player__reveal", data: { duel_lanes_target: "ready", focus_key: "reveal" }).with_content(t(".ready")) %>
         <span id="lanes-reveal-waiting" class="visually-hidden"><%= t(".waiting", name:) %></span>
       <% else %>
-        <%= render ButtonComponent.new(aria_disabled: true, describedby: "lanes-reveal-nothing", class: "lanes-player__reveal", data: { duel_lanes_target: "reveal", focus_key: "reveal", action: "duel-lanes#reveal", label: t(".reveal"), sending: t(".sending") }).with_content(t(".reveal")) %>
+        <%= render ButtonComponent.new(aria_disabled: true, describedby: "lanes-reveal-nothing", class: "lanes-player__reveal", data: { duel_lanes_target: "reveal", focus_key: "reveal", action: "duel-lanes#reveal", label: t(".reveal"), sending: t(".sending") }).with_content(key_label(t(".reveal"), t(".sending"))) %>
         <span id="lanes-reveal-nothing" class="visually-hidden"><%= t(".nothing") %></span>
         <span id="lanes-reveal-no-room" class="visually-hidden"><%= t(".no_room") %></span>
       <% end %>

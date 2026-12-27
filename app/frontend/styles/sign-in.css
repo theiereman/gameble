@@ -59,7 +59,7 @@
 .clerk-sign-in__providers {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--key-gap);
 }
 
 .clerk-sign-in__providers > li {
@@ -107,7 +107,7 @@
 .clerk-sign-in__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--key-gap);
 }
 
 .clerk-sign-in__status,

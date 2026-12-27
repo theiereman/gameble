@@ -107,8 +107,9 @@ is full. `Game::Reserve`; the chip in the header is `packs_chip`.
 
 **Community goal (weekly goal).** A target of pack openings set for the whole
 player base each week; when it is reached every contributor can claim a reward
-pack. `Game::WeeklyGoal`, `Game::WeeklyContribution`, `Game::GoalReward`,
-`Game::ClaimGoalReward`.
+pack. The player-facing name is "Quota de la semaine" ("Weekly quota") and its
+reward is a "capsule de quota" ("quota capsule"). `Game::WeeklyGoal`,
+`Game::WeeklyContribution`, `Game::GoalReward`, `Game::ClaimGoalReward`.
 
 **First discovery (pioneer).** The first player ever to pull a card-season.
 `Game::FirstDiscovery`, shown through `Game::PioneerOf`; the event is
@@ -149,7 +150,7 @@ openings counts...). `Game::Achievements` lists them,
 
 **Menu theme.** The colours of the interface a player chooses on Me: the
 original ones, or one per theme set, unlocked by completing that set. A theme
-turns every colour but the card rarities and the goals' colours.
+turns every colour but the card rarities, the goals' colours and the squad crests.
 `Game::MenuThemes` lists them, `Game::ChooseMenuTheme` stores the choice on
 the player's row, and `script/menu_themes/` generates their stylesheet from
 one scheme per theme.

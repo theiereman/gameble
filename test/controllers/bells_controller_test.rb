@@ -65,7 +65,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{FRAME} li#bell-daily[data-bell-lasting=true][data-bell-path='/en/booster'] a[href='/en/booster']", text: /Your daily capsule is ready\.\s+Collect/
     assert_select "#{FRAME} li[data-bell-lasting=false]", 3
     assert_select "#{FRAME} li:not([data-bell-path]) a[href='/en#community-goal']",
-      text: /This week's mission: open 1,500 capsules together\.\s+See/
+      text: /This week's quota: open 1,500 capsules together\.\s+See/
     assert_select "#{FRAME} p.bell__empty[data-bell-target=empty][hidden]", "Nothing new for now."
   end
 
@@ -110,7 +110,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{FRAME} li:not([data-bell-path])", text: /2 players reacted to your post\./
   end
 
-  test "an unclaimed mission reward replaces the week's line, in the request's locale" do
+  test "an unclaimed quota reward replaces the week's line, in the request's locale" do
     goal_reward!(@hugo, week_start: Date.new(2026, 9, 28))
     sign_in(@hugo)
 
@@ -119,17 +119,17 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_includes line_keys, "mission-reward:2026-09-28"
     assert_select "#{FRAME} li#bell-mission-reward[data-bell-lasting=true]"
     assert_select "#{FRAME} li:not([data-bell-path]) a[href='/fr#community-goal']",
-      text: /La mission hebdo est accomplie ?\s?: une capsule rare vous attend\.\s+Récupérer/
+      text: /Le quota de la semaine est atteint ?\s?: une capsule de quota vous attend\.\s+Récupérer/
   end
 
-  test "once the week's mission is accomplished, its line says so" do
+  test "once the week's quota is met, its line says so" do
     weekly_goal!(week_start: week_of(Time.current), total: 1_500, target: 1_500)
     sign_in(@hugo)
 
     get_bell
 
     assert_select "#{FRAME} li:not([data-bell-path])[data-bell-lasting=false] a",
-      text: /This week's mission is accomplished: 1,500 capsules opened together\.\s+See/
+      text: /This week's quota is met: 1,500 capsules opened together\.\s+See/
   end
 
   test "the bell and its lines are captured for the browser tests" do

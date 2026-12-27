@@ -30,6 +30,19 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_operator top.points, :>, Game::LuckOdds.of(:pixel).points
   end
 
+  test "a daily mission capsule promises three cards at its own odds, never a Common" do
+    odds = { 2 => 8_000, 3 => 1_800, 4 => 190, 5 => 10 }
+
+    assert_equal odds, Game::DrawOdds::DAILY_MISSION
+    assert_equal Game::DrawOdds::TOTAL, odds.values.sum
+    assert_equal odds, Game::PackRules.call.daily_mission_odds
+    assert_in_delta 3 * (0.8 * 1 + 0.18 * 5 + 0.019 * 20 + 0.001 * 100), Game::LuckOdds.of(:daily_mission).points, 1e-9
+  end
+
+  test "a referral capsule promises what a quota capsule does" do
+    assert_equal Game::LuckOdds.of(:reward), Game::LuckOdds.of(:referral)
+  end
+
   test "a reward pack's expectation counts its guaranteed Epic or better, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(261)
@@ -57,6 +70,29 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_equal Game::DrawOdds::REWARD, Game::DrawOdds::WAR
     assert_in_delta war.points, mean, 0.25
     assert_in_delta war.variance, variance, 8
+  end
+
+  test "a weekly mission capsule promises what a war capsule does, guarantee included" do
+    odds = { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }
+
+    assert_equal odds, Game::PackRules.call.weekly_mission_odds
+    assert_equal Game::DrawOdds::TOTAL, odds.values.sum
+    assert_equal Game::Pack::WAR_SIZE, Game::PackRules.call.weekly_mission_size
+    assert_equal Game::LuckOdds.of(:war), Game::LuckOdds.of("weekly_mission")
+  end
+
+  { daily_mission: 264, weekly_mission: 265 }.each do |kind, seed|
+    test "a #{kind} capsule is drawn at its published odds" do
+      pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
+      random = Random.new(seed)
+      scores = Array.new(60_000) { Game::Missions::Capsules.cards(kind, pool:, random:).sum { Game::LuckOdds.points(it) } }
+      mean = scores.sum.fdiv(scores.size)
+      variance = scores.sum { (it - mean)**2 }.fdiv(scores.size)
+      published = Game::LuckOdds.of(kind)
+
+      assert_in_delta published.points, mean, 0.25
+      assert_in_delta published.variance, variance, 8
+    end
   end
 
   test "the tenth pack after nine without a Rare promises the first session's guarantee, as the draw itself does" do

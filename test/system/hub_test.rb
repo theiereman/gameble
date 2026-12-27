@@ -1,10 +1,12 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/mission_records"
 
 # The hub, "Pont de commandement": the item focused on the way back from the
 # screen it opened.
 class HubTest < ApplicationSystemTestCase
   include SteamSignIn
+  include MissionRecords
 
   setup do
     @player = accounts_players(:player)
@@ -49,6 +51,24 @@ class HubTest < ApplicationSystemTestCase
     assert_selector "#direction-communication .service-note__text", text: shown
   ensure
     travel_back
+  end
+
+  test "midnight UTC passing with the hub open brings the new missions and the waiting line, the focus where it was" do
+    day = Time.current.utc.to_date
+    travel_to(day.next_day.in_time_zone("UTC") - 8.seconds)
+    mission_completion!(@player, mission_keys_on(day).first, day:)
+    sign_in
+    assert_selector "[data-missions-section=daily] .missions__figure", count: 2
+    assert_no_selector "#missions .missions__waiting"
+    page.execute_script("window.liveMark = true; document.querySelector(\".hub-menu .menu-item[aria-keyshortcuts='2']\").focus()")
+
+    travel_to(day.next_day.in_time_zone("UTC") + 1.second)
+
+    assert_selector "#missions .missions__waiting", text: "1 capsule waiting", wait: 20
+    assert_equal mission_keys_on(day + 1), all("[data-missions-section=daily] [data-mission-line]").map { it["data-mission-line"] }.without("daily_capsule")
+    assert_selector "[data-missions-section=daily] .missions__figure", text: /\A0 \//, count: 3
+    assert_equal "2", focused_item
+    assert page.evaluate_script("window.liveMark === true")
   end
 
   def assert_view_recorded

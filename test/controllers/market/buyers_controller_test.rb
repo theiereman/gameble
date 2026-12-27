@@ -84,72 +84,39 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     get market_buyers_path(locale: :en)
 
     assert_equal %i[rare_card_one legendary_card_one portal_one].map { ref(catalog_card_seasons(it)) }, tile_refs(".tabs__panel .wanted-panel__tile")
-    assert_select ".wanted-panel__filters button[name=rarity]", text: /Common|Uncommon/, count: 0
+    assert_equal %w[rare epic legendary], css_select("#filters-more input[name=rarity]").map { it["value"] }.compact_blank
     assert_select ".market-screen__chips .market-screen__badge", false
   end
 
-  test "the kind filter keeps the buy orders or the goals, and the rarity filter one rarity, each keeping the other" do
-    hold(@player, @rare.id)
-    hold(@player, @epic.id)
+  test "the kind stays in the row, the rarity and the copies sit under More with their count, and they narrow the list together" do
+    legendary = catalog_card_seasons(:legendary_card_one)
+    { @rare => 3, @epic => 2, legendary => 1 }.each { |card_season, copies| hold(@player, card_season.id, copies) }
     place(accounts_players(:administrator), @rare, 100)
-    want_by_goal(@epic, accounts_players(:moderator))
+    [ @epic, legendary ].each { want_by_goal(it, accounts_players(:moderator)) }
     sign_in(@player)
 
     get market_buyers_path(locale: :en)
-    assert_select ".wanted-panel__filters button[name=kind][aria-pressed=true]", "All"
-    assert_select ".wanted-panel__filters button[name=rarity]", 3
-    assert_select ".wanted-panel__tile", 2
+    assert_equal [ "", "", "" ], chosen_filters
+    assert_select ".filter-row input[type=radio]", 3
+    assert_select ".filter-row input[name=kind]", 3
+    assert_select ".filter-row a[href='#filters-more'] .filter-row__count[hidden]", 1
+    assert_html_fixture "wanted_filters", "#wanted-filters"
 
-    get market_buyers_path(locale: :en, kind: "orders")
-    assert_equal [ ref(@rare) ], css_select(".wanted-panel__tile").map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
+    { { kind: "orders" } => [ @rare ], { kind: "goals" } => [ @epic, legendary ], { rarity: "epic" } => [ @epic ],
+      { copies: "2" } => [ @rare, @epic ], { copies: "3" } => [ @rare ], { kind: "goals", copies: "2" } => [ @epic ],
+      { kind: "nonsense", rarity: "mythic", copies: "7" } => [ @rare, @epic, legendary ] }.each do |asked, found|
+      get market_buyers_path(locale: :en, **asked)
+      assert_equal found.map { ref(it) }.sort, tile_refs.sort, asked.inspect
+    end
 
-    get market_buyers_path(locale: :en, kind: "goals")
-    assert_equal [ ref(@epic) ], css_select(".wanted-panel__tile").map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
-    assert_select "form:has(button[name=rarity]) input[type=hidden][name=kind][value=goals]"
-
-    get market_buyers_path(locale: :en, kind: "orders", rarity: "epic")
+    get market_buyers_path(locale: :en, kind: "orders", rarity: "epic", copies: "2")
+    assert_equal [ "orders", "epic", "2" ], chosen_filters
+    assert_select ".filter-row__count:not([hidden]) [data-pastille-number]", "2"
     assert_select ".wanted-panel__tile", false
     assert_select ".empty-state", text: /None of your wanted cards matches these filters\./
-    assert_select "form:has(button[name=kind]) input[type=hidden][name=rarity][value=epic]"
-
-    get market_buyers_path(locale: :en, kind: "nonsense", rarity: "mythic")
-    assert_select ".wanted-panel__tile", 2
   end
 
-  test "the copies filter keeps the editions held twice or three times or more, the other filters keeping it" do
-    hold(@player, @rare.id, 3)
-    hold(@player, @epic.id, 2)
-    legendary = catalog_card_seasons(:legendary_card_one)
-    hold(@player, legendary.id)
-    [ @rare, @epic, legendary ].each { want_by_goal(it, accounts_players(:moderator)) }
-    sign_in(@player)
-
-    get market_buyers_path(locale: :en)
-    assert_select ".wanted-panel__filters button[name=copies][aria-pressed=true]", "All"
-    assert_equal [ ref(@epic), ref(legendary), ref(@rare) ].sort, tile_refs.sort
-
-    get market_buyers_path(locale: :en, copies: "2")
-    assert_equal [ ref(@epic), ref(@rare) ].sort, tile_refs.sort
-    assert_select "form:has(button[name=kind]) input[type=hidden][name=copies][value='2']"
-    assert_select "form:has(button[name=rarity]) input[type=hidden][name=copies][value='2']"
-
-    get market_buyers_path(locale: :en, copies: "3", rarity: "rare")
-    assert_equal [ ref(@rare) ], tile_refs
-    assert_select "form:has(button[name=copies]) input[type=hidden][name=rarity][value=rare]"
-
-    get market_buyers_path(locale: :en, copies: "7")
-    assert_equal 3, tile_refs.size
-  end
-
-  test "the copies filter stays hidden while every wanted edition is held once" do
-    hold(@player, @epic.id)
-    want_by_goal(@epic, accounts_players(:moderator))
-    sign_in(@player)
-
-    get market_buyers_path(locale: :en)
-
-    assert_select ".wanted-panel__filters button[name=copies]", false
-  end
+  def chosen_filters = %w[kind rarity copies].map { css_select("#wanted-filters input[name=#{it}][checked]").sole["value"].to_s }
 
   test "with no wanted copy the tab draws its empty line and no see-all link" do
     hold(@player, @epic.id)
@@ -160,6 +127,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tabs__panel .empty-state", text: /Aucune de vos cartes n'est voulue pour le moment\./
     assert_select ".wanted-panel__tile", false
     assert_select ".wanted-panel__foot", false
+    assert_select "#wanted-filters", false
     assert_select ".market-screen__chips .market-screen__badge", false
   end
 

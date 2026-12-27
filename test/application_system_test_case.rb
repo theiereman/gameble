@@ -58,7 +58,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # where its button no longer is.
   def wait_for_dialog_to_finish_opening(selector)
     eventually("#{selector} should be done opening") do
-      evaluate_script("document.querySelector(#{selector.to_json}).getAnimations({ subtree: true }).every((animation) => animation.playState !== 'running')")
+      evaluate_script("document.querySelector(#{selector.to_json})?.getAnimations({ subtree: true }).every((animation) => animation.playState !== 'running') ?? false")
     end
   end
 

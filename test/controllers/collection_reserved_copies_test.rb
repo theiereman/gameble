@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/custom_sets"
 require_relative "../support/library_requests"
 require_relative "../support/market"
@@ -10,6 +11,7 @@ require_relative "../../app/domains/catalog/test/support/catalog_sets"
 # A copy on sale or in a pending trade stays owned but is set apart: its
 # reasons under the owner's tile, out of the duplicates, in the detail's copies.
 class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CustomSets
   include LibraryRequests
   include MarketListings
@@ -71,17 +73,17 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
     get library_cards_path(locale: :fr)
     assert_equal [ "1 en vente", "1 en échange" ], reasons("Portal")
 
-    get card_season_path(locale: :fr, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :fr, slug: "portal", number: 1)
     assert_select ".card-detail__copies", "3 exemplaires, dont 1 en vente et 1 en échange"
   end
 
   test "the card detail names the copies set apart; with none it reads as before" do
     sign_in(@player)
 
-    get card_season_path(locale: :en, slug: "portal", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "portal", number: 1)
     assert_select ".card-detail__copies", "3 copies, including 1 on sale and 1 in a trade"
 
-    get card_season_path(locale: :en, slug: "tin-soldier", number: 1)
+    get_card_window card_season_path(locale: :en, slug: "tin-soldier", number: 1)
     assert_select ".card-detail__copies", "2 copies"
   end
 

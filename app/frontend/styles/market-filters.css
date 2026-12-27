@@ -50,4 +50,10 @@
   .market-filters__count-wide {
     display: none;
   }
+
+  .filter-chip:has(.market-filters__count-narrow:not([hidden])) > .filter-chip__text {
+    --key-drop: 4px;
+    --key-face: var(--color-accent);
+    --key-ink: var(--color-on-accent);
+  }
 }

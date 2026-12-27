@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { writeData, writeText } from "../lib/dom_writes"
+import { writeKeyLabel } from "../lib/key_label"
 import type { Layout } from "../lib/entrust"
 import { drawAmount, type AmountForms, type LineView, type RecapView, type SetApartView } from "../lib/entrust_view"
 import { litSegments, segmentSteps } from "../lib/gauge"
@@ -227,7 +228,7 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
   private reflectSubmit({ label, disabled }: RecapView): void {
     const button = this.submitSlotTarget.querySelector<HTMLButtonElement>("button")
     if (!button) return
-    writeText(button, label)
+    writeKeyLabel(button, label)
     button.disabled = disabled
     const described = [this.sentenceTarget, this.rareTarget].filter((note) => !note.hidden).map((note) => note.id)
     if (this.reasonIdValue && document.getElementById(this.reasonIdValue)) described.push(this.reasonIdValue)

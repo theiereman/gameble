@@ -53,6 +53,7 @@ export const stageHostFor = (access: OutletAccess, core: StageCore): BoosterStag
   shake: () => access.shake(),
   fx: () => access.fx(),
   flash: () => access.flash(),
+  smoke: () => access.smoke(),
   sparks: () => access.sparks(),
   scanlines: () => access.scanlines(),
   dealFx: () => access.dealFx(),
@@ -80,6 +81,10 @@ export class OutletAccess {
 
   flash(): HTMLElement | null {
     return this.outlets().stage?.flash ?? null
+  }
+
+  smoke(): HTMLCanvasElement | null {
+    return this.outlets().stage?.smoke ?? null
   }
 
   sparks(): HTMLCanvasElement | null {

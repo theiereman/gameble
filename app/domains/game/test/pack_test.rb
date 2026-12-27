@@ -72,6 +72,20 @@ class Game::PackTest < ActiveSupport::TestCase
     end
   end
 
+  %w[daily_mission weekly_mission].each do |kind|
+    test "the database stores a #{kind} pack of three and refuses one of two or five" do
+      insert(kind, [ @card ] * 3)
+
+      assert_equal [ kind ], Game::Pack.where(player_id: @player_id).map(&:kind)
+      [ 2, 5 ].each do |count|
+        error = assert_raises(ActiveRecord::StatementInvalid, "a #{kind} pack of #{count}") do
+          Game::Pack.transaction(requires_new: true) { insert(kind, [ @card ] * count) }
+        end
+        assert_match(/game_packs_card_season_ids_check/, error.message)
+      end
+    end
+  end
+
   test "the database refuses a kind it does not know" do
     error = assert_raises(ActiveRecord::StatementInvalid) { Game::Pack.transaction(requires_new: true) { insert(:mystery, [ @card ] * 3) } }
     assert_match(/game_packs_kind_check/, error.message)

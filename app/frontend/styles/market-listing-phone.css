@@ -1,0 +1,139 @@
+/* On a phone the price, the time left and the seller sit beside the card; the bid comes right under them. */
+@media (max-width: 719px) {
+  .market-listing {
+    gap: var(--space-4);
+    padding: 0;
+  }
+
+  .market-listing__header,
+  .market-listing__card {
+    display: contents;
+  }
+
+  .market-listing__title,
+  .market-listing__kicker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .market-listing__layout {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "card figures"
+      "bid bid"
+      "history history"
+      "facts facts";
+    gap: var(--space-4);
+  }
+
+  .market-listing__card > .card-link {
+    grid-area: card;
+    justify-self: center;
+    margin: var(--space-2);
+  }
+
+  .market-listing__card .card--l {
+    --card-width: var(--card-m-width);
+    --card-height: var(--card-m-height);
+    --card-frame: 4px;
+    --card-padding: 4px;
+    --card-gap: 2px;
+    --card-art-width: 144px;
+    --card-art-height: 148px;
+    --card-line-height: 14px;
+    --card-rarity-line-height: 16px;
+    --card-band-padding: var(--space-2);
+    --card-icon: 10px;
+    --card-title-font: var(--font-card-title-m);
+    --card-publisher-font: var(--font-publisher-m);
+  }
+
+  .market-listing__facts {
+    grid-area: facts;
+  }
+
+  .market-listing__facts:not(:has(> .market-listing__fact--price)),
+  .market-listing__fact--seller,
+  .market-listing__leader,
+  .market-listing__progress,
+  .market-listing__start,
+  .market-listing__ends-word {
+    display: none;
+  }
+
+  .market-listing__figures {
+    grid-area: figures;
+    flex-flow: column;
+    gap: 0;
+    container-type: inline-size;
+    padding: var(--space-4);
+  }
+
+  .market-listing__figure {
+    flex: none;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .market-listing__figure--time,
+  .market-listing__figure--seller {
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .market-listing__figure--seller {
+    display: flex;
+    font: var(--font-body);
+  }
+
+  /* The name keeps its touch height without drifting from its label. */
+  .market-listing__figure--seller .player-name--linked {
+    margin-block: calc(-1 * var(--space-4));
+  }
+
+  /* Seven figures fit beside the card down to the narrowest phone that keeps the two side by side. */
+  .market-listing__price .picoin-amount__figure {
+    font-size: min(26px, 18cqi);
+  }
+
+  .market-listing__price--long .picoin-amount__figure {
+    font-size: min(26px, 13cqi);
+  }
+
+  .market-listing__time {
+    font-size: 22px;
+  }
+
+  .market-listing__timeline {
+    display: block;
+    flex: none;
+  }
+
+  .market-listing__ends {
+    text-align: left;
+  }
+
+  .market-listing__bid {
+    grid-area: bid;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .market-history {
+    grid-area: history;
+  }
+}
+
+@media (max-width: 359px) {
+  .market-listing__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "card"
+      "figures"
+      "bid"
+      "history"
+      "facts";
+  }
+}

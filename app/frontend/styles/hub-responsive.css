@@ -33,15 +33,40 @@
     display: none;
   }
 
-  .hub__pixel {
+  .missions {
     order: 1;
   }
 
-  .hub-market,
-  .fortune-panel,
-  .hub__phone-feed,
-  .hub-goals {
+  .hub-goal {
     order: 2;
+  }
+
+  .hub__pixel {
+    order: 3;
+  }
+
+  .war-panel {
+    order: 4;
+  }
+
+  .brotherhood-panel {
+    order: 5;
+  }
+
+  .hub-market {
+    order: 6;
+  }
+
+  .hub__phone-feed {
+    order: 7;
+  }
+
+  .fortune-panel {
+    order: 8;
+  }
+
+  .hub-goals {
+    order: 9;
   }
 
   .hub__phone-feed {
@@ -55,15 +80,6 @@
 
   .hub__center {
     display: none;
-  }
-
-  .daily-booster .button,
-  .daily-booster .button-form {
-    align-self: stretch;
-  }
-
-  .daily-booster .button {
-    width: 100%;
   }
 }
 

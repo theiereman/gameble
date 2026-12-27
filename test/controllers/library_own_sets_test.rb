@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
@@ -13,6 +14,7 @@ require_relative "../../app/domains/game/test/support/holdings"
 # out of EN COURS, COMPLÉTÉS, the hub, the card detail, the grid's set
 # filter and every other player's pages.
 class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include CustomSets
   include GameSets
@@ -121,7 +123,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
     get library_sets_path(locale: :fr, q: "fav")
 
     assert_equal [ "Favorite Studio", "Favs", "Mes favoris" ], result_names
-    assert_equal "3 sets affichés.", found
+    assert_equal "3 sets affichés", found
     assert_equal "/fr/library/custom-sets/#{favs.token}", result_tiles[1]["href"]
     assert_equal [ "Set perso · 3 jeux", "0/3" ],
       [ result_tiles[1].at_css(".set-tile__kind").text, result_tiles[1].at_css(".set-tile__head > .set-tile__count").text.squish ]
@@ -151,7 +153,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
 
     unsync_library_sets!(@player)
     get library_sets_path(locale: :fr, q: "biblio")
-    assert_equal "Aucun set affiché.", found
+    assert_equal "Aucun set affiché", found
   end
 
   test "another player's own sets never show: not in a search, not on their profile, nor the owner's on the hub, a card or the grid" do
@@ -175,7 +177,10 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
 
     sign_in(@player)
     card = Catalog::CardSeasonFacts.call.find(members.first)
-    [ home_path(locale: :en), card_season_path(locale: :en, slug: card.card.slug, number: @season.number),
+    get_card_window card_season_path(locale: :en, slug: card.card.slug, number: @season.number)
+    assert_response :success
+    assert_not_includes response.body, "Mes secrets"
+    [ home_path(locale: :en),
       library_cards_path(locale: :en, set_kind: "studio") ].each do |path|
       get path
       assert_response :success

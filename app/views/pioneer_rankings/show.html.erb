@@ -25,7 +25,7 @@
       <%= hidden_field_tag :seasons, seasons, id: nil if seasons %>
       <div class="filters__search">
         <label class="visually-hidden" for="pioneer-ranking-search"><%= t(".search.label") %></label>
-        <%= search_field_tag "q", @query, id: "pioneer-ranking-search", class: "filters__search-field", autocomplete: "off", maxlength: Accounts::PersonaName::LENGTH,
+        <%= search_field_tag "q", @query, id: "pioneer-ranking-search", class: "filters__search-field key-field", autocomplete: "off", maxlength: Accounts::PersonaName::LENGTH,
           placeholder: t(".search.placeholder"), data: { collection_filters_target: "search" } %>
       </div>
       <%= link_to t("library.filters.clear"), pioneer_ranking_path(seasons:), class: "filters__clear",

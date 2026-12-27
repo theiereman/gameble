@@ -6,37 +6,63 @@ class CardsController < ApplicationController
   include CustomSetFaces
 
   Browse = Data.define(:position, :total, :previous, :next, :back)
-  Back = Data.define(:label, :path)
   PioneerLine = Data.define(:discovered_on, :player)
   Showcase = Data.define(:action, :season_number, :another_edition)
 
   def show
     authorize :page, :show?
     load_card_detail
-    @editions = Game::HeldEditions.call(current_player, card_id: @detail.card_id)
-    @copies = @editions.sum(&:last).nonzero?
-    @reserved = Game::ReservedCopies.call(current_player, card_ids: [ @detail.card_id ])[@detail.card_id] if @copies
-    @share_url = share_url
-    @share_image_token = CardShareImage.current_token(card_season_id: @detail.card_season_id, view: @detail.view, locale: I18n.locale)
-    named = pack_browse || grid_browse || inventory_browse || trade_browse || custom_set_browse || named_set_browse
-    profile = profile_browse || me_browse unless named
-    @public = current_player.nil? && named.nil? && profile.nil?
-    @live_strip = LiveStream.strip_items if @public
-    @browse = named || profile || set_browse(@detail.sets.first) unless @public
-    @goals = goal_marks.goals_for(@detail.card_id) unless @public
-    @showcase = showcase_state
-    market = market_state
-    @orderable = market.open? && @copies.nil? && Game::Market::SoldRarities.of_cards([ @detail.card_id ]).any?
-    @entrustment = Game::Market::CardEntrustment.call(current_player, card_id: @detail.card_id, state: market) unless @public
-    @wanted = Game::Market::WantedCopies.call(current_player, card_id: @detail.card_id) if @entrustment&.free&.positive?
-    @trade_holders = trade_holders unless @public || @copies
-    @pioneer = pioneer_line
-    load_prices(market)
-    load_edition_sales unless @public
-    @set_url = set_url
+    @public = current_player.nil? && !turbo_frame_request?
+    return show_public_page if @public
+
+    @browse = browse
+    return open_over_its_screen unless turbo_frame_request?
+
+    load_window
   end
 
   private
+    def browse
+      pack_browse || grid_browse || inventory_browse || trade_browse || custom_set_browse || named_set_browse ||
+        profile_browse || me_browse || set_browse(@detail.sets.first)
+    end
+
+    def show_public_page
+      @live_strip = LiveStream.strip_items
+      @share_image_token = share_image_token
+      @pioneer = pioneer_line
+      @price = Game::Market::EditionPrices.call([ @detail.card_season_id ], state: market_state)[@detail.card_season_id]
+    end
+
+    def open_over_its_screen
+      flash.keep
+      flash[:card_window] = request.fullpath
+      redirect_to @browse&.back || home_path
+    end
+
+    def load_window
+      @editions = Game::HeldEditions.call(current_player, card_id: @detail.card_id)
+      @copies = @editions.sum(&:last).nonzero?
+      @reserved = Game::ReservedCopies.call(current_player, card_ids: [ @detail.card_id ])[@detail.card_id] if @copies
+      @share_url = share_url
+      share_image_token
+      @goals = goal_marks.goals_for(@detail.card_id)
+      @showcase = showcase_state
+      market = market_state
+      @orderable = market.open? && @copies.nil? && Game::Market::SoldRarities.of_cards([ @detail.card_id ]).any?
+      @entrustment = Game::Market::CardEntrustment.call(current_player, card_id: @detail.card_id, state: market)
+      @wanted = Game::Market::WantedCopies.call(current_player, card_id: @detail.card_id) if @entrustment&.free&.positive?
+      @trade_holders = trade_holders unless @copies
+      @pioneer = pioneer_line
+      load_prices(market)
+      load_edition_sales
+      @set_url = set_url
+    end
+
+    def share_image_token
+      CardShareImage.current_token(card_season_id: @detail.card_season_id, view: @detail.view, locale: I18n.locale)
+    end
+
     def load_edition_sales
       return if @price.nil? || @price.no_sale?
 
@@ -86,7 +112,7 @@ class CardsController < ApplicationController
       index = pack_index(ids, params[:slot])
       return if index.nil?
 
-      back = Back.new(label: t("cards.show.booster"), path: booster_path(pack: pack.token))
+      back = booster_path(pack: pack.token)
       neighbours(ids, index, back:) { |at| { pack: pack.token, slot: at + 1 } }
     end
 
@@ -94,7 +120,7 @@ class CardsController < ApplicationController
       token = params[:trade]
       return unless current_player && token.is_a?(String) && Game::TradesOf.find(current_player, token)
 
-      back = Back.new(label: t("cards.show.trade"), path: trade_path(token:))
+      back = trade_path(token:)
       Browse.new(position: 1, total: 1, previous: nil, next: nil, back:)
     end
 
@@ -114,7 +140,7 @@ class CardsController < ApplicationController
       return if index.nil?
 
       brother = owner.token if shared
-      back = Back.new(label: t("cards.show.grid"), path: custom_set_album_path(custom_set.token, index, brother:))
+      back = custom_set_album_path(custom_set.token, index, brother:)
       neighbours(custom_set_shown_ids(members, editions), index, back:) { { custom_set: custom_set.token, brother:, cards_of: ("author" if author_cards?) }.compact }
     end
 
@@ -148,7 +174,7 @@ class CardsController < ApplicationController
       return if place.nil?
 
       context = grid_context(source, seen:)
-      back = Back.new(label: t("cards.show.grid"), path: grid_page_path(context, ((place.position - 1) / GRID_SIZE) + 1))
+      back = grid_page_path(context, ((place.position - 1) / GRID_SIZE) + 1)
       browse_around(place, back:) { { grid: context } }
     end
 
@@ -164,7 +190,7 @@ class CardsController < ApplicationController
 
       context = inventory_context(inventory, source)
       page = ((place.position - 1) / GRID_SIZE) + 1
-      back = Back.new(label: t("grand_inventories.show.back"), path: grand_inventory_path(**context, page: (page if page > 1)))
+      back = grand_inventory_path(**context, page: (page if page > 1))
       browse_around(place, back:) { { inventory: context } }
     end
 
@@ -197,7 +223,7 @@ class CardsController < ApplicationController
 
       page = ((browse.position - 1) / SetAlbumLoading::ALBUM_SIZE) + 1
       path = brotherhood_set_path(kind: set.kind, key: set.key, seasons:, page: (page if page > 1))
-      browse.with(back: Back.new(label: t("brotherhood_sets.show.back"), path:))
+      browse.with(back: path)
     end
 
     def album_owner
@@ -216,7 +242,7 @@ class CardsController < ApplicationController
     def profile_browse
       return if params.key?(:set_kind) || album_owner.nil?
 
-      back = Back.new(label: t("cards.show.profile"), path: brother_path(album_owner.token))
+      back = brother_path(album_owner.token)
       browse = set_browse(@detail.sets.first, owner: album_owner)
       browse ? browse.with(back:) : Browse.new(position: 1, total: 1, previous: nil, next: nil, back:)
     end
@@ -224,7 +250,7 @@ class CardsController < ApplicationController
     def me_browse
       return unless current_player && params[:from] == "me"
 
-      back = Back.new(label: t("shell.tabs.me"), path: me_path)
+      back = me_path
       Browse.new(position: 1, total: 1, previous: nil, next: nil, back:)
     end
 
@@ -257,7 +283,7 @@ class CardsController < ApplicationController
 
       context = { set_kind: set.kind, set_key: set.key, brother: owner&.token, **scope }.compact
       path = ->(slug) { slug && helpers.card_detail_path(slug, @detail.view.season_number, context) }
-      back = Back.new(label: t("cards.show.grid"), path: album_page_path(set, place.position, owner:)) if album_back?(owner)
+      back = album_page_path(set, place.position, owner:) if album_back?(owner)
       Browse.new(position: place.position, total: place.total, previous: path.(place.previous), next: path.(place.next), back:)
     end
 

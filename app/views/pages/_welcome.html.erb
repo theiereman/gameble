@@ -2,12 +2,12 @@
         data-controller="welcome seen" data-welcome-heading-value="hub-title"
         data-seen-url-value="<%= welcome_seen_path %>"
         data-action="click->welcome#closeOnScrim close->welcome#closed turbo:submit-end->welcome#submitted">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="welcome-title" class="modal__title kicker"><%= t("pages.home.welcome.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("pages.home.welcome.close") %>" data-action="welcome#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <div class="modal__body welcome-dialog__body">

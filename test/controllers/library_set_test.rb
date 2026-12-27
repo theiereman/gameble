@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/card_window_requests"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
@@ -10,6 +11,7 @@ require_relative "../../app/domains/catalog/test/support/catalog_cards"
 require_relative "../../app/domains/game/test/support/player_states"
 
 class LibrarySetTest < ActionDispatch::IntegrationTest
+  include CardWindowRequests
   include CatalogSeeds
   include GameSets
   include LibraryRequests
@@ -185,12 +187,12 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     sign_in(player)
 
     get library_set_path(locale: :en, kind: "theme", key: "horror")
-    get css_select(".set-album__grid > li")[2].at_css("a.card-link")["href"]
+    get_card_window css_select(".set-album__grid > li")[2].at_css("a.card-link")["href"]
 
     assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Add S1 to showcase"
 
     Game::AddToShowcase.new.call(player:, card_season_id: earlier).value!
-    get card_season_path(locale: :en, slug: slug(members[2]), number: season.number)
+    get_card_window card_season_path(locale: :en, slug: slug(members[2]), number: season.number)
 
     assert_select "form[action='/en/cards/#{slug(members[2])}/seasons/1/showcase'] button.card-detail__showcase", "Remove S1 from showcase"
   end
@@ -466,7 +468,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     assert_equal Catalog::Rarity::TIERS.values.map { [ it.to_s, false ] }, chips(:rarity)
     assert_select "[data-group=sets], [data-group=genre]", false
     assert_select ".set-album > turbo-frame#collection-results[target=_top][data-turbo-action=replace] > ol.set-album__grid > li", 40
-    assert_select "#collection-results [role=status]", "40 cards shown."
+    assert_select "#collection-results [role=status]", "40 cards shown"
     assert_select "[style]", false
   end
 
@@ -487,7 +489,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     assert_select "details.filters__zone[open] .filters__count:not([hidden])", "Active filters: 1"
     assert_equal [ [ "owned", false ], [ "all", false ], [ "missing", true ] ], chips(:state)
     assert_select ".filters__clear:not([hidden])"
-    assert_select "#collection-results [role=status]", "35 cards shown."
+    assert_select "#collection-results [role=status]", "35 cards shown"
 
     get roguelike(state: [ "owned", "missing" ])
     assert_equal 40, slots.size
@@ -514,7 +516,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     get roguelike(rarity: [ "epic" ])
     assert_empty slots
     assert_select ".collection-grid__empty", "Nothing matches these filters."
-    assert_select "#collection-results [role=status]", "No card shown."
+    assert_select "#collection-results [role=status]", "No card shown"
     assert_select ".collection-pages", false
   end
 

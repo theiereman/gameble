@@ -22,7 +22,7 @@
           <li class="luck-line luck-line--packs">
             <span class="luck-line__name">
               <%= t("fortunes.breakdown.packs.#{line.kind}", count: line.count) %>
-              <button type="button" class="help-button" data-tip="<%= note %>" data-tip-align="start" aria-label="<%= note %>">i</button>
+              <button type="button" class="help-button" data-tip="<%= note %>" aria-label="<%= note %>">i</button>
             </span>
             <span class="luck-line__calc"><% if line.each %>× <%= luck_points(line.each, precision: 2) %><% end %></span>
             <span class="luck-line__total"><%= luck_points(line.total) %></span>
@@ -42,7 +42,7 @@
       <dt><%= t("fortunes.breakdown.score") %></dt>
       <dd>
         <span><%= difference %> ÷ <%= luck_points(breakdown.spread) %></span>
-        <button type="button" class="help-button" data-tip="<%= spread_note %>" data-tip-align="start" aria-label="<%= spread_note %>">i</button>
+        <button type="button" class="help-button" data-tip="<%= spread_note %>" aria-label="<%= spread_note %>">i</button>
         <span>= <%= number_with_precision(breakdown.z_score, precision: 2) %> → <%= fortune_index_text(index) %></span>
       </dd>
     </dl>

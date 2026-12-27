@@ -7,6 +7,6 @@
         data: { trade_thread_target: "field", keeps_draft: "" },
         class: class_names("trade-thread__input", "trade-thread__input--refused": error.present?),
         aria: { describedby: ("thread-error-#{trade_token}" if error.present?), invalid: (true if error.present?) }.compact %>
-  <%= render ButtonComponent.new(type: :submit, variant: :secondary, size: :touch, icon: "send", tip: t("trades.thread.send")) %>
+  <%= render ButtonComponent.new(type: :submit, variant: :secondary, icon: "send", tip: t("trades.thread.send")) %>
   <% if error.present? %><p id="thread-error-<%= trade_token %>" class="trade-thread__error"><%= error %></p><% end %>
 <% end %>

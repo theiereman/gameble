@@ -1,16 +1,21 @@
+<%# locals: (chosen:, query:, options:, found:, kinds: [], kind: nil) %>
 <% chosen_keys = chosen.map { "#{it.kind}:#{it.key}" } %>
-<% status = query.present? && found.zero? ? t("library.entry.none", query:) : t("library.entry.found", count: found) %>
+<% status = if query.present? && found.zero? then t("library.entry.none", query:)
+   elsif query.present? || kinds.any? then t("library.entry.found", count: found)
+   end %>
 <fieldset class="filters__group set-filter" data-collection-filters-target="group" data-group="sets">
   <legend class="filters__legend kicker"><%= t("library.filters.groups.sets") %></legend>
-  <fieldset class="set-filter__kinds">
-    <legend class="visually-hidden"><%= t("library.filters.set_kind") %></legend>
-    <% kinds.each do |each_kind| %>
-      <label class="filter-chip">
-        <%= radio_button_tag "set_kind", each_kind, each_kind == kind, id: nil, class: "filter-chip__box" %>
-        <span class="filter-chip__text"><%= t("library.set_kinds.#{each_kind}") %></span>
-      </label>
-    <% end %>
-  </fieldset>
+  <% if kinds.any? %>
+    <fieldset class="set-filter__kinds">
+      <legend class="visually-hidden"><%= t("library.filters.set_kind") %></legend>
+      <% kinds.each do |each_kind| %>
+        <label class="filter-chip">
+          <%= radio_button_tag "set_kind", each_kind, each_kind == kind, id: nil, class: "filter-chip__box" %>
+          <span class="filter-chip__text"><%= t("library.set_kinds.#{each_kind}") %></span>
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
   <div class="set-filter__search">
     <label class="set-filter__label" for="collection-set-search"><%= t("library.filters.set_search.label") %></label>
     <%= search_field_tag "set_q", query, id: "collection-set-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,

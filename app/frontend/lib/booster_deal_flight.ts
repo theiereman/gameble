@@ -1,14 +1,17 @@
 import { BLAST_AT, blastTiming } from "./booster_capsule_timeline"
+import { PILE_CURVES, flightTimes, valueAt } from "./booster_card_curves"
 import { animate, settle } from "./booster_effects"
 import type { PilePose } from "./booster_motion"
 
 // The cards leave the capsule's centre, the centre card first, arc, squash
-// down and bounce into their place. The reference draws
+// down and bounce into their place. The row's reference draws
 // 104 × 146 cards: its pixel distances scale with the real card's height.
 const REFERENCE_CARD_HEIGHT = 146
 const FIRST_OUT = 1056
 const RANK_STAGGER = 48
 const SQUASH_AT = 378
+const HIDDEN_FOR = 6
+const WIDENS_BY = 0.83
 
 export type Flight = Readonly<{
   dx: number
@@ -19,6 +22,8 @@ export type Flight = Readonly<{
   rest: PilePose
   phone?: boolean
 }>
+
+type TimedFrame = readonly [ms: number, frame: Keyframe]
 
 // A card squashes onto its place this long after it leaves the capsule.
 export const CARD_LANDS_AFTER_LEAVING = SQUASH_AT
@@ -36,29 +41,17 @@ const round = (value: number, digits: number) => Number(value.toFixed(digits))
 const place = (x: number, y: number, scaleX: number, scaleY: number, turn: number) =>
   `translate(${round(x, 1)}px, ${round(y, 1)}px) scale(${round(scaleX, 3)}, ${round(scaleY, 3)}) rotate(${round(turn, 2)}deg)`
 
-export function cardFlight({ dx, dy, rank, turn, height, rest, phone = false }: Flight): {
-  keyframes: Keyframe[]
-  options: KeyframeAnimationOptions
-} {
+function rowFrames({ dx, dy, turn, height, rest: { y, scale, rotate: tilt } }: Flight): TimedFrame[] {
   const k = height / REFERENCE_CARD_HEIGHT
-  const { y, scale, rotate: tilt } = rest
-  const resting = place(0, y, scale, scale, tilt)
-  const lift = phone ? 24 : 74
-  const swell = phone ? 0.85 : 1.14
-  const launch = phone ? 0.55 : 0.35
-  const spawn = phone ? 0.45 : 0.2
-  const rise = phone ? "cubic-bezier(.3,.7,.4,1)" : "cubic-bezier(.2,.9,.4,1)"
-  const fall = phone ? "cubic-bezier(.45,0,.7,.6)" : "cubic-bezier(.6,0,.9,.5)"
-  const start = FIRST_OUT + rank * RANK_STAGGER
-  const steps: Array<[number, Keyframe]> = [
-    [-6, { opacity: 0, transform: place(dx, dy, spawn, spawn, 0) }],
-    [0, { opacity: 1, transform: place(dx, dy, launch, launch, 0), easing: rise }],
+  return [
+    [-HIDDEN_FOR, { opacity: 0, transform: place(dx, dy, 0.2, 0.2, 0) }],
+    [0, { opacity: 1, transform: place(dx, dy, 0.35, 0.35, 0), easing: "cubic-bezier(.2,.9,.4,1)" }],
     [
       210,
       {
         opacity: 1,
-        transform: place(dx * 0.45, dy * 0.45 - lift * k, swell, swell, turn),
-        easing: fall,
+        transform: place(dx * 0.45, dy * 0.45 - 74 * k, 1.14, 1.14, turn),
+        easing: "cubic-bezier(.6,0,.9,.5)",
       },
     ],
     [
@@ -73,13 +66,35 @@ export function cardFlight({ dx, dy, rank, turn, height, rest, phone = false }: 
         easing: "ease-in-out",
       },
     ],
-    [600, { opacity: 1, transform: resting, easing: "ease-in-out" }],
+    [600, { opacity: 1, transform: place(0, y, scale, scale, tilt), easing: "ease-in-out" }],
   ]
-  const first = steps[0][0]
-  const duration = steps[steps.length - 1][0] - first
+}
+
+function pileFrames({ dx, dy, turn, height, rest }: Flight): TimedFrame[] {
+  const poseAt = (ms: number) => {
+    const advance = valueAt(PILE_CURVES.advance, ms)
+    const flat = valueAt(PILE_CURVES.squash, ms) - 1
+    const scale = valueAt(PILE_CURVES.size, ms) * (1 + (rest.scale - 1) * advance)
+    return place(
+      dx * (1 - advance),
+      dy * (1 - advance) + rest.y * advance - valueAt(PILE_CURVES.height, ms) * height,
+      scale * (1 - flat * WIDENS_BY),
+      scale * (1 + flat),
+      rest.rotate * advance + valueAt(PILE_CURVES.turn, ms) * turn,
+    )
+  }
+  return [
+    [-HIDDEN_FOR, { opacity: 0, transform: poseAt(0) }],
+    ...flightTimes(PILE_CURVES).map((ms): TimedFrame => [ms, { opacity: 1, transform: poseAt(ms) }]),
+  ]
+}
+
+export function cardFlight(flight: Flight): { keyframes: Keyframe[]; options: KeyframeAnimationOptions } {
+  const steps = flight.phone ? pileFrames(flight) : rowFrames(flight)
+  const duration = HIDDEN_FOR + steps[steps.length - 1][0]
   return {
-    keyframes: steps.map(([time, frame]) => ({ ...frame, offset: (time - first) / duration })),
-    options: { duration, delay: start + first - BLAST_AT, fill: "backwards", easing: "linear" },
+    keyframes: steps.map(([ms, frame]) => ({ ...frame, offset: (HIDDEN_FOR + ms) / duration })),
+    options: { duration, delay: leavesAfterBlast(flight.rank) - HIDDEN_FOR, fill: "backwards", easing: "linear" },
   }
 }
 

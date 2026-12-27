@@ -1,17 +1,17 @@
 <%# locals: (custom_set:) %>
 <dialog id="delete-custom-set" class="modal" aria-labelledby="delete-custom-set-title" aria-describedby="delete-custom-set-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
-  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+  <%= render PanelComponent.new(class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
       <p id="delete-custom-set-title" class="modal__title kicker"><%= t(".title", name: custom_set.name) %></p>
       <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="dialog#close">
-        <%= pixel_icon("close", class: "modal__close-icon") %>
+        <%= action_icon("close") %>
       </button>
     </div>
     <%= form_with url: custom_set_path(token: custom_set.token), method: :delete, class: "delete-custom-set__form", data: { turbo: false } do %>
       <p id="delete-custom-set-text" class="delete-custom-set__text"><%= t(".text") %></p>
-      <div class="delete-custom-set__actions">
+      <div class="key-row delete-custom-set__actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t(".confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
       </div>

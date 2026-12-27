@@ -1,0 +1,8 @@
+<% content_for :back_button, true %>
+
+<div class="stack">
+  <h1><%= t(".heading") %></h1>
+
+  <%= render "back_office/missions/figures", name: "days", title: t("missions.panel.daily"), period_label: t(".columns.day"), periods: @figures.days %>
+  <%= render "back_office/missions/figures", name: "weeks", title: t("missions.panel.weekly"), period_label: t(".columns.week"), periods: @figures.weeks %>
+</div>

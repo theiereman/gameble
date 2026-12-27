@@ -1,5 +1,6 @@
 module CardDetailsHelper
   TRADE_HOLDERS_SHOWN = 3
+  CARD_WINDOW_FRAME = "card-window"
 
   EditionLine = Data.define(:text, :price)
 
@@ -19,7 +20,7 @@ module CardDetailsHelper
     public_url_for(share_image_path(token:, locale: nil))
   end
 
-  def hub_card_window_id(card) = "hub-card-window-#{card.id}-#{card.season_number}"
+  def card_window_link = { turbo_frame: CARD_WINDOW_FRAME, turbo_prefetch: false }
 
   def card_share_data
     { controller: "share", share_copied_value: t("card_details.share.copied"), share_manual_value: t("card_details.share.manual") }
@@ -77,7 +78,7 @@ module CardDetailsHelper
   def link_to_card_detail(view, strings:, context: {}, number: view.season_number, owned: true, goals: [], price: nil, flag_few_sales: true, &)
     label = card_detail_open_label(view, strings, owned:, goals:, price:, flag_few_sales:)
     link_to(card_detail_path(view.id, number, context), class: "card-link", aria: { label: },
-      data: { turbo_prefetch: false }, &)
+      data: card_window_link, &)
   end
 
   def card_detail_copies(copies, reserved)

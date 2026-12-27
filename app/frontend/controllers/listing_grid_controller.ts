@@ -18,8 +18,8 @@ export default class ListingGridController extends Controller<HTMLElement> {
     }
   }
 
-  focusChosen(): void {
-    this.element.querySelector<HTMLElement>(`${CELL}[tabindex="0"]`)?.focus()
+  tabbableCell(): HTMLElement | null {
+    return this.element.querySelector<HTMLElement>(`${CELL}[tabindex="0"]`)
   }
 
   choose(event: Event): void {

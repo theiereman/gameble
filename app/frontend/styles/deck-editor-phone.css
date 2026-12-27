@@ -46,16 +46,6 @@
     outline-offset: var(--space-2);
   }
 
-  .deck-collection__head .sort,
-  .deck-collection__head .sort__button {
-    width: 100%;
-  }
-
-  .deck-collection__head .sort__button {
-    box-sizing: border-box;
-    justify-content: center;
-  }
-
   .deck-dock {
     position: sticky;
     bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--dock-lift));
@@ -85,7 +75,7 @@
   .deck-dock__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--key-gap);
   }
 
   .deck-dock__actions > span {

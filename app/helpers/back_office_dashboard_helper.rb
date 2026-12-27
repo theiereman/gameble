@@ -30,6 +30,9 @@ module BackOfficeDashboardHelper
       daily_pixel: [
         back_office_tile(:daily_pixel, back_office_daily_pixel_path, action: :show?)
       ],
+      missions: [
+        back_office_tile(:missions, back_office_missions_path, action: :show?)
+      ],
       market: [
         back_office_tile(:market, back_office_market_path, action: :show?)
       ],

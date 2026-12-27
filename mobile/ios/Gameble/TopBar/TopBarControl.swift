@@ -1,14 +1,5 @@
 import UIKit
 
-private final class BadgeLabel: UILabel {
-    private static let sidePadding: CGFloat = 3
-
-    override var intrinsicContentSize: CGSize {
-        let size = super.intrinsicContentSize
-        return CGSize(width: size.width + Self.sidePadding * 2, height: size.height)
-    }
-}
-
 final class TopBarControl: UIControl {
     static let height: CGFloat = 40
 
@@ -56,24 +47,15 @@ final class TopBarControl: UIControl {
     }
 
     func addBadge() {
-        badge.translatesAutoresizingMaskIntoConstraints = false
-        badge.font = Typeface.bold(11)
-        badge.textColor = Palette.onAlert
-        badge.backgroundColor = Palette.alert
-        badge.textAlignment = .center
-        badge.isHidden = true
         addSubview(badge)
         NSLayoutConstraint.activate([
             badge.topAnchor.constraint(equalTo: topAnchor, constant: -6),
-            badge.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 6),
-            badge.heightAnchor.constraint(equalToConstant: 17),
-            badge.widthAnchor.constraint(greaterThanOrEqualToConstant: 17)
+            badge.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 6)
         ])
     }
 
     func showBadge(_ text: String) {
-        badge.text = text.isEmpty ? nil : text
-        badge.isHidden = text.isEmpty
+        badge.show(text, background: Palette.alert, color: Palette.onAlert)
     }
 
     func embed(_ content: UIView) {

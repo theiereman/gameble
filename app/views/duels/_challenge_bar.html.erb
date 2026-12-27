@@ -1,0 +1,16 @@
+<%# locals: (challenge:, title_id:, heading:) %>
+<% seconds = challenge.seconds_left %>
+<% days = (seconds / 1.day.to_f).ceil %>
+<div class="modal__head duel-offer__head">
+  <%= content_tag heading, t("duels.challenge.received.title"), id: title_id, class: "modal__title kicker duel-offer__title" %>
+  <%= render("duels/challenge_mode", challenge:) %>
+  <p class="modal__info duel-offer__clock">
+    <% if challenge.deferred? %>
+      <b class="duel-offer__time"><%= t("duels.challenge.deferred.days_short", count: days) %></b>
+      <span class="visually-hidden"><%= t("duels.challenge.received.days_remaining", count: days) %></span>
+    <% else %>
+      <b class="duel-offer__time duel-offer__time--live"><span data-countdown-target="clock"><%= seconds %></span> <%= t("duels.challenge.seconds") %></b>
+      <span class="visually-hidden"><%= t("duels.challenge.received.seconds_remaining") %></span>
+    <% end %>
+  </p>
+</div>

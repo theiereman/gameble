@@ -7,7 +7,7 @@
           { value: "public", label: t("squads.visibility.public"), checked: visibility == "public" },
           { value: "private", label: t("squads.visibility.private"), checked: visibility == "private" }
         ]) %>
-    <div class="squad__dialog-actions">
+    <div class="key-row squad__dialog-actions">
       <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.founding.create") %><% end %>
       <%= render ButtonComponent.new(variant: :secondary, data: { action: "bottom-sheet#close" }) do %><%= t("squads.cancel") %><% end %>
     </div>

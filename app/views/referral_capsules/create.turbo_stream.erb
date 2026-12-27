@@ -1,0 +1,6 @@
+<%= turbo_stream.replace "friends-referral", partial: "friends/referral", locals: { referral: @referral } %>
+<%= turbo_stream.replace "packs-chip", partial: "shell/packs_chip", locals: { bank: @bank, refresh: true } %>
+<%= turbo_stream.remove "bell-referral-capsules" if @referral.waiting.zero? %>
+<% if @alert %>
+  <%= turbo_stream.append "toasts" do %><%= render ToastComponent.new(message: @alert, tone: :alert) %><% end %>
+<% end %>
