@@ -5211,7 +5211,6 @@ en:
       nobody: "Nobody is selling “%{query}”"
       search_label: Search a game
       search_placeholder: Search a game
-      season_chip: "Season %{number}"
     screen:
       all_heading: ALL LISTINGS
       chips_label: Market sections

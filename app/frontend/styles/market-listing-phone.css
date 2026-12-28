@@ -5,18 +5,8 @@
     padding: 0;
   }
 
-  .market-listing__header,
   .market-listing__card {
     display: contents;
-  }
-
-  .market-listing__title,
-  .market-listing__kicker {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .market-listing__layout {

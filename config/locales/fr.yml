@@ -3665,7 +3665,6 @@ fr:
       search_placeholder: "Rechercher un jeu"
       groups:
         mine: "Vos cartes"
-      season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
       nobody: "Personne ne vend « %{query} »"
       clear_search: "EFFACER LA RECHERCHE"

@@ -1039,7 +1039,7 @@ Behavior only. Contrast values live in `DESIGN.md` (see Colors).
 | Swap finished | The board's status line |
 | Sub-view opened (phone) | Its heading |
 | Back or dialog closed | The element that opened it |
-| Annonce opened, or a tile or row opened | The Annonce's h1, the card's title |
+| Annonce opened, or a tile or row opened | The Annonce's h1, the card's title, visually hidden |
 | Bid or raise accepted | The result's heading |
 | Archive card bought, or a copy sold to an order (author, 2026-11-20) | The result's heading |
 | Archive purchase confirmation or Slot purchase opened | The dialog's title, so the price is read before any button |

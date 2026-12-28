@@ -8,39 +8,6 @@
   padding: var(--space-6) var(--space-gutter-phone);
 }
 
-.market-listing__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.market-listing__kicker {
-  margin: 0;
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
-.market-listing__kicker--common {
-  color: var(--color-rarity-commune);
-}
-
-.market-listing__kicker--uncommon {
-  color: var(--color-rarity-peu-commune);
-}
-
-.market-listing__kicker--rare {
-  color: var(--color-rarity-rare);
-}
-
-.market-listing__kicker--epic {
-  color: var(--color-rarity-epique);
-}
-
-.market-listing__kicker--legendary {
-  color: var(--color-rarity-legendaire);
-}
-
 /* The bar fills from the listing on the left to the end on the right, each end named under it. */
 .market-listing__timeline {
   display: grid;
@@ -78,13 +45,6 @@
 
 .market-listing__progress--soon::-moz-progress-bar {
   background: var(--color-attention);
-}
-
-.market-listing__title {
-  margin: 0;
-  color: var(--color-gold);
-  font: var(--font-screen-title);
-  letter-spacing: var(--tracking-screen-title);
 }
 
 .market-listing__layout {
