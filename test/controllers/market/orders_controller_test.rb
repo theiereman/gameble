@@ -428,7 +428,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "#market-suspended-banner"
-    assert_select "button.order-form__submit[disabled] + #order-closed[role=alert][tabindex='-1'][autofocus]", "The market is closed for now."
+    assert_select ".order-form__keys:has(> button.order-form__submit[disabled]) + #order-closed[role=alert][tabindex='-1'][autofocus]", "The market is closed for now."
     assert_select "#order-error[hidden]"
     assert_select "#order-price:not([aria-invalid])"
   end
@@ -563,6 +563,67 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#order-form input[name=goal][value='1'] + input[name=of][value='2']"
     assert_select "#order-chain-result", 0
     assert_select "h1#order-form-heading:not([autofocus])"
+  end
+
+  def chain_goal_of_three
+    fund!(@player, 100_000)
+    insert_set(%i[rare_card_one portal_one legendary_card_one].map { catalog_card_seasons(it).id }, { complete: 3 })
+    Game::AddGoal.new.call(player: @player, kind: "theme", key: "roguelike").value!
+  end
+
+  def chain_path(slug, of: 3) = new_market_card_order_path(locale: :en, slug:, goal: 1, of:)
+
+  test "in a chain, arrows on both sides of the button lead to the cards before and after, dead at either end" do
+    chain_goal_of_three
+    sign_in(@player)
+
+    get chain_path("portal")
+    assert_select ".order-form__keys > a.button--icon[href=?]:first-child", chain_path("blue-depths"), "Previous card"
+    assert_select ".order-form__keys > a.button--icon[href=?]:last-child", chain_path("golden-crown"), "Next card"
+
+    get chain_path("blue-depths")
+    assert_select ".order-form__keys > button.button--icon[disabled]:first-child", "Previous card"
+    assert_select ".order-form__keys > a.button--icon", 1
+
+    get chain_path("golden-crown")
+    assert_select ".order-form__keys > button.button--icon[disabled]:last-child", "Next card"
+    assert_select ".order-form__keys > a.button--icon", 1
+  end
+
+  test "no arrows outside a chain, for a goal that is none of the player's, or on the chain's only card" do
+    chain_goal
+    sign_in(@player)
+
+    open_form
+    assert_select ".order-form__keys .button--icon", 0
+
+    get new_market_card_order_path(locale: :en, slug: "blue-depths", goal: 7, of: 2)
+    assert_select ".order-form__keys .button--icon", 0
+
+    place
+    get chain_path("portal", of: 1)
+    assert_select ".order-form__keys .button--icon", 0
+  end
+
+  test "an order placed after passing a card over goes on to the card after it, never back to the one passed over" do
+    chain_goal_of_three
+    sign_in(@player)
+
+    place_in_chain(slug: "portal", price: "300", of: 3)
+
+    assert_redirected_to chain_path("golden-crown")
+    assert_equal "Order placed on Portal: 300 PiCoins held. Card 2 of 3.", flash[:order_chain]
+  end
+
+  test "an order on the set's last card ends the chain on the album, which still offers the card passed over" do
+    chain_goal
+    sign_in(@player)
+
+    place_in_chain(slug: "portal", price: "300")
+
+    assert_redirected_to library_set_path(locale: :en, kind: "theme", key: "roguelike")
+    follow_redirect!
+    assert_select "#set-album-goal a[href=?]", new_market_card_order_path(locale: :en, slug: "blue-depths", goal: 1, of: 1)
   end
 
   test "a goal number that is none of the player's leads to MY ORDERS, as an order without a chain" do

@@ -64,6 +64,7 @@ module Market
         @goal = goal_marks.needs.find { it.missing_card_ids.include?(@detail.card_id) }
         @from = params[:from].presence_in(BACK_FROM)
         @chain = chain_params
+        @neighbours = neighbours_in(chained_goal)
       end
 
       def load_listings
@@ -92,6 +93,10 @@ module Market
         goal_marks.needs.find { it.position.to_s == number } if number
       end
 
+      def neighbours_in(goal)
+        Game::Market::CardsToOrder.around(current_player, goal, @detail.card_id, locale: I18n.locale) if goal
+      end
+
       def answer_placed(order)
         goal = chained_goal
         return continue_chain(goal, order) if goal
@@ -101,10 +106,10 @@ module Market
       end
 
       def continue_chain(goal, order)
-        left = Game::Market::CardsToOrder.call(current_player, [ goal ], locale: I18n.locale).fetch(goal.goal_id, [])
-        length = [ params[:of].to_s.to_i, left.size + 1 ].max
-        line = t("market.orders.create.chain", card: @detail.view.title, amount: helpers.picoins(order.price), index: length - left.size, count: length)
-        return redirect_to_next(goal, left.first, line, length) if left.any?
+        following = neighbours_in(goal).after
+        length = [ params[:of].to_s.to_i, following.size + 1 ].max
+        line = t("market.orders.create.chain", card: @detail.view.title, amount: helpers.picoins(order.price), index: length - following.size, count: length)
+        return redirect_to_next(goal, following.first, line, length) if following.any?
 
         flash[:notice] = line
         flash[:order_chain_ended] = true

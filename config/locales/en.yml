@@ -4916,6 +4916,7 @@ en:
         heading_for: "Buy order · %{card}"
         held_now: Held now
         listing_name: "See the listing, %{rarity} season %{season}, sold by %{name}, %{amount} PiCoins"
+        next_card: Next card
         no_best_order: none
         not_sold: "%{card} exists only below Rare, and the market sells Rare cards and above: no buy order can reach it."
         archives: ARCHIVES
@@ -4923,6 +4924,7 @@ en:
         buy: "BUY · %{amount}"
         buy_label: Buy from the Archives, %{card} %{rarity} season %{season}, %{amount} PiCoins
         nobody: "Nobody is selling %{card} right now. A player who has one will see your price when selling or entrusting it."
+        previous_card: Previous card
         price: MY PRICE
         see_listing: SEE THE LISTING
         sold_by_html: "Sold by %{name}"

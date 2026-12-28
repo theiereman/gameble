@@ -5,6 +5,7 @@
 <% closed_refusal = @refusal if @refusal_code == :market_closed %>
 <% field_refusal = @refusal unless closed_refusal %>
 <% running = @running %>
+<% chained = @neighbours && (@neighbours.before + @neighbours.after).any? %>
 <%= form_with url: (running ? market_order_path(token: running.token) : market_card_orders_path(slug: card.id)), method: (running ? :patch : :post),
       id: "order-form", class: "order-form__form", data: order_form_data do %>
   <%= hidden_field_tag :slug, card.id, id: nil if running %>
@@ -48,10 +49,14 @@
     </div>
   </dl>
   <p class="market-bid__small"><%= t("market.orders.new.free_cancel") %></p>
-  <button type="submit" class="button button--primary order-form__submit" data-order-form-target="button" <%= "disabled" if closed %>
-          <%= tag.attributes(aria: { describedby: ("market-suspended-banner" if @suspended) }) %>>
-    <%= t(running ? "market.orders.new.reprice" : "market.orders.new.submit") %><%= tag.span t("market.orders.new.submit_amount_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })), data: { order_form_target: "buttonAmount" }, hidden: price.nil? %>
-  </button>
+  <div class="order-form__keys key-row">
+    <%= order_neighbour_key("previous", t("market.orders.new.previous_card"), @neighbours.before.last, @chain) if chained %>
+    <button type="submit" class="button button--primary order-form__submit" data-order-form-target="button" <%= "disabled" if closed %>
+            <%= tag.attributes(aria: { describedby: ("market-suspended-banner" if @suspended) }) %>>
+      <%= t(running ? "market.orders.new.reprice" : "market.orders.new.submit") %><%= tag.span t("market.orders.new.submit_amount_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })), data: { order_form_target: "buttonAmount" }, hidden: price.nil? %>
+    </button>
+    <%= order_neighbour_key("next", t("market.orders.new.next_card"), @neighbours.after.first, @chain) if chained %>
+  </div>
   <% if running %>
     <%= render ButtonComponent.new(variant: :secondary, opens: order_cancel_dialog_id(running.token), aria_label: t("market.my_orders.cancel_name", card: card.title)) do %>
       <%= t("market.my_orders.cancel") %>

@@ -117,8 +117,17 @@
   color: var(--color-gold);
 }
 
+.order-form__keys > .button--icon {
+  flex: none;
+}
+
+.order-form__keys > .order-form__submit {
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
 .order-form__submit {
-  width: 100%;
   min-height: var(--space-touch-min);
 }
 
