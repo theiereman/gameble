@@ -64,6 +64,7 @@ export function cardFrom(data: Dataset): OpeningCard {
     season: whole(data.season),
     tier: tierOf(data.tier),
     coverUrl: data.coverUrl ?? "",
+    coverDepths: JSON.parse(data.coverDepths ?? "[]"),
     title: data.title ?? "",
     number: data.number ?? "",
     year: data.year ? whole(data.year) : null,

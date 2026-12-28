@@ -5201,30 +5201,22 @@ en:
         rare: R
         uncommon: U
       new:
-        free_cancel: "PiCoins returned if the order expires or you cancel it. Free cancellation."
-        tip: "A seller who opens an auction at your price or below makes your order its first bid. An order never bids on an auction already open."
-        at_least: "At least %{amount}, the %{rarity} minimum"
+        tip: "Your price is held for %{days}, then returned if the order expires. You can cancel before that at no cost. A seller who opens an auction at your price or below makes your order its first bid."
+        at_least: "At least %{amount}"
         available_now: AVAILABLE NOW
         best_order: Best current order
         current_price: Current price
-        duration: Duration
         edition: "%{rarity} · S%{season}"
-        edition_minimum: "minimum %{amount}"
-        edition_missed: "price too low"
-        edition_reached: "included"
-        editions_label: "Editions your order can buy"
-        goal: "You are missing this card for %{set}"
         heading: BUY ORDER
         heading_for: "Buy order · %{card}"
-        held_now: Held now
         listing_name: "See the listing, %{rarity} season %{season}, sold by %{name}, %{amount} PiCoins"
-        no_best_order: none
+        next_card: Next card
         not_sold: "%{card} exists only below Rare, and the market sells Rare cards and above: no buy order can reach it."
         archives: ARCHIVES
         fixed: fixed price
         buy: "BUY · %{amount}"
         buy_label: Buy from the Archives, %{card} %{rarity} season %{season}, %{amount} PiCoins
-        nobody: "Nobody is selling %{card} right now. A player who has one will see your price when selling or entrusting it."
+        previous_card: Previous card
         price: MY PRICE
         see_listing: SEE THE LISTING
         sold_by_html: "Sold by %{name}"
@@ -5521,7 +5513,6 @@ en:
       nobody: "Nobody is selling “%{query}”"
       search_label: Search a game
       search_placeholder: Search a game
-      season_chip: "Season %{number}"
     screen:
       all_heading: ALL LISTINGS
       chips_label: Market sections
@@ -7075,7 +7066,6 @@ en:
       committed:
         one: "%{amount} committed"
         other: "%{amount} committed"
-      label: Balance
       link: "Your balance, to the market:"
     bank:
       label: Capsule reserve
@@ -7150,7 +7140,6 @@ en:
       reaction_trade: "%{card} for %{partner_card}"
       read_all: Mark all as read
       resume: Resume
-      see: See
       title: What is new
       trade: "%{name} awaits your answer to a trade."
       trade_accepted: "%{name} accepted your trade."

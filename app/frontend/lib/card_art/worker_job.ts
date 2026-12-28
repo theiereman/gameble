@@ -2,6 +2,7 @@ import { applyPalette, buildPalette, pixelate, type Color, type Pixels } from "p
 import { downscale } from "./downscale"
 import { findSharpBand, SAMPLE_WIDTH, type Band } from "./letterbox"
 import { isFlatGrey, isTooSmall } from "./placeholder"
+import { planeSprite } from "./planes"
 
 export type ArtJob = {
   url: string
@@ -10,6 +11,8 @@ export type ArtJob = {
   paletteWidth: number
   paletteHeight: number
   colors: number
+  planes?: number
+  zoom?: number
 }
 
 export type JobResult =
@@ -30,7 +33,12 @@ export const PALETTE_LIMIT = 256
 
 export type WorkerContext = Pick<
   OffscreenCanvasRenderingContext2D,
-  "drawImage" | "imageSmoothingEnabled" | "imageSmoothingQuality" | "getImageData" | "putImageData"
+  | "drawImage"
+  | "globalCompositeOperation"
+  | "imageSmoothingEnabled"
+  | "imageSmoothingQuality"
+  | "getImageData"
+  | "putImageData"
 >
 
 export type WorkerSurface = {
@@ -108,6 +116,7 @@ export async function runJob(job: ArtJob, environment: JobEnvironment): Promise<
   }
 
   try {
+    if (job.planes) return planesOf(bitmap, job.planes, job, environment)
     if (isTooSmall(bitmap.width, bitmap.height)) return MISSING
     const band = sharpBand(bitmap, environment)
     const art = artPixels(bitmap, job.width, job.height, band, environment)
@@ -137,6 +146,16 @@ export async function runJob(job: ArtJob, environment: JobEnvironment): Promise<
   } finally {
     bitmap.close()
   }
+}
+
+function planesOf(
+  bitmap: ImageBitmap,
+  count: number,
+  { width, height, zoom = 1 }: ArtJob,
+  { createSurface }: JobEnvironment,
+): JobResult {
+  const sprite = planeSprite(bitmap, count, { width, height, zoom }, createSurface)
+  return sprite ? { status: "drawn", bitmap: sprite.canvas.transferToImageBitmap() } : UNSUPPORTED
 }
 
 function sharpBand(bitmap: ImageBitmap, { createSurface }: JobEnvironment): Band | null {

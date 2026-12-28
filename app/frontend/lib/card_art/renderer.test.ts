@@ -73,6 +73,7 @@ function setup(options: ArtRendererOptions = {}) {
       return worker
     },
     supported: () => true,
+    planeZoom: () => 2,
     plain,
     ...options,
   })
@@ -110,6 +111,54 @@ describe("createArtRenderer", () => {
     expect(drawImage).toHaveBeenCalledWith(result.bitmap, 0, 0)
     expect([canvas.width, canvas.height]).toEqual([68, 108])
     expect(result.fake.closed).toBe(false)
+  })
+
+  it("leans the planes of an art it has drawn, and leaves alone one it has not", async () => {
+    const { renderer, worker } = setup()
+    const { canvas, element } = target()
+    const drawImage = vi.fn()
+    canvas.getContext.mockReturnValue({ drawImage, clearRect: vi.fn() } as never)
+    const options = { ...SIZE, depths: [-7, 7] }
+    const lean = { dx: 0.5, dy: 0 }
+
+    const rendering = renderer.render(url(1), element, options)
+    expect(worker().posted[0]).toMatchObject({ planes: 2, zoom: 2 })
+    expect(renderer.lean(url(1), element, lean, options)).toBe(false)
+    const result = drawn()
+    worker().answer(url(1), result)
+    await rendering
+    expect(drawImage).toHaveBeenCalledTimes(2)
+    expect([canvas.width, canvas.height]).toEqual([136, 216])
+    drawImage.mockClear()
+
+    expect(renderer.lean(url(1), element, lean, options)).toBe(true)
+    expect([canvas.width, canvas.height]).toEqual([136, 216])
+    const [far, near] = drawImage.mock.calls
+    expect(far[0]).toBe(result.bitmap)
+    expect(near[5]).toBeGreaterThan(far[5])
+    expect(near[6]).toBe(far[6])
+
+    drawImage.mockClear()
+    renderer.lean(url(1), element, { dx: 0.5001, dy: 0 }, options)
+    expect(drawImage).not.toHaveBeenCalled()
+  })
+
+  it("lets go of the oldest arts once the cache holds too many pixels, whatever their number", async () => {
+    const { renderer, worker } = setup({ cachePixels: 1000 })
+    const large = () => {
+      const result = drawn()
+      Object.assign(result.fake, { width: 20, height: 30 })
+      return result
+    }
+    const [first, second] = [large(), large()]
+
+    for (const [index, result] of [first, second].entries()) {
+      const rendering = renderer.render(url(index), target().element, SIZE)
+      worker().answer(url(index), result)
+      await rendering
+    }
+
+    expect([first.fake.closed, second.fake.closed]).toEqual([true, false])
   })
 
   it("passes the palette size and colour count", () => {

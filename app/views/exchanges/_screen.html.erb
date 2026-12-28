@@ -1,0 +1,8 @@
+<%# locals: (current:, content:, keep: false) %>
+<%= render "exchanges/tabs", current:, keep: %>
+<%= turbo_frame_tag ExchangesHelper::SCREEN_FRAME, target: "_top", class: "exchanges-screen" do %>
+  <%= content %>
+  <% if turbo_frame_request_id == ExchangesHelper::SCREEN_FRAME %>
+    <%= tag.template render("shell/top_bar"), data: { exchanges_arrival: current, title: content_for(:title) } %>
+  <% end %>
+<% end %>

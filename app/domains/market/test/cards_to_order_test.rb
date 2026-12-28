@@ -56,6 +56,27 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
     assert_includes titles, "Blue Depths"
   end
 
+  def around(card_season)
+    need = Game::GoalNeeds.call(@player).sole
+    neighbours = Game::Market::CardsToOrder.around(@player, need, card_season.card_id, locale: :en)
+    [ neighbours.before.map(&:title), neighbours.after.map(&:title) ]
+  end
+
+  test "the cards to order around a card are split by its place in the set, itself left out" do
+    assert_equal [ [], [ "Portal", "Golden Crown" ] ], around(@rare)
+    assert_equal [ [ "Blue Depths" ], [ "Golden Crown" ] ], around(@epic)
+    assert_equal [ [ "Blue Depths", "Portal" ], [] ], around(@legendary)
+  end
+
+  test "a card just ordered or just obtained keeps its place, and an ordered neighbour is passed over" do
+    order!(@player, @epic, 300)
+    assert_equal [ [ "Blue Depths" ], [ "Golden Crown" ] ], around(@epic)
+    assert_equal [ [], [ "Golden Crown" ] ], around(@rare)
+
+    hold(@player, @rare.id)
+    assert_equal [ [], [ "Golden Crown" ] ], around(@rare)
+  end
+
   test "nothing while the market is suspended or was never opened, nor for a visitor" do
     assert_equal({}, cards(nil))
 

@@ -4,7 +4,13 @@ import { cloneTemplate } from "../lib/templates"
 import { drawCardArt } from "../lib/card_art"
 import type { Rarity } from "../lib/card_types"
 
-export type TraySlotView = Readonly<{ tier: Rarity; coverUrl: string; name: string; stored: boolean }>
+export type TraySlotView = Readonly<{
+  tier: Rarity
+  coverUrl: string
+  coverDepths: readonly number[]
+  name: string
+  stored: boolean
+}>
 
 export type TrayView = Readonly<{
   key: string
@@ -96,6 +102,7 @@ export default class BoosterTrayController extends Controller<HTMLElement> {
         ...THUMBNAIL,
         paletteWidth: this.paletteWidthValue,
         paletteHeight: this.paletteHeightValue,
+        depths: slot.coverDepths,
         signal: abort.signal,
       })
     }

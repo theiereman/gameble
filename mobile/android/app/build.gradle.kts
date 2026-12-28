@@ -70,8 +70,8 @@ kotlin {
 }
 
 dependencies {
-    implementation("dev.hotwire:core:1.3.2")
-    implementation("dev.hotwire:navigation-fragments:1.3.2")
+    implementation("dev.hotwire:core:1.5.0")
+    implementation("dev.hotwire:navigation-fragments:1.5.0")
     implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("com.google.android.material:material:1.12.0")

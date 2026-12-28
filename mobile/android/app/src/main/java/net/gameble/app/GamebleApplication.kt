@@ -28,7 +28,7 @@ class GamebleApplication : Application() {
             Hotwire.config.logger.logLevel = HotwireLogLevel.DEBUG
             Hotwire.config.webViewDebuggingEnabled = true
         }
-        Hotwire.config.applicationUserAgentPrefix = "Gameble Android;"
+        Hotwire.config.applicationUserAgentPrefix = "Gameble Android; follows-address;"
         Hotwire.config.jsonConverter = KotlinXJsonConverter()
         Hotwire.loadPathConfiguration(
             context = this,

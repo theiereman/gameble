@@ -28,6 +28,9 @@ class GamebleWebFragment : HotwireWebFragment() {
     var dialogOpen = false
         private set
 
+    var sheetOpen = false
+        private set
+
     var pullHeld = false
         set(held) {
             field = held
@@ -46,6 +49,11 @@ class GamebleWebFragment : HotwireWebFragment() {
         host?.screenDialogChanged(navigator, open)
     }
 
+    fun sheetChanged(open: Boolean) {
+        sheetOpen = open
+        host?.screenSheetChanged(navigator, open)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         hideAppBar()
@@ -55,7 +63,7 @@ class GamebleWebFragment : HotwireWebFragment() {
 
     override fun onStart() {
         super.onStart()
-        host?.screenOnView(navigator, dialogOpen)
+        host?.screenOnView(navigator, this)
     }
 
     // A WebView rasters only what is on screen; a tab sliding in would otherwise paint itself as it arrives.
@@ -120,6 +128,7 @@ class GamebleWebFragment : HotwireWebFragment() {
 
     override fun onWebViewDetached(webView: HotwireWebView) {
         attachedWebView = null
+        sheetOpen = false
         webView.setOnScrollChangeListener(null)
         webView.setOnTouchListener(null)
         super.onWebViewDetached(webView)

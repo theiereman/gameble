@@ -69,6 +69,7 @@ class MainActivity : GamebleActivity() {
     override fun currentScreen(): View = findViewById(bottomNavigation.currentTab.configuration.navigatorHostId)
 
     override fun showTabs(shown: Boolean) {
+        if (tabsShown == shown) return
         tabsShown = shown
         bottomNavigation.visibility = if (shown) Visibility.DEFAULT else Visibility.HIDDEN
         ViewCompat.requestApplyInsets(findViewById(R.id.screens))

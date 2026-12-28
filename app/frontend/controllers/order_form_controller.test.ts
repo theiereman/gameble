@@ -7,12 +7,9 @@ import { serverTemplate } from "../lib/server_html"
 const markup = (refused: boolean): string => `
   <form id="order-form" data-controller="order-form" data-action="submit->order-form#submit turbo:submit-end->order-form#submitted" data-order-form-locale-value="en">
     <input id="order-price" type="text" data-order-form-target="input" data-action="input->order-form#type keydown->order-form#keydown"
-      ${refused ? 'aria-invalid="true" aria-describedby="order-lowest order-error"' : 'aria-describedby="order-lowest"'}>
+      ${refused ? 'aria-invalid="true" aria-describedby="order-error"' : ""}>
     <p id="order-error" data-order-form-target="error" ${refused ? "" : "hidden"}>refused</p>
-    <span id="held" data-order-form-target="amount">0</span>
-    <span id="reached" data-order-form-target="reached" data-minimum="78" hidden>included</span>
-    <span id="missed" data-order-form-target="missed" data-minimum="78" hidden>price too low</span>
-    <button id="go" type="submit" data-order-form-target="button">PLACE<span id="go-amount" data-order-form-target="buttonAmount" hidden> · <span data-order-form-target="amount">0</span></span></button>
+    <button id="go" type="submit" data-order-form-target="button">PLACE<span id="go-amount" data-order-form-target="buttonAmount" hidden> · <span id="amount" data-order-form-target="amount">0</span></span></button>
   </form>`
 
 let application: Application
@@ -46,25 +43,13 @@ afterEach(() => {
 })
 
 describe("typing a price", () => {
-  it("redraws the amounts as the player types", async () => {
+  it("writes the amount on the button as the player types", async () => {
     await mount()
 
     type("100")
 
-    expect(el("held").textContent).toBe("100")
+    expect(el("amount").textContent).toBe("100")
     expect(el("go-amount").hidden).toBe(false)
-  })
-
-  it("says whether the price reaches an edition, and nothing of an empty field", async () => {
-    await mount()
-    const shown = () => [!el("reached").hidden, !el("missed").hidden]
-
-    type("77")
-    expect(shown()).toEqual([false, true])
-    type("78")
-    expect(shown()).toEqual([true, false])
-    type("")
-    expect(shown()).toEqual([false, false])
   })
 
   it("hides the refusal and drops aria-invalid once the player types again", async () => {
@@ -75,7 +60,7 @@ describe("typing a price", () => {
     const input = el<HTMLInputElement>("order-price")
     expect(el("order-error").hidden).toBe(true)
     expect(input.hasAttribute("aria-invalid")).toBe(false)
-    expect(input.getAttribute("aria-describedby")).toBe("order-lowest")
+    expect(input.hasAttribute("aria-describedby")).toBe(false)
   })
 })
 

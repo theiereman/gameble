@@ -1,4 +1,16 @@
 module ExchangesHelper
+  SCREEN_FRAME = "exchanges-screen".freeze
+  ANDROID_APP = "Hotwire Native Android".freeze
+  FOLLOWS_ADDRESS = "follows-address".freeze
+
+  def exchanges_tab_link(tab)
+    way = app_returns_to_first_address? ? { turbo_action: "replace" } : { turbo_frame: SCREEN_FRAME }
+    { turbo_prefetch: false, action: "exchanges-tabs#follow", exchanges_tabs_target: "tab", tab: }.merge(way)
+  end
+
+  # Hotwire Native Android before 1.5 comes back to the address a screen was opened at, not to the one it took since.
+  def app_returns_to_first_address? = app_user_agent.include?(ANDROID_APP) && app_user_agent.exclude?(FOLLOWS_ADDRESS)
+
   def kept_exchanges_tab
     @kept_exchanges_tab ||= Game::ExchangesTab.call(current_player)
   end

@@ -8,9 +8,10 @@
 <% end %>
 <% thread = local_assigns[:thread] %>
 <% lone_list = view == :list && trade.nil? %>
+<% screen = capture do %>
 <%= tag.section class: class_names("trades trades--#{view} page page--wide", "trades--lone-list": lone_list), aria: { labelledby: "trades-heading" },
       data: { controller: "live-refresh", live_refresh_signal_value: "trades-updated" } do %>
-  <%= render "exchanges/tabs", current: :friends, keep: view == :list %>
+  <%= render "exchanges/tabs", current: :friends if view == :board %>
   <h1 id="trades-heading" class="visually-hidden" tabindex="-1"><%= t("trades.title") %></h1>
   <div class="trades__layout">
     <% preload_avatars(trades.all.map(&:friend)) %>
@@ -36,4 +37,10 @@
       <% end %>
     <% end %>
   </div>
+<% end %>
+<% end %>
+<% if view == :list %>
+  <%= render "exchanges/screen", current: :friends, keep: true, content: screen %>
+<% else %>
+  <%= screen %>
 <% end %>

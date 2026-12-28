@@ -29,14 +29,22 @@
   font-size: 22px;
 }
 
+/* On a phone the top bar holds the balance. */
+@media (max-width: 719px) {
+  .market-desk__purse {
+    display: none;
+  }
+
+  .market-desk .market-screen__actions,
+  .market-desk .market-screen__actions > .button {
+    flex: 1;
+  }
+}
+
 @media (max-width: 559px) {
   .market-desk {
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-  }
-
-  .market-desk__available {
-    font-size: 18px;
   }
 }
 

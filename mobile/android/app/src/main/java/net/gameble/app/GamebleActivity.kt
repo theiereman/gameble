@@ -50,7 +50,7 @@ abstract class GamebleActivity : HotwireActivity() {
 
     protected open fun leaveRoot(): Boolean = false
 
-    open fun showTabs(shown: Boolean) = Unit
+    protected open fun showTabs(shown: Boolean) = Unit
 
     // A season duel takes the whole screen on its side: no bars of the app or the system, and the phone held landscape.
     fun showArena(shown: Boolean) {
@@ -114,13 +114,14 @@ abstract class GamebleActivity : HotwireActivity() {
 
     fun screenOnView(
         navigator: Navigator,
-        dialogOpen: Boolean = (navigator.takeIf { it.isReady() }?.currentDestination as? GamebleWebFragment)?.dialogOpen == true
+        screen: GamebleWebFragment? = navigator.takeIf { it.isReady() }?.currentDestination as? GamebleWebFragment
     ) {
         if (navigator !== delegate.currentNavigator) return
         showLeftSide(navigator)
         topBar?.hideBalance()
         setTopBarShown(true)
-        topBar?.setDimmed(dialogOpen)
+        topBar?.setDimmed(screen?.dialogOpen == true)
+        showTabs(screen?.sheetOpen != true)
         playerTouchedScreen = false
     }
 
@@ -132,6 +133,10 @@ abstract class GamebleActivity : HotwireActivity() {
 
     fun screenDialogChanged(navigator: Navigator, open: Boolean) {
         if (navigator === delegate.currentNavigator) topBar?.setDimmed(open)
+    }
+
+    fun screenSheetChanged(navigator: Navigator, open: Boolean) {
+        if (navigator === delegate.currentNavigator) showTabs(!open)
     }
 
     fun screenLabelsChanged() {

@@ -1,19 +1,21 @@
 <%# locals: (current:, keep: false) %>
 <% if current_player %>
   <%= tag.nav class: "exchanges-tabs", aria: { label: t("exchanges.tabs.label") },
-        data: { controller: "exchanges-tabs", exchanges_tabs_url_value: exchanges_tab_path, exchanges_tabs_current_value: current,
+        data: { controller: "exchanges-tabs", exchanges_tabs_frame_value: ExchangesHelper::SCREEN_FRAME,
+                action: "turbo:frame-load@document->exchanges-tabs#arrive turbo:fetch-request-error@document->exchanges-tabs#stay turbo:frame-missing@document->exchanges-tabs#leave",
+                exchanges_tabs_url_value: exchanges_tab_path, exchanges_tabs_current_value: current,
                 exchanges_tabs_kept_value: (kept_exchanges_tab if keep) } do %>
     <ul class="exchanges-tabs__list">
       <li class="exchanges-tabs__item">
         <%= link_to market_path, class: "segmented__option exchanges-tabs__tab", aria: { current: ("page" if current == :market) },
-              data: { turbo_action: "replace", turbo_prefetch: false, action: "exchanges-tabs#follow" } do %>
+              data: exchanges_tab_link(:market) do %>
           <%= pixel_icon("tab-market", class: "exchanges-tabs__icon") %>
           <span class="exchanges-tabs__label"><%= t("exchanges.tabs.market") %></span><span id="subtab-market-badge" class="stream-slot"><%= render "exchanges/market_badge", outbid: shell_outbid_count %></span>
         <% end %>
       </li>
       <li class="exchanges-tabs__item">
         <%= link_to trades_path, class: "segmented__option exchanges-tabs__tab", aria: { current: ("page" if current == :friends) },
-              data: { turbo_action: "replace", turbo_prefetch: false, action: "exchanges-tabs#follow" } do %>
+              data: exchanges_tab_link(:friends) do %>
           <%= pixel_icon("tab-friends", class: "exchanges-tabs__icon") %>
           <span class="exchanges-tabs__label"><%= t("exchanges.tabs.friends") %></span><span id="subtab-friends-badge" class="stream-slot"><%= render "exchanges/friends_badge", waiting: shell_trades_waiting %></span>
         <% end %>

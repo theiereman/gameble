@@ -8,6 +8,11 @@ module MarketOrdersHelper
     { controller: "order-form", action: "submit->order-form#submit turbo:submit-end->order-form#submitted", order_form_locale_value: I18n.locale }
   end
 
+  def order_neighbour_key(icon, tip, card, chain)
+    render ButtonComponent.new(variant: :secondary, icon:, tip:, disabled: card.nil?,
+      href: (new_market_card_order_path(slug: card.id, **chain.compact_blank) if card), data: { turbo_prefetch: false })
+  end
+
   def order_days(days) = t("market.orders.days", count: days, number: number_with_delimiter(days))
 
   def order_rarity_pills(rarities)

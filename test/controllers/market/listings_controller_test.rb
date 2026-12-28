@@ -34,7 +34,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     annonce
 
     assert_response :success
-    assert_select "h1#market-listing-heading[tabindex='-1'][autofocus]", "Blue Depths"
+    assert_select "h1#market-listing-heading.visually-hidden[tabindex='-1'][autofocus]", "Blue Depths"
     assert_select ".market-listing__price .picoin-amount__figure", "78"
     assert_select ".market-listing__price[aria-label='78 PiCoins']"
     assert_select ".market-listing__time", "2 h 14"
@@ -225,10 +225,9 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-bid__shortcuts [data-annonce-field-amount-param='98']", "+25%"
   end
 
-  test "the Annonce carries its rarity and season above the title and a gauge of the time gone, from its listing to its end" do
+  test "the Annonce carries a gauge of the time gone, from its listing to its end" do
     annonce
 
-    assert_select ".market-listing__kicker--rare", /RARE · SEASON/i
     assert_select ".market-listing__timeline" do
       assert_select "progress.market-listing__progress[max][value] + .market-listing__start", /Listed/ do
         assert_select "time[datetime]"

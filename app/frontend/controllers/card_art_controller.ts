@@ -1,8 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 import { drawCardArt } from "../lib/card_art"
 import { type Approach, drawSettled, nearNow, sighted } from "../lib/card_art/approach"
+import { attachDrift } from "../lib/card_art/drift"
 import { type ArtSize, artPixels, sameArtSize, type Settle, settle } from "../lib/card_art/fluid_size"
 import { keepsArtThroughMorph } from "../lib/card_art/morph"
+import { LEVEL, type Lean } from "../lib/card_art/planes"
+import { leanArt, renderArt } from "../lib/card_art/renderer"
 
 const NEAR_VIEWPORT = "300px"
 
@@ -18,6 +21,8 @@ export default class extends Controller<HTMLElement> {
     paletteHeight: Number,
     fluid: Boolean,
     legible: Boolean,
+    depths: Array,
+    drifts: Boolean,
   }
 
   declare readonly canvasTarget: HTMLCanvasElement
@@ -28,6 +33,8 @@ export default class extends Controller<HTMLElement> {
   declare readonly paletteHeightValue: number
   declare readonly fluidValue: boolean
   declare readonly legibleValue: boolean
+  declare readonly depthsValue: number[]
+  declare readonly driftsValue: boolean
 
   private abort?: AbortController
   private observer?: IntersectionObserver
@@ -35,6 +42,9 @@ export default class extends Controller<HTMLElement> {
   private resize?: Settle
   private drawn?: ArtSize
   private approach: Approach = "far"
+  private stopDrifting?: () => void
+  private leaned: Lean = LEVEL
+  private fetchingBack = false
 
   connect(): void {
     // A morph refresh rewrites the canvas and the art's attributes without reconnecting the controller.
@@ -47,6 +57,39 @@ export default class extends Controller<HTMLElement> {
     this.element.removeEventListener("turbo:before-morph-element", this.keepDrawnArt)
     this.element.removeEventListener("turbo:morph-element", this.redrawMorphedArt)
     this.stop()
+  }
+
+  lean({ detail }: CustomEvent<Lean>): void {
+    this.leanTo(detail)
+  }
+
+  private leanTo(lean: Lean): void {
+    if (!this.drawn || this.element.dataset.art !== "drawn") return
+    this.leaned = lean
+    if (this.fetchingBack || this.leanPlanes(this.drawn)) return
+    void this.fetchPlanesBack(this.drawn)
+  }
+
+  private leanPlanes(size: ArtSize): boolean {
+    return leanArt(this.urlValue, this.canvasTarget, this.leaned, {
+      ...size,
+      ...this.palette(),
+      depths: this.depthsValue,
+    })
+  }
+
+  private async fetchPlanesBack(size: ArtSize): Promise<void> {
+    const signal = this.abort?.signal
+    this.fetchingBack = true
+    try {
+      const options = { ...size, ...this.palette(), depths: this.depthsValue, signal }
+      this.element.dataset.art = await renderArt(this.urlValue, this.canvasTarget, options)
+    } catch {
+      return
+    }
+    if (signal?.aborted) return
+    this.fetchingBack = false
+    this.leanPlanes(size)
   }
 
   private readonly keepDrawnArt = (event: Event): void => {
@@ -87,7 +130,15 @@ export default class extends Controller<HTMLElement> {
     delete this.element.dataset.art
   }
 
+  private drift(): void {
+    this.stopDrifting?.()
+    const card = this.element.closest<HTMLElement>(".card") ?? this.element
+    this.stopDrifting = attachDrift(card, (lean) => this.leanTo(lean))
+  }
+
   private stop(): void {
+    this.stopDrifting?.()
+    this.stopDrifting = undefined
     this.stopWatching()
     this.stopWatchingResizes()
     this.abort?.abort()
@@ -106,17 +157,26 @@ export default class extends Controller<HTMLElement> {
     const size = this.artSize()
     const signal = this.abort.signal
     this.drawn = size
+    this.fetchingBack = false
     void drawCardArt(this.element, this.canvasTarget, this.urlValue, {
       ...size,
-      paletteWidth: this.paletteWidthValue || this.widthValue,
-      paletteHeight: this.paletteHeightValue || this.heightValue,
+      ...this.palette(),
+      depths: this.depthsValue,
       signal,
     }).then(() => {
       if (!signal.aborted) this.settled()
     })
   }
 
+  private palette(): { paletteWidth: number; paletteHeight: number } {
+    return {
+      paletteWidth: this.paletteWidthValue || this.widthValue,
+      paletteHeight: this.paletteHeightValue || this.heightValue,
+    }
+  }
+
   private settled(): void {
+    if (this.driftsValue) this.drift()
     this.approach = drawSettled(this.approach)
     if (this.approach === "settled") this.stopWatching()
   }

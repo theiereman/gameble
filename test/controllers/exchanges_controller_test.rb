@@ -38,7 +38,7 @@ class ExchangesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to market_path(locale: :fr)
   end
 
-  test "between friends, the sub-tab bar names the market first, then between friends, the current one a page, each replacing the screen" do
+  test "between friends, the sub-tab bar names the market first, then between friends, the current one a page, each filling the frame under the bar" do
     sign_in(@player)
 
     get trades_path(locale: :fr)
@@ -46,7 +46,11 @@ class ExchangesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/fr/market", "/fr/trades" ], subtabs.pluck("href")
     assert_equal [ "Marché", "Entre amis" ], css_select(".exchanges-tabs__label").map(&:text)
     assert_equal [ nil, "page" ], subtabs.pluck("aria-current")
-    assert_equal [ "replace", "replace" ], subtabs.map { it["data-turbo-action"] }
+    assert_equal [ "exchanges-screen" ] * 2, subtabs.map { it["data-turbo-frame"] }
+    assert_equal [ nil, nil ], subtabs.map { it["data-turbo-action"] }
+    assert_select "turbo-frame#exchanges-screen[target=_top] section.trades", 1
+    assert_select "turbo-frame#exchanges-screen nav.exchanges-tabs", 0
+    assert_select "template[data-exchanges-arrival]", 0
     assert_select ".exchanges-tabs__tab svg.pixel-icon[aria-hidden=true]", 2
     assert_select "nav.exchanges-tabs[data-controller=exchanges-tabs][data-exchanges-tabs-current-value=friends]" \
       "[data-exchanges-tabs-kept-value=market][data-exchanges-tabs-url-value='/fr/exchanges/tab']"
@@ -55,6 +59,32 @@ class ExchangesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".exchanges-tabs__badge", 0
     assert_select "h1#trades-heading[tabindex='-1']"
     assert_select ".tab-bar a.tab-bar__tab[href='/fr/exchanges'][aria-current=page]", 1
+  end
+
+  test "a switch of sub-tab answers the frame with the screen, its title and the top bar that goes with it" do
+    open_market!(first_opened_at: 1.day.ago)
+    sign_in(@player)
+
+    { market_path(locale: :en) => [ "market", "Market", 1 ], trades_path(locale: :en) => [ "friends", "Trades", 0 ] }.each do |path, (tab, label, balances)|
+      get path, headers: { "Turbo-Frame" => "exchanges-screen" }
+
+      assert_select "turbo-frame#exchanges-screen > template[data-exchanges-arrival=#{tab}][data-title]", 1, path do |(template)|
+        bar = Nokogiri::HTML5.fragment(template.inner_html)
+        assert_equal label, bar.at_css("header.top-bar")["data-screen-label"], path
+        assert_equal balances, bar.css(".balance-link--phone").size, path
+      end
+    end
+  end
+
+  test "an Android app that comes back to the address a screen was opened at gets visits, one that follows the address gets the frame" do
+    sign_in(@player)
+
+    { "Gameble Android;" => [ "replace", nil ], "Gameble Android; follows-address;" => [ nil, "exchanges-screen" ] }.each do |app, (action, frame)|
+      get trades_path(locale: :fr), headers: { "User-Agent" => "#{app} Hotwire Native Android; Turbo Native Android; bridge-components: [top-bar balance]" }
+
+      assert_equal [ action ] * 2, subtabs.map { it["data-turbo-action"] }, app
+      assert_equal [ frame ] * 2, subtabs.map { it["data-turbo-frame"] }, app
+    end
   end
 
   test "the market screens carry the bar outside the market's frame, MARCHÉ current" do

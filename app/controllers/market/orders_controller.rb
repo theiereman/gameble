@@ -3,6 +3,8 @@ module Market
     include GoalMarksLoading
     include Market::RowPages
 
+    helper_method :goal_marks
+
     BACK_FROM = %w[my_orders card].freeze
 
     throttle_player to: 10, only: %i[create update], alert: "market.orders.create.throttled", path: -> { order_screen_path }
@@ -52,7 +54,6 @@ module Market
         sold = Game::Market::SoldRarities.of_cards([ @detail.card_id ])[@detail.card_id]
         @orderable = sold.present?
         @minimums = (sold || Game::Market::SoldRarities::RARITIES.first(1)).index_with { @settings.minimum_price(it) }
-        @editions = Catalog::PublishedCardEditions.call(@detail.card_id).select { Game::Market::SoldRarities.rarity?(it.rarity) }
         @available = Game::Market::Balance.call(current_player).available
         load_listings
         @archive_offers = @listings.empty? ? Game::Market::ArchiveOffers.for_card(settings: @settings, card_id: @detail.card_id, locale: I18n.locale) : []
@@ -61,9 +62,9 @@ module Market
         @best_order = Game::Market::BestVisibleOrder.call(@detail.card_id, viewer: current_player)
         @running = Game::Market::PlayerOrders.open_on(current_player, @detail.card_id)
         @price_text = @running ? @running.price.to_s : ""
-        @goal = goal_marks.needs.find { it.missing_card_ids.include?(@detail.card_id) }
         @from = params[:from].presence_in(BACK_FROM)
         @chain = chain_params
+        @neighbours = neighbours_in(chained_goal)
       end
 
       def load_listings
@@ -92,6 +93,10 @@ module Market
         goal_marks.needs.find { it.position.to_s == number } if number
       end
 
+      def neighbours_in(goal)
+        Game::Market::CardsToOrder.around(current_player, goal, @detail.card_id, locale: I18n.locale) if goal
+      end
+
       def answer_placed(order)
         goal = chained_goal
         return continue_chain(goal, order) if goal
@@ -101,10 +106,10 @@ module Market
       end
 
       def continue_chain(goal, order)
-        left = Game::Market::CardsToOrder.call(current_player, [ goal ], locale: I18n.locale).fetch(goal.goal_id, [])
-        length = [ params[:of].to_s.to_i, left.size + 1 ].max
-        line = t("market.orders.create.chain", card: @detail.view.title, amount: helpers.picoins(order.price), index: length - left.size, count: length)
-        return redirect_to_next(goal, left.first, line, length) if left.any?
+        following = neighbours_in(goal).after
+        length = [ params[:of].to_s.to_i, following.size + 1 ].max
+        line = t("market.orders.create.chain", card: @detail.view.title, amount: helpers.picoins(order.price), index: length - following.size, count: length)
+        return redirect_to_next(goal, following.first, line, length) if following.any?
 
         flash[:notice] = line
         flash[:order_chain_ended] = true

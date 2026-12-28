@@ -1,10 +1,10 @@
 <%# locals: (card:) %>
 <% price = Game::Market::TypedAmount.price(@price_text) %>
-<% floor_rarity, lowest = @minimums.min_by(&:last) %>
 <% closed = !@settings.open %>
 <% closed_refusal = @refusal if @refusal_code == :market_closed %>
 <% field_refusal = @refusal unless closed_refusal %>
 <% running = @running %>
+<% chained = @neighbours && (@neighbours.before + @neighbours.after).any? %>
 <%= form_with url: (running ? market_order_path(token: running.token) : market_card_orders_path(slug: card.id)), method: (running ? :patch : :post),
       id: "order-form", class: "order-form__form", data: order_form_data do %>
   <%= hidden_field_tag :slug, card.id, id: nil if running %>
@@ -15,43 +15,30 @@
     <%= hidden_field_tag :of, @chain[:of], id: nil %>
   <% end %>
   <div class="market-bid__field">
-    <div class="market-bid__field-head">
-      <label for="order-price" class="market-bid__label"><%= t("market.orders.new.price") %></label>
-      <p id="order-lowest" class="market-bid__minimum"><%= t("market.orders.new.at_least", amount: picoins(lowest), rarity: CardStrings.new.rarity_name(floor_rarity)) %></p>
-    </div>
-    <%= text_field_tag :price, @price_text, id: "order-price", inputmode: "numeric", autocomplete: "off", disabled: closed,
-          aria: { invalid: (field_refusal ? "true" : nil), describedby: [ "order-lowest", ("order-error" if field_refusal) ].compact.join(" ") },
+    <label for="order-price" class="market-bid__label"><%= t("market.orders.new.price") %></label>
+    <%= text_field_tag :price, @price_text, id: "order-price", inputmode: "numeric", autocomplete: "off", disabled: closed, placeholder: t("market.orders.new.at_least", amount: picoins(@minimums.values.min)),
+          aria: { invalid: (field_refusal ? "true" : nil), describedby: ("order-error" if field_refusal) },
           data: { controller: "amount-field", order_form_target: "input",
                   action: "beforeinput->amount-field#remember input->amount-field#group input->order-form#type keydown->order-form#keydown" } %>
     <%= tag.p field_refusal, id: "order-error", class: "market-bid__error", role: "alert", data: { order_form_target: "error" },
           hidden: field_refusal.nil?, tabindex: (-1 if field_refusal), autofocus: field_refusal.present? %>
   </div>
-  <%= render "editions", editions: @editions, minimums: @minimums, price: %>
-  <dl class="order-form__facts">
-    <div class="order-form__fact">
-      <dt><%= t("market.orders.new.held_now") %></dt>
-      <dd class="order-form__held"><%= tag.span picoins(price || 0), data: { order_form_target: "amount" } %></dd>
-    </div>
-    <div class="order-form__fact">
-      <dt><%= t("market.orders.new.duration") %></dt>
-      <dd><%= order_days(@settings.order_duration_days) %></dd>
-    </div>
-    <div class="order-form__fact">
-      <dt><%= t("market.orders.new.best_order") %></dt>
-      <dd class="order-form__best">
-        <% if @best_order %>
-          <%= picoins(@best_order) %>
-        <% else %>
-          <span aria-hidden="true">—</span><span class="visually-hidden"><%= t("market.orders.new.no_best_order") %></span>
-        <% end %>
-      </dd>
-    </div>
-  </dl>
-  <p class="market-bid__small"><%= t("market.orders.new.free_cancel") %></p>
-  <button type="submit" class="button button--primary order-form__submit" data-order-form-target="button" <%= "disabled" if closed %>
-          <%= tag.attributes(aria: { describedby: ("market-suspended-banner" if @suspended) }) %>>
-    <%= t(running ? "market.orders.new.reprice" : "market.orders.new.submit") %><%= tag.span t("market.orders.new.submit_amount_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })), data: { order_form_target: "buttonAmount" }, hidden: price.nil? %>
-  </button>
+  <% if @best_order %>
+    <dl class="order-form__facts">
+      <div class="order-form__fact">
+        <dt><%= t("market.orders.new.best_order") %></dt>
+        <dd class="order-form__best"><%= picoins(@best_order) %></dd>
+      </div>
+    </dl>
+  <% end %>
+  <div class="order-form__keys key-row">
+    <%= order_neighbour_key("previous", t("market.orders.new.previous_card"), @neighbours.before.last, @chain) if chained %>
+    <button type="submit" class="button button--primary order-form__submit" data-order-form-target="button" <%= "disabled" if closed %>
+            <%= tag.attributes(aria: { describedby: ("market-suspended-banner" if @suspended) }) %>>
+      <%= t(running ? "market.orders.new.reprice" : "market.orders.new.submit") %><%= tag.span t("market.orders.new.submit_amount_html", amount: tag.span(picoins(price || 0), data: { order_form_target: "amount" })), data: { order_form_target: "buttonAmount" }, hidden: price.nil? %>
+    </button>
+    <%= order_neighbour_key("next", t("market.orders.new.next_card"), @neighbours.after.first, @chain) if chained %>
+  </div>
   <% if running %>
     <%= render ButtonComponent.new(variant: :secondary, opens: order_cancel_dialog_id(running.token), aria_label: t("market.my_orders.cancel_name", card: card.title)) do %>
       <%= t("market.my_orders.cancel") %>

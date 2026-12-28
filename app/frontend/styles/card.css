@@ -307,6 +307,11 @@
   image-rendering: pixelated;
 }
 
+/* A canvas cut into planes is drawn at the screen's own fineness, its pixels already enlarged. */
+[data-card-art-depths-value] > .card__canvas {
+  image-rendering: auto;
+}
+
 /* A failed art leaves the frame, the title and the footer. */
 .card__canvas[hidden] {
   display: none;

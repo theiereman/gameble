@@ -18,6 +18,8 @@
 <% end %>
 <%= render "market/row_pages", pagy: @pagy, id: "my-sales-pages" %>
 <% end %>
-<%= render "exchanges/tabs", current: :market %>
+<% screen = capture do %>
 <%= render "markets/tab", title: content_for(:title), current: :sales, pulse: @pulse, desk: @desk, suspended: @suspended,
       data: { controller: "row-focus next-page", action: "focusout->next-page#focusLeft", row_focus_landing_value: @landing }, content: tab %>
+<% end %>
+<%= render "exchanges/screen", current: :market, content: screen %>

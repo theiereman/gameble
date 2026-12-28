@@ -27,9 +27,13 @@ sheet and haptics.
   - `push-permission`: the settings row that asks for notifications and
     registers the device token.
   - `share`: the share sheet for the friend invite link.
-  - `balance`: the native bar shows the PiCoin balance on the market's
-    sub-screens; an app without it gets the balance in the page.
+  - `balance`: the native bar shows the PiCoin balance on every market screen;
+    an app without it shows none there.
   - `haptics`: a buzz on each card reveal, stronger for rarer cards.
+- **`follows-address`** in the Android user agent says that the app comes back to
+  the address a screen has now, not to the one it was opened at (Hotwire Native
+  1.5). Only then does the server swap the market and trades tabs in place;
+  older Android apps get a full visit.
 - **Sign-in hand-off.** Google refuses OAuth inside web views, so the app opens
   `/:locale/native/sign-in/:state` in ASWebAuthenticationSession on iOS, or in
   a Custom Tab on Android. The player signs in there with Steam or Clerk, then

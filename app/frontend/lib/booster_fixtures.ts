@@ -30,6 +30,7 @@ export const cardOf = (tier: Rarity, slug: string = tier): OpeningCard => ({
   season: 1,
   tier,
   coverUrl: "",
+  coverDepths: [],
   title: slug,
   number: "S1 · #1",
   year: 2020,

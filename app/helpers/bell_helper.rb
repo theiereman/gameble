@@ -1,8 +1,8 @@
 module BellHelper
   MARKET_TARGETS = { outbid: :annonce, won: :annonce, sold: :sales, unsold: :sales, lead_voided: :sales, withdrawn: :annonce }.freeze
 
-  BellLine = Data.define(:key, :path, :href, :sentence, :action, :lasting, :dom_id, :reactions, :subject, :read, :card_window) do
-    def initialize(lasting: false, dom_id: nil, reactions: {}, subject: nil, read: false, card_window: false, **line) = super(lasting:, dom_id:, reactions:, subject:, read:, card_window:, **line)
+  BellLine = Data.define(:icon, :key, :path, :href, :sentence, :action, :lasting, :dom_id, :reactions, :subject, :read, :card_window) do
+    def initialize(lasting: false, dom_id: nil, reactions: {}, subject: nil, read: false, action: nil, card_window: false, **line) = super(action:, lasting:, dom_id:, reactions:, subject:, read:, card_window:, **line)
   end
 
   def bell_lines(items)
@@ -27,39 +27,39 @@ module BellHelper
 
   def bell_trade_line(trade)
     path = trade_path(token: trade.token)
-    BellLine.new(key: "trade:#{trade.token}:#{trade.revision}", path:, href: path,
+    BellLine.new(icon: "trade", key: "trade:#{trade.token}:#{trade.revision}", path:, href: path,
       sentence: t("shell.bell.trade", name: friend_name(trade.player)), action: t("shell.bell.answer"))
   end
 
   def bell_trade_update_line(update)
     path = trade_path(token: update.token)
-    BellLine.new(key: "trade-update:#{update.token}:#{update.closed_at.utc.iso8601(6)}", path:, href: path,
-      sentence: t("shell.bell.trade_#{update.outcome}", name: friend_name(update.player)), action: t("shell.bell.see"))
+    BellLine.new(icon: "trade", key: "trade-update:#{update.token}:#{update.closed_at.utc.iso8601(6)}", path:, href: path,
+      sentence: t("shell.bell.trade_#{update.outcome}", name: friend_name(update.player)))
   end
 
   def bell_duel_line(duel)
     path = duel_path(token: duel.token)
     if duel.kind == :resume
-      BellLine.new(key: "duel-resume:#{duel.token}", path:, href: path, sentence: t("shell.bell.duel_resume", name: duel_plain_name(duel.opponent)),
+      BellLine.new(icon: "duel", key: "duel-resume:#{duel.token}", path:, href: path, sentence: t("shell.bell.duel_resume", name: duel_plain_name(duel.opponent)),
         action: t("shell.bell.resume"), lasting: true, dom_id: "bell-duel-resume")
     elsif duel.noticed_at && duel.kind != :finished
       bell_duel_notice_line(duel, path)
     else
-      BellLine.new(key: "duel:#{duel.token}", path:, href: path, action: t("shell.bell.see"),
+      BellLine.new(icon: "duel", key: "duel:#{duel.token}", path:, href: path,
         sentence: t(duel.score ? "shell.bell.duel_finished" : "shell.bell.duel_ended", name: duel_plain_name(duel.opponent),
           outcome: t("shell.bell.duel_outcome.#{duel.outcome}"), score: duel.score, other_score: duel.other_score))
     end
   end
 
   def bell_duel_notice_line(duel, path)
-    BellLine.new(key: "duel-notice:#{duel.token}:#{duel.kind.to_s.dasherize}:#{duel.noticed_at.utc.iso8601(6)}", path:, href: path,
+    BellLine.new(icon: "duel", key: "duel-notice:#{duel.token}:#{duel.kind.to_s.dasherize}:#{duel.noticed_at.utc.iso8601(6)}", path:, href: path,
       sentence: t("shell.bell.duel_#{duel.kind}", name: duel_plain_name(duel.opponent)),
-      action: t(duel.kind == :lapsed ? "shell.bell.see" : "shell.bell.answer"))
+      action: (t("shell.bell.answer") unless duel.kind == :lapsed))
   end
 
   def bell_invitation_line(invitation)
-    BellLine.new(key: "invitation:#{invitation.token}", path: friends_path, href: friends_path,
-      sentence: t("shell.bell.invitation", name: friend_name(invitation.player)), action: t("shell.bell.see"))
+    BellLine.new(icon: "add-friend", key: "invitation:#{invitation.token}", path: friends_path, href: friends_path,
+      sentence: t("shell.bell.invitation", name: friend_name(invitation.player)))
   end
 
   def bell_reaction_line(reaction)
@@ -69,8 +69,7 @@ module BellHelper
       t("shell.bell.reaction_anonymous", count: reaction.count)
     end
     href = feed_path(entry: reaction.token, anchor: "entry-#{reaction.token}")
-    BellLine.new(key: "reaction:#{reaction.token}:#{reaction.noticed_at.utc.iso8601(6)}", path: nil, href:, sentence:,
-      action: t("shell.bell.see"), reactions: reaction.kinds, subject: bell_reaction_subject(reaction.subject))
+    BellLine.new(icon: "heart", key: "reaction:#{reaction.token}:#{reaction.noticed_at.utc.iso8601(6)}", path: nil, href:, sentence:, reactions: reaction.kinds, subject: bell_reaction_subject(reaction.subject))
   end
 
   def bell_market_line(notice)
@@ -80,7 +79,7 @@ module BellHelper
     path = target == :annonce ? market_listing_path(token: notice.token) : market_my_sales_path
     sentence = t("shell.bell.market.#{notice.kind}_html", card: notice.card, amount: render(PicoinAmountComponent.new(amount: notice.amount.to_i)),
       name: (render(PlayerNameComponent.new(player: notice.other, viewer: nil, linked: false)) if notice.other))
-    BellLine.new(key: "market:#{notice.token}:#{notice.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
+    BellLine.new(icon: "sell", key: "market:#{notice.token}:#{notice.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:)
   end
 
   def bell_order_line(notice)
@@ -90,23 +89,23 @@ module BellHelper
     else market_listing_path(token: notice.listing_token)
     end
     sentence = t("shell.bell.market.#{notice.kind}_html", card: notice.card, amount: render(PicoinAmountComponent.new(amount: notice.amount.to_i)))
-    BellLine.new(key: "order:#{notice.token}:#{notice.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"), card_window: notice.kind == :order_served)
+    BellLine.new(icon: "order", key: "order:#{notice.token}:#{notice.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, card_window: notice.kind == :order_served)
   end
 
   def bell_wanted_line(wanted)
-    BellLine.new(key: "#{Game::BellReadKeys::GROUPED_WANTED_KEY}:#{wanted.newest_at.utc.iso8601(6)}", path: nil, href: market_path(wanted: "1"),
-      sentence: t("shell.bell.market.wanted_grouped", count: wanted.count, card: wanted.card), action: t("shell.bell.see"), read: wanted.seen)
+    BellLine.new(icon: "wanted", key: "#{Game::BellReadKeys::GROUPED_WANTED_KEY}:#{wanted.newest_at.utc.iso8601(6)}", path: nil, href: market_path(wanted: "1"),
+      sentence: t("shell.bell.market.wanted_grouped", count: wanted.count, card: wanted.card), read: wanted.seen)
   end
 
   def bell_promotion_line(promotion)
     path = brother_path(token: promotion.player_token)
-    BellLine.new(key: "promotion:#{promotion.service}:#{promotion.grade}", path:, href: path,
-      sentence: bell_promotion_sentence(promotion), action: t("shell.bell.see"))
+    BellLine.new(icon: "grade", key: "promotion:#{promotion.service}:#{promotion.grade}", path:, href: path,
+      sentence: bell_promotion_sentence(promotion))
   end
 
   def bell_seat_loss_line(loss)
     path = brother_path(token: loss.player_token)
-    BellLine.new(key: "seat:#{loss.season_number}", path:, href: path, sentence: t("shell.bell.seat_lost"), action: t("shell.bell.see"))
+    BellLine.new(icon: "grade", key: "seat:#{loss.season_number}", path:, href: path, sentence: t("shell.bell.seat_lost"))
   end
 
   def bell_squad_line(line)
@@ -114,13 +113,13 @@ module BellHelper
 
     path = line.kind.in?(%i[name_hidden name_refused]) ? squad_settings_path(token: line.squad_token) : squad_path(token: line.squad_token)
     sentence = t("shell.bell.squad_#{line.kind}", squad: line.squad_name, name: (friend_name(line.inviter) if line.inviter))
-    BellLine.new(key: "squad-#{line.kind.to_s.dasherize}:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
+    BellLine.new(icon: "squad", key: "squad-#{line.kind.to_s.dasherize}:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:)
   end
 
   def bell_message_line(message)
     path = trade_path(token: message.trade_token)
-    BellLine.new(key: "message:#{message.trade_token}:#{message.newest_token}", path:, href: path,
-      sentence: t("shell.bell.message", name: friend_name(message.player)), action: t("shell.bell.see"))
+    BellLine.new(icon: "message", key: "message:#{message.trade_token}:#{message.newest_token}", path:, href: path,
+      sentence: t("shell.bell.message", name: friend_name(message.player)))
   end
 
   def bell_war_result_line(line)
@@ -134,7 +133,7 @@ module BellHelper
       t("shell.bell.squad_war_#{outcome}_tiebreak", squad: line.squad_name, score:, tiebreak: t("wars.decided.#{result.decided_by}"))
     end
     sentence = "#{sentence} #{t("shell.bell.squad_war_capsule")}" if result.capsule
-    BellLine.new(key: "squad-war-result:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
+    BellLine.new(icon: "squad", key: "squad-war-result:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:)
   end
 
   def bell_promotion_sentence(promotion)
@@ -155,24 +154,24 @@ module BellHelper
     else
       t("shell.bell.referral", count: referrals.count)
     end
-    BellLine.new(key: "referral-capsules:#{referrals.earned_at.utc.iso8601(6)}", path: friends_path, href: friends_path(anchor: "friends-referral"),
+    BellLine.new(icon: "capsule", key: "referral-capsules:#{referrals.earned_at.utc.iso8601(6)}", path: friends_path, href: friends_path(anchor: "friends-referral"),
       sentence:, action: t("shell.bell.collect"), lasting: true, dom_id: "bell-referral-capsules")
   end
 
   def bell_daily_line(day)
     path = hotwire_native_app? ? home_path : booster_path
-    BellLine.new(key: "daily:#{day.iso8601}", path:, href: path,
+    BellLine.new(icon: "capsule", key: "daily:#{day.iso8601}", path:, href: path,
       sentence: t("shell.bell.daily"), action: t("shell.bell.collect"), lasting: true, dom_id: "bell-daily")
   end
 
   def bell_goal_line(goal)
     href = home_path(anchor: "community-goal")
     if goal.reward_ready
-      BellLine.new(key: "mission-reward:#{goal.week_start.iso8601}", path: nil, href:,
+      BellLine.new(icon: "goal", key: "mission-reward:#{goal.week_start.iso8601}", path: nil, href:,
         sentence: t("shell.bell.mission_reward"), action: t("shell.bell.collect"), lasting: true, dom_id: "bell-mission-reward")
     else
       sentence = t(goal.reached ? "shell.bell.mission_reached" : "shell.bell.mission", target: number_with_delimiter(goal.target))
-      BellLine.new(key: "mission:#{goal.week_start.iso8601}", path: nil, href:, sentence:, action: t("shell.bell.see"))
+      BellLine.new(icon: "goal", key: "mission:#{goal.week_start.iso8601}", path: nil, href:, sentence:)
     end
   end
 end

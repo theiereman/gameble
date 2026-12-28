@@ -61,11 +61,12 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#{FRAME} li[data-bell-path='/en/trades/#{waiting.token}'] a.bell__link[href='/en/trades/#{waiting.token}'][data-action='bell#follow']",
       text: /#{@max.persona_name} awaits your answer to a trade\.\s+Answer/
-    assert_select "#{FRAME} li[data-bell-path='/en/friends'] a[href='/en/friends']", text: /#{@eve.persona_name} invites you to be friends\.\s+See/
+    assert_select "#{FRAME} li[data-bell-path='/en/friends'] a[href='/en/friends']", text: /#{@eve.persona_name} invites you to be friends\.\s*\z/
     assert_select "#{FRAME} li#bell-daily[data-bell-lasting=true][data-bell-path='/en/booster'] a[href='/en/booster']", text: /Your daily capsule is ready\.\s+Collect/
+    assert_select "#{FRAME} .bell__action", count: 2
     assert_select "#{FRAME} li[data-bell-lasting=false]", 3
     assert_select "#{FRAME} li:not([data-bell-path]) a[href='/en#community-goal']",
-      text: /This week's quota: open 1,500 capsules together\.\s+See/
+      text: /This week's quota: open 1,500 capsules together\.\s*\z/
     assert_select "#{FRAME} p.bell__empty[data-bell-target=empty][hidden]", "Nothing new for now."
   end
 
@@ -99,7 +100,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "invitation:#{invitation.token}", "reaction:#{entry.token}:#{latest_reaction_notice_at(entry).utc.iso8601(6)}" ], line_keys.first(2)
     assert_select "#{FRAME} li:not([data-bell-path])[data-bell-lasting=false] a[href='/en/feed?entry=#{entry.token}#entry-#{entry.token}']",
-      text: /Max and 1 other reacted to your post\.\s+Heart\s+1\s+Wow\s+1\s+Portal\s+See/
+      text: /Max and 1 other reacted to your post\.\s+Heart\s+1\s+Wow\s+1\s+Portal\s*\z/
     assert_select "#{FRAME} li:not([data-bell-path]) .bell__reaction img[src*='heart']"
 
     get_bell(locale: :fr)
@@ -129,7 +130,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     get_bell
 
     assert_select "#{FRAME} li:not([data-bell-path])[data-bell-lasting=false] a",
-      text: /This week's quota is met: 1,500 capsules opened together\.\s+See/
+      text: /This week's quota is met: 1,500 capsules opened together\.\s*\z/
   end
 
   test "the bell and its lines are captured for the browser tests" do
@@ -201,9 +202,9 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "promotion:strategy:2", "promotion:archives:2", "daily:#{Time.current.utc.to_date.iso8601}" ],
       line_keys.grep(/\A(promotion|daily):/)
     assert_select "#{FRAME} li[data-bell-path='/fr/brothers/#{@hugo.token}'] a[href='/fr/brothers/#{@hugo.token}']",
-      text: /La Direction a le plaisir de vous affecter au poste d'Archiviste junior\.\s+Voir/
+      text: /La Direction a le plaisir de vous affecter au poste d'Archiviste junior\.\s*\z/
     get_bell
-    assert_select "#{FRAME} li a", text: /Management is pleased to assign you to the post of Junior Strategist\.\s+See/
+    assert_select "#{FRAME} li a", text: /Management is pleased to assign you to the post of Junior Strategist\.\s*\z/
   end
 
   test "a seat lost in the last 7 days is a line to the member's own profile, right after the promotions" do
@@ -217,9 +218,9 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "promotion:archives:2", "seat:3", "daily:#{Time.current.utc.to_date.iso8601}" ], line_keys.grep(/\A(promotion|seat|daily):/)
     assert_select "#{FRAME} li[data-bell-key='seat:3'][data-bell-path='/fr/brothers/#{@hugo.token}'] a[href='/fr/brothers/#{@hugo.token}']",
-      text: /Nous vous remercions pour votre contribution exceptionnelle\. Vous retrouvez votre poste\.\s+Voir/
+      text: /Nous vous remercions pour votre contribution exceptionnelle\. Vous retrouvez votre poste\.\s*\z/
     get_bell
-    assert_select "#{FRAME} li[data-bell-key='seat:3'] a", text: /Thank you for your outstanding contribution\. You return to your post\.\s+See/
+    assert_select "#{FRAME} li[data-bell-key='seat:3'] a", text: /Thank you for your outstanding contribution\. You return to your post\.\s*\z/
   end
 
   test "a visit outside a frame is sent home" do
