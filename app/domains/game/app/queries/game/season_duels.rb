@@ -27,6 +27,8 @@ module Game
 
     def self.synergy(family) = rules::Families.synergy(family)
 
+    def self.family_weight(rarity) = rules::Families.weight(rarity)
+
     def self.slot_openings = rules::OPENS_ON_TURN
 
     def self.token(key) = rules::Tokens.card(key)

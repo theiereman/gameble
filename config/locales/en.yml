@@ -2782,7 +2782,7 @@ en:
         clash: "%{card} and %{foe} struck each other: %{card} fell, and the damage left over gave the bot a point."
         power: "Play %{card}: its power, Squad, summons two Recruits beside it."
         summons: "End the turn to see the Recruits arrive."
-        family: "Three FPS cards are in play: their family is active and they all gain attack."
+        family: "Three FPS cards are in play: their family is active and each gains 1 attack. A fourth would make it 2."
         your_turn: "Your turn: finish the duel."
         fatigue: "Your pile is empty: every card you draw costs you points, one more each time."
         legendary: "%{card} is a legendary: its power, Ace, has just hurt every opposing card, even on the edge."
@@ -2819,6 +2819,10 @@ en:
       energy_label: "%{left} energy left out of %{total}"
       families:
         chip: "%{family}: %{count} of %{goal}, see the synergy"
+        chip_on: "%{family}: level %{level} active, %{count} in play, see the synergy"
+        legendary_weight: "A legendary counts as two cards."
+        level: "Lvl %{level}"
+        weight: "Counts as two %{family} cards."
         arcade:
           name: Arcade
           synergy: Your Arcade cards also hurt the cards next to their target, never the edges.

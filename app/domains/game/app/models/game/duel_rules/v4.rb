@@ -29,7 +29,7 @@ module Game
       Card = Data.define(:family, :rarity, :cost, :attack, :defence, :power) do
         def legendary? = rarity == :legendary
         def token? = rarity == :token
-        def family_weight = legendary? ? 2 : 1
+        def family_weight = Families.weight(rarity)
       end
 
       Placement = Data.define(:card, :slot)

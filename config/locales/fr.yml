@@ -6306,7 +6306,7 @@ fr:
         clash: "%{card} et %{foe} se sont frappées : %{card} est tombée, et le dégât en trop a donné un point au bot."
         power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
         summons: "Finissez le tour pour voir arriver les Recrues."
-        family: "Trois cartes FPS sont en jeu : leur famille est active et elles gagnent toutes de l'attaque."
+        family: "Trois cartes FPS sont en jeu : leur famille est active et chacune gagne 1 en attaque. Avec une quatrième, ce serait 2."
         your_turn: "À vous de jouer : terminez la partie."
         fatigue: "Votre pioche est vide : chaque carte à piocher vous coûte des points, un de plus à chaque fois."
         legendary: "%{card} est légendaire : son pouvoir, Ace, vient de blesser toutes les cartes adverses, même celles du bord."
@@ -6344,6 +6344,10 @@ fr:
       energy_label: "%{left} énergie restante sur %{total}"
       families:
         chip: "%{family} : %{count} sur %{goal}, voir la synergie"
+        chip_on: "%{family} : niveau %{level} actif, %{count} en jeu, voir la synergie"
+        legendary_weight: "Une légendaire compte pour deux cartes."
+        level: "Niv. %{level}"
+        weight: "Compte pour deux cartes %{family}."
         arcade:
           name: Arcade
           synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.

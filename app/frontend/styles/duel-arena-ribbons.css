@@ -60,6 +60,14 @@
   paint-order: stroke fill;
 }
 
+/* A legendary counts twice in its family: its ribbon runs longer and wears the icon twice. */
+.arena-ribbon--weighted {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: calc(3 * var(--card-px));
+  width: calc(var(--ribbon-width) * 1.6);
+}
+
 .arena-ribbon > .arena-icon {
   width: calc(22 * var(--card-px));
   height: calc(22 * var(--card-px));
@@ -176,7 +184,7 @@
 }
 
 @media (hover: hover) {
-  .arena-ribbon--power:hover > .arena-card__tip {
+  .arena-ribbon:is(.arena-ribbon--power, .arena-ribbon--family):hover > .arena-card__tip {
     opacity: 1;
     visibility: visible;
   }

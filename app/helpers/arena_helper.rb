@@ -28,7 +28,25 @@ module ArenaHelper
 
   def arena_power_kind(face) = (POWER_KINDS.fetch(face.power) if face.power)
 
+  def arena_family_weight(face)
+    weight = Game::SeasonDuels.family_weight(face.rarity)
+    weight if weight > 1
+  end
+
+  def arena_family_weight_text(face) = t("duels.arena.families.weight", family: arena_family_name(face.family))
+
   def arena_family_name(family) = t("duels.arena.families.#{family}.name")
+
+  def arena_family_progress(family)
+    family.tier.positive? ? t("duels.arena.families.level", level: family.tier) : "#{family.count}/#{family.tiers.first}"
+  end
+
+  def arena_family_chip_label(family)
+    name = arena_family_name(family.family)
+    return t("duels.arena.families.chip_on", family: name, level: family.tier, count: family.count) if family.tier.positive?
+
+    t("duels.arena.families.chip", family: name, count: family.count, goal: family.tiers.first)
+  end
 
   def arena_power_text(face)
     return t("duels.arena.powers.#{face.power}.text") if face.power
@@ -63,8 +81,9 @@ module ArenaHelper
   def arena_cover(face) = face.token ? vite_asset_path("images/duel-tokens/#{face.token.to_s.dasherize}.webp") : face.image_url
 
   def arena_card_label(face, attack:, defence:)
-    t("duels.arena.card_label", title: arena_card_title(face), family: arena_family_name(face.family),
+    label = t("duels.arena.card_label", title: arena_card_title(face), family: arena_family_name(face.family),
       rarity: t("duels.arena.rarities.#{face.rarity}"), cost: face.cost, attack:, defence:)
+    arena_family_weight(face) ? "#{label}. #{arena_family_weight_text(face)}" : label
   end
 
   def arena_track_classes(lead, goal)

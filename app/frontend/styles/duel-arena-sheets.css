@@ -72,6 +72,10 @@
   font: var(--font-body);
 }
 
+.arena-synergy__tiers + .arena-synergy__text {
+  margin: var(--space-5) 0 0;
+}
+
 .arena-synergy__tiers {
   display: grid;
   gap: var(--space-3);

@@ -7,7 +7,7 @@
       <% if (power = arena_power_text(face)) %>
         <p class="arena-detail__power"><% if (name = arena_power_name(face)) %><b><%= name %>.</b> <% end %><%= power %></p>
       <% end %>
-      <p class="arena-detail__family"><%= arena_family_icon(face.family) %><b><%= arena_family_name(face.family) %></b> <%= t("duels.arena.families.#{face.family}.synergy") %></p>
+      <p class="arena-detail__family"><%= arena_family_icon(face.family) %><b><%= arena_family_name(face.family) %></b> <%= t("duels.arena.families.#{face.family}.synergy") %><% if arena_family_weight(face) %> <%= arena_family_weight_text(face) %><% end %></p>
     </div>
   </div>
 </template>

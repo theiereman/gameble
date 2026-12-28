@@ -19,6 +19,8 @@ module Game
 
         def self.synergy(family) = SYNERGIES.fetch(family)
 
+        def self.weight(rarity) = rarity == :legendary ? 2 : 1
+
         def self.counts(board_slots, card_of)
           board_slots.compact.each_with_object(Hash.new(0)) do |unit, counts|
             card = card_of.call(unit)
