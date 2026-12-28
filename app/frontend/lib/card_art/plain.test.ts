@@ -76,10 +76,15 @@ describe("renderPlain", () => {
   it("draws a card's planes level, from the farthest to the nearest", async () => {
     const canvas = new FakeCanvas()
 
-    await renderPlain("/planes.png", canvas as unknown as HTMLCanvasElement, { width: 109, height: 112, planes: 3 })
+    await renderPlain("/planes.png", canvas as unknown as HTMLCanvasElement, {
+      width: 109,
+      height: 112,
+      planes: 3,
+      zoom: 2,
+    })
 
-    expect([canvas.width, canvas.height]).toEqual([109, 112])
-    expect(canvas.draws).toEqual([0, 125, 250].map((x) => [scratches[0], x, 0, 125, 128, -8, -8, 125, 128]))
+    expect([canvas.width, canvas.height]).toEqual([218, 224])
+    expect(canvas.draws).toEqual([0, 250, 500].map((x) => [scratches[1], x, 0, 250, 256, -16, -16, 250, 256]))
   })
 
   it("loads a plain image without CORS and without referrer", async () => {

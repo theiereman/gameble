@@ -12,8 +12,9 @@ export const DEEPEST = 7
 
 export const PLANE_TRAVEL = 12.8
 
-const PLANE_WIDTH = PLANE_ART.width + 2 * PLANE_MARGIN
-const OPAQUE_FROM = 128
+export const OUTLINE_SCALE = 4
+
+const PLANE = { width: PLANE_ART.width + 2 * PLANE_MARGIN, height: PLANE_ART.height + 2 * PLANE_MARGIN }
 
 type Region = { x: number; y: number; width: number; height: number }
 
@@ -38,41 +39,52 @@ export function planeCells(width: number, height: number): PlaneCells {
   }
 }
 
-type SpriteContext = DrawContext & Pick<CanvasRenderingContext2D, "getImageData" | "putImageData">
+type SpriteContext = DrawContext & Pick<CanvasRenderingContext2D, "globalCompositeOperation">
 
+export type SpriteSize = { width: number; height: number; zoom: number }
+
+// The image holds the outline of every plane, OUTLINE_SCALE times finer than its pixels, above the colours of those pixels.
 export function planeSprite<S extends Surface<SpriteContext>>(
   image: CanvasImageSource,
   count: number,
-  width: number,
-  height: number,
+  { width, height, zoom }: SpriteSize,
   createSurface: (width: number, height: number) => S | null,
 ): S | null {
   const cells = planeCells(width, height)
-  const surface = createSurface(cells.width * count, cells.height)
-  if (!surface) return null
-  const { context } = surface
-  context.imageSmoothingEnabled = cells.scale !== 1
+  const colors = createSurface(cells.width * count, cells.height)
+  const cut = createSurface(cells.width * zoom * count, cells.height * zoom)
+  if (!colors || !cut) return null
+  copyPlanes(image, count, colors.context, { cells, from: 1, top: PLANE.height * OUTLINE_SCALE, to: 1 })
+  copyPlanes(image, count, cut.context, { cells, from: OUTLINE_SCALE, top: 0, to: zoom })
+  cut.context.globalCompositeOperation = "source-atop"
+  cut.context.imageSmoothingEnabled = false
+  const { width: across, height: down } = { width: cells.width * count, height: cells.height }
+  cut.context.drawImage(colors.canvas, 0, 0, across, down, 0, 0, across * zoom, down * zoom)
+  return cut
+}
+
+function copyPlanes(
+  image: CanvasImageSource,
+  count: number,
+  context: DrawContext,
+  { cells, from, top, to }: { cells: PlaneCells; from: number; top: number; to: number },
+): void {
+  const { x, y, width, height } = cells.source
+  context.imageSmoothingEnabled = cells.scale * to !== from
   context.imageSmoothingQuality = "high"
   for (let index = 0; index < count; index++) {
-    const { x, y, width: across, height: down } = cells.source
     context.drawImage(
       image,
-      index * PLANE_WIDTH + x,
-      y,
-      across,
-      down,
-      index * cells.width,
+      (index * PLANE.width + x) * from,
+      top + y * from,
+      width * from,
+      height * from,
+      index * cells.width * to,
       0,
-      cells.width,
-      cells.height,
+      cells.width * to,
+      cells.height * to,
     )
   }
-  const pixels = context.getImageData(0, 0, cells.width * count, cells.height)
-  for (let offset = 3; offset < pixels.data.length; offset += 4) {
-    pixels.data[offset] = pixels.data[offset] < OPAQUE_FROM ? 0 : 255
-  }
-  context.putImageData(pixels, 0, 0)
-  return surface
 }
 
 export function planeShift(
@@ -84,25 +96,36 @@ export function planeShift(
   return Math.min(margin, Math.max(-margin, shift))
 }
 
+export type PlaneView = { width: number; height: number; lean?: Lean; zoom?: number }
+
+export function planePlaces(
+  depths: readonly number[],
+  { width, height, lean = LEVEL, zoom = 1 }: PlaneView,
+): { x: number; y: number }[] {
+  const cells = planeCells(width, height)
+  const place = (depth: number, along: number) => Math.round((planeShift(depth, along, cells) - cells.margin) * zoom)
+  return depths.map((depth) => ({ x: place(depth, lean.dx), y: place(depth, lean.dy) }))
+}
+
 export function drawPlanes(
   context: Pick<CanvasRenderingContext2D, "clearRect" | "drawImage" | "imageSmoothingEnabled">,
   sprite: CanvasImageSource,
   depths: readonly number[],
-  { width, height, lean = LEVEL, zoom = 1 }: { width: number; height: number; lean?: Lean; zoom?: number },
+  view: PlaneView,
 ): void {
+  const { width, height, zoom = 1 } = view
   const cells = planeCells(width, height)
-  const place = (depth: number, along: number) => Math.round((planeShift(depth, along, cells) - cells.margin) * zoom)
   context.imageSmoothingEnabled = false
   context.clearRect(0, 0, width * zoom, height * zoom)
-  depths.forEach((depth, index) => {
+  planePlaces(depths, view).forEach(({ x, y }, index) => {
     context.drawImage(
       sprite,
-      index * cells.width,
+      index * cells.width * zoom,
       0,
-      cells.width,
-      cells.height,
-      place(depth, lean.dx),
-      place(depth, lean.dy),
+      cells.width * zoom,
+      cells.height * zoom,
+      x,
+      y,
       cells.width * zoom,
       cells.height * zoom,
     )

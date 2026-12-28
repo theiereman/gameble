@@ -60,7 +60,9 @@ class CardComponent < ViewComponent::Base
 
     def planes = @planes ||= CardPlanes.of(card)
 
-    def art_leans? = tilted? && (large? || booster) && planes&.moving?
+    def art_leans? = tilted? && planes&.moving?
+
+    def art_drifts? = owned && !tilted? && planes&.moving?
 
     def iridescent? = IRIDESCENT.include?(card.rarity)
 

@@ -48,6 +48,7 @@ export class FakeSurface implements Drawable {
 }
 
 export class FakeContext {
+  globalCompositeOperation = "source-over"
   imageSmoothingEnabled = false
   imageSmoothingQuality = "low"
   readonly draws: DrawCall[] = []
@@ -72,7 +73,11 @@ export class FakeContext {
         const fromX = Math.min(source.width - 1, Math.floor(sx + ((x + 0.5) * sw) / dw))
         const fromY = Math.min(source.height - 1, Math.floor(sy + ((y + 0.5) * sh) / dh))
         const from = (fromY * source.width + fromX) * 4
-        target.data.set(source.pixels.data.subarray(from, from + 4), ((dy + y) * target.width + dx + x) * 4)
+        const to = ((dy + y) * target.width + dx + x) * 4
+        const alpha = target.data[to + 3]
+        if (this.globalCompositeOperation === "source-atop" && alpha === 0) continue
+        target.data.set(source.pixels.data.subarray(from, from + 4), to)
+        if (this.globalCompositeOperation === "source-atop") target.data[to + 3] = alpha
       }
     }
   }

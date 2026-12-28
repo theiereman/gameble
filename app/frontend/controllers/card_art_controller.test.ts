@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import legendaryCard from "../../../test/frontend_fixtures/legendary_card.html?raw"
+import flatLegendaryCard from "../../../test/frontend_fixtures/legendary_card_flat.html?raw"
+import { DEFAULT_CACHE_LIMIT, renderArt } from "../lib/card_art/renderer"
 import { mount } from "../test/mount"
 import { intersect } from "../test/polyfills"
 import CardArtController from "./card_art_controller"
@@ -45,7 +47,7 @@ describe("a legendary card's planes", () => {
     context.drawImage.mockClear()
   }
 
-  it("lean finely while the card moves, and go back to the art's own size once it is level", async () => {
+  it("lean while the card moves, and go back to where they were once it is level", async () => {
     await draw()
 
     lean(0.5, 0)
@@ -55,8 +57,9 @@ describe("a legendary card's planes", () => {
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
     expect(lefts.at(-1)).toBeGreaterThan(lefts[0]!)
 
+    context.drawImage.mockClear()
     lean(0, 0)
-    expect([canvas().width, canvas().height]).toEqual([109, 112])
+    expect(new Set(context.drawImage.mock.calls.map((call) => call[5] as number)).size).toBe(1)
   })
 
   it("follow the pointer over the card", async () => {
@@ -66,6 +69,37 @@ describe("a legendary card's planes", () => {
     card.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, pointerType: "mouse", clientX: 9, clientY: 9 }))
 
     await vi.waitFor(() => expect(context.drawImage).toHaveBeenCalled())
+  })
+
+  it("are fetched back and lean where asked last, when the drawn art has left the cache", async () => {
+    await draw()
+    const others = Array.from({ length: DEFAULT_CACHE_LIMIT }, (_, index) => `/other-${index}.png`)
+    const elsewhere = document.createElement("canvas")
+    await Promise.all(others.map((url) => renderArt(url, elsewhere, { width: 1, height: 1 })))
+    context.drawImage.mockClear()
+
+    lean(-0.5, 0)
+    expect(context.drawImage).not.toHaveBeenCalled()
+    lean(0.5, 0)
+
+    await vi.waitFor(() => {
+      const lefts = context.drawImage.mock.calls.slice(-depths().length).map((call) => call[5] as number)
+      expect(lefts.at(-1)! - lefts[0]!).toBeGreaterThan(0)
+    })
+  })
+
+  it("follow the pointer on a flat card, drawn at the screen's own fineness", async () => {
+    vi.stubGlobal("devicePixelRatio", 2)
+    await mount(flatLegendaryCard, { "card-art": CardArtController })
+    await draw()
+    const card = document.querySelector(".card")!
+    vi.spyOn(card, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 160, 240))
+
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX: 9, clientY: 9 }))
+
+    await vi.waitFor(() => expect(context.drawImage).toHaveBeenCalled())
+    expect(canvas().width).toBe(288)
+    expect(card.hasAttribute("data-tilt")).toBe(false)
   })
 
   it("stay still until the art is drawn", () => {

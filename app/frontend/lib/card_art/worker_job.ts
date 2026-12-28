@@ -12,6 +12,7 @@ export type ArtJob = {
   paletteHeight: number
   colors: number
   planes?: number
+  zoom?: number
 }
 
 export type JobResult =
@@ -32,7 +33,12 @@ export const PALETTE_LIMIT = 256
 
 export type WorkerContext = Pick<
   OffscreenCanvasRenderingContext2D,
-  "drawImage" | "imageSmoothingEnabled" | "imageSmoothingQuality" | "getImageData" | "putImageData"
+  | "drawImage"
+  | "globalCompositeOperation"
+  | "imageSmoothingEnabled"
+  | "imageSmoothingQuality"
+  | "getImageData"
+  | "putImageData"
 >
 
 export type WorkerSurface = {
@@ -145,10 +151,10 @@ export async function runJob(job: ArtJob, environment: JobEnvironment): Promise<
 function planesOf(
   bitmap: ImageBitmap,
   count: number,
-  { width, height }: ArtJob,
+  { width, height, zoom = 1 }: ArtJob,
   { createSurface }: JobEnvironment,
 ): JobResult {
-  const sprite = planeSprite(bitmap, count, width, height, createSurface)
+  const sprite = planeSprite(bitmap, count, { width, height, zoom }, createSurface)
   return sprite ? { status: "drawn", bitmap: sprite.canvas.transferToImageBitmap() } : UNSUPPORTED
 }
 

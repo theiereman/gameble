@@ -2,7 +2,7 @@
 CardPlanes = Data.define(:image, :depths) do
   def self.of(card)
     depths = CardPlanes::DEPTHS[card.id] if card.rarity == CardPlanes::RARITY
-    new(image: "images/card-planes/#{card.id}.png", depths:) if depths
+    new(image: "images/card-planes/#{card.id}.webp", depths:) if depths
   end
 
   def moving? = depths.many?

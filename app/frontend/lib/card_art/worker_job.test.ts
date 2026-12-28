@@ -99,18 +99,22 @@ describe("runJob", () => {
     expect(bitmaps.every((bitmap) => bitmap.closed)).toBe(true)
   })
 
-  it("returns a card's planes side by side at the size asked for, whatever the size of their image", async () => {
+  it("returns a card's planes side by side, enlarged, whatever the size of their image", async () => {
     images.set(
-      "https://app.test/planes.png",
-      image(250, 128, (x) => (x < 125 ? [200, 40, 40, 255] : [0, 0, 0, 0])),
+      "https://app.test/planes.webp",
+      image(1000, 640, (x, y) => (y >= 512 ? [200, 40, 40, 255] : x < 500 ? [255, 255, 255, 255] : [0, 0, 0, 0])),
     )
 
     const pixels = drawnPixels(
-      await runJob({ ...job("https://app.test/planes.png", { width: 72, height: 74 }), planes: 2 }, environment),
+      await runJob(
+        { ...job("https://app.test/planes.webp", { width: 72, height: 74 }), planes: 2, zoom: 2 },
+        environment,
+      ),
     )
 
-    expect([pixels.width, pixels.height]).toEqual([2 * 82, 84])
+    expect([pixels.width, pixels.height]).toEqual([2 * 82 * 2, 84 * 2])
     expect(opaqueColors(pixels)).toEqual(new Set(["200,40,40"]))
+    expect(pixels.data[(82 * 2 + 1) * 4 + 3]).toBe(0)
     expect(bitmaps.every((bitmap) => bitmap.closed)).toBe(true)
   })
 

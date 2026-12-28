@@ -1,19 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { drawPlanes, planeCells, planeShift, planeSprite } from "./planes"
-import { FakeBitmap, FakeSurface } from "./test_fakes"
-import { image, type Rgba } from "./test_helpers"
 
 const FULL = { width: 109, height: 112 }
-
-const strip = (planes: number, colorAt: (x: number, y: number) => Rgba) =>
-  new FakeBitmap(image(125 * planes, 128, colorAt)) as unknown as CanvasImageSource
-
-function sprite(count: number, source: CanvasImageSource, { width, height } = FULL) {
-  const made = planeSprite(source, count, width, height, (across, down) => {
-    return new FakeSurface(across, down) as unknown as { canvas: CanvasImageSource; context: CanvasRenderingContext2D }
-  })
-  return made as unknown as FakeSurface
-}
 
 describe("planeCells", () => {
   it("takes each plane as it is, its margin included, at the full art size", () => {
@@ -53,14 +41,38 @@ describe("planeShift", () => {
 })
 
 describe("planeSprite", () => {
-  it("keeps full-size planes pixel for pixel, and leaves no half-clear pixel", () => {
-    const source = strip(2, (x, y) => [x % 250, y, 7, x < 125 ? 255 : x % 2 ? 127 : 128])
-    const { pixels } = sprite(2, source)
+  it("cuts the enlarged pixels of each plane along its finer outline", () => {
+    const image = {} as CanvasImageSource
+    const surfaces: { canvas: CanvasImageSource; size: number[]; steps: unknown[][] }[] = []
+    const sprite = planeSprite(image, 2, { ...FULL, zoom: 2 }, (across, down) => {
+      const canvas = {} as CanvasImageSource
+      const steps: unknown[][] = []
+      const context = {
+        globalCompositeOperation: "source-over",
+        imageSmoothingEnabled: false,
+        drawImage(...args: unknown[]) {
+          steps.push([this.globalCompositeOperation, this.imageSmoothingEnabled, ...args])
+        },
+      }
+      surfaces.push({ canvas, size: [across, down], steps })
+      return { canvas, context: context as unknown as CanvasRenderingContext2D }
+    })
 
-    expect([pixels.width, pixels.height]).toEqual([250, 128])
-    expect([...pixels.data.subarray(0, 8)]).toEqual([0, 0, 7, 255, 1, 0, 7, 255])
-    const second = [...pixels.data.subarray(125 * 4, 127 * 4)]
-    expect([second[3], second[7]]).toEqual([0, 255])
+    const [colors, cut] = surfaces
+    expect(sprite?.canvas).toBe(cut.canvas)
+    expect([colors.size, cut.size]).toEqual([
+      [250, 128],
+      [500, 256],
+    ])
+    expect(colors.steps).toEqual([
+      ["source-over", false, image, 0, 512, 125, 128, 0, 0, 125, 128],
+      ["source-over", false, image, 125, 512, 125, 128, 125, 0, 125, 128],
+    ])
+    expect(cut.steps).toEqual([
+      ["source-over", true, image, 0, 0, 500, 512, 0, 0, 250, 256],
+      ["source-over", true, image, 500, 0, 500, 512, 250, 0, 250, 256],
+      ["source-atop", false, colors.canvas, 0, 0, 250, 128, 0, 0, 500, 256],
+    ])
   })
 })
 
@@ -75,9 +87,9 @@ describe("drawPlanes", () => {
     expect(context.imageSmoothingEnabled).toBe(false)
     expect(context.clearRect).toHaveBeenCalledWith(0, 0, 436, 448)
     expect(drawImage.mock.calls).toEqual([
-      [source, 0, 0, 125, 128, -58, -6, 500, 512],
-      [source, 125, 0, 125, 128, -32, -32, 500, 512],
-      [source, 250, 0, 125, 128, -6, -58, 500, 512],
+      [source, 0, 0, 500, 512, -58, -6, 500, 512],
+      [source, 500, 0, 500, 512, -32, -32, 500, 512],
+      [source, 1000, 0, 500, 512, -6, -58, 500, 512],
     ])
   })
 })

@@ -1,13 +1,13 @@
 import { downscale, type Surface } from "./downscale"
 import { abortable, abortError, ArtMissingError, isAbortError } from "./errors"
 import { isTooSmall } from "./placeholder"
-import { drawPlanes, planeSprite } from "./planes"
+import { drawPlanes, planeSprite, type SpriteSize } from "./planes"
 
-export type PlainOptions = { width: number; height: number; planes?: number; signal?: AbortSignal }
+export type PlainOptions = { width: number; height: number; planes?: number; zoom?: number; signal?: AbortSignal }
 
 export type PlainRenderer = (url: string, canvas: HTMLCanvasElement, options: PlainOptions) => Promise<void>
 
-export const renderPlain: PlainRenderer = async (url, canvas, { width, height, planes = 0, signal }) => {
+export const renderPlain: PlainRenderer = async (url, canvas, { width, height, planes = 0, zoom = 1, signal }) => {
   if (signal?.aborted) throw abortError()
   const image = new Image()
   image.referrerPolicy = "no-referrer"
@@ -18,7 +18,7 @@ export const renderPlain: PlainRenderer = async (url, canvas, { width, height, p
     if (isAbortError(error)) throw error
     throw new ArtMissingError(url)
   }
-  if (planes > 0) return drawLevelPlanes(image, canvas, planes, width, height)
+  if (planes > 0) return drawLevelPlanes(image, canvas, planes, { width, height, zoom })
   if (isTooSmall(image.naturalWidth, image.naturalHeight)) throw new ArtMissingError(url)
 
   const last = downscale(image, image.naturalWidth, image.naturalHeight, width, height, scratch)
@@ -34,19 +34,13 @@ export const renderPlain: PlainRenderer = async (url, canvas, { width, height, p
   context.drawImage(last.canvas, 0, 0, last.width, last.height, 0, 0, width, height)
 }
 
-function drawLevelPlanes(
-  image: HTMLImageElement,
-  canvas: HTMLCanvasElement,
-  planes: number,
-  width: number,
-  height: number,
-): void {
-  const sprite = planeSprite(image, planes, width, height, scratch)
+function drawLevelPlanes(image: HTMLImageElement, canvas: HTMLCanvasElement, planes: number, size: SpriteSize): void {
+  const sprite = planeSprite(image, planes, size, scratch)
   const context = canvas.getContext("2d")
   if (!sprite || !context) throw new Error("No 2D context for the planes")
-  canvas.width = width
-  canvas.height = height
-  drawPlanes(context, sprite.canvas, Array<number>(planes).fill(0), { width, height })
+  canvas.width = size.width * size.zoom
+  canvas.height = size.height * size.zoom
+  drawPlanes(context, sprite.canvas, Array<number>(planes).fill(0), size)
 }
 
 function scratch(width: number, height: number): Surface<CanvasRenderingContext2D> | null {
