@@ -101,7 +101,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .trade-pick__toggle:focus-visible {

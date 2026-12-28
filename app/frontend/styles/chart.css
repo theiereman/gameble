@@ -139,7 +139,7 @@
   color: var(--color-accent);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .chart__table[open] .chart__table-show,

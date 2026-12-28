@@ -274,7 +274,7 @@ a.button--link::after {
   min-height: var(--space-touch-min);
   color: var(--color-text);
   font: var(--font-body);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .check-box,

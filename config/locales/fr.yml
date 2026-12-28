@@ -6307,9 +6307,9 @@ fr:
         power: "Posez %{card} : son pouvoir, Escouade, invoque deux Recrues à côté d'elle."
         summons: "Finissez le tour pour voir arriver les Recrues."
         family: "Trois cartes FPS sont en jeu : leur famille est active et elles gagnent toutes de l'attaque."
-        your_turn: "À vous de jouer : terminez la partie."
-        fatigue: "Votre pioche est vide : chaque carte à piocher vous coûte des points, un de plus à chaque fois."
-        legendary: "%{card} est légendaire : son pouvoir, Ace, vient de blesser toutes les cartes adverses, même celles du bord."
+        your_turn: "À vous de jouer : terminez la partie."
+        fatigue: "Votre pioche est vide : chaque carte à piocher vous coûte des points, un de plus à chaque fois."
+        legendary: "%{card} est légendaire : son pouvoir, Ace, vient de blesser toutes les cartes adverses, même celles du bord."
         edge: "Une carte du bord frappe en diagonale, et la carte touchée lui rend le coup."
         next: "Continuer"
       you: Vous

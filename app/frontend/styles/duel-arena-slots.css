@@ -47,7 +47,7 @@
 .arena-slot.arena-slot--aimed {
   background: #102233;
   box-shadow: inset 0 0 0 3px var(--color-accent);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .arena-slot.arena-slot--hovered {
@@ -62,29 +62,29 @@
 .arena-slot__aim {
   position: absolute;
   z-index: 4;
-  width: calc(18 * var(--arena-px, 1px));
-  height: calc(18 * var(--arena-px, 1px));
+  width: calc(22 * var(--arena-px, 1px));
+  height: calc(22 * var(--arena-px, 1px));
   background: url("../images/pixel/duel-aim.svg") center / 100% 100% no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
 }
 
 .arena-slot__aim--left {
-  right: calc(-7 * var(--arena-px, 1px));
+  right: calc(-9 * var(--arena-px, 1px));
 }
 
 .arena-slot__aim--right {
-  left: calc(-7 * var(--arena-px, 1px));
+  left: calc(-9 * var(--arena-px, 1px));
 }
 
 [class*="__row--mine"] .arena-slot__aim,
 .arena-row--mine .arena-slot__aim {
-  top: calc(-15 * var(--arena-px, 1px));
+  top: calc(-17 * var(--arena-px, 1px));
 }
 
 [class*="__row--theirs"] .arena-slot__aim,
 .arena-row--theirs .arena-slot__aim {
-  bottom: calc(-15 * var(--arena-px, 1px));
+  bottom: calc(-17 * var(--arena-px, 1px));
   rotate: 90deg;
 }
 
@@ -107,7 +107,7 @@
   box-shadow: none;
   filter: none;
   transform: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .arena-slot:is(.arena-slot--planned, .arena-slot--committed, .arena-slot--filled) {
@@ -144,7 +144,7 @@
     0 0 0 3px var(--color-outline),
     var(--pile-step) var(--pile-step) 0 2px var(--color-panel-raised),
     var(--pile-step) var(--pile-step) 0 5px var(--color-outline);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   list-style: none;
 }
 

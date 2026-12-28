@@ -90,7 +90,7 @@
   font: var(--font-body);
   letter-spacing: var(--tracking-body);
   white-space: nowrap;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .collection-status:hover {

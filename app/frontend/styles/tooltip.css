@@ -64,7 +64,7 @@
   background: var(--color-panel-raised);
   color: var(--color-accent);
   font: var(--font-label);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .help-button:hover,

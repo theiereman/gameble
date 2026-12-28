@@ -56,7 +56,7 @@
   gap: var(--space-4);
   min-height: var(--space-button-height);
   padding: var(--space-2) var(--space-5);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   list-style: none;
 }
 
@@ -127,7 +127,7 @@
   display: inline-flex;
   flex: none;
   max-width: 100%;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .filter-chip > .filter-chip__text {
@@ -200,7 +200,7 @@ button.filter-chip {
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .filters__clear:hover {

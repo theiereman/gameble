@@ -75,7 +75,7 @@ a.top-bar__home {
   border: 0;
   color: var(--color-muted);
   font: var(--font-label);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .motion-switch__box {
@@ -167,7 +167,7 @@ a.top-bar__home {
 
 .rarity-counter__button,
 .player-chip__button {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .rarity-counter__button:hover,
@@ -307,7 +307,7 @@ a.top-bar__home {
   text-align: left;
   text-decoration: none;
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .player-menu__item:hover {
@@ -366,7 +366,7 @@ a.top-bar__home {
   padding: 0 var(--space-1);
   border: 0;
   background: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .steam-sign-in__image {

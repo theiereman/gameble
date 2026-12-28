@@ -27,7 +27,7 @@
   font: var(--font-button-sm);
   letter-spacing: var(--tracking-button-sm);
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   list-style: none;
 }
 
@@ -88,8 +88,9 @@
 
 .archive-offer__card .card {
   box-shadow:
-    0 0 0 4px var(--color-outline),
-    0 0 0 6px var(--color-archives);
+    0 0 0 3px var(--color-outline),
+    0 0 0 5px var(--color-archives),
+    var(--card-face-bevel);
 }
 
 .archive-offer__tags {

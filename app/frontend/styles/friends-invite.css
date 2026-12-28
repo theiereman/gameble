@@ -135,7 +135,7 @@
 }
 
 button.friend-search__pick {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 button.friend-search__pick:hover {

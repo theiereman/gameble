@@ -108,5 +108,5 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }

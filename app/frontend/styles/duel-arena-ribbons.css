@@ -90,6 +90,7 @@
 }
 
 .arena-ribbon--damage {
+  --ribbon-motif: calc(var(--ribbon-height) - 5 * var(--card-px));
   --ribbon-image: url("../images/pixel/duel-power-damage.svg");
 }
 

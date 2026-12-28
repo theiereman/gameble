@@ -178,7 +178,7 @@
   letter-spacing: var(--tracking-menu);
   text-align: left;
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .friends__menu > * + * {

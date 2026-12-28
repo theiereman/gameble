@@ -24,7 +24,7 @@
   border: 0;
   background: none;
   color: var(--service-note-title);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .service-note__toggle:focus-visible {

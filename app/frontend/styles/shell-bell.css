@@ -19,7 +19,7 @@
   background: var(--color-panel-sunken);
   box-shadow: var(--control-border);
   color: var(--color-text-bright);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .bell__button:hover {

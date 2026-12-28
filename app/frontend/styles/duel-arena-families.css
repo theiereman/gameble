@@ -25,7 +25,7 @@
   letter-spacing: var(--tracking-label);
   text-align: start;
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .arena-chip .arena-icon {

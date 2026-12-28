@@ -2,7 +2,7 @@
    booster screen. The booster screen's static chip (--static) is no link. */
 a.packs-chip {
   text-decoration: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 a.packs-chip:hover {

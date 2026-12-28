@@ -10,7 +10,7 @@
   color: inherit;
   font: inherit;
   text-align: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .lanes-card__button[hidden] {
@@ -18,7 +18,7 @@
 }
 
 .lanes-card__button[aria-disabled="true"] {
-  cursor: var(--cursor-arrow);
+  cursor: default;
 }
 
 .lanes-player__hand .lanes-card__button {
@@ -143,11 +143,11 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .lanes-board__target[aria-disabled="true"] {
-  cursor: var(--cursor-arrow);
+  cursor: default;
 }
 
 .lanes-board__target[aria-disabled="true"]:focus-visible {

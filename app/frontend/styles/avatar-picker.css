@@ -231,7 +231,7 @@ html[data-motion="reduced"] .avatar-frame {
 }
 
 button.me-avatar__face {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 button.me-avatar__face:hover {

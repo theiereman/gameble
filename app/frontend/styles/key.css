@@ -43,7 +43,7 @@
   text-align: center;
   text-decoration: none;
   text-transform: uppercase;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   touch-action: manipulation;
   transition: --key-drop 130ms linear(0, 0 25%, 1.34 25%, 1.34 60%, 1 60%);
 }

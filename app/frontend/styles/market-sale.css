@@ -115,7 +115,7 @@
   box-shadow: var(--control-border);
   color: var(--color-text);
   font: var(--font-body);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .sale-cell:focus-visible {

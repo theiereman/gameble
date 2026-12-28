@@ -170,7 +170,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .back-picker__art {
