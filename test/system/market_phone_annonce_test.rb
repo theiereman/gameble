@@ -66,7 +66,8 @@ class MarketPhoneAnnonceSystemTest < ApplicationSystemTestCase
 
     visit market_path(locale: :fr)
 
-    assert_no_selector ".balance-link"
+    assert_selector ".top-bar .balance-link", count: 1
+    assert_no_selector ".market-desk__purse"
   end
 
   test "on a phone each help bubble stays on screen and the page does not scroll sideways" do

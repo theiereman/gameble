@@ -39,7 +39,20 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
     assert_select ".balance-chip [style]", false
   end
 
-  test "an app whose bar shows the balance is given it on a market sub-screen, and an empty one elsewhere" do
+  test "every screen of the market has the balance in the bar on a phone" do
+    open_first_time!
+    sign_in(@player)
+
+    [ market_path(locale: :en), market_my_bids_path(locale: :en), market_my_sales_path(locale: :en), market_my_orders_path(locale: :en),
+      market_buyers_path(locale: :en), market_shop_path(locale: :en), new_market_sale_path(locale: :en) ].each do |path|
+      get path
+
+      assert_response :success, path
+      assert_select ".top-bar__end a.balance-link.balance-link--phone", 1, path
+    end
+  end
+
+  test "an app whose bar shows the balance is given it on a market screen, and an empty one elsewhere" do
     open_first_time!
     give(available: 31_599, committed: 0)
     sign_in(@player)
@@ -50,13 +63,13 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
     assert_select ".balance-chip", 1
     assert_html_fixture "native_balance", "[data-controller='bridge--balance']"
 
-    get market_path(locale: :en), headers: installed_app("top-bar balance")
+    get trades_path(locale: :en), headers: installed_app("top-bar balance")
 
     assert_select "[data-controller='bridge--balance']", 1
     assert_select ".balance-chip", false
   end
 
-  test "an app installed before its bar showed the balance reads it on the page, with what is committed" do
+  test "an app installed before its bar showed the balance has none in the page either" do
     open_first_time!
     give(available: 31_599, committed: 12_000)
     hold(@player, @rare.id, 1)
@@ -65,10 +78,7 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
     get new_market_entrustment_path(locale: :en), headers: installed_app("top-bar")
 
     assert_select "[data-controller='bridge--balance']", false
-    assert_select ".market-entrust__header .balance-chip--header[role=group][aria-label=Balance]", 1 do
-      assert_select ".balance-chip__committed [aria-hidden=true]", /12k committed/
-      assert_select ".balance-chip__committed .visually-hidden", /12,000 committed/
-    end
+    assert_select ".balance-chip", false
   end
 
   test "a page outside the market keeps the bar chip off the phone" do

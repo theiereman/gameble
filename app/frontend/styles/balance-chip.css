@@ -29,12 +29,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* An app installed before its bar showed the balance reads it on the page. */
-.balance-chip--header {
-  align-self: flex-end;
-}
-
-/* The bar's chip is the way to the market and shows only what the player can spend; the market screens' header shows what is committed. */
+/* The bar's chip is the way to the market and shows only what the player can spend. */
 .balance-link {
   display: inline-flex;
   color: inherit;

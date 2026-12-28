@@ -6773,7 +6773,6 @@ en:
       committed:
         one: "%{amount} committed"
         other: "%{amount} committed"
-      label: Balance
       link: "Your balance, to the market:"
     bank:
       label: Capsule reserve

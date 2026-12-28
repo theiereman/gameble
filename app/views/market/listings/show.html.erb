@@ -13,7 +13,6 @@
       <%= CardStrings.new.rarity_name(@listing.card.rarity) %> · <%= t("markets.filters.season_chip", number: @listing.card.season_number) %>
     </p>
     <%= tag.h1 @listing.card.title, id: "market-listing-heading", class: "market-listing__title", tabindex: -1, autofocus: @focus.nil? %>
-    <%= render "shell/balance_chip", placement: :header %>
   </header>
 
   <div id="annonce-suspension" class="market-listing__suspension"><%= render "market/suspended_banner" if @suspended %></div>
