@@ -115,6 +115,14 @@
   box-shadow: none;
 }
 
+/* A slot keeps its frame until the card coming to it is lit. */
+.arena-slot:has(.arena-kindle),
+.arena--replay
+  .arena-slot:is([data-arrived][data-side="theirs"], :has(.arena-mark[data-kind="summon"])):not(.arena-slot--landed) {
+  background: var(--color-panel-sunken);
+  box-shadow: var(--panel-border);
+}
+
 /* A placed card wears its edge once it is fully lit. */
 .arena-slot--committed .arena-card,
 .arena-slot > .arena-hand__card:not(:has(.arena-kindle, .arena-tube)) .arena-card {
