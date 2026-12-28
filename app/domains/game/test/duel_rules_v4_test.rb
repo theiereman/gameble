@@ -45,6 +45,14 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_raises(ArgumentError) { start(challenger: deck.first(14)) }
   end
 
+  test "a shorter pile runs dry sooner, and the cards left out of it do not count as fallen" do
+    board = rules.start(mode: :practice, challenger: deck, opponent: deck, decks: rules::ROLES.index_with { (0...rules::DECK_SIZE).to_a }, pile: 1)
+    tired = play(skip_turns(board, 1), challenger: at([ 0, 2 ]))
+
+    assert_equal [ 4 ], board.deck(:challenger)
+    assert_equal [ 1, 0 ], [ tired.fatigue(:challenger), tired.cards_out(:challenger) ]
+  end
+
   test "the centre opens first, then its neighbours, then the edges" do
     opened = (1..3).map { |turn| rules::SLOTS.select { rules.open?(it, turn) } }
 

@@ -67,7 +67,8 @@ module Game
 
     def arena_start(rules)
       cards = rules::ROLES.index_with { |role| snapshot(role).map { ArenaSnapshot.card(it) } }
-      rules.start(mode: mode.to_sym, **cards, decks: rules::ROLES.index_with { draw_order(it) })
+      rules.start(mode: mode.to_sym, **cards, decks: rules::ROLES.index_with { draw_order(it) },
+        pile: guided? ? GuidedDuel::PILE : rules::PILE)
     end
 
     def placements_of(turn, role)

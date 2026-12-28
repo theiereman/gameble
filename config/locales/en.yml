@@ -2783,13 +2783,10 @@ en:
         power: "Play %{card}: its power, Squad, summons two Recruits beside it."
         summons: "End the turn to see the Recruits arrive."
         family: "Three FPS cards are in play: their family is active and they all gain attack."
-        edge: "%{foe} was on the edge: it struck %{card} diagonally, and %{card} hit it back."
-        two_cards: "You have %{energy} energy, enough for two cards: play %{card} in the centre first."
-        own_edge: "Then play %{card} on the edge."
-        legendary: "Play %{card}, a legendary: its power, Ace, hurts every opposing card, even on the edge."
-        fatigue: "You draw a card each turn: once your pile is empty, every card you draw costs you points, one more each time."
-        close: "End the turn."
-        win: "The bar is almost full on your side: end the turn to win."
+        your_turn: "Your turn: finish the duel."
+        fatigue: "Your pile is empty: every card you draw costs you points, one more each time."
+        legendary: "%{card} is a legendary: its power, Ace, has just hurt every opposing card, even on the edge."
+        edge: "A card on the edge strikes diagonally, and the card it hits strikes back."
         next: "Continue"
       you: You
       energy: Energy

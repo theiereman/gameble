@@ -12,6 +12,7 @@ module Game
       GOAL = 100
       DECK_SIZE = 15
       STARTING_HAND = 4
+      PILE = DECK_SIZE - STARTING_HAND
       HAND_LIMIT = 5
       FIRST_ENERGY = 2
       MOST_ENERGY = 8
@@ -55,7 +56,7 @@ module Game
         def next_fatigue(role) = Powers.fatigue_cost(fatigue(role) + 1, slots(role).compact.map { unit_card(role, it).power })
         def unit_card(role, unit) = unit[:token] ? Tokens.card(unit[:token]) : card(role, unit[:card])
         def placed(role) = turns.flat_map { (it.placements.fetch(role) || []).map(&:card) }
-        def cards_out(role) = DECK_SIZE - deck(role).size - hand(role).size - slots(role).compact.count { it[:card] }
+        def cards_out(role) = (placed(role).uniq - deck(role) - hand(role) - slots(role).compact.pluck(:card)).size
       end
 
       class DuelOver < StandardError
@@ -74,19 +75,19 @@ module Game
 
       def edge?(slot) = slot == SLOTS.first || slot == SLOTS.last
 
-      def start(mode:, challenger:, opponent:, decks:)
+      def start(mode:, challenger:, opponent:, decks:, pile: PILE)
         raise ArgumentError, "no duel is played in mode #{mode.inspect}" unless EMPTY_TURNS_THAT_LOSE.key?(mode)
 
         cards = { challenger: challenger.dup, opponent: opponent.dup }
         cards.each_value { raise ArgumentError, "a deck holds #{DECK_SIZE} cards, not #{it.size}" unless it.size == DECK_SIZE }
-        sides = ROLES.index_with { |role| new_side(decks.fetch(role)) }
+        sides = ROLES.index_with { |role| new_side(decks.fetch(role), pile) }
         frozen(Board.new(mode:, cards:, sides:, empty_turns: ROLES.index_with { [] }, turns: [], ending: nil, result: nil))
       end
 
-      def new_side(order)
+      def new_side(order, pile)
         raise ArgumentError, "a deck order holds each of #{DECK_SIZE} cards once" unless order.sort == (0...DECK_SIZE).to_a
 
-        { deck: order.drop(STARTING_HAND), hand: order.first(STARTING_HAND), slots: SLOTS.map { nil }, score: 0, fatigue: 0,
+        { deck: order.drop(STARTING_HAND).first(pile), hand: order.first(STARTING_HAND), slots: SLOTS.map { nil }, score: 0, fatigue: 0,
           returned: [], recycled: [], boosts: {} }
       end
 

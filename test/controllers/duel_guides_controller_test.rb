@@ -30,6 +30,19 @@ class DuelGuidesControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture("guided_board", "#duel-board")
   end
 
+  test "after the scripted turns the board explains the family and hands the duel over" do
+    duel = started
+    3.times do
+      asked = Game::ArenaSeat.call(duel.reload, duel.seat_of(@lea), locale: :en).guide.select { it.act == :play }
+      place(duel, asked.map { { card: it.card.index, slot: it.slot } })
+    end
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_equal %w[family hand], css_select(".arena-guide__step").map { it["data-spot"] }
+    assert_select ".arena-guide__step", /finish the duel/
+    assert_html_fixture("guided_board_handover", "#duel-board")
+  end
+
   test "a player who left the script plays on without explanations" do
     duel = started
     place(duel, [])

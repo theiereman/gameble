@@ -21,7 +21,12 @@ import { cloneContent } from "../lib/templates"
 
 type EndTurnPrompt = { allows(): Promise<boolean>; withdraw(): void }
 
-type Guide = { allows(card: number, slot: number): boolean; allowsEnd(): boolean; follow(): void }
+type Guide = {
+  readonly leads: boolean
+  allows(card: number, slot: number): boolean
+  allowsEnd(): boolean
+  follow(): void
+}
 
 type DetailSheet = { element: HTMLElement; bodyTarget: HTMLElement; open(opener: HTMLElement): void }
 
@@ -207,7 +212,7 @@ export default class extends Controller<HTMLElement> {
 
   endTurn(): void {
     if (!this.openValue || (this.guide && !this.guide.allowsEnd())) return
-    if (this.guide || !this.canStillPlay || !this.hasEndTurnPromptOutlet) return this.sendTurn()
+    if (this.guide?.leads || !this.canStillPlay || !this.hasEndTurnPromptOutlet) return this.sendTurn()
     const turn = this.turnValue
     void this.endTurnPromptOutlet.allows().then((allowed) => {
       if (allowed && this.openValue && this.turnValue === turn) this.sendTurn()
@@ -304,7 +309,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private takeBack(card: HTMLButtonElement): void {
-    if (this.guide) return this.choose(null)
+    if (this.guide?.leads) return this.choose(null)
     this.plan = unplace(this.plan, this.indexOf(card))
     this.effects.light(card)
     if (this.hasFanTarget) this.fanTarget.append(card)

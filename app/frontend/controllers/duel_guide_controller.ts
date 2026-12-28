@@ -9,8 +9,8 @@ function boxOf(element: Element, origin: DOMRect): Box {
   return { left: left - origin.left, top: top - origin.top, width, height }
 }
 
-// The explanations of a guided duel's turn, one at a time beside what each is about; the board plays only the move the
-// current one asks for.
+// The explanations of a guided duel's turn, one at a time beside what each is about. While one is up the board plays only
+// the move it asks for; once all are read the player plays as they like.
 export default class extends Controller<HTMLElement> {
   static targets = ["step"]
   static values = { turn: Number }
@@ -50,16 +50,21 @@ export default class extends Controller<HTMLElement> {
     this.follow()
   }
 
+  get leads(): boolean {
+    return this.current !== undefined
+  }
+
   allows(card: number, slot: number): boolean {
     const step = this.current
+    if (!step) return true
     const asked =
-      step?.dataset.act === "play" && Number(step.dataset.card) === card && Number(step.dataset.slot) === slot
+      step.dataset.act === "play" && Number(step.dataset.card) === card && Number(step.dataset.slot) === slot
     if (!asked) this.nudge()
     return asked
   }
 
   allowsEnd(): boolean {
-    const asked = this.current?.dataset.act === "end"
+    const asked = !this.current || this.current.dataset.act === "end"
     if (!asked) this.nudge()
     return asked
   }
@@ -100,11 +105,12 @@ export default class extends Controller<HTMLElement> {
       slot: `.arena-slot[data-side="${side}"][data-slot="${slot}"]`,
       family: ".arena-side--mine .arena-chip--on",
       pile: ".arena-pile--mine",
+      hand: ".arena-hand__fan .arena-hand__card",
       end: ".arena-console__end",
     }
-    const place = this.board.querySelector<HTMLElement>(selectors[spot ?? ""] ?? ".arena-mat")
+    const places = this.board.querySelectorAll<HTMLElement>(selectors[spot ?? ""] ?? ".arena-mat")
     const card = act === "play" ? this.cardOf(step) : null
-    return [card, place].filter((element) => element !== null)
+    return [...(card ? [card] : []), ...places]
   }
 
   private light(lit: HTMLElement[]): void {

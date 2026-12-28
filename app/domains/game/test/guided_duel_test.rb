@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The guided first duel, played to its script: what each turn's explanation says must have happened on the board.
+# The guided first duel: what each turn's explanation says must have happened on the board.
 class Game::GuidedDuelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
@@ -17,8 +17,6 @@ class Game::GuidedDuelTest < ActiveSupport::TestCase
     duel.reload.revealed_board
   end
 
-  def attack(board, slot) = Game::DuelRules.arena.standing(board, :challenger).fetch(slot).fetch(:attack)
-
   test "a player with no deck learns on a scripted practice duel, which replaces the practice left open" do
     left = start
     duel = start
@@ -27,7 +25,24 @@ class Game::GuidedDuelTest < ActiveSupport::TestCase
     assert_equal [ true, "practice", "active" ], [ duel.guided, duel.mode, duel.state ]
   end
 
-  test "following the script to the end shows what each turn explains and wins on points in six turns" do
+  # The board once the script is over and the player has played these cards alone, against a bot that plays the given ones.
+  def played_alone(*turns, bot: {})
+    duel = start
+    3.times { play(duel) }
+    turns.each_with_index.reduce(duel.reload.revealed_board) do |board, (cards, turn)|
+      placed = { challenger: placements(Game::GuidedDuel::DECK, cards), opponent: placements(Game::GuidedDuel::BOT_DECK, turn.zero? ? bot : {}) }
+      placed.each { |role, own| assert_nil rules.refusal(board, role, own) }
+      rules.reveal(board, **placed)
+    end
+  end
+
+  def placements(deck, cards) = cards.map { |appid, slot| rules::Placement.new(card: deck.index(appid), slot:) }
+
+  def rules = Game::DuelRules.arena
+
+  def explained(board) = Game::GuidedDuel.steps(board).map(&:key)
+
+  test "following the script shows what each turn explains and brings the first family into play" do
     duel = start
 
     first = play(duel)
@@ -39,26 +54,44 @@ class Game::GuidedDuelTest < ActiveSupport::TestCase
 
     summoned = play(duel)
     assert_equal 2, summoned.turns.last.events.count { it.kind == :summon }
-    assert_equal 3, Game::DuelRules.arena::Families.counts(summoned.slots(:challenger), ->(unit) { summoned.unit_card(:challenger, unit) })[:fps]
-    assert_equal [ [ :challenger, 3, 4 ], [ :opponent, 4, 3 ] ], summoned.turns.last.events.select { it.kind == :hit && it.slot != 2 }.map { [ it.role, it.slot, it.by ] }
-
-    play(duel)
-    legendary = play(duel)
-    assert_equal [ 1, 4 ], legendary.turns.last.events.select { it.role == :opponent && it.kind == :hit && it.by.nil? }.map(&:slot)
-    assert_operator attack(legendary, 2), :>, 6
-
-    play(duel)
-    assert_equal [ "finished", "points", "challenger", 6 ], [ duel.state, duel.ending, duel.result, duel.revealed_turns ]
+    assert_equal 3, rules::Families.counts(summoned.slots(:challenger), ->(unit) { summoned.unit_card(:challenger, unit) })[:fps]
   end
 
-  test "every turn but the last leaves nothing else to play, so its end is never in doubt" do
+  test "every scripted turn leaves nothing else to play, so its end is never in doubt" do
     duel = start
-    5.times do
+    3.times do
       board = duel.reload.revealed_board
       assert_equal board.energy, steps(duel).select { it.act == :play }.sum { board.card(:challenger, it.card).cost }
       play(duel)
     end
-    assert_empty Game::DuelRules.arena.free_slots(duel.reload.revealed_board, :challenger)
+  end
+
+  test "once the family is explained the player finishes the duel alone, no move asked of them" do
+    assert_equal %i[family your_turn], explained(played_alone)
+    assert_equal [ :read ], Game::GuidedDuel.steps(played_alone).map(&:act).uniq
+  end
+
+  test "the short pile runs dry on the first turn played alone, whatever the player does" do
+    [ {}, { Game::GuidedDuel::READY_OR_NOT => 2, Game::GuidedDuel::ION_FURY => 4 } ].each do |cards|
+      board = played_alone(cards)
+      assert_equal [ :fatigue ], explained(board)
+      assert_equal 1, board.fatigue(:challenger)
+    end
+  end
+
+  test "what the player meets alone is explained once it has happened, one thing at a time and never twice" do
+    turns = [ {}, { Game::GuidedDuel::COUNTER_STRIKE => 2 }, {}, {} ]
+    struck_by_the_edge = { 617480 => 1 }
+
+    assert_equal [ [ :fatigue ], [ :legendary ], [ :edge ], [] ], (1..4).map { explained(played_alone(*turns.first(it), bot: struck_by_the_edge)) }
+  end
+
+  test "after the script the bot plans its own turns" do
+    duel = start
+    3.times { play(duel) }
+
+    assert_nil Game::GuidedDuel.bot_placements(duel.reload.revealed_board)
+    assert_equal 4, play(duel, []).revealed_turns
   end
 
   test "a player who leaves the script plays on against the bot's own plans, without explanations" do
