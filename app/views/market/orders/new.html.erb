@@ -9,21 +9,18 @@
   <% if chain_line %>
     <p id="order-chain-result" class="order-form__chain"><%= chain_line %></p>
   <% end %>
-  <%= tag.h1 card.title, id: "order-form-heading", class: "order-form__title",
+  <%= tag.h1 card.title, id: "order-form-heading", class: "visually-hidden",
         tabindex: (-1 if chain_line), autofocus: chain_line.present?, aria: { describedby: ("order-chain-result" if chain_line) } %>
-  <% if @goal %>
-    <p class="order-form__goal"><%= goal_bookmark(@goal.position, size: :small) %><span><%= t(".goal", set: goal_set_name(@goal)) %></span></p>
-  <% end %>
   <% if @suspended %><%= render "market/suspended_banner" %><% end %>
   <div class="order-form__columns">
     <div class="order-form__side">
-      <div class="order-form__card"><%= render CardComponent.new(card:, size: :l) %></div>
-      <%= render "available", card:, listings: @shown_listings, pagy: @listing_pagy, archive_offers: @archive_offers, buyable: @buyable, caps: @caps %>
+      <div class="order-form__card"><%= render CardComponent.new(card:, size: :l, goals: goal_marks.numbers_for(@detail.card_id)) %></div>
+      <%= render "available", card:, listings: @shown_listings, pagy: @listing_pagy, archive_offers: @archive_offers, buyable: @buyable, caps: @caps if @listings.any? || @archive_offers.any? %>
     </div>
     <%= render PanelComponent.new(tag: :section, class: "order-form__panel", aria: { labelledby: "order-form-yours" }) do %>
       <div class="with-help">
         <h2 id="order-form-yours" class="order-form__kicker kicker"><%= t(".yours") %></h2>
-        <%= render "shell/help", id: "order-form-help", text: t(".tip"), label: t(".yours") if @orderable %>
+        <%= render "shell/help", id: "order-form-help", text: t(".tip", days: order_days(@settings.order_duration_days)), label: t(".yours") if @orderable %>
       </div>
       <% if @orderable %>
         <%= render "form", card: %>

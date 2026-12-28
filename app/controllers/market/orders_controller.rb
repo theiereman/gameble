@@ -3,6 +3,8 @@ module Market
     include GoalMarksLoading
     include Market::RowPages
 
+    helper_method :goal_marks
+
     BACK_FROM = %w[my_orders card].freeze
 
     throttle_player to: 10, only: %i[create update], alert: "market.orders.create.throttled", path: -> { order_screen_path }
@@ -52,7 +54,6 @@ module Market
         sold = Game::Market::SoldRarities.of_cards([ @detail.card_id ])[@detail.card_id]
         @orderable = sold.present?
         @minimums = (sold || Game::Market::SoldRarities::RARITIES.first(1)).index_with { @settings.minimum_price(it) }
-        @editions = Catalog::PublishedCardEditions.call(@detail.card_id).select { Game::Market::SoldRarities.rarity?(it.rarity) }
         @available = Game::Market::Balance.call(current_player).available
         load_listings
         @archive_offers = @listings.empty? ? Game::Market::ArchiveOffers.for_card(settings: @settings, card_id: @detail.card_id, locale: I18n.locale) : []
@@ -61,7 +62,6 @@ module Market
         @best_order = Game::Market::BestVisibleOrder.call(@detail.card_id, viewer: current_player)
         @running = Game::Market::PlayerOrders.open_on(current_player, @detail.card_id)
         @price_text = @running ? @running.price.to_s : ""
-        @goal = goal_marks.needs.find { it.missing_card_ids.include?(@detail.card_id) }
         @from = params[:from].presence_in(BACK_FROM)
         @chain = chain_params
         @neighbours = neighbours_in(chained_goal)

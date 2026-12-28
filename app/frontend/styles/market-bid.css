@@ -47,7 +47,6 @@
   box-shadow: 0 0 0 2px var(--color-alert);
 }
 
-.market-bid__minimum,
 .market-bid__small {
   margin: 0;
   color: var(--color-muted);
@@ -87,14 +86,6 @@
   margin: 0;
   color: var(--color-text);
   font: var(--font-body);
-}
-
-.market-bid__field-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
 }
 
 .market-bid__live:empty {

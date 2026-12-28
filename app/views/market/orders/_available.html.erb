@@ -6,7 +6,7 @@
       <%= render "market/orders/listings", listings: listings %>
     </ul>
     <%= render "market/row_pages", pagy:, id: "order-listing-pages" %>
-  <% elsif archive_offers.any? %>
+  <% else %>
     <ul class="order-listings">
       <% archive_offers.each do |row| %>
         <% amount = picoins(row.price) %>
@@ -26,7 +26,5 @@
         <% end %>
       <% end %>
     </ul>
-  <% else %>
-    <%= render EmptyStateComponent.new(line: t("market.orders.new.nobody", card: card.title)) %>
   <% end %>
 <% end %>

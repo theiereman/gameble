@@ -48,48 +48,22 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to home_path(locale: :en)
   end
 
-  test "the form draws the card, the field empty, the lowest minimum and the order's duration, and no rarity chip or balance line" do
+  test "the form is the card, an empty field hinting the lowest minimum and the button, the card's name a heading for screen readers alone" do
     sign_in(@player)
 
     get new_market_card_order_path(locale: :en, slug: "blue-depths")
 
     assert_response :success
-    assert_select "h1", "Blue Depths"
-    assert_select "#order-price[value='']"
-    assert_select "#order-lowest", "At least 78, the Rare minimum"
+    assert_select "h1.visually-hidden", "Blue Depths"
+    assert_select "#order-price[value=''][placeholder=?]:not([aria-describedby])", "At least 78"
     assert_select ".order-form__side > .order-form__card .card"
     assert_select "#order-form[action=?][method=post]", market_card_orders_path(locale: :en, slug: "blue-depths")
     assert_select "input[name=settings_token][value=?]", @settings.token
-    assert_select ".order-form__fact dd", text: "7 days"
-    assert_select ".order-reach__chip", 0
-    assert_not_includes response.body, "never bids for you"
+    assert_select ".order-form__side > .order-form__panel", 0
+    assert_select ".order-form__facts", 0
+    assert_select ".order-form__form p:not([hidden])", 0
+    assert_select "#order-form-help", /\AYour price is held for 7 days, then returned if the order expires\. You can cancel before that at no cost\./
     assert_no_match(/\b#{@player.id}\b.*order/, response.body.scan(/data-[\w-]+="[^"]*"/).join(" "))
-  end
-
-  test "the form lists the card's edition with its minimum, saying nothing of a price not typed yet, in both languages" do
-    sign_in(@player)
-
-    get new_market_card_order_path(locale: :fr, slug: "blue-depths")
-
-    assert_select "#order-lowest", "Au moins 78, le minimum d'une Rare"
-    assert_select "#order-editions-label", "Éditions que votre ordre peut acheter"
-    assert_select ".order-editions__name", "Rare · S1"
-    assert_select ".order-editions__row", /minimum 78/
-    assert_select "[data-order-form-target=reached][hidden]"
-    assert_select "[data-order-form-target=missed][hidden]"
-  end
-
-  test "each edition says whether the price of the form can buy it" do
-    sign_in(@player)
-
-    place(price: "77")
-    assert_select "[data-order-form-target=missed]:not([hidden])", "price too low"
-    assert_select "[data-order-form-target=reached][hidden]"
-
-    place(price: "100")
-    open_form
-    assert_select "[data-order-form-target=reached]:not([hidden])", "included"
-    assert_select "[data-order-form-target=missed][hidden]"
   end
 
   test "an unknown card is a 404" do
@@ -117,7 +91,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     place(price: "1,001")
 
     assert_response :unprocessable_content
-    assert_select "#order-price[value=?][aria-invalid=true]", "1,001"
+    assert_select "#order-price[value=?][aria-invalid=true][aria-describedby=order-error]", "1,001"
     assert_select "#order-error[tabindex='-1'][autofocus]", "You can commit at most 1,000."
   end
 
@@ -136,7 +110,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     epic = ActiveSupport::NumberHelper.number_to_delimited(@settings.minimum_price_epic)
 
     get new_market_card_order_path(locale: :en, slug: "portal")
-    assert_select "#order-lowest", "At least #{epic}, the Epic minimum"
+    assert_select "#order-price[placeholder=?]", "At least #{epic}"
 
     post market_card_orders_path(locale: :fr, slug: "portal"), params: { price: (@settings.minimum_price_epic - 1).to_s, settings_token: @settings.token }
     assert_select "#order-error", "Au moins #{epic} pour une Épique."
@@ -323,33 +297,14 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#order-price"
   end
 
-  test "with no listing one line says nobody is selling the card, in both languages" do
+  test "the card wears the bookmark of each goal it is in" do
     sign_in(@player)
-
     open_form
-    assert_select ".order-listing", 0
-    assert_select ".empty-state__line", "Nobody is selling Blue Depths right now. A player who has one will see your price when selling or entrusting it."
+    assert_select ".order-form__card .goal-bookmark", 0
 
-    open_form(locale: :fr)
-    assert_select ".empty-state__line", "Personne ne vend Profondeurs bleues pour le moment. Un joueur qui en a un verra votre prix en le vendant ou en le confiant."
-  end
-
-  test "a goal missing the card heads the form with its bookmark" do
     Game::AddGoal.new.call(player: @player, custom_set: create_custom_set(@player, name: "Wishlist").token).value!
-    sign_in(@player)
-
     open_form
-
-    assert_select ".order-form__goal .goal-bookmark[aria-hidden=true]", "1"
-    assert_select ".order-form__goal span:not(.goal-bookmark):not(.goal-bookmark__shape)", "You are missing this card for Wishlist"
-  end
-
-  test "no goal head when the card is in no goal" do
-    sign_in(@player)
-
-    open_form
-
-    assert_select ".order-form__goal", 0
+    assert_select ".order-form__card .card__goals .goal-bookmark", "1"
   end
 
   test "the best current order is another player's price standing over an hour, never a tied account's, and shows no name" do
@@ -369,14 +324,13 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, other.token
   end
 
-  test "with no visible order the best current order is a dash, read as none" do
+  test "with no visible order nothing is said of the best current one" do
     order!(buyer!.tap { fund!(it, 1_000) }, catalog_card_seasons(:rare_card_one), 80, created_at: 30.minutes.ago)
     sign_in(@player)
 
     open_form
 
-    assert_select ".order-form__best span[aria-hidden=true]", "—"
-    assert_select ".order-form__best .visually-hidden", "none"
+    assert_select ".order-form__facts", 0
   end
 
   test "the phone back names the screen the form was opened from and the form keeps it" do

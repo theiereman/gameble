@@ -37,7 +37,7 @@ class MarketOrdersSystemTest < ApplicationSystemTestCase
     visit card_path(locale: :en, slug: "blue-depths")
     find("a.button--primary", text: /place an order/i).click
 
-    assert_selector "h1#order-form-heading", text: "Blue Depths"
+    assert_selector "h1#order-form-heading", text: "Blue Depths", visible: :all
     assert_selector ".order-form__card .card"
     fill_in "order-price", with: "300"
     assert_selector ".order-form__submit", text: /300/
