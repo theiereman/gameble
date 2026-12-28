@@ -228,7 +228,6 @@ fr:
         other: "%{count} capsules de parrainage vous attendent."
       referral_named: "%{name} a ouvert sa première capsule. Une capsule de parrainage vous attend."
       answer: "Répondre"
-      see: "Voir"
       resume: "Reprendre"
       collect: "Récupérer"
       duel_reminder: "Plus que deux heures pour jouer votre tour contre %{name}."

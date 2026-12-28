@@ -3,9 +3,13 @@ require "test_helper"
 class BellHelperTest < ActionView::TestCase
   include DuelsHelper
   include FriendsHelper
+  include ShellHelper
+  include ProfileTitlesHelper
   include SquadsHelper
 
   setup { controller.request.path_parameters[:locale] = "en" }
+
+  def hotwire_native_app? = false
 
   def text_of(sentence) = Nokogiri::HTML.fragment(sentence).text
 
@@ -245,11 +249,46 @@ class BellHelperTest < ActionView::TestCase
     accounts_players(:moderator).update_columns(persona_name: "Hugo")
     win = bell_duel_line(duel_line(kind: :finished, outcome: :win, score: 6, other_score: 4))
 
-    assert_equal [ "duel:#{TOKEN}", false, "See" ], [ win.key, win.lasting, win.action ]
+    assert_equal [ "duel:#{TOKEN}", false, nil ], [ win.key, win.lasting, win.action ]
     assert_equal "Duel against Hugo finished: victory, 6 to 4.", win.sentence
     I18n.with_locale(:fr) do
       assert_equal "Duel contre Hugo terminé\u202f: défaite, 3 à 7.", bell_duel_line(duel_line(kind: :finished, outcome: :loss, score: 3, other_score: 7)).sentence
       assert_equal "Duel contre Hugo terminé\u202f: égalité, 5 à 5.", bell_duel_line(duel_line(kind: :finished, outcome: :draw, score: 5, other_score: 5)).sentence
+    end
+  end
+
+  test "each type of line carries the drawing of what it is about" do
+    player = accounts_players(:administrator)
+    at = Time.utc(2026, 11, 10, 12)
+    token = "A" * 24
+    bell = Game::BellItems
+    squad = { token:, squad_token: token, squad_name: "Vanguard", inviter: nil, noticed_at: at }
+    war = bell::WarResult.new(won: true, ours: 3, theirs: 1, by_share: false, decided_by: "fronts", capsule: false)
+
+    {
+      "trade" => [
+        bell_trade_line(bell::TradeLine.new(token:, player:, revision: 1)),
+        bell_trade_update_line(bell::UpdateLine.new(token:, player:, outcome: "accepted", closed_at: at))
+      ],
+      "add-friend" => [ bell_invitation_line(bell::InvitationLine.new(token:, player:)) ],
+      "heart" => [ bell_reaction_line(bell::ReactionLine.new(token:, name: "Max", others: 0, count: 1, noticed_at: at, kinds: {}, subject: bell::ReactionSubject.new(card: "Portal", partner_card: nil, set: nil))) ],
+      "duel" => %i[resume finished lapsed].map do |kind|
+        bell_duel_line(bell::DuelLine.new(token:, opponent: player, kind:, outcome: :win, score: 2, other_score: 1, ended_at: at, noticed_at: at))
+      end,
+      "sell" => [ bell_market_line(market_notice) ],
+      "order" => [ bell_order_line(order_notice(kind: :order_served)) ],
+      "wanted" => [ bell_wanted_line(grouped(count: 2)) ],
+      "grade" => [
+        bell_promotion_line(bell::PromotionLine.new(service: "archives", grade: 2, player_token: token)),
+        bell_seat_loss_line(bell::SeatLossLine.new(season_number: 1, player_token: token))
+      ],
+      "squad" => [ bell_squad_line(bell::SquadLine.new(kind: :name_hidden, **squad)), bell_squad_line(bell::SquadLine.new(kind: :war_result, result: war, **squad)) ],
+      "message" => [ bell_message_line(bell::MessageLine.new(trade_token: token, player:, newest_token: "new", count: 1)) ],
+      "capsule" => [ bell_referral_line(bell::ReferralLine.new(count: 2, newcomer: nil, earned_at: at)), bell_daily_line(at.to_date) ],
+      "goal" => [ true, false ].map { |reward_ready| bell_goal_line(bell::GoalLine.new(week_start: at.to_date, reward_ready:, target: 1_500, reached: true)) }
+    }.each do |icon, lines|
+      assert_equal [ icon ], lines.map(&:icon).uniq
+      assert_includes action_icon(icon), "<svg"
     end
   end
 end

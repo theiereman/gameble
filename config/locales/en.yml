@@ -6838,7 +6838,6 @@ en:
       reaction_trade: "%{card} for %{partner_card}"
       read_all: Mark all as read
       resume: Resume
-      see: See
       title: What is new
       trade: "%{name} awaits your answer to a trade."
       trade_accepted: "%{name} accepted your trade."

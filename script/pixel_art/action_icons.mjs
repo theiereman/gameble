@@ -138,6 +138,14 @@ const ACTIONS = {
   external: ["an arrow leaving a box", (pen) => pen().line([14, 8], [14, 13], [13, 14], [1, 14], [0, 13], [0, 1], [1, 0], [6, 0]).line([7, 7], [14, 0]).line([9, 0], [14, 0], [14, 5])],
   follow: ["the sets' four tiles, the last one a plus", (pen) => threeTiles(pen()).line([9.6, 12], [14, 12]).line([12, 9.6], [12, 14])],
   unfollow: ["the sets' four tiles, the last one a minus", (pen) => threeTiles(pen()).line([9.6, 12], [14, 12])],
+  heart: ["a heart", (pen) => pen().line([7, 13], [0, 6], [0, 3], [2, 1], [5, 1], [7, 3], [9, 1], [12, 1], [14, 3], [14, 6], [7, 13])],
+  message: ["a speech bubble", (pen) => pen().line([0, 0], [14, 0], [14, 10], [7, 10], [3, 14], [3, 10], [0, 10], [0, 0]).line([4, 5], [10, 5])],
+  squad: ["a shield, half of it filled", (pen) => pen().line([1, 0], [13, 0], [13, 8], [7, 14], [1, 8], [1, 0]).fill([7, 0], [13, 0], [13, 8], [7, 14])],
+  capsule: ["a capsule and its two bands", (pen) => pen().line([4, 0], [10, 0], [12, 2], [12, 12], [10, 14], [4, 14], [2, 12], [2, 2], [4, 0])
+    .line([2, 5], [12, 5]).line([2, 9], [12, 9])],
+  grade: ["a medal under its ribbon", (pen) => pen().fill([2, 0], [12, 0], [9, 5], [5, 5]).line([2, 0], [12, 0], [9, 5], [5, 5], [2, 0])
+    .line([5, 5], [9, 5], [12, 8], [12, 11], [9, 14], [5, 14], [2, 11], [2, 8], [5, 5])],
+  wanted: ["a magnifying glass", (pen) => pen().line([3, 0], [7, 0], [10, 3], [10, 7], [7, 10], [3, 10], [0, 7], [0, 3], [3, 0]).line([9, 9], [14, 14])],
 }
 
 const threeTiles = (pen) => pen.box(0, 0, 6, 6).box(9, 0, 6, 6).box(0, 9, 6, 6)

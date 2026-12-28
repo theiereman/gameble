@@ -80,9 +80,11 @@
 }
 
 .bell__link {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: start;
+  gap: var(--space-4);
   min-height: var(--space-touch-min);
   padding: var(--space-3) var(--space-4);
   background: var(--color-panel);
@@ -99,6 +101,20 @@
 
 .bell__link:focus-visible {
   box-shadow: var(--focus-ring-gap), var(--control-border);
+}
+
+.bell__kind {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+  color: var(--color-accent);
+}
+
+.bell__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .bell__detail {
@@ -134,7 +150,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-accent);
+  color: var(--color-attention);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
