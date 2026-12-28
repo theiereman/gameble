@@ -1,8 +1,9 @@
 import { crumble, grainSheet } from "./duel_arena_crumble"
 import { loseImage, type Loss } from "./duel_arena_image_loss"
 import { LeadEffects, tonesOf, towards } from "./duel_arena_lead_effects"
-import { between, clamp, colour, DUST, easeOut, ICE, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
+import { between, clamp, colour, DUST, easeOut, ICE, INK, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
 import { PixelLayer } from "./duel_arena_pixels"
+import { shatter, SHATTERED } from "./duel_arena_shatter"
 import { foe, target, type Side } from "./duel_arena_replay"
 import { cloneFirstElement } from "./templates"
 
@@ -175,6 +176,11 @@ export class BoardEffects {
     crumble(card, grit, this.layer, this.rimOf(card))
   }
 
+  shatter(): void {
+    this.shake(8, 60, 420)
+    shatter(this.layer, this.toneOf(this.root, "--color-outline", INK), () => this.root.classList.add(SHATTERED))
+  }
+
   // A card the opponent places leaves their hand face down and drops into its slot.
   fly(slot: HTMLElement): void {
     const back = this.root.querySelector<HTMLElement>(".arena-foe-hand > :last-child")?.cloneNode(true) as
@@ -335,10 +341,12 @@ export class BoardEffects {
   }
 
   private rimOf(card: HTMLElement): Colour {
-    const rim = getComputedStyle(card.querySelector(".arena-card") ?? card)
-      .getPropertyValue("--arena-rarity")
-      .trim()
-    return /^#[0-9a-f]{6}$/i.test(rim) ? colour(rim) : ICE[2]
+    return this.toneOf(card.querySelector(".arena-card") ?? card, "--arena-rarity", ICE[2])
+  }
+
+  private toneOf(element: Element, property: string, otherwise: Colour): Colour {
+    const tone = getComputedStyle(element).getPropertyValue(property).trim()
+    return /^#[0-9a-f]{6}$/i.test(tone) ? colour(tone) : otherwise
   }
 
   private part<T extends HTMLElement = HTMLElement>(name: string): T | null {

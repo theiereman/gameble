@@ -115,8 +115,9 @@
   box-shadow: none;
 }
 
+/* A placed card wears its edge once it is fully lit. */
 .arena-slot--committed .arena-card,
-.arena-slot > .arena-hand__card .arena-card {
+.arena-slot > .arena-hand__card:not(:has(.arena-kindle, .arena-tube)) .arena-card {
   outline: 3px solid var(--color-lime);
   outline-offset: 3px;
 }

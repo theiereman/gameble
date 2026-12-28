@@ -126,6 +126,16 @@ export class PixelLayer {
           this.pixels[row * this.width + column] = colour
   }
 
+  size(): { width: number; height: number } {
+    this.fit()
+    return { width: this.width, height: this.height }
+  }
+
+  // Colours every pixel nothing was drawn on yet; 0 leaves it clear.
+  underlay(colourAt: (at: number) => Colour): void {
+    for (let at = 0; at < this.pixels.length; at++) this.pixels[at] ||= colourAt(at)
+  }
+
   outline(x: number, y: number, width: number, height: number, colour: Colour, density = 1): void {
     this.fill(x, y, width, 1, colour, density)
     this.fill(x, y + height - 1, width, 1, colour, density)

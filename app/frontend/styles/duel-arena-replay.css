@@ -69,6 +69,15 @@
   visibility: hidden;
 }
 
+/* A lost board has crumbled: only the dark is left behind the result. */
+.arena.arena--shattered {
+  background: var(--color-outline);
+}
+
+.arena--shattered > :is(.arena__table, .arena__dock) {
+  visibility: hidden;
+}
+
 .arena--replay .arena-slot[data-arrived][data-side="theirs"] > .arena-slot__card,
 .arena--replay .arena-slot:has(.arena-mark[data-kind="summon"]) > .arena-slot__card {
   opacity: 0;

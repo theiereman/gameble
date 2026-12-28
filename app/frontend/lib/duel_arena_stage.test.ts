@@ -203,6 +203,21 @@ describe("the playback of a revealed turn on the board", () => {
     )
   })
 
+  it("shatters the whole board on a defeat, and opens the result only once it is over", () => {
+    const root = board()
+    root.append(serverTemplate('<section class="arena-result" data-outcome="loss"></section>').content)
+    const { effects, crumble } = watched(root)
+    const shatter = vi.spyOn(effects, "shatter")
+    const length = new TurnStage(root, undefined, effects).play()
+
+    vi.advanceTimersByTime(length - 1)
+    expect(shatter).toHaveBeenCalledOnce()
+    expect(crumble).not.toHaveBeenCalled()
+    expect(root.classList).not.toContain("arena--replayed")
+    vi.advanceTimersByTime(1)
+    expect([...root.classList]).toEqual(expect.arrayContaining(["arena--replayed", "arena--shattered"]))
+  })
+
   it("shows a card at the defence it arrived with, then takes each hit off as it lands", () => {
     const root = board()
     const defence = numbered("theirs", { end: { attack: 1, defence: 3, full: 5 } })
