@@ -80,9 +80,15 @@ class DuelsTest < ApplicationSystemTestCase
     assert_selector "nav.exchanges-tabs a.exchanges-tabs__tab[aria-current=page]", text: "MARKET"
     assert_equal [ "MARKET", "BETWEEN FRIENDS" ], all("nav.exchanges-tabs .exchanges-tabs__label").map(&:text)
 
+    assert_selector ".top-bar .balance-link"
+    page.execute_script("document.querySelector('nav.exchanges-tabs').dataset.stayed = 'yes'")
+
     find("nav.exchanges-tabs a.exchanges-tabs__tab", text: "BETWEEN FRIENDS").click
 
     assert_current_path trades_path(locale: :en)
+    assert_selector "nav.exchanges-tabs[data-stayed=yes]"
+    assert_selector ".top-bar__title", text: "TRADES"
+    assert_no_selector ".top-bar .balance-link"
     assert_selector "nav.exchanges-tabs a.exchanges-tabs__tab[aria-current=page]", text: "BETWEEN FRIENDS"
     eventually("the trades heading should have the focus") { page.evaluate_script("document.activeElement.id") == "trades-heading" }
     eventually("between friends should be kept") { Game::ExchangesTab.call(@player) == "friends" }

@@ -2,6 +2,7 @@
 import { Application } from "@hotwired/stimulus"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import ExchangesTabsController from "./exchanges_tabs_controller"
+import { onGameble } from "../lib/events"
 import { serverTemplate } from "../lib/server_html"
 
 const markup = (current: string, kept: string): string => `
@@ -81,5 +82,77 @@ describe("ExchangesTabsController", () => {
     await connect("friends", "friends")
 
     expect(document.activeElement).toBe(document.body)
+  })
+
+  describe("a switch that fills the frame under the bar", () => {
+    const history = { restorationIdentifier: "here", replace: vi.fn() }
+    const view = { lastRenderedLocation: new URL("https://gameble.test/en/trades") }
+
+    const tab = (name: string, current: string): string =>
+      `<a id="${name}" data-tab="${name}" data-turbo-frame="exchanges-screen" data-exchanges-tabs-target="tab" href="/en/${name}"
+          ${current === name ? 'aria-current="page"' : ""} data-action="click->exchanges-tabs#follow:prevent">${name}</a>`
+
+    const currentTab = (): string | undefined => document.querySelector("[aria-current=page]")?.id
+
+    async function mountWithFrame(): Promise<HTMLElement> {
+      vi.stubGlobal("Turbo", { session: { history, view } })
+      const page = `<main id="main">
+        <nav aria-label="Trade" data-controller="exchanges-tabs" data-exchanges-tabs-url-value="/en/exchanges/tab"
+             data-exchanges-tabs-current-value="friends" data-exchanges-tabs-kept-value="friends" data-exchanges-tabs-frame-value="exchanges-screen"
+             data-action="turbo:frame-load@document->exchanges-tabs#arrive turbo:fetch-request-error@document->exchanges-tabs#stay turbo:frame-missing@document->exchanges-tabs#leave">
+          ${tab("market", "friends")}${tab("friends", "friends")}
+        </nav>
+        <div id="exchanges-screen" src="/en/market"><h1 id="title" tabindex="-1">Market</h1><div id="inner"></div>
+          <template data-exchanges-arrival="market" data-title="The market"><header data-screen-label="Market"></header></template></div>
+      </main>`
+      document.body.replaceChildren(serverTemplate(page).content)
+      application = new Application()
+      application.register("exchanges-tabs", ExchangesTabsController)
+      application.start()
+      await Promise.resolve()
+      document.getElementById("market")?.click()
+      return document.getElementById("exchanges-screen") as HTMLElement
+    }
+
+    const emit = (target: Element | null, name: string, detail = {}): boolean | undefined =>
+      target?.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: true, detail }))
+
+    it("marks the tab at once, then takes the address, the title and the top bar of the screen that arrived", async () => {
+      const bars: Array<string | undefined> = []
+      const stop = onGameble("gameble:screen-replaced", ({ bar }) => bars.push(bar.dataset.screenLabel))
+      const frame = await mountWithFrame()
+      expect(currentTab()).toBe("market")
+
+      emit(document.getElementById("inner"), "turbo:frame-load")
+      expect(history.replace).not.toHaveBeenCalled()
+
+      emit(frame, "turbo:frame-load")
+      stop()
+
+      expect((history.replace.mock.calls[0]?.[0] as URL).pathname).toBe("/en/market")
+      expect(document.title).toBe("The market")
+      expect(bars).toEqual(["Market"])
+      expect(document.activeElement?.id).toBe("title")
+      expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({
+        tab: "market",
+      })
+    })
+
+    it("marks the tab left again when the network fails", async () => {
+      const frame = await mountWithFrame()
+
+      emit(frame, "turbo:fetch-request-error")
+
+      expect(currentTab()).toBe("friends")
+    })
+
+    it("gives the whole screen to an answer without the frame", async () => {
+      const frame = await mountWithFrame()
+      const visit = vi.fn()
+      const response = new Response(null)
+
+      expect(emit(frame, "turbo:frame-missing", { response, visit })).toBe(false)
+      expect(visit).toHaveBeenCalledWith(response)
+    })
   })
 })

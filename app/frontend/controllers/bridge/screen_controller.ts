@@ -1,4 +1,5 @@
 import { BridgeComponent } from "@hotwired/hotwire-native-bridge"
+import { onGameble } from "../../lib/events"
 
 export default class extends BridgeComponent {
   static component = "back"
@@ -6,8 +7,21 @@ export default class extends BridgeComponent {
 
   declare readonly labelValue: string
 
+  private stopListening?: () => void
+
   connect(): void {
     super.connect()
-    if (this.labelValue !== "") this.send("screen", { label: this.labelValue })
+    this.stopListening?.()
+    this.stopListening = onGameble("gameble:screen-replaced", ({ bar }) => this.name(bar.dataset.screenLabel ?? ""))
+    this.name(this.labelValue)
+  }
+
+  disconnect(): void {
+    this.stopListening?.()
+    super.disconnect()
+  }
+
+  private name(label: string): void {
+    if (label !== "") this.send("screen", { label })
   }
 }

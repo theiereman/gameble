@@ -9,7 +9,7 @@
     <%= render "landings/footer" %>
   <% end %>
 <% end %>
-<%= render "exchanges/tabs", current: :market, keep: true %>
+<% screen = capture do %>
 <section class="market-teaser" aria-labelledby="market-teaser-heading">
   <header class="market-teaser__header">
     <p class="market-teaser__kicker kicker"><%= t(".kicker") %></p>
@@ -28,3 +28,5 @@
   <% end %>
   <p class="market-teaser__closing"><%= t(".closing") %></p>
 </section>
+<% end %>
+<%= render "exchanges/screen", current: :market, keep: true, content: screen %>

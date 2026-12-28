@@ -157,3 +157,7 @@ function pathWithoutLocale(pathname: string): string {
 export function inLocale(pathname: string, locale: string): string {
   return `/${locale}${pathWithoutLocale(pathname)}`
 }
+
+export function recordCurrentScreen(storage: TrailStorage | null): void {
+  recordEntry(currentIndex(), location.pathname, storage, currentScreenLabel(), currentScreenLabels())
+}

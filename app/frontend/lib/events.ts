@@ -39,6 +39,8 @@ export type TopBarPanelDetail = { panel: TopBarPanel | null }
 
 export type MenuThemeChosenDetail = { theme: string | null }
 
+export type ScreenReplacedDetail = { bar: HTMLElement }
+
 export type ChromeElementRequest = { answer: (element: HTMLElement | null) => void }
 
 export interface GamebleEventMap {
@@ -67,6 +69,7 @@ export interface GamebleEventMap {
   "gameble:sheet-shown": SheetShownDetail
   "gameble:touch-held": TouchHeldDetail
   "gameble:screen-shown": null
+  "gameble:screen-replaced": ScreenReplacedDetail
   "gameble:booster-changed": null
   "gameble:top-bar-panel": TopBarPanelDetail
   "gameble:menu-theme-chosen": MenuThemeChosenDetail

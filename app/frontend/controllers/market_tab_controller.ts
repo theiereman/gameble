@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
-import "../lib/turbo"
+import { takeFrameAddress } from "../lib/frame_address"
 
-// Not data-turbo-action: Hotwire Native turns a frame visit with an action into a new native screen.
 export default class extends Controller<HTMLElement> {
   static targets = ["screen", "chips"]
 
@@ -18,8 +17,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   arrive(): void {
-    const source = this.element.getAttribute("src")
-    if (source) this.takeAddress(new URL(source, document.baseURI))
+    takeFrameAddress(this.element)
     const title = this.screenTarget.dataset.title
     if (title) document.title = title
   }
@@ -30,11 +28,5 @@ export default class extends Controller<HTMLElement> {
     const row = chips.getBoundingClientRect()
     const box = chip.getBoundingClientRect()
     chips.scrollLeft += Math.max(0, box.right + clearance - row.right) - Math.max(0, row.left - box.left)
-  }
-
-  private takeAddress(location: URL): void {
-    const { history, view } = window.Turbo.session
-    history.replace(location, history.restorationIdentifier)
-    view.lastRenderedLocation = location
   }
 }

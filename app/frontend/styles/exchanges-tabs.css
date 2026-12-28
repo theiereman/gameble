@@ -12,6 +12,10 @@
   box-sizing: border-box;
 }
 
+.exchanges-screen {
+  display: block;
+}
+
 .exchanges-tabs__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

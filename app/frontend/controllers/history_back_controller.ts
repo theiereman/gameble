@@ -1,10 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import {
   currentIndex,
-  currentScreenLabel,
-  currentScreenLabels,
   entryAfter,
-  recordEntry,
+  recordCurrentScreen,
   resetTrail,
   sessionTrailStorage,
   stepsBackTo,
@@ -12,8 +10,7 @@ import {
 
 const storage = sessionTrailStorage()
 resetTrail(storage)
-const record = (): void =>
-  recordEntry(currentIndex(), location.pathname, storage, currentScreenLabel(), currentScreenLabels())
+const record = (): void => recordCurrentScreen(storage)
 let restoring = false
 document.addEventListener("turbo:visit", (event) => {
   restoring = (event as CustomEvent<{ action?: string }>).detail?.action === "restore"
