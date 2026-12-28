@@ -5,7 +5,6 @@ const WIDTH = 196
 const HEIGHT = 282
 const STEPS = 40
 const MARGIN = 12
-const RANKS = 4096
 
 export const CRUMBLE_MS = 680
 
@@ -17,7 +16,7 @@ let sheet: GrainSheet | null = null
 export function grainSheet(canvas: HTMLCanvasElement | null): GrainSheet | null {
   const context = sheet ? null : canvas?.getContext?.("2d")
   if (sheet || !canvas || !context) return sheet
-  const when = departures(WIDTH, HEIGHT)
+  const when = departures()
   canvas.width = WIDTH
   canvas.height = HEIGHT * STEPS
   const image = context.createImageData(WIDTH, HEIGHT * STEPS)
@@ -31,30 +30,23 @@ export function grainSheet(canvas: HTMLCanvasElement | null): GrainSheet | null 
   return sheet
 }
 
-// When each pixel leaves, from 0 to 1, in blocks of three sizes and at an even pace.
-export function departures(width: number, height: number): Float32Array {
+function departures(): Float32Array {
   const roll = (seed: number) => {
     const value = Math.sin(seed * 127.1 + 11.7) * 43758.5453
     return value - Math.floor(value)
   }
-  const when = new Float32Array(width * height)
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
+  const when = new Float32Array(WIDTH * HEIGHT)
+  for (let y = 0; y < HEIGHT; y++)
+    for (let x = 0; x < WIDTH; x++) {
       const big = Math.floor(y / 12) * 40 + Math.floor(x / 20)
       const middling = Math.floor(y / 6) * 80 + Math.floor(x / 10) + 5000
       const small = Math.floor(y / 3) * 160 + Math.floor(x / 5) + 30000
       const own = roll(big) < 0.16 ? big : roll(middling) < 0.42 ? middling : small
-      when[y * width + x] = 0.5 * roll(big + 900) + 0.5 * roll(own + 1700)
+      when[y * WIDTH + x] = 0.5 * roll(big + 900) + 0.5 * roll(own + 1700)
     }
-  return evened(when)
-}
-
-function evened(when: Float32Array): Float32Array {
-  const rankOf = (value: number) => Math.min(RANKS - 1, Math.floor(value * RANKS))
-  const before = new Uint32Array(RANKS + 1)
-  for (const value of when) before[rankOf(value) + 1]++
-  for (let rank = 0; rank < RANKS; rank++) before[rank + 1] += before[rank]
-  return when.map((value) => before[rankOf(value)] / when.length)
+  const order = Uint32Array.from(when.keys()).sort((a, b) => when[a] - when[b])
+  order.forEach((at, rank) => (when[at] = rank / order.length))
+  return when
 }
 
 // A destroyed card goes block by block: each fizzes in fine grain, whitens for an instant, then leaves as dust.
@@ -117,7 +109,7 @@ export function crumble(card: HTMLElement, grit: HTMLCanvasElement, layer: Pixel
   )
 }
 
-export function speck(): { width: number; height: number } {
+function speck(): { width: number; height: number } {
   const roll = Math.random()
   const size = roll < 0.78 ? 1 : roll < 0.97 ? 2 : 3
   return { width: size, height: size }
@@ -125,7 +117,7 @@ export function speck(): { width: number; height: number } {
 
 const NOTHING = 0
 
-export function fizz(left: number): Colour {
+function fizz(left: number): Colour {
   const roll = Math.random()
   if (left < 0.012) return roll < 0.8 ? ICE[0] : ICE[1]
   if (left < 0.05)

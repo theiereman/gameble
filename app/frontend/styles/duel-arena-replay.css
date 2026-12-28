@@ -69,7 +69,7 @@
   visibility: hidden;
 }
 
-/* A lost board has crumbled: only the dark is left behind the result. */
+/* A lost board has blown up: only the dark is left behind the result. */
 .arena.arena--shattered {
   background: var(--color-outline);
 }

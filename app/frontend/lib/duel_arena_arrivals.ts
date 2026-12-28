@@ -1,4 +1,4 @@
-import { SHATTERED } from "./duel_arena_shatter"
+import { SHATTERED } from "./duel_arena_defeat"
 
 export const DRAWN = "arena-hand__card--drawn"
 export const DEALT = "arena-hand__card--dealt"

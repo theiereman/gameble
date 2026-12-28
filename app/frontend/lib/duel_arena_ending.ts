@@ -4,6 +4,7 @@ import { between, clamp, easeOut, GOLD, pick, spring } from "./duel_arena_palett
 import type { PixelLayer } from "./duel_arena_pixels"
 
 const SWITCH_ON_MS = 330
+const SPELLED_MS = 420
 const TROPHY_FALLS_MS = 130
 const COUNT_STEPS = 9
 const COUNT_STEP_MS = 34
@@ -34,8 +35,10 @@ export function openResult(result: HTMLElement, effects: BoardEffects): void {
   layer.move(result, WHOLE_MS, () => {}, { clean })
   for (const element of [trophy, verdict]) element?.style.setProperty("opacity", "0")
   count.paint(0)
+  const spelled = !!verdict && effects.defeat.settle(verdict, SPELLED_MS, () => pronounce(layer, verdict, count))
   switchOn(layer, frame, part(result, "glow"), () => {
     restore(trophy, "opacity")
+    if (spelled) return
     if (!trophy) return pronounce(layer, verdict, count)
     drop(layer, trophy, () => {
       effects.shake(3, 40, 220)

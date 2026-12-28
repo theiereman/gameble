@@ -25,6 +25,7 @@ type Ends = { clean?: () => void; after?: () => void }
 
 const SLOT_WIDTH = 172
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((step) => (step + 0.5) / 16)
+const within = (share: number) => clamp(share, 0, 0.999)
 const LONGEST_FRAME_MS = 40
 const BEAT_MS = 1000 / 30
 const BLINKS_FOR_MS = 400
@@ -131,9 +132,26 @@ export class PixelLayer {
     return { width: this.width, height: this.height }
   }
 
-  // Colours every pixel nothing was drawn on yet; 0 leaves it clear.
-  underlay(colourAt: (at: number) => Colour): void {
-    for (let at = 0; at < this.pixels.length; at++) this.pixels[at] ||= colourAt(at)
+  // A square around a point, coloured from what it shows at each place of it, that turns to one tone as `turned` grows.
+  square(
+    x: number,
+    y: number,
+    side: number,
+    shows: (across: number, down: number) => Colour,
+    tone = 0,
+    turned = 0,
+  ): void {
+    const [left, top] = [x - side / 2, y - side / 2]
+    for (let row = Math.max(Math.round(top), 0); row < Math.min(Math.round(top + side), this.height); row++)
+      for (
+        let column = Math.max(Math.round(left), 0);
+        column < Math.min(Math.round(left + side), this.width);
+        column++
+      ) {
+        const turns = DITHER[((row & 3) << 2) | (column & 3)] < turned
+        const shown = turns ? tone : shows(within((column + 0.5 - left) / side), within((row + 0.5 - top) / side))
+        if (shown) this.pixels[row * this.width + column] = shown
+      }
   }
 
   outline(x: number, y: number, width: number, height: number, colour: Colour, density = 1): void {

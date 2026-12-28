@@ -1,11 +1,13 @@
 import { crumble, grainSheet } from "./duel_arena_crumble"
+import { Defeat, SHATTERED } from "./duel_arena_defeat"
 import { loseImage, type Loss } from "./duel_arena_image_loss"
 import { LeadEffects, tonesOf, towards } from "./duel_arena_lead_effects"
-import { between, clamp, colour, DUST, easeOut, ICE, INK, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
+import { between, clamp, colour, DUST, easeOut, ICE, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
 import { PixelLayer } from "./duel_arena_pixels"
-import { shatter, SHATTERED } from "./duel_arena_shatter"
+import { portraitOf } from "./duel_arena_portrait"
 import { foe, target, type Side } from "./duel_arena_replay"
 import { cloneFirstElement } from "./templates"
+import { wordOf } from "./duel_arena_word"
 
 export type Blow = { from: HTMLElement; to: HTMLElement; standing: boolean; clash: boolean }
 
@@ -36,10 +38,12 @@ const sideOf = (slot: HTMLElement): Side => slot.dataset.side as Side
 export class BoardEffects {
   readonly layer: PixelLayer
   readonly lead: LeadEffects
+  readonly defeat: Defeat
 
   constructor(private readonly root: HTMLElement) {
     this.layer = new PixelLayer(root, root.querySelector<HTMLCanvasElement>(".arena__fx"))
     this.lead = new LeadEffects(root, this.layer)
+    this.defeat = new Defeat(this.layer)
   }
 
   prepare(): void {
@@ -176,9 +180,16 @@ export class BoardEffects {
     crumble(card, grit, this.layer, this.rimOf(card))
   }
 
-  shatter(): void {
-    this.shake(8, 60, 420)
-    shatter(this.layer, this.toneOf(this.root, "--color-outline", INK), () => this.root.classList.add(SHATTERED))
+  // The whole board blows up, and its debris spells the verdict.
+  shatter(verdict: HTMLElement | null): void {
+    const [sheet, letters] = [this.part<HTMLCanvasElement>("grit"), this.part<HTMLCanvasElement>("grit")]
+    const { width, height } = this.layer.size()
+    const portrait = sheet && portraitOf(this.root, sheet, width, height)
+    const word = verdict && letters && wordOf(verdict, letters, { width: width * 0.66, height: height * 0.5 })
+    if (!portrait || !word) return
+    this.defeat.play(portrait, word)
+    this.root.classList.add(SHATTERED)
+    this.shake(10, 0, 520)
   }
 
   // A card the opponent places leaves their hand face down and drops into its slot.
@@ -341,12 +352,10 @@ export class BoardEffects {
   }
 
   private rimOf(card: HTMLElement): Colour {
-    return this.toneOf(card.querySelector(".arena-card") ?? card, "--arena-rarity", ICE[2])
-  }
-
-  private toneOf(element: Element, property: string, otherwise: Colour): Colour {
-    const tone = getComputedStyle(element).getPropertyValue(property).trim()
-    return /^#[0-9a-f]{6}$/i.test(tone) ? colour(tone) : otherwise
+    const rim = getComputedStyle(card.querySelector(".arena-card") ?? card)
+      .getPropertyValue("--arena-rarity")
+      .trim()
+    return /^#[0-9a-f]{6}$/i.test(rim) ? colour(rim) : ICE[2]
   }
 
   private part<T extends HTMLElement = HTMLElement>(name: string): T | null {

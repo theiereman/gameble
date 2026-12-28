@@ -203,7 +203,7 @@ describe("the playback of a revealed turn on the board", () => {
     )
   })
 
-  it("shatters the whole board on a defeat, and opens the result only once it is over", () => {
+  it("blows the whole board up on a defeat, and opens the result only once it is over", () => {
     const root = board()
     root.append(serverTemplate('<section class="arena-result" data-outcome="loss"></section>').content)
     const { effects, crumble } = watched(root)

@@ -3,11 +3,11 @@ import { BLOW_MS, BoardEffects, FOE_FLIES_MS, SLAM_MS, WIND_UP_MS, type Blow } f
 import { BoardMarks, GONE, UNCAUSED, type Fall } from "./duel_arena_marks"
 import { POINT_FLIES_MS, pointGap } from "./duel_arena_lead_effects"
 import { openResult } from "./duel_arena_ending"
-import { SHATTERED } from "./duel_arena_shatter"
+import { DEFEAT_MS, SHATTERED } from "./duel_arena_defeat"
 import { beats, type Beat, type Side } from "./duel_arena_replay"
 import { leadState, drawLead, type LeadState } from "./duel_arena_track"
 
-const BEAT_MS = { arrive: 460, power: 1500, plan: 700, settle: 720, end: 1500, defeat: 1750 } as const
+const BEAT_MS = { arrive: 460, power: 1500, plan: 700, settle: 720, end: 1500 } as const
 const STRIKE_LANDS_MS = WIND_UP_MS + BLOW_MS
 const KILL_HOLDS_MS = 80
 const HIT_HOLDS_MS = 50
@@ -111,7 +111,7 @@ export class TurnStage {
   }
 
   private duration(beat: Beat, falling: Fall[]): number {
-    if (beat.kind === "end" && this.outcome === "loss") return BEAT_MS.defeat
+    if (beat.kind === "end" && this.outcome === "loss") return LOCKED_MS + DEFEAT_MS
     if (beat.kind !== "strike") return BEAT_MS[beat.kind]
     const held = STRIKE_LANDS_MS + this.held(beat, falling)
     return held + (falling.length ? FALL_STARTS_MS + FALL_GOES_ON_MS : RETURN_MS)
@@ -189,12 +189,13 @@ export class TurnStage {
     this.later(SETTLED_MS, () => this.paintLead(this.after))
   }
 
-  // The bar locks, then a beaten opponent's cards crumble one after the other; a player's own defeat takes the whole board.
+  // The bar locks, then a beaten opponent's cards crumble one after the other; a player's own defeat blows the whole board up.
   private end(): void {
     if (this.outcome !== "win" && this.outcome !== "loss") return
     const winner = this.outcome === "win" ? "mine" : "theirs"
     if (this.after && Math.abs(this.after.lead) >= this.after.goal) this.effects.lead.lockBar(winner)
-    if (winner === "theirs") return void this.later(LOCKED_MS, () => this.effects.shatter())
+    if (winner === "theirs")
+      return void this.later(LOCKED_MS, () => this.effects.shatter(this.root.querySelector(".arena-result__verdict")))
     const losers = this.marks
       .spots(`[data-side="theirs"]:has(> .arena-slot__card)`)
       .map((spot) => this.marks.slot(spot))
