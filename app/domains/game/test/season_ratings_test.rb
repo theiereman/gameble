@@ -88,4 +88,24 @@ class Game::SeasonRatingsTest < ActiveSupport::TestCase
     assert_equal 3, Game::SeasonRanking.of(@hugo).rank
     assert_equal [ nil, 1200 ], Game::SeasonRanking.of(accounts_players(:banned)).then { [ it.rank, it.rating ] }
   end
+
+  test "a banned player leaves the ladder, and those behind move up" do
+    rated_in_season(@lea, 1300, wins: 3)
+    rated_in_season(@hugo, 1240, wins: 2)
+    Accounts::BanPlayer.new.call(staff: accounts_players(:administrator), player: @lea, reason: "cheating").value!
+
+    assert_equal [ [ 1, @hugo.id ] ], Game::SeasonRanking.top.map { [ it.rank, it.player_id ] }
+    assert_equal 1, Game::SeasonRanking.of(@hugo).rank
+  end
+
+  test "a duel ended by a ban is rated for the player who stays" do
+    challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
+    Game::AcceptChallenge.new.call(player: @hugo, token: challenge.token, move_number: challenge.move_number).value!
+
+    perform_enqueued_jobs(only: Game::RateSeasonDuelJob) do
+      Accounts::BanPlayer.new.call(staff: accounts_players(:administrator), player: @hugo, reason: "cheating").value!
+    end
+
+    assert_equal [ [ @lea.id, 1220, 1, 0, 0 ], [ @hugo.id, 1180, 0, 1, 0 ] ].sort, ratings
+  end
 end

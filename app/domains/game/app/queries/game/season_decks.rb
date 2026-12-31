@@ -17,6 +17,15 @@ module Game
       decks.map { |deck| listed(deck, pool, held) }
     end
 
+    Loadout = Data.define(:key, :token, :card_ids, :families)
+
+    def self.loadouts
+      Loadouts::ALL.map do |loadout|
+        games = loadout.games
+        Loadout.new(key: loadout.key, token: loadout.token, card_ids: games.map(&:card_id), families: games.map(&:family).tally)
+      end
+    end
+
     def self.find(player, token) = ArenaDecksOf.find(player, token)&.then { |deck| listing(player).find { it.token == deck.token } }
 
     def self.chosen_token(player) = FrozenArenaDeck.for(player).value_or(nil)&.deck_token

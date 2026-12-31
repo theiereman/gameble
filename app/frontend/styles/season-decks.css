@@ -18,7 +18,7 @@
   text-decoration: none;
 }
 
-.season-deck:hover {
+.season-deck:not(.season-deck--default):hover {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
@@ -69,6 +69,13 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.season-deck__default {
+  color: var(--color-text);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .season-deck__covers {

@@ -11,12 +11,14 @@ module Game
       rating = ArenaRating.find_by(player_id: player.id, season:)
       return Row.new(rank: nil, player_id: player.id, rating: ArenaRating::STARTING, wins: 0, losses: 0, draws: 0) unless rating
 
-      ahead = ArenaRating.where(season:).where("rating > :rating OR (rating = :rating AND updated_at < :at)", rating: rating.rating, at: rating.updated_at).count
+      ahead = ranked(season).where("rating > :rating OR (rating = :rating AND updated_at < :at)", rating: rating.rating, at: rating.updated_at).count
       row(rating, ahead + 1)
     end
 
-    def self.ladder(season) = ArenaRating.where(season:).order(rating: :desc, updated_at: :asc, id: :asc)
-    private_class_method :ladder
+    def self.ladder(season) = ranked(season).order(rating: :desc, updated_at: :asc, id: :asc)
+
+    def self.ranked(season) = ArenaRating.where(season:, player_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
+    private_class_method :ladder, :ranked
 
     def self.row(rating, rank)
       Row.new(rank:, player_id: rating.player_id, rating: rating.rating, wins: rating.wins, losses: rating.losses, draws: rating.draws)

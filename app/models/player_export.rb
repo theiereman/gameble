@@ -72,6 +72,8 @@ class PlayerExport
       discordMemberAt: time(game.markers.discord_member_at),
       supporterGrantedAt: time(game.markers.supporter_at),
       decks: game.decks.map { { name: it.name, cards: it.card_season_ids.filter_map { card(it) } } },
+      seasonDecks: game.season.decks.map { { name: it.name, games: set_games(it.card_ids) } },
+      seasonRatings: game.season.ratings.map { { season: it.season, rating: it.rating, wins: it.wins, losses: it.losses, draws: it.draws } },
       duels:,
       ongoingDuels: ongoing_duels,
       wallet: { available: game.market.wallet.available, committed: game.market.wallet.committed },
@@ -157,7 +159,7 @@ class PlayerExport
     end
 
     def placements(placed)
-      placed&.map { { card: card(it.card_season_id), lane: it.lane } }
+      placed&.map { { card: it.card_id ? set_game_faces[it.card_id] : card(it.card_season_id), lane: it.lane } }
     end
 
     def duel_stakes(stakes)
@@ -165,7 +167,13 @@ class PlayerExport
     end
 
     def ongoing_duels
-      game.ongoing_duels.map { ongoing_duel(it) }
+      game.ongoing_duels.map { ongoing_duel(it) } + game.season.ongoing_duels.map { ongoing_season_duel(it) }
+    end
+
+    def ongoing_season_duel(duel)
+      { turn: duel.turn, you: { score: duel.yours.score, hand: set_games(duel.yours.hand), placed: placements(duel.placed) },
+        opponent: { score: duel.theirs.score, cardsInHand: duel.theirs.cards_in_hand }, journal: duel.turns.reverse.map { duel_turn(it) },
+        stakes: duel_stakes(duel.stakes) }
     end
 
     def ongoing_duel(ongoing)
@@ -215,7 +223,7 @@ class PlayerExport
 
     def set_game_faces
       @set_game_faces ||= begin
-        card_ids = game.custom_sets.flat_map(&:card_ids) + Array(game.steam_library&.card_ids)
+        card_ids = game.custom_sets.flat_map(&:card_ids) + Array(game.steam_library&.card_ids) + game.season_card_ids
         faces = Catalog::LatestPublishedCardSeasons.call(card_ids)
         faced = Catalog::CardViews.call(faces.values, locale: @locale)
         faces.transform_values { |card_season_id| faced[card_season_id] }.compact.transform_values { { slug: it.id, title: it.title } }

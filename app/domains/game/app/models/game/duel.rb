@@ -12,9 +12,11 @@ module Game
     has_many :stakes, class_name: "Game::DuelStake", inverse_of: :duel, dependent: nil
     has_many :placements, -> { order(:turn, :role, :position) }, class_name: "Game::DuelPlacement", inverse_of: :duel, dependent: nil
 
+    PLAYED_OUT = %w[points spent].freeze
+
     scope :practice, -> { where(mode: "practice") }
     scope :against_players, -> { where.not(mode: "practice") }
-    scope :played_out_by, ->(player_id) { where(ending: "points", id: DuelSeat.where(player_id:).select(:duel_id)) }
+    scope :played_out_by, ->(player_id) { where(ending: PLAYED_OUT, id: DuelSeat.where(player_id:).select(:duel_id)) }
 
     def started? = state == "active" || state == "finished"
 

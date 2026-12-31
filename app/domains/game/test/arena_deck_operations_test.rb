@@ -28,6 +28,10 @@ class Game::ArenaDeckOperationsTest < ActiveSupport::TestCase
     cases.each { |card_ids, code| assert_equal Dry::Monads::Failure(code), save(card_ids), code }
   end
 
+  test "a name that is no text leaves the deck its default name" do
+    assert_equal "Deck 1", Game::SaveArenaDeck.new.call(player: @lea, name: { "a" => "b" }, card_ids: []).value!.name
+  end
+
   test "a deck saves, renames itself away from a taken name and is deleted" do
     first = save(@card_ids.first(15)).value!
     second = save(@card_ids.first(3)).value!

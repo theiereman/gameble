@@ -23,6 +23,8 @@ class DuelChallenge
 
   def deferred? = @duel.deferred?
 
+  def shown_defence(face) = @duel.arena? ? face.defence : Game::LanesRules.play_defence(face.defence)
+
   def days_per_move = @duel.turn_days
 
   def challenger? = @seat.role == "challenger"

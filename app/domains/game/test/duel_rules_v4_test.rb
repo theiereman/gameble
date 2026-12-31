@@ -357,4 +357,13 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal Game::DuelRules::V4::Powers::KEYS.sort, entries.filter_map(&:power).sort
     assert(entries.all? { (it.power.nil?) == %i[common uncommon rare].include?(it.rarity) })
   end
+
+  test "a card that only stood by its family's defence falls with it, one after the other" do
+    worn = [ 3, 2, 1, 0 ]
+    units = worn.each_with_index.map { |hits, index| { card: index, token: nil, worn: hits, since: 1, attack_bonus: 0, defence_bonus: 0, revived: 0 } }
+    board = start(challenger: deck(*Array.new(4) { card(0, 1) }))
+    board = board.with(sides: board.sides.merge(challenger: board.side(:challenger).merge(slots: units + [ nil ], hand: [])))
+
+    assert_equal [ nil, nil, nil, 3, nil ], play(board).slots(:challenger).map { it && it[:card] }
+  end
 end

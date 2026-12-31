@@ -256,14 +256,14 @@ module Game
           end
         end
 
-        def settle
-          ROLES.each do |role|
-            now = counts(role)
-            SLOTS.each do |slot|
-              unit = slots(role)[slot]
-              fall(role, slot, now) if unit && !defence_left(role, unit, now).positive?
-            end
-          end
+        # A card that falls can take from its family the defence that kept another one standing.
+        def settle = ROLES.each { |role| nil while any_fell?(role) }
+
+        def any_fell?(role)
+          now = counts(role)
+          doomed = SLOTS.select { |slot| (unit = slots(role)[slot]) && !defence_left(role, unit, now).positive? }
+          doomed.each { fall(role, it, now) }
+          doomed.any?
         end
 
         def fall(role, slot, counts, by: nil)

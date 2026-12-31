@@ -15,6 +15,12 @@ module Game
       end
     end
 
+    # The pool cards of these Steam games in their order, without a card id for a game the catalog does not hold.
+    def self.games(appids)
+      in_catalog = call.index_by(&:appid)
+      appids.map { in_catalog[it] || PoolCard.new(card_id: nil, entry: DuelRules.arena::Pool.of(it)) }
+    end
+
     def self.by_card_id = call.index_by(&:card_id)
 
     def self.source_key(appid) = "#{SOURCE_PREFIX}#{appid}"

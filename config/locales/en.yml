@@ -138,7 +138,7 @@ en:
       boosters_500: Open 500 capsules
       a_discovery_of_ours: Repost a card you pioneered
       capital_gain: Resell an edition for at least twice what you paid for it at auction
-      certified_versatility: Win a duel with each of the three decks the game creates
+      certified_versatility: Win a duel with each of the three default decks
       client_base_diversification: Duel 5 different friends
       competitive_advantage_observed: Win a first duel
       competitive_tender: Sell a card that drew bids from 3 different players
@@ -167,7 +167,7 @@ en:
       no_time_to_waste: Open 10 capsules in under 30 seconds
       packaging_irregularity: Two copies of the same game in one capsule
       quarterly_targets_met: Sell 25 cards at auction
-      settled_at_the_margin: Win a duel by one point
+      settled_at_the_margin: Win a duel by 10 points or fewer
       statistical_non_compliance: Two Rare or better cards in one standard capsule
       streamlined_opening_procedure: 10 capsules in a row opened with "Reveal all"
       three_complete_sets: Complete 3 sets
@@ -2699,7 +2699,7 @@ en:
       deck_over_budget: Deck over budget
       friend_legend: Friend
       invited: "%{name} challenged you."
-      no_deck: You need a deck of at least 8 cards with attack and defence to challenge a friend.
+      no_deck: You need a complete deck to challenge a friend.
       mode:
         deferred: DEFERRED
         label: Duel type
@@ -2993,6 +2993,11 @@ en:
       heading: Season decks
       incomplete: "%{count} / %{total} games"
       unusable: A game is no longer owned
+      by_default: Default
+    loadouts:
+      assault: Assault
+      conquest: Conquest
+      shelter: Shelter
     season_ranking:
       heading: Ranking
       season_html: "Season <b>%{number}</b>"
@@ -3198,7 +3203,7 @@ en:
       title: Duel
     practice:
       button: Practice against the bot
-      no_deck: You need a deck of at least 8 cards with attack and defence to practise.
+      no_deck: You need a complete deck to practise.
       start: Start practice
     record:
       draws_html:
@@ -3561,7 +3566,7 @@ en:
       over_turn_budget: These cards cost more than the budget of this turn.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
-      deck_incomplete: You need a deck of at least 8 cards with attack and defence.
+      deck_incomplete: This deck is incomplete, or you no longer own one of its games.
       deck_over_budget: This deck is over the budget of %{budget}.
       duel_over: This duel is over.
       superseded: This duel was played under rules that no longer apply.

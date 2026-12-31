@@ -24,8 +24,10 @@ class Game::ArenaPracticeDuelTest < ActiveSupport::TestCase
     assert_equal 4, duel.revealed_board.hand(:challenger).size
   end
 
-  test "a player without a complete season deck gets deck_incomplete" do
-    assert_equal Dry::Monads::Failure(:deck_incomplete), Game::StartPracticeDuel.new.call(player: accounts_players(:moderator))
+  test "a player without a season deck practises with a loadout" do
+    duel = Game::StartPracticeDuel.new.call(player: accounts_players(:moderator)).value!
+
+    assert_equal Game::Loadouts.default.token, duel.seats.find_by!(role: "challenger").deck_token
   end
 
   test "a placement in a closed slot is refused and a legal one is revealed with the bot's" do

@@ -8,24 +8,12 @@
     <% decks.rows.each do |row| %>
       <li>
         <%= link_to edit_arena_deck_path(token: row.token), class: "season-deck" do %>
-          <span class="season-deck__info">
-            <span class="season-deck__name"><%= row.name %></span>
-            <span class="season-deck__families">
-              <% row.families.sort_by { -it.last }.each do |family, count| %>
-                <span class="season-deck__family"><%= arena_family_icon(family) %><span class="visually-hidden"><%= arena_family_name(family) %></span><%= count %></span>
-              <% end %>
-            </span>
-            <% unless row.usable %>
-              <span class="season-deck__missing"><%= row.complete? ? t("duels.season_decks.unusable") : t("duels.season_decks.incomplete", count: row.count, total: Game::SeasonDuels.deck_size) %></span>
-            <% end %>
-          </span>
-          <span class="season-deck__covers" aria-hidden="true">
-            <% decks.covers(row).each do |url| %>
-              <span class="season-deck__cover"><%= tag.img src: url, alt: "", loading: "lazy", width: 80, height: 37, class: "season-deck__art" if url %></span>
-            <% end %>
-          </span>
+          <%= render "duels/season_deck", decks:, row: %>
         <% end %>
       </li>
+    <% end %>
+    <% decks.loadouts.each do |row| %>
+      <li class="season-deck season-deck--default"><%= render "duels/season_deck", decks:, row:, by_default: true %></li>
     <% end %>
   </ul>
   <footer class="duel-window__foot">

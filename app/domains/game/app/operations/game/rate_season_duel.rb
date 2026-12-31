@@ -30,11 +30,16 @@ module Game
 
     def rated_seats(duel, season)
       players = DuelRules.arena::ROLES.to_h { |role| [ role, duel.seats.find { it.role == role.to_s }&.player_id ] }
-      return Failure(:not_rated) if players.values.any?(&:nil?)
+      return Failure(:not_rated) if players.values.any?(&:nil?) || tied?(duel, players)
 
       ArenaRating.insert_all(players.values.map { { player_id: it, season: } }, unique_by: %i[player_id season])
       locked = ArenaRating.where(season:, player_id: players.values).order(:player_id).lock.index_by(&:player_id)
       Success(players.transform_values { locked.fetch(it) })
+    end
+
+    def tied?(duel, players)
+      challenger = duel.seats.find { it.role == "challenger" }.player_id
+      MarketPort.tied_accounts(Accounts::PlayerById.call(challenger)).include?(players.fetch(:opponent))
     end
 
     def moved(ratings, scores)

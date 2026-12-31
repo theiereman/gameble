@@ -4484,9 +4484,9 @@ fr:
       de_facto_monopoly: "Gagner 100 duels"
       valuation_error: "Gagner un duel avec un deck de cartes Communes et Peu communes uniquement"
       merger_by_absorption: "Gagner un duel sans qu'aucune de ses cartes ne sorte"
-      settled_at_the_margin: "Gagner un duel d'un point"
+      settled_at_the_margin: "Gagner un duel avec 10 points d'avance au plus"
       client_base_diversification: "Affronter 5 amis différents"
-      certified_versatility: "Gagner un duel avec chacun des trois decks créés par le jeu"
+      certified_versatility: "Gagner un duel avec chacun des trois decks par défaut"
       prospecting_targets_exceeded: "Finir une semaine en tête du classement des pionniers"
   invite_links:
     show:
@@ -6509,6 +6509,11 @@ fr:
       heading: Decks de saison
       incomplete: "%{count} / %{total} jeux"
       unusable: Un jeu n'est plus possédé
+      by_default: Par défaut
+    loadouts:
+      assault: Assaut
+      conquest: Conquête
+      shelter: Refuge
     season_ranking:
       heading: "Classement"
       season_html: "Saison <b>%{number}</b>"
@@ -6734,7 +6739,7 @@ fr:
       deck_over_budget: "Deck hors budget"
       friend_legend: "Ami"
       invited: "%{name} vous a défié."
-      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour défier un ami."
+      no_deck: "Il vous faut un deck complet pour défier un ami."
       mode:
         deferred: "DIFFÉRÉ"
         label: "Type de duel"
@@ -6848,7 +6853,7 @@ fr:
         other: "%{figure} égalités"
     practice:
       button: "S'entraîner contre le bot"
-      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour vous entraîner."
+      no_deck: "Il vous faut un deck complet pour vous entraîner."
       start: "Lancer l'entraînement"
     shooting:
       quit: "Quitter"
@@ -7464,7 +7469,7 @@ fr:
       over_turn_budget: "Ces cartes dépassent le budget de ce tour."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
-      deck_incomplete: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense."
+      deck_incomplete: "Ce deck n'est pas complet, ou vous ne possédez plus l'un de ses jeux."
       deck_over_budget: "Ce deck dépasse le budget de %{budget}."
       duel_over: "Ce duel est terminé."
       superseded: "Ce duel a été joué avec des règles qui ne s'appliquent plus."

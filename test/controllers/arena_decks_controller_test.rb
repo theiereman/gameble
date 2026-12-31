@@ -27,7 +27,9 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
     get duels_path(locale: :en)
 
     assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck/
-    assert_select ".season-deck__cover", 15
+    assert_select ".season-deck[href] .season-deck__cover", 15
+    assert_equal %w[Assault Conquest Shelter], css_select(".season-deck--default .season-deck__name").map(&:text)
+    assert_select ".season-deck--default a", 0
     assert_select ".season-deck__missing", 0
     assert_select "#season-tutorial .duel-tutorial__step", 6
     assert_select ".duel-tutorial__opener[data-bottom-sheet-opens=season-tutorial]"

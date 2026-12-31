@@ -11,7 +11,7 @@ module Game
     DECK = [ SQUAD, DOOM, APEX, READY_OR_NOT, ION_FURY, COUNTER_STRIKE, 594650, 581320, 1237970, 1229490, 964800, 397540, 1328350, 359550, 2005010 ].freeze
 
     THYMESIA, TYRANNY = 1343240, 362960
-    BOT_DECK = [ THYMESIA, TYRANNY, 987840, 617480, 628670, 719040, 1731070, 435150, 649950, 283640, 606880, 1374930, 957710, 421170, 1110910 ].freeze
+    BOT_DECK = [ THYMESIA, TYRANNY, 987840, 617480, 628670, 719040, 1731070, 435150, 649950, 283640, 606880, 1374930, 1041720, 421170, 1110910 ].freeze
     PILE = 3
 
     def self.read(key, spot, **) = Step.new(key:, act: :read, spot:, **)
@@ -83,10 +83,7 @@ module Game
       end
     end
 
-    def self.snapshot(appids)
-      card_ids = ArenaPool.call.to_h { [ it.appid, it.card_id ] }
-      ArenaSnapshot.of(appids.map { ArenaPool::PoolCard.new(card_id: card_ids[it], entry: DuelRules.arena::Pool.of(it)) })
-    end
+    def self.snapshot(appids) = ArenaSnapshot.of(ArenaPool.games(appids))
     private_class_method :scripted?, :followed?, :scripted, :discoveries, :discovery, :snapshot
   end
 end

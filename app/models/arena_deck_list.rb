@@ -19,6 +19,15 @@ class ArenaDeckList
     end
   end
 
+  def loadouts
+    @loadouts ||= default_decks.map do |deck|
+      Row.new(token: deck.token, name: I18n.t("duels.loadouts.#{deck.key}", locale: @locale), count: deck.card_ids.size, families: deck.families,
+        usable: true, card_ids: deck.card_ids)
+    end
+  end
+
+  def choices = rows + loadouts
+
   def covers(row) = row.card_ids.map { faces[it]&.image_url } + [ nil ] * (Game::SeasonDuels.deck_size - row.count)
 
   def count = rows.size
@@ -34,5 +43,7 @@ class ArenaDeckList
   private
     def decks = @decks ||= Game::SeasonDecks.listing(@player)
 
-    def faces = @faces ||= Catalog::CardFaces.call(decks.flat_map(&:card_ids).uniq, locale: @locale)
+    def default_decks = @default_decks ||= Game::SeasonDecks.loadouts
+
+    def faces = @faces ||= Catalog::CardFaces.call((decks + default_decks).flat_map(&:card_ids), locale: @locale)
 end

@@ -46,6 +46,8 @@ ignore_unused:
   - "communications.fallbacks.*"
   - "communications.personal.*"
   - "back_office.exceptional_communications.index.events.*"
+  # The default season decks' names, looked up by the deck's key.
+  - "duels.loadouts.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.column_tips.*"

@@ -31,6 +31,14 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     seated(duel, challenger, opponent, recipe)
   end
 
+  def season_duel(scores: [ 140, 30 ], ending: "points", rarities: %w[common], deck_token: nil)
+    duel = lanes_duel(scores:)
+    cards = Array.new(15) { { appid: it, card_id: nil, rarity: rarities[it % rarities.size], attack: 1, defence: 1 } }
+    duel.update_columns(rules_version: 4, ending:, challenger_cards: cards, opponent_cards: cards, challenger_draw_order: (0..14).to_a, opponent_draw_order: (0..14).to_a)
+    duel.seats.find_by!(role: "challenger").update_columns(deck_token:)
+    duel
+  end
+
   def shooting_duel(challenger: @lea, opponent: @hugo, result: "challenger", ending: "life", mode: "live")
     duel = Game::Duel.create!(state: "challenged", rules_version: 2, mode:, challenger_cards: cards(@card_ids), opponent_cards: cards(@card_ids))
     duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger")
@@ -131,6 +139,27 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     lanes_duel(recipe: "balanced")
 
     assert_equal 3, progress(:game_decks_duel_wins)
+  end
+
+  test "a season duel counts as humble by the rarities of its deck, and as settled at the margin up to ten points" do
+    season_duel(rarities: %w[common rare])
+    season_duel(scores: [ 31, 20 ], ending: "spent", rarities: %w[rare])
+    assert_equal [ 0, 0 ], [ progress(:humble_deck_duel_wins), progress(:one_point_duel_wins) ]
+
+    season_duel(scores: [ 30, 20 ], ending: "spent", rarities: %w[common uncommon])
+    assert_equal [ 1, 1 ], [ progress(:humble_deck_duel_wins), progress(:one_point_duel_wins) ]
+  end
+
+  test "each loadout counts once when it has won, a deck of the player's own does not" do
+    %w[loadout-assault loadout-assault loadout-shelter own].each { season_duel(deck_token: it) }
+
+    assert_equal 2, progress(:game_decks_duel_wins)
+  end
+
+  test "a duel played out counts for the missions, whether a side filled the bar or both ran dry" do
+    %w[points spent absence removed].each { season_duel(ending: it) }
+
+    assert_equal %w[points spent], Game::Duel.against_players.played_out_by(@lea.id).pluck(:ending).sort
   end
 
   test "five distinct friends count once each, however many duels they played" do

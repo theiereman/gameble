@@ -30,7 +30,7 @@ module Game
     end
 
     def chosen_name(name)
-      return Success(nil) if name.nil? || (name.is_a?(String) && VisibleName.call(name).empty?)
+      return Success(nil) unless name.is_a?(String) && VisibleName.call(name).present?
 
       name = VisibleName.call(name)
       name.length > ArenaDeck::NAME_LIMIT ? Failure(:deck_name_too_long) : Success(name)
