@@ -8,6 +8,9 @@
 <%= tag.div class: class_names("arena-slot", "arena-slot--edge": slot.edge, "arena-slot--closed": !slot.open, "arena-slot--filled": slot.face, "arena-slot--committed": committed),
   data: { slot: slot.number, side:, duel_arena_target: (side == :mine ? "slot" : nil), action: (side == :mine ? "click->duel-arena#placeOnSlot" : nil),
     open: (slot.open && slot.face.nil?), arrived: board.arrived?(side, slot.number) || nil, opening: opening || nil, stand: } do %>
+  <% if side == :mine && board.accepting_cards? && slot.open && !slot.face && !committed %>
+    <button type="button" class="arena-slot__drop" aria-label="<%= t("duels.arena.slot", number: slot.number + 1) %>"></button>
+  <% end %>
   <% if !slot.open %>
     <span class="arena-slot__lock" role="img" aria-label="<%= t("duels.arena.opens_on", turn: slot.opens_on) %>"><%= arena_lock_icon %><%= arena_opening_turn(slot.opens_on) %></span>
   <% elsif slot.face %>

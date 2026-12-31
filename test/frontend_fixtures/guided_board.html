@@ -1,4 +1,4 @@
-<div id="duel-board" class="arena arena--opening" data-controller="duel-arena" data-duel-arena-token-value="TOKEN" data-duel-arena-turn-value="0" data-duel-arena-energy-value="2" data-duel-arena-most-value="5" data-duel-arena-open-value="true" data-duel-arena-placed-text-value="%{title} goes to slot %{slot}." data-duel-arena-removed-text-value="%{title} goes back to your hand." data-duel-arena-expensive-text-value="Not enough energy for this card." data-duel-arena-bottom-sheet-outlet="#arena-detail-sheet" data-duel-arena-end-turn-prompt-outlet="#arena-sheets" data-duel-arena-duel-guide-outlet="#arena-guide" data-action="keydown@window-&gt;duel-arena#escape">
+<div id="duel-board" class="arena arena--opening" data-controller="duel-arena" data-duel-arena-token-value="TOKEN" data-duel-arena-turn-value="0" data-duel-arena-energy-value="2" data-duel-arena-most-value="5" data-duel-arena-open-value="true" data-duel-arena-placed-text-value="%{title} goes to slot %{slot}." data-duel-arena-removed-text-value="%{title} goes back to your hand." data-duel-arena-expensive-text-value="Not enough energy for this card." data-duel-arena-send-failed-text-value="Could not send your turn. Try again." data-duel-arena-bottom-sheet-outlet="#arena-detail-sheet" data-duel-arena-end-turn-prompt-outlet="#arena-sheets" data-duel-arena-duel-guide-outlet="#arena-guide" data-action="keydown@window-&gt;duel-arena#escape">
     <span hidden="" data-controller="duel-practice-leave" data-action="turbo:visit@document-&gt;duel-practice-leave#left" data-duel-practice-leave-url-value="/en/duels/practice/TOKEN/leave"></span>
   <p class="arena__rotate">Turn your phone on its side to play.</p>
   <h1 id="duel-heading" class="visually-hidden">Season duel against Bot</h1>
@@ -168,7 +168,11 @@
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg class="pixel-icon arena-slot__padlock" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#8f98a0" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM0 3h7v1h-7zM0 4h3v1h-3zM4 4h3v1h-3zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h7v1h-7z"></path></svg><span class="arena-slot__turn">Turn 2</span><span class="arena-slot__turn arena-slot__turn--short">T2</span></span>
   
   
-</div><div class="arena-slot" data-slot="2" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="true"></div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
+</div><div class="arena-slot" data-slot="2" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="true">
+    <button type="button" class="arena-slot__drop" aria-label="Slot 3"></button>
+  
+  
+</div><div class="arena-slot arena-slot--closed" data-slot="3" data-side="mine" data-duel-arena-target="slot" data-action="click-&gt;duel-arena#placeOnSlot" data-open="false">
     <span class="arena-slot__lock" role="img" aria-label="Opens on turn 2"><svg class="pixel-icon arena-slot__padlock" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#8f98a0" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM0 3h7v1h-7zM0 4h3v1h-3zM4 4h3v1h-3zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h7v1h-7z"></path></svg><span class="arena-slot__turn">Turn 2</span><span class="arena-slot__turn arena-slot__turn--short">T2</span></span>
   
   
@@ -306,7 +310,7 @@
   </div>
   <div class="arena__dock">
     <span class="arena-dock__vent" aria-hidden="true"></span>
-    <form class="arena-hand" data-duel-arena-target="form" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
+    <form class="arena-hand" data-duel-arena-target="form" data-action="turbo:submit-end-&gt;duel-arena#turnSent turbo:before-fetch-response-&gt;duel-arena#turnAnswered" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
   <input type="hidden" name="turn" id="turn" value="1">
     <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
     <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
@@ -319,7 +323,7 @@
     <input type="hidden" name="cards[][card]" value="" disabled="disabled" data-duel-arena-target="cardInput">
     <input type="hidden" name="cards[][slot]" value="" disabled="disabled" data-duel-arena-target="slotInput">
   <div class="arena-hand__fan" aria-label="Your hand" data-duel-arena-target="fan" data-count="4">
-      <button type="button" class="arena-hand__card" aria-label="Squad, FPS, Uncommon, cost 2, attack 3, 2 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="0" data-cost="2" data-detail-key="hand-0" data-title="Squad" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+      <button type="button" class="arena-hand__card" aria-label="Squad, FPS, Uncommon, cost 2, attack 3, 2 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="0" data-cost="2" data-detail-key="hand-0" data-title="Squad" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -345,7 +349,7 @@
     <span class="arena-ribbon arena-ribbon--life"><b>2</b></span>
   </span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, 6 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="DOOM Eternal, FPS, Rare, cost 3, attack 3, 6 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="1" data-cost="3" data-detail-key="hand-1" data-title="DOOM Eternal" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--rare arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -371,7 +375,7 @@
     <span class="arena-ribbon arena-ribbon--life"><b>6</b></span>
   </span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 4, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Apex Legends, FPS, Epic, cost 4, attack 4, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="2" data-cost="4" data-detail-key="hand-2" data-title="Apex Legends" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--epic arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -400,7 +404,7 @@
       </span>
   </span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="Ready or Not, FPS, Uncommon, cost 3, attack 3, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="3" data-cost="3" data-detail-key="hand-3" data-title="Ready or Not" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#showDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Ready or Not, FPS, Uncommon, cost 3, attack 3, 5 HP" aria-pressed="false" data-duel-arena-target="handCard" data-index="3" data-cost="3" data-detail-key="hand-3" data-title="Ready or Not" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--uncommon arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">

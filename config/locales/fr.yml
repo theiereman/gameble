@@ -6370,6 +6370,8 @@ fr:
         other: Votre adversaire a %{count} cartes en main
         zero: Votre adversaire n'a plus de carte en main
       hand: Votre main
+      slot: "Emplacement %{number}"
+      send_failed: "Impossible d'envoyer votre tour. Réessayez."
       opens_on: S'ouvre au tour %{turn}
       pile:
         name: Pioche

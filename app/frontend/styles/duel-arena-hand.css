@@ -72,6 +72,7 @@
     rotate(calc(var(--fan-off) * 3deg));
   transition: transform calc(120ms * var(--motion)) ease-out;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 

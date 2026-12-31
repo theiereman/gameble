@@ -8,7 +8,7 @@ const SPELLED_MS = 420
 const TROPHY_FALLS_MS = 130
 const COUNT_STEPS = 9
 const COUNT_STEP_MS = 34
-const WHOLE_MS = 1200
+export const OPENING_MS = 1200
 
 type Count = { paint: (progress: number) => void }
 
@@ -32,7 +32,7 @@ export function openResult(result: HTMLElement, effects: BoardEffects): void {
     restore(verdict, "opacity", "translate", "filter")
     count.paint(1)
   }
-  layer.move(result, WHOLE_MS, () => {}, { clean })
+  layer.move(result, OPENING_MS, () => {}, { clean })
   for (const element of [trophy, verdict]) element?.style.setProperty("opacity", "0")
   count.paint(0)
   const spelled = !!verdict && effects.defeat.settle(verdict, SPELLED_MS, () => pronounce(layer, verdict, count))

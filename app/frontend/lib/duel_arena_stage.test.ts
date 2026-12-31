@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { serverTemplate } from "./server_html"
 import { BoardEffects } from "./duel_arena_effects"
+import { OPENING_MS } from "./duel_arena_ending"
 import { TurnStage } from "./duel_arena_stage"
 
 const slot = (side: string, number: number, arrived = false) =>
@@ -403,5 +404,24 @@ describe("the playback of a revealed turn on the board", () => {
     expect(hurt).not.toHaveBeenCalled()
     vi.advanceTimersByTime(500)
     expect(hurt.mock.calls).toEqual([[root.querySelector('[data-side="theirs"]'), 2, false]])
+  })
+
+  it("opens the result again when the rating comes while it opens, and leaves it alone once it is open", () => {
+    const root = board()
+    const window = '<div class="arena-result__window"></div>'
+    root.append(serverTemplate(`<section class="arena-result" data-outcome="win">${window}</section>`).content)
+    const { effects } = watched(root)
+    const opening = vi.spyOn(effects.layer, "move")
+    const stage = new TurnStage(root, undefined, effects)
+    stage.finish()
+    const once = opening.mock.calls.length
+
+    stage.reopenResult()
+    expect(opening).toHaveBeenCalledTimes(once * 2)
+
+    vi.advanceTimersByTime(OPENING_MS)
+    opening.mockClear()
+    stage.reopenResult()
+    expect(opening).not.toHaveBeenCalled()
   })
 })

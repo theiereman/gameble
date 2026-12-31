@@ -2,7 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import boardHtml from "../../../test/frontend_fixtures/arena_board.html?raw"
 import sheetsHtml from "../../../test/frontend_fixtures/arena_sheets.html?raw"
+import { PRESS_MS } from "../lib/duel_arena_press"
 import { END_TURN_SILENCED_KEY } from "../lib/end_turn_prompt"
+import { onGameble } from "../lib/events"
 import { mount } from "../test/mount"
 import BottomSheetController from "./bottom_sheet_controller"
 import DuelArenaController from "./duel_arena_controller"
@@ -27,6 +29,12 @@ const start = () =>
 const endButton = () => document.querySelector<HTMLButtonElement>("[data-duel-arena-target=endButton]")!
 const prompt = () => document.querySelector<HTMLDialogElement>("[data-end-turn-prompt-target=dialog]")!
 const setting = () => document.querySelector<HTMLInputElement>("[data-end-turn-prompt-target=setting]")!
+const drop = (number: number) => slot(number).querySelector<HTMLButtonElement>(".arena-slot__drop")
+const sheet = () => document.querySelector<HTMLDialogElement>("#arena-detail-sheet")!
+const touch = (target: EventTarget, type: string, x = 0) =>
+  target.dispatchEvent(
+    new PointerEvent(type, { bubbles: true, pointerType: "touch", button: 0, clientX: x, clientY: 0 }),
+  )
 const spySubmit = () => vi.spyOn(HTMLFormElement.prototype, "requestSubmit").mockImplementation(() => {})
 const answer = async (choice: string) => {
   prompt().close(choice)
@@ -178,5 +186,68 @@ describe("the season duel board on the server markup", () => {
     expect(slot(2).contains(card)).toBe(true)
     expect(card.classList).not.toContain("arena-hand__card--dragging")
     expect(energy()).toBe(String(2 - cost(card)))
+  })
+
+  it("places a card and takes it back from the keyboard, the focus following the card", async () => {
+    await start()
+    const card = hand()[0]
+    expect(drop(0)).toBeNull()
+    expect(drop(2)!.getAttribute("aria-label")).toBe("Slot 3")
+    card.focus()
+    card.click()
+
+    drop(2)!.focus()
+    drop(2)!.click()
+
+    expect(slot(2).contains(card)).toBe(true)
+    expect(drop(2)!.hidden).toBe(true)
+    expect(document.activeElement).toBe(card)
+
+    card.click()
+
+    expect(drop(2)!.hidden).toBe(false)
+    expect(document.activeElement).toBe(card)
+  })
+
+  it("gives the end button back and says so when the turn could not be sent", async () => {
+    await start()
+    spySubmit()
+    const toasts: string[] = []
+    const stop = onGameble("gameble:toast", ({ message }) => toasts.push(message))
+    const card = hand()[0]
+    card.click()
+    slot(2).click()
+    endButton().click()
+    expect(endButton().disabled).toBe(true)
+
+    document
+      .querySelector(".arena-hand")!
+      .dispatchEvent(new CustomEvent("turbo:submit-end", { bubbles: true, detail: { success: false } }))
+    stop()
+
+    expect(endButton().disabled).toBe(false)
+    expect(slot(2).contains(card)).toBe(true)
+    expect(toasts).toEqual(["Could not send your turn. Try again."])
+  })
+
+  it.each([
+    ["held still, once though Android also fires contextmenu", 0, 1],
+    ["moved", 40, 0],
+  ])("opens a card's details on a touch %s, without selecting it", async (_, moved, openings) => {
+    await start()
+    vi.useFakeTimers()
+    const card = hand()[0]
+    const open = vi.spyOn(sheet(), "showModal")
+
+    touch(card, "pointerdown")
+    touch(window, "pointermove", moved)
+    vi.advanceTimersByTime(PRESS_MS)
+    if (openings) card.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))
+    touch(window, "pointerup", moved)
+    vi.useRealTimers()
+    if (openings) card.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }))
+
+    expect(open).toHaveBeenCalledTimes(openings)
+    expect(card.getAttribute("aria-pressed")).toBe("false")
   })
 })

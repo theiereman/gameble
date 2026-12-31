@@ -2856,6 +2856,8 @@ en:
         other: Your opponent holds %{count} cards
         zero: Your opponent holds no card
       hand: Your hand
+      slot: "Slot %{number}"
+      send_failed: "Could not send your turn. Try again."
       opens_on: Opens on turn %{turn}
       pile:
         name: Draw pile

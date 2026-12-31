@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 import {
-  affordable,
   canStillPlay,
   cardOn,
   energyLeft,
@@ -16,6 +15,11 @@ import { CardDrag, DRAGGING, glide } from "../lib/duel_arena_drag"
 import { BoardEffects } from "../lib/duel_arena_effects"
 import { TurnStage } from "../lib/duel_arena_stage"
 import { leadState, type LeadState } from "../lib/duel_arena_track"
+import { paintHand, paintPips, paintSlots } from "../lib/duel_arena_paint"
+import { LongPress } from "../lib/duel_arena_press"
+import { fillPicks, keepBoard, sendFailed } from "../lib/duel_arena_send"
+import { BoardStreams } from "../lib/duel_arena_stream"
+import { dispatchGameble } from "../lib/events"
 import { motionReduced } from "../lib/motion"
 import { cloneContent } from "../lib/templates"
 
@@ -62,6 +66,7 @@ export default class extends Controller<HTMLElement> {
     placedText: String,
     removedText: String,
     expensiveText: String,
+    sendFailedText: String,
   }
 
   declare readonly handCardTargets: HTMLButtonElement[]
@@ -92,23 +97,32 @@ export default class extends Controller<HTMLElement> {
   declare placedTextValue: string
   declare removedTextValue: string
   declare expensiveTextValue: string
+  declare sendFailedTextValue: string
 
   private plan: Plan = planFor(0, 0)
   private selected: HTMLButtonElement | null = null
   private drag: CardDrag | null = null
+  private press: LongPress | null = null
   private stage: TurnStage | null = null
+  private streams!: BoardStreams
   private effects!: BoardEffects
 
   connect(): void {
-    document.addEventListener("turbo:before-stream-render", this.morphBoard)
+    this.streams = new BoardStreams(
+      this.element,
+      async () => (this.stage?.playing ? this.stage.done : undefined),
+      (next) => this.morphInto(next),
+    )
+    document.addEventListener("turbo:before-stream-render", this.streams.receive)
     this.effects = new BoardEffects(this.element)
     this.start()
     window.setTimeout(() => this.effects.prepare(), GRAIN_WAITS_MS)
   }
 
   disconnect(): void {
-    document.removeEventListener("turbo:before-stream-render", this.morphBoard)
+    document.removeEventListener("turbo:before-stream-render", this.streams.receive)
     this.drag?.cancel()
+    this.press?.cancel()
     this.stage?.finish()
     this.effects.clear()
   }
@@ -134,32 +148,12 @@ export default class extends Controller<HTMLElement> {
     })
   }
 
-  // The board arrives up to three times a turn (the answer to the post, then the broadcasts). Replacing it would
-  // rebuild every card and redraw its art for a few frames; it is morphed in instead, once any playback has ended.
-  private morphBoard = (event: Event): void => {
-    const stream = event.target as Element
-    const detail = (event as CustomEvent<{ render: (stream: Element) => Promise<void> }>).detail
-    if (
-      stream.getAttribute("target") !== this.element.id ||
-      stream.getAttribute("action") !== "replace" ||
-      !detail?.render
-    )
-      return
-    const render = detail.render
-    const stage = this.stage
-    detail.render = async (streamed) => {
-      if (stage?.playing) await stage.done
-      const next = (streamed as Element & { templateContent?: DocumentFragment }).templateContent?.firstElementChild
-      if (next?.id === this.element.id && this.element.isConnected) this.morphInto(next)
-      else await render(streamed)
-    }
-  }
-
   private morphInto(next: Element): void {
     const turn = this.turnValue
     const held = new Set(this.handCardTargets.map((card) => card.dataset.index))
     const restoreMarks = keepPlaybackMarks(this.element)
     this.drag?.cancel()
+    this.press?.cancel()
     window.Turbo.morphElements(this.element, next)
     if (this.turnValue !== turn) {
       if (this.hasEndTurnPromptOutlet) this.endTurnPromptOutlet.withdraw()
@@ -171,6 +165,7 @@ export default class extends Controller<HTMLElement> {
     this.paint()
     this.element.classList.add("arena--replayed")
     restoreMarks()
+    this.stage?.reopenResult()
   }
 
   private layAgain(picks: Plan["picks"]): void {
@@ -187,7 +182,7 @@ export default class extends Controller<HTMLElement> {
 
   selectCard(event: Event): void {
     const card = event.currentTarget as HTMLButtonElement
-    if (this.drag?.moved) return
+    if (this.drag?.moved || ((event as MouseEvent).detail !== 0 && this.press?.held)) return
     if (!this.openValue) return this.showDetail(event)
     if (slotOf(this.plan, this.indexOf(card)) !== undefined) return this.takeBack(card)
     this.choose(this.selected === card ? null : card)
@@ -201,13 +196,27 @@ export default class extends Controller<HTMLElement> {
   }
 
   grab(event: PointerEvent): void {
+    this.press?.cancel()
+    this.press = null
     if (!this.openValue || event.button !== 0) return
+    const card = event.currentTarget as HTMLElement
     this.drag?.cancel()
     this.drag = new CardDrag(event, {
       lift: (card) => this.choose(card as HTMLButtonElement),
       aim: (point) => this.aim(point),
       drop: (card, point) => this.dropAt(card as HTMLButtonElement, point),
     })
+    this.press = new LongPress(event, () => {
+      this.drag?.cancel()
+      this.openDetail(card)
+    })
+  }
+
+  holdDetail(event: Event): void {
+    if (this.press?.held) return
+    this.press?.hold()
+    this.drag?.cancel()
+    this.showDetail(event)
   }
 
   endTurn(): void {
@@ -220,22 +229,33 @@ export default class extends Controller<HTMLElement> {
   }
 
   private sendTurn(): void {
-    this.plan.picks.forEach((pick, order) => {
-      this.fill(this.cardInputTargets[order], pick.index)
-      this.fill(this.slotInputTargets[order], pick.slot)
-    })
+    fillPicks(this.cardInputTargets, this.slotInputTargets, this.plan.picks)
     if (this.hasEndButtonTarget) this.endButtonTarget.disabled = true
     this.formTarget.requestSubmit()
   }
 
+  turnAnswered(event: Event): void {
+    keepBoard(event)
+  }
+
+  turnSent(event: Event): void {
+    if (!sendFailed(event)) return
+    if (this.hasEndButtonTarget) this.endButtonTarget.disabled = false
+    dispatchGameble("gameble:toast", { message: this.sendFailedTextValue, tone: "alert" })
+  }
+
   showDetail(event: Event): void {
-    const key = (event.currentTarget as HTMLElement).dataset.detailKey
+    this.openDetail(event.currentTarget as HTMLElement)
+  }
+
+  private openDetail(opener: HTMLElement): void {
+    const key = opener.dataset.detailKey
     const detail = this.detailTargets.find((template) => template.dataset.key === key)
     if (!detail || !this.hasBottomSheetOutlet) return
     const sheet = this.bottomSheetOutlet
     sheet.element.querySelector(".modal__title")!.textContent = detail.dataset.title ?? ""
     sheet.bodyTarget.replaceChildren(cloneContent(detail))
-    sheet.open(event.currentTarget as HTMLElement)
+    sheet.open(opener)
   }
 
   escape(event: KeyboardEvent): void {
@@ -300,10 +320,12 @@ export default class extends Controller<HTMLElement> {
       return
     }
     this.plan = place(this.plan, pick, this.openSlots())
+    const focused = document.activeElement === card || slot.contains(document.activeElement)
     glide(card, () => slot.append(card), {
       leaves: () => this.effects.darken(card),
       lands: () => slot.contains(card) && this.effects.slam(slot),
     })
+    if (focused) card.focus({ preventScroll: true })
     this.say(this.sentence(this.placedTextValue, card, pick.slot))
     this.choose(null)
   }
@@ -312,7 +334,9 @@ export default class extends Controller<HTMLElement> {
     if (this.guide?.leads) return this.choose(null)
     this.plan = unplace(this.plan, this.indexOf(card))
     this.effects.light(card)
+    const focused = document.activeElement === card
     if (this.hasFanTarget) this.fanTarget.append(card)
+    if (focused) card.focus({ preventScroll: true })
     this.say(this.sentence(this.removedTextValue, card))
     this.choose(null)
   }
@@ -323,34 +347,20 @@ export default class extends Controller<HTMLElement> {
   }
 
   private paint(): void {
-    const left = energyLeft(this.plan)
-    if (this.hasEnergyTarget) this.paintEnergy(left)
-    for (const card of this.handCardTargets) {
-      const index = this.indexOf(card)
-      const placed = slotOf(this.plan, index) !== undefined
-      card.setAttribute("aria-pressed", String(card === this.selected))
-      card.classList.toggle("arena-hand__card--placed", placed)
-      const payable = affordable(this.plan, Number(card.dataset.cost), index)
-      card.classList.toggle("arena-hand__card--dear", !placed && !payable)
-      card.classList.toggle("arena-hand__card--playable", this.openValue && !placed && payable)
-    }
-    for (const slot of this.slotTargets) {
-      const taken = cardOn(this.plan, this.slotNumber(slot)) !== undefined
-      slot.classList.toggle("arena-slot--planned", taken)
-      slot.classList.toggle("arena-slot--aimed", !!this.selected && slot.dataset.open === "true" && !taken)
-    }
+    this.paintEnergy()
+    paintHand(this.handCardTargets, this.plan, this.selected, this.openValue)
+    paintSlots(this.slotTargets, this.plan, !!this.selected)
     this.paintEndButton()
     this.guide?.follow()
     if (this.hasFanTarget)
       this.fanTarget.dataset.count = String(this.fanTarget.querySelectorAll(".arena-hand__card").length)
   }
 
-  private paintEnergy(left: number): void {
+  private paintEnergy(): void {
+    if (!this.hasEnergyTarget) return
+    const left = energyLeft(this.plan)
     this.energyTarget.textContent = String(left)
-    this.pipTargets.forEach((pip, at) => {
-      pip.classList.toggle("arena-energy__pip--left", at < left)
-      pip.classList.toggle("arena-energy__pip--spent", at >= left && at < this.energyValue)
-    })
+    paintPips(this.pipTargets, left, this.energyValue)
   }
 
   private paintEndButton(): void {
@@ -369,12 +379,6 @@ export default class extends Controller<HTMLElement> {
 
   private openSlots(): Set<number> {
     return new Set(this.slotTargets.filter((slot) => slot.dataset.open === "true").map((slot) => this.slotNumber(slot)))
-  }
-
-  private fill(input: HTMLInputElement | undefined, value: number): void {
-    if (!input) return
-    input.value = String(value)
-    input.disabled = false
   }
 
   private sentence(text: string, card: HTMLButtonElement, slot?: number): string {

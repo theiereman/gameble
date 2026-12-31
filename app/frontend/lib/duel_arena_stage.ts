@@ -2,7 +2,7 @@ import { CardFigures } from "./duel_arena_figures"
 import { BLOW_MS, BoardEffects, FOE_FLIES_MS, SLAM_MS, WIND_UP_MS, type Blow } from "./duel_arena_effects"
 import { BoardMarks, GONE, UNCAUSED, type Fall } from "./duel_arena_marks"
 import { POINT_FLIES_MS, pointGap } from "./duel_arena_lead_effects"
-import { openResult } from "./duel_arena_ending"
+import { OPENING_MS, openResult } from "./duel_arena_ending"
 import { DEFEAT_MS, SHATTERED } from "./duel_arena_defeat"
 import { beats, type Beat, type Side } from "./duel_arena_replay"
 import { leadState, drawLead, type LeadState } from "./duel_arena_track"
@@ -33,6 +33,7 @@ export class TurnStage {
   private readonly figures: CardFigures
   private readonly marks: BoardMarks
   private finished = false
+  private openedAt = -OPENING_MS
   private shown: LeadState | undefined
   private release: () => void = () => {}
   readonly done: Promise<void> = new Promise((resolve) => (this.release = resolve))
@@ -82,9 +83,22 @@ export class TurnStage {
       .forEach((slot) => slot.classList.add("arena-slot--unlocked"))
     this.root.classList.replace("arena--replay", "arena--replayed")
     if (this.outcome === "loss") this.root.classList.add(SHATTERED)
-    const result = this.root.querySelector<HTMLElement>(".arena-result")
-    if (result) openResult(result, this.effects)
+    this.openResult()
     this.release()
+  }
+
+  // The rating is often known just after the duel ends: the board that brings it wipes a result still opening, which starts over.
+  reopenResult(): void {
+    if (performance.now() - this.openedAt >= OPENING_MS) return
+    this.effects.clear()
+    this.openResult()
+  }
+
+  private openResult(): void {
+    const result = this.root.querySelector<HTMLElement>(".arena-result")
+    if (!result) return
+    this.openedAt = performance.now()
+    openResult(result, this.effects)
   }
 
   get playing(): boolean {
