@@ -20,7 +20,13 @@
               <% else %>
                 <%= arena_family_icon(item.family) %>
               <% end %>
+              <% if (kind = arena_power_kind(item)) %><span class="arena-deck__pick-power arena-ribbon--<%= kind %>"></span><% end %>
               <span class="arena-deck__cross"><%= action_icon("close") %></span>
+              <span class="arena-deck__stats">
+                <b class="arena-deck__stat arena-deck__stat--cost"><%= item.cost %></b>
+                <b class="arena-deck__stat arena-deck__stat--attack"><%= item.attack %></b>
+                <b class="arena-deck__stat arena-deck__stat--life"><%= item.defence %></b>
+              </span>
             </button>
           <% end %>
         <% end %>

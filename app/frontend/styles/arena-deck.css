@@ -49,7 +49,9 @@
 }
 
 .arena-deck__pick {
-  height: 52px;
+  --pick-stats: 17px;
+
+  height: 64px;
   background: var(--color-panel-sunken);
   box-shadow: 0 0 0 2px var(--color-accent);
 }
@@ -76,15 +78,53 @@
 
 .arena-deck__pick-art {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--pick-stats));
   object-fit: cover;
+}
+
+.arena-deck__pick-power {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--ribbon-image) center / 12px no-repeat var(--color-ribbon-power);
+  image-rendering: pixelated;
+}
+
+.arena-deck__stats {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--pick-stats);
+  background: var(--color-ribbon-life);
+}
+
+.arena-deck__stat {
+  color: var(--color-outline);
+  font: 700 13px / var(--pick-stats) var(--font-family-jetbrains-mono);
+  text-align: center;
+}
+
+.arena-deck__stat--cost {
+  background: var(--color-ribbon-cost);
+}
+
+.arena-deck__stat--attack {
+  background: var(--color-ribbon-attack);
+}
+
+.arena-deck__stat--life {
+  background: var(--color-ribbon-life);
 }
 
 .arena-deck__cross {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--pick-stats);
   display: none;
   place-items: center;
   background: color-mix(in srgb, var(--color-backdrop) 65%, transparent);
@@ -334,7 +374,19 @@
   }
 
   .arena-deck__pick {
-    height: 40px;
+    --pick-stats: 14px;
+
+    height: 48px;
+  }
+
+  .arena-deck__pick-power {
+    width: 13px;
+    height: 13px;
+    background-size: 9px;
+  }
+
+  .arena-deck__stat {
+    font-size: 11px;
   }
 
   .arena-deck__tally {

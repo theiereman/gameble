@@ -21,6 +21,12 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
   def slugs(card_ids) = Catalog::CardFaces.call(card_ids, locale: :en).values_at(*card_ids).map(&:slug)
 
+  # Cost, attack and life of each game of the deck, by slug.
+  def pool_stats
+    games = Game::DuelRules.arena::Pool.entries.first(15).map { [ it.cost, it.attack, it.defence ] }
+    slugs(arena_editions(pool_appids(15)).values.map { card_of(it) }).zip(games).to_h
+  end
+
   def unowned_card = card_of(@spare.last)
 
   test "the Duels screen lists the season decks and practises with them" do
@@ -56,6 +62,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='cards[]'][checked]", 15
     assert_select ".arena-pick--locked input[disabled][value=?]", slugs([ unowned_card ]).sole
     assert_equal slugs(card_ids).sort, css_select(".arena-deck__pick[data-slug]:not([hidden])").pluck("data-slug").sort
+    assert_equal pool_stats, css_select(".arena-deck__pick[data-slug]:not([hidden])").to_h { |pick| [ pick["data-slug"], pick.css(".arena-deck__stat").map { it.text.to_i } ] }
     assert_select ".arena-deck__pick[data-slug][hidden]", 1
     assert_select ".arena-deck__pick--empty:not([hidden])", 0
     assert_html_fixture("arena_deck_editor", "section.arena-deck")
