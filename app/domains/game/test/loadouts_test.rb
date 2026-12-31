@@ -41,12 +41,11 @@ class Game::LoadoutsTest < ActiveSupport::TestCase
     [ short.token, "loadout-unknown" ].each { assert_equal Dry::Monads::Failure(:deck_incomplete), frozen(deck_token: it) }
   end
 
-  test "the bot meets a loadout with another one, and a deck of the player's own with its best cards" do
+  test "the bot meets a loadout with another one" do
     loadout = Game::Loadouts.default
-    met = Array.new(12) { Game::BotArenaDeck.against(loadout.token, random: Random.new(it)).pluck("appid") }.uniq
+    met = Array.new(12) { Game::BotArenaDeck.against(frozen.value!, random: Random.new(it)).pluck("appid") }.uniq
 
     assert_equal (Game::Loadouts::ALL - [ loadout ]).map(&:appids).sort, met.sort
-    assert_equal Game::BotArenaDeck.build(random: Random.new(3)), Game::BotArenaDeck.against("own-deck", random: Random.new(3))
   end
 
   test "two friends who own no game of the pool duel each other with loadouts" do

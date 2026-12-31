@@ -1,33 +1,28 @@
 module Game
-  # The practice bot's season deck: the best of one or two families, cheap and dear cards mixed, the strongest for their cost first.
+  # The practice bot's season deck, as strong as the one it meets: another loadout against a loadout, else a counterpart of
+  # each card, of the same rarity and the nearest cost, every family traded for another one.
   module BotArenaDeck
-    CURVE = { 1 => 3, 2 => 3, 3 => 3, 4 => 3, 5 => 2, 6 => 1 }.freeze
-    RARITY_WEIGHT = 0.4
-
-    # A loadout meets another loadout: a deck of the bot's own would outclass it.
-    def self.against(deck_token, random: Random.new)
-      loadout = Loadouts.find(deck_token)
-      loadout ? ArenaSnapshot.of(Loadouts.other_than(loadout, random:).games) : build(random:)
+    def self.against(deck, random: Random.new)
+      loadout = Loadouts.find(deck.deck_token)
+      games = loadout ? Loadouts.other_than(loadout, random:).games : counterparts(deck.cards, random)
+      ArenaSnapshot.of(games)
     end
 
-    def self.build(random: Random.new)
-      families = DuelRules.arena::FAMILIES.sample(random.rand(1..2), random:)
-      sizes = families.one? ? [ 15 ] : [ 8, 7 ]
-      picks = families.zip(sizes).flat_map { |family, size| best(DuelRules.arena::Pool.entries.select { it.family == family }, size) }
-      ArenaSnapshot.of(ArenaPool.games(picks.map(&:appid)))
-    end
-
-    def self.best(entries, size)
-      ranked = entries.sort_by { -((it.attack + it.defence).fdiv(it.cost) + (DuelRules.arena::RARITIES.index(it.rarity) * RARITY_WEIGHT)) }
-      wanted = CURVE.dup
-      curve = ranked.select do |entry|
-        step = [ entry.cost, CURVE.keys.max ].min
-        next false unless wanted.fetch(step, 0).positive?
-
-        wanted[step] -= 1
+    def self.counterparts(cards, random)
+      pool = DuelRules.arena::Pool
+      traded = traded_families(random)
+      picked = cards.map { pool.of(it.fetch("appid")) }.each_with_object([]) do |card, picks|
+        alike = pool.entries.select { it.family == traded.fetch(card.family) && it.rarity == card.rarity } - picks
+        picks << alike.shuffle(random:).min_by { (it.cost - card.cost).abs }
       end
-      (curve + (ranked - curve)).first(size)
+      ArenaPool.games(picked.map(&:appid))
     end
-    private_class_method :best
+
+    # Each family leads to the next one of a shuffled ring, so none leads to itself.
+    def self.traded_families(random)
+      ring = DuelRules.arena::FAMILIES.shuffle(random:)
+      ring.zip(ring.rotate).to_h
+    end
+    private_class_method :counterparts, :traded_families
   end
 end
