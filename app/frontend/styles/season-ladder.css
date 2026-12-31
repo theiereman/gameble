@@ -1,0 +1,89 @@
+/* ---- The season ranking: its window on the Duels screen, the rating on the lit floor, and its page. ---- */
+
+.season-ranking-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.season-ranking-link:hover,
+.season-decks-link:hover {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.season-ranking-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.season-ranking-link__floor {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.season-ranking-link__trophy {
+  width: 42px;
+  height: 36px;
+}
+
+.season-ranking-link__rating {
+  color: var(--color-text-max);
+  font: 700 32px / 36px var(--font-family-jetbrains-mono);
+}
+
+.season-ranking-link__rank {
+  color: var(--color-gold);
+  font: 700 18px / 22px var(--font-family-jetbrains-mono);
+}
+
+.season-ranking-link__rating + * {
+  margin-left: auto;
+}
+
+.season-ranking-link__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+}
+
+@media (max-width: 719px) {
+  .season-ranking-link__floor {
+    padding: 16px;
+  }
+}
+
+.season-ladder.pioneer-ranking .register__board {
+  grid-template-columns: var(--space-8) var(--space-8) minmax(0, 1fr) auto auto;
+}
+
+.season-ladder__head-record,
+.season-ladder__head-rating,
+.season-ladder__record {
+  text-align: right;
+}
+
+.season-ladder__record {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  white-space: nowrap;
+}
+
+@container (max-width: 719px) {
+  .season-ladder.pioneer-ranking .register__board {
+    grid-template-columns: var(--space-7) var(--space-8) minmax(0, 1fr) auto auto;
+  }
+
+  .season-ladder.pioneer-ranking .player-row {
+    grid-template-areas: "rank avatar who record count";
+  }
+}
+
+.season-ladder .org-place__figures {
+  grid-template-columns: repeat(4, auto);
+}
+
+.season-ladder .org-place:hover {
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-soft);
+}

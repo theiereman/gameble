@@ -109,6 +109,10 @@ module CatalogSets
   def set_count(season_id:, kind:) = Catalog::Set.where(season_id:, kind:).count
 
   # { set key => the source keys of its cards, sorted }
+  def give_source_key(card_season_id, source_key)
+    Catalog::Card.where(id: Catalog::CardSeason.where(id: card_season_id).select(:card_id)).update_all(source_key:)
+  end
+
   def set_source_keys(season_id)
     Catalog::Set.where(season_id:).includes(memberships: { card_season: :card })
       .to_h { |set| [ set.key, set.memberships.map { |membership| membership.card_season.card.source_key }.sort ] }

@@ -43,7 +43,7 @@ class Game::PracticeDecksTest < ActiveSupport::TestCase
     deck = Game::BotDeck.build(random: Random.new(1))
 
     assert_equal 8, deck.cards.size
-    rules = Game::DuelRules.in_force
+    rules = Game::DuelRules.of_kind(:lanes)
     assert_operator deck.cards.sum { rules.cost(it.attack, it.defence) }, :<=, rules.deck_budget
     assert_equal 8, Catalog::CardSeason.where(id: deck.card_season_ids).distinct.count(:card_id)
     assert_nil deck.deck_token

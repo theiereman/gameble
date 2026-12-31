@@ -9,6 +9,7 @@ import dev.hotwire.core.turbo.config.PathConfiguration
 import dev.hotwire.navigation.config.defaultFragmentDestination
 import dev.hotwire.navigation.config.registerBridgeComponents
 import dev.hotwire.navigation.config.registerFragmentDestinations
+import net.gameble.app.bridge.ArenaComponent
 import net.gameble.app.bridge.BackComponent
 import net.gameble.app.bridge.BalanceComponent
 import net.gameble.app.bridge.HapticsComponent
@@ -47,6 +48,7 @@ class GamebleApplication : Application() {
             BridgeComponentFactory("sheet", ::SheetComponent),
             BridgeComponentFactory("pull-to-refresh", ::PullToRefreshComponent),
             BridgeComponentFactory("top-bar", ::TopBarComponent),
+            BridgeComponentFactory("arena", ::ArenaComponent),
             BridgeComponentFactory("balance", ::BalanceComponent)
         )
         PushService.createChannel(this)

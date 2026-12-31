@@ -161,7 +161,7 @@ describe("the colours of a menu theme", () => {
     expect(turned).toEqual(
       expect.arrayContaining(["--color-lime", "--color-gold", "--color-alert", "--color-text", "--color-panel"]),
     )
-    expect(turned.filter((token) => /rarity|iridescence|legendaire|goal|crest/.test(token))).toEqual([])
+    expect(turned.filter((token) => /rarity|family|iridescence|legendaire|goal|crest/.test(token))).toEqual([])
     expect(turned).not.toContain("--color-text-max")
   })
 
@@ -251,8 +251,8 @@ describe("the menu themes' stylesheet", () => {
     expect(stylesheet.trimEnd().endsWith(restored)).toBe(true)
   })
 
-  it("never states a rarity, an iridescence, a goal or a crest colour", () => {
-    expect(stylesheet).not.toMatch(/--color-(rarity|iridescence|goal|crest|plate-legendaire)[\w-]*:/)
+  it("never states a rarity, a family, an iridescence, a goal or a crest colour", () => {
+    expect(stylesheet).not.toMatch(/--color-(rarity|family|iridescence|goal|crest|plate-legendaire)[\w-]*:/)
   })
 
   it("refuses a theme set that has no scheme, naming it", () => {

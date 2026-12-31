@@ -1,0 +1,5 @@
+<%# locals: (board:, side:) %>
+<% state = side == :mine ? board.mine : board.theirs %>
+<div class="arena-row arena-row--<%= side %>" aria-label="<%= t("duels.arena.rows.#{side}") %>">
+  <% state.slots.each do |slot| %><%= render "duels/arena/slot", board:, side:, slot: %><% end %>
+</div>

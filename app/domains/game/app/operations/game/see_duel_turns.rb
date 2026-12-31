@@ -13,7 +13,7 @@ module Game
       seat = DuelSeat.joins(:duel).find_by(player_id: player.id, game_duels: { token: })
       return Failure(:duel_not_found) unless seat
 
-      seat.duel.lanes? ? Success(seat) : Failure(:superseded)
+      seat.duel.turns? ? Success(seat) : Failure(:superseded)
     end
   end
 end

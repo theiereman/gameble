@@ -1,0 +1,218 @@
+/* ---- The slots: hollow while free, lit in blue where the chosen card can go, striped and locked until their turn. ---- */
+
+.arena-slot {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--panel-border);
+}
+
+.arena-slot:hover {
+  z-index: 3;
+}
+
+.arena-slot__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.arena-slot--closed,
+.arena--replay .arena-slot[data-opening] {
+  background: repeating-linear-gradient(
+    var(--hazard-stripe-angle),
+    var(--color-panel-sunken) 0 var(--hazard-stripe-band),
+    var(--color-panel) var(--hazard-stripe-band) calc(2 * var(--hazard-stripe-band))
+  );
+}
+
+.arena-slot__lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font: var(--arena-label, var(--font-label));
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-slot__padlock {
+  width: 14px;
+  height: 14px;
+}
+
+.arena-slot__turn--short {
+  display: none;
+}
+
+.arena-slot.arena-slot--aimed {
+  background: #102233;
+  box-shadow: inset 0 0 0 3px var(--color-accent);
+  cursor: pointer;
+}
+
+.arena-slot.arena-slot--hovered {
+  background: #17324a;
+  box-shadow:
+    inset 0 0 0 3px var(--color-accent-hi),
+    0 0 0 3px var(--color-accent);
+}
+
+/* ---- The arrow of an edge slot sits on its corner nearest the middle, across the border it aims over. ---- */
+
+.arena-slot__aim {
+  position: absolute;
+  z-index: 4;
+  width: calc(22 * var(--arena-px, 1px));
+  height: calc(22 * var(--arena-px, 1px));
+  background: url("../images/pixel/duel-aim.svg") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.arena-slot__aim--left {
+  right: calc(-9 * var(--arena-px, 1px));
+}
+
+.arena-slot__aim--right {
+  left: calc(-9 * var(--arena-px, 1px));
+}
+
+[class*="__row--mine"] .arena-slot__aim,
+.arena-row--mine .arena-slot__aim {
+  top: calc(-17 * var(--arena-px, 1px));
+}
+
+[class*="__row--theirs"] .arena-slot__aim,
+.arena-row--theirs .arena-slot__aim {
+  bottom: calc(-17 * var(--arena-px, 1px));
+  rotate: 90deg;
+}
+
+:is([class*="__row--mine"], .arena-row--mine) .arena-slot__aim--right {
+  rotate: -90deg;
+}
+
+:is([class*="__row--theirs"], .arena-row--theirs) .arena-slot__aim--right {
+  rotate: 180deg;
+}
+
+.arena-slot__card,
+.arena-slot > .arena-hand__card {
+  position: static;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.arena-slot:is(.arena-slot--planned, .arena-slot--committed, .arena-slot--filled) {
+  background: none;
+  box-shadow: none;
+}
+
+/* A slot keeps its frame until the card coming to it is lit. */
+.arena-slot:has(.arena-kindle),
+.arena--replay
+  .arena-slot:is([data-arrived][data-side="theirs"], :has(.arena-mark[data-kind="summon"])):not(.arena-slot--landed) {
+  background: var(--color-panel-sunken);
+  box-shadow: var(--panel-border);
+}
+
+/* A placed card wears its edge once it is fully lit. */
+.arena-slot--committed .arena-card,
+.arena-slot > .arena-hand__card:not(:has(.arena-kindle, .arena-tube)) .arena-card {
+  outline: 3px solid var(--color-lime);
+  outline-offset: 3px;
+}
+
+/* ---- The draw pile: one card back over the edge of the next, its count alone at the foot, a burning gap once empty. ---- */
+
+.arena-pile__summary {
+  --pile-step: calc(5 * var(--arena-px));
+
+  position: relative;
+  display: block;
+  width: var(--arena-slot-w);
+  height: var(--arena-slot-h);
+  margin-left: calc(-1 * var(--pile-step));
+  box-shadow:
+    0 0 0 3px var(--color-outline),
+    var(--pile-step) var(--pile-step) 0 2px var(--color-panel-raised),
+    var(--pile-step) var(--pile-step) 0 5px var(--color-outline);
+  cursor: pointer;
+  list-style: none;
+}
+
+.arena-pile__summary::-webkit-details-marker {
+  display: none;
+}
+
+.arena-pile--last .arena-pile__summary {
+  box-shadow: 0 0 0 3px var(--color-outline);
+}
+
+.arena-pile .arena-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.arena-pile__foot {
+  position: absolute;
+  inset: auto 0 calc(35 * var(--arena-px));
+  display: grid;
+  place-items: center;
+  color: var(--color-text-max);
+  font: 700 calc(30 * var(--arena-px)) / 1 var(--font-family-jetbrains-mono);
+  -webkit-text-stroke: calc(5 * var(--arena-px)) var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.arena-pile__foot small {
+  display: none;
+  color: var(--color-muted);
+  font: var(--arena-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-pile__tip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arena-pile--empty .arena-pile__summary {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-danger-text) 12%, var(--color-panel-sunken));
+  box-shadow: inset 0 0 0 2px var(--color-danger-text);
+}
+
+.arena-pile--empty .arena-pile__count {
+  display: none;
+}
+
+.arena-pile__fatigue {
+  color: var(--color-danger-text);
+  font: 700 calc(40 * var(--arena-px)) / 1 var(--font-family-jetbrains-mono);
+}

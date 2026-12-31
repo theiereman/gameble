@@ -1,0 +1,6 @@
+<%# locals: (decks:) %>
+<%= link_to arena_decks_path, class: "panel duel-decks-link season-decks-link" do %>
+  <span class="kicker"><%= t("duels.season_decks.heading") %></span>
+  <% if (draft = decks.first_incomplete) %><span class="season-deck__missing"><%= draft.count %> / <%= Game::SeasonDuels.deck_size %></span><% end %>
+  <%= chevron_icon(class: "duel-decks-link__chevron") %>
+<% end %>

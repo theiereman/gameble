@@ -1,0 +1,366 @@
+/* ---- The season duel board, a console drawn at 1440 by 844: the opponent's bar, then on both sides of the score bar
+   the families, five slots on a blueprint floor and the draw pile, and at the foot the desk with the hand and the
+   controls. Every measure is a multiple of --arena-px, one pixel of the drawing, so the whole board fits any screen. ---- */
+
+.arena {
+  --motion: 1;
+  --arena-px: min(100vw / 1440, (100dvh - var(--topbar-height)) / 844);
+  --arena-side: calc(208 * var(--arena-px));
+  --arena-row: calc(286 * var(--arena-px));
+  --arena-band: calc(44 * var(--arena-px));
+  --arena-slot-w: calc(172 * var(--arena-px));
+  --arena-slot-h: calc(258 * var(--arena-px));
+  --arena-slot-gap: calc(28 * var(--arena-px));
+  --arena-hand-w: calc(144 * var(--arena-px));
+  --arena-hand-h: calc(216 * var(--arena-px));
+  --arena-label: 700 calc(11 * var(--arena-px)) / calc(16 * var(--arena-px)) var(--font-family-jetbrains-mono);
+  --arena-name: 400 calc(24 * var(--arena-px)) / 1 var(--font-family-vt323);
+  --arena-plate: linear-gradient(#17212c, #10171f);
+  --arena-rail: linear-gradient(#223244, #18232f);
+  --arena-relief:
+    inset 0 2px 0 rgb(255 255 255 / 7%), inset 2px 0 0 rgb(255 255 255 / 4%), inset 0 -2px 0 rgb(0 0 0 / 40%),
+    inset -2px 0 0 rgb(0 0 0 / 28%);
+  --arena-screws:
+    var(--arena-screw) 6px 6px / 10px 10px no-repeat, var(--arena-screw) calc(100% - 6px) 6px / 10px 10px no-repeat,
+    var(--arena-screw) 6px calc(100% - 6px) / 10px 10px no-repeat,
+    var(--arena-screw) calc(100% - 6px) calc(100% - 6px) / 10px 10px no-repeat;
+  --arena-screw: url("../images/pixel/duel-screw.svg");
+
+  position: fixed;
+  inset: var(--topbar-height, 0) 0 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  overflow: clip;
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.arena *,
+.arena *::before,
+.arena *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html[data-motion="reduced"] .arena {
+  --motion: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .arena {
+    --motion: 0;
+  }
+}
+
+.arena-page {
+  max-width: none;
+  padding: 0;
+}
+
+.arena__rotate {
+  display: none;
+}
+
+body:has(.arena) .announcement {
+  display: none;
+}
+
+html:has(.arena) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.arena__table {
+  position: relative;
+  display: grid;
+  grid-template:
+    calc(40 * var(--arena-px)) var(--arena-row) var(--arena-band) var(--arena-row)
+    / var(--arena-side) minmax(0, 1fr) var(--arena-side);
+}
+
+.arena__table::before {
+  grid-area: 2 / 1 / 5 / 4;
+  background: var(--stage-floor);
+  box-shadow: inset 0 0 32px var(--color-backdrop);
+  content: "";
+}
+
+/* ---- Each side: its bar, its families on the left and its pile on the right. ---- */
+
+.arena-side {
+  display: contents;
+}
+
+.arena-side__bar {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--arena-px));
+  padding: 0 calc(16 * var(--arena-px));
+}
+
+.arena-side--theirs > .arena-side__bar {
+  grid-area: 1 / 1 / 2 / 4;
+  background: var(--arena-rail);
+  border-bottom: 2px solid var(--color-line);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 8%),
+    0 4px 0 rgb(0 0 0 / 30%);
+}
+
+.arena-side--mine > .arena-side__bar {
+  grid-area: 1 / 3;
+  justify-content: flex-end;
+}
+
+.arena-side--mine .arena-side__name {
+  display: none;
+}
+
+.arena-side__avatar {
+  flex: none;
+  width: calc(32 * var(--arena-px));
+  height: calc(32 * var(--arena-px));
+  image-rendering: pixelated;
+}
+
+.arena-side__name {
+  overflow: hidden;
+  font: var(--arena-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-side__turn {
+  color: var(--color-muted);
+  font: var(--arena-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.arena-side__turn b {
+  color: var(--color-text-bright);
+}
+
+.arena-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(20 * var(--arena-px));
+  padding: 0 calc(8 * var(--arena-px));
+  background: var(--color-gain);
+  color: var(--color-on-lime);
+  font: var(--arena-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-side__ready {
+  display: none;
+}
+
+.arena-side > .arena-families,
+.arena-side__pile {
+  z-index: 0;
+  background: var(--arena-plate);
+  box-shadow: var(--arena-relief);
+}
+
+.arena-side > .arena-families {
+  grid-column: 1;
+  padding: 0 calc(12 * var(--arena-px));
+  border-right: 2px solid var(--color-line);
+  background: var(--arena-screws), var(--arena-plate);
+}
+
+.arena-side__pile {
+  display: grid;
+  grid-column: 3;
+  place-content: center;
+  border-left: 2px solid var(--color-line);
+}
+
+.arena-side--theirs > :is(.arena-families, .arena-side__pile) {
+  grid-row: 2;
+}
+
+.arena-side--mine > :is(.arena-families, .arena-side__pile) {
+  grid-row: 4;
+}
+
+/* ---- The mat: both rows of slots, the score bar between them running under the plates of both sides. ---- */
+
+.arena-mat {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-area: 2 / 2 / 5 / 3;
+  grid-template-rows: var(--arena-row) var(--arena-band) var(--arena-row);
+}
+
+.arena-mat > .arena-score {
+  margin-inline: calc(-1 * var(--arena-side));
+}
+
+.arena-row {
+  display: grid;
+  grid-template: var(--arena-slot-h) / repeat(5, var(--arena-slot-w));
+  gap: var(--arena-slot-gap);
+  place-content: center;
+}
+
+/* ---- The desk at the foot: the speaker, the hand and the controls. ---- */
+
+.arena__dock {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template: minmax(0, 1fr) / var(--arena-side) minmax(0, 1fr) var(--arena-side);
+  background:
+    url("../images/pixel/duel-grain.svg") 0 0 / 96px 96px,
+    linear-gradient(#22303f, #141d27);
+  border-top: 2px solid var(--color-line);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 10%),
+    inset 0 6px 0 rgb(255 255 255 / 2.5%),
+    0 -4px 0 rgb(0 0 0 / 35%);
+}
+
+.arena-dock__vent,
+.arena-console {
+  background: var(--arena-plate);
+  box-shadow: var(--arena-relief);
+}
+
+.arena-dock__vent {
+  border-right: 2px solid var(--color-line);
+  background:
+    var(--arena-screws),
+    url("../images/pixel/duel-vent.svg") center / calc(106 * var(--arena-px)) auto no-repeat,
+    var(--arena-plate);
+  image-rendering: pixelated;
+}
+
+.arena-console {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(10 * var(--arena-px));
+  padding: 0 calc(20 * var(--arena-px));
+  border-left: 2px solid var(--color-line);
+}
+
+.arena-console > .button {
+  width: 100%;
+  margin: 0;
+}
+
+.button.arena-console__end--early {
+  --key-face: var(--color-gold);
+  --key-ink: var(--color-on-gold);
+}
+
+.arena-console__menu-icon {
+  display: none;
+}
+
+.arena-console__waiting {
+  display: grid;
+  place-items: center;
+  min-height: var(--space-button-height);
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--arena-label);
+  text-align: center;
+}
+
+.arena-energy {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(8 * var(--arena-px)) 0;
+  margin-bottom: calc(6 * var(--arena-px));
+  color: var(--color-gold);
+}
+
+.arena-energy__name {
+  color: inherit;
+  font: var(--arena-label);
+}
+
+.arena-energy__count {
+  font: 700 calc(26 * var(--arena-px)) / calc(30 * var(--arena-px)) var(--font-family-jetbrains-mono);
+  white-space: nowrap;
+}
+
+.arena-energy__pips {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: calc(3 * var(--arena-px));
+  padding: calc(3 * var(--arena-px));
+  background: #0a0f15;
+  box-shadow:
+    inset 0 2px 0 var(--color-backdrop),
+    0 2px 0 rgb(255 255 255 / 8%);
+}
+
+.arena-energy__pip {
+  height: calc(12 * var(--arena-px));
+  background: var(--color-panel-sunken);
+}
+
+.arena-energy__pip--left {
+  background: var(--color-gold);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 45%),
+    inset 0 -2px 0 rgb(0 0 0 / 25%);
+}
+
+.arena-energy__pip--spent {
+  box-shadow: inset 0 0 0 2px var(--color-gold-deep);
+}
+
+/* ---- A window too low for two buttons under each other: the menu keeps only its icon, beside the end of the turn. ---- */
+
+@media (min-height: 541px) and (max-height: 779px) {
+  .arena-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--space-button-height);
+    align-content: center;
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .arena-energy {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .arena-console > .button {
+    padding-inline: 0;
+  }
+
+  .arena-console__menu {
+    grid-column: 2;
+  }
+
+  .arena-console__menu-icon {
+    display: block;
+    width: 21px;
+    height: 21px;
+  }
+
+  .arena-console__menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

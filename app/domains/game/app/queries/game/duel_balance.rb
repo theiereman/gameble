@@ -4,7 +4,9 @@ module Game
     LanesFigures = Data.define(:finished, :draws, :on_points, :points_scored, :points_gap, :seat_turns, :empty_turns, :absence_losses,
       :staked, :challenger_wins)
     Pairs = Data.define(:pairs, :capsules, :most_capsules)
-    Report = Data.define(:rules_version, :kind, :live, :practice, :pairs, :regulars)
+    Report = Data.define(:rules_version, :kind, :live, :practice, :pairs, :regulars) do
+      def figures_kind = DuelRules::TURN_KINDS.include?(kind) ? :lanes : kind
+    end
 
     REGULAR_DUELS = 5
 
@@ -37,7 +39,7 @@ module Game
           SELECT COUNT(DISTINCT (turn, role)) AS seat_turns
             FROM game_duel_placements WHERE duel_id = duel.id AND turn <= duel.revealed_turns
         ) AS placed ON TRUE
-       WHERE duel.state = 'finished' AND duel.rules_version = :rules_version
+       WHERE duel.state = 'finished' AND NOT duel.guided AND duel.rules_version = :rules_version
        GROUP BY 1
     SQL
 
@@ -77,9 +79,9 @@ module Game
 
     def self.call(rules_version)
       kind = DuelRules.for(rules_version)::KIND
-      live, practice = figures(rules_version, *(kind == :lanes ? LANES : SHOOTING))
+      live, practice = figures(rules_version, *(DuelRules::TURN_KINDS.include?(kind) ? LANES : SHOOTING))
       pairs = Pairs.new(**select_all(PAIRS_SQL, rules_version).first.symbolize_keys)
-      regulars = select_all(REGULARS_SQL, rules_version).first.fetch("count") if kind == :lanes
+      regulars = select_all(REGULARS_SQL, rules_version).first.fetch("count") if DuelRules::TURN_KINDS.include?(kind)
       Report.new(rules_version:, kind:, live:, practice:, pairs:, regulars:)
     end
 

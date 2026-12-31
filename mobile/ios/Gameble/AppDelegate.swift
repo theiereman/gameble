@@ -20,10 +20,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             SheetComponent.self,
             PullToRefreshComponent.self,
             TopBarComponent.self,
-            BalanceComponent.self
+            BalanceComponent.self,
+            ArenaComponent.self
         ])
         PushNotifications.shared.start()
         return true
+    }
+
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        TopBarNavigation.shared.shell?.orientations ?? .portrait
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

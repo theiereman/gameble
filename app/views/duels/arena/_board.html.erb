@@ -1,0 +1,38 @@
+<%# locals: (board:) %>
+<%= tag.div id: "duel-board", class: class_names("arena", "arena--finished": board.finished?, "arena--opening": board.opening_hand?), data: { struck: board.last_turn&.struck,
+  controller: "duel-arena", duel_arena_token_value: board.token, duel_arena_turn_value: board.last_turn_number.to_i, duel_arena_energy_value: board.energy.to_i, duel_arena_most_value: board.most_placements,
+  duel_arena_open_value: board.accepting_cards?, duel_arena_placed_text_value: t("duels.arena.announce.placed", title: "%{title}", slot: "%{slot}"),
+  duel_arena_removed_text_value: t("duels.arena.announce.removed", title: "%{title}"), duel_arena_expensive_text_value: t("duels.arena.announce.too_expensive"),
+  duel_arena_send_failed_text_value: t("duels.arena.send_failed"),
+  duel_arena_bottom_sheet_outlet: "#arena-detail-sheet", duel_arena_end_turn_prompt_outlet: "#arena-sheets", duel_arena_duel_guide_outlet: "#arena-guide", action: "keydown@window->duel-arena#escape"
+} do %>
+  <% if board.practice && !board.finished? %>
+    <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
+          data-duel-practice-leave-url-value="<%= leave_duel_practice_path(token: board.token) %>"></span>
+  <% end %>
+  <p class="arena__rotate"><%= t("duels.arena.rotate") %></p>
+  <h1 id="duel-heading" class="visually-hidden"><%= t("duels.arena.title", name: duel_plain_name(board.opponent_player)) %></h1>
+  <div class="arena__table">
+    <div class="arena-foe-hand" data-count="<%= board.theirs.hand_count %>" aria-label="<%= t("duels.arena.foe_hand", count: board.theirs.hand_count) %>">
+      <% board.theirs.hand_count.times do %><%= arena_back_image(board.players.fetch(:theirs).back, :m) %><% end %>
+    </div>
+    <%= render "duels/arena/side", board:, side: :theirs %>
+    <div class="arena-mat">
+      <%= render "duels/arena/lane", board:, side: :theirs %>
+      <%= render "duels/arena/track", lead: board.lead, goal: board.goal, foe: duel_plain_name(board.opponent_player) %>
+      <%= render "duels/arena/lane", board:, side: :mine %>
+    </div>
+    <%= render "duels/arena/side", board:, side: :mine %>
+  </div>
+  <div class="arena__dock">
+    <span class="arena-dock__vent" aria-hidden="true"></span>
+    <%= render "duels/arena/hand", board: %>
+    <%= render "duels/arena/console", board: %>
+  </div>
+  <% if board.finished? %>
+    <%= render "duels/arena/result", board: %>
+  <% end %>
+  <%= render "duels/arena/effects" %>
+  <% if board.guide.any? %><%= render "duels/arena/guide", board: %><% end %>
+  <p class="visually-hidden" role="status" data-duel-arena-target="announce"></p>
+<% end %>

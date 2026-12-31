@@ -23,6 +23,8 @@ class DuelChallenge
 
   def deferred? = @duel.deferred?
 
+  def shown_defence(face) = @duel.arena? ? face.defence : Game::LanesRules.play_defence(face.defence)
+
   def days_per_move = @duel.turn_days
 
   def challenger? = @seat.role == "challenger"
@@ -31,7 +33,7 @@ class DuelChallenge
 
   def deck_sheet
     player = Accounts::PlayerById.call(@seat.player_id)
-    DuelChallengeSheet.new(player, decks: DeckList.new(player, locale: @locale))
+    DuelChallengeSheet.new(player, decks: DuelDecks.for(player, locale: @locale))
   end
 
   def too_late? = Game::Squads::WarDuelTiming.too_late?(@duel.squad_war, live: !deferred?, days: days_per_move, challenged_at: @duel.created_at)

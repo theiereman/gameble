@@ -38,4 +38,16 @@ class WarDuelsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to war_path(locale: :en)
   end
+
+  test "a season duel is listed in the war without a turn by turn reading" do
+    play_under_season_rules(@duel)
+    sign_in(@ours.last)
+
+    get war_path(locale: :en)
+    assert_select "div.duel-history__row", 1
+    assert_select "a.duel-history__row", 0
+
+    get war_duel_path(locale: :en, token: @duel.token)
+    assert_redirected_to war_path(locale: :en)
+  end
 end

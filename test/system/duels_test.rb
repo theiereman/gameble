@@ -2,6 +2,7 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/decks"
+require_relative "../../app/domains/game/test/support/lanes_in_force"
 
 # The journeys of the DUELS tab and of the trades tab's two sub-tabs: Duels leads to the player's decks and their
 # editor, and the trades tab opens the sub-tab last used, which only a phone shows.
@@ -9,6 +10,7 @@ class DuelsTest < ApplicationSystemTestCase
   include SteamSignIn
   include MarketSettings
   include Decks
+  include LanesInForce
 
   PHONE = [ 390, 844 ].freeze
 

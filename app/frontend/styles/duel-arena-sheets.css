@@ -1,0 +1,131 @@
+/* ---- What opens over the season duel: a card's or a family's details, the menu, and the result. ---- */
+
+.arena-menu {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.arena-menu .button {
+  margin: 0;
+}
+
+.arena-detail__floor {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-4);
+  padding: 24px;
+}
+
+.arena-detail__floor > .arena-card {
+  --card-px: 1px;
+
+  width: 180px;
+  height: 270px;
+}
+
+.arena-detail__text {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.arena-detail__text p {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.arena-detail__text .arena-detail__name {
+  color: var(--color-text);
+  font: 700 20px / 28px var(--font-family-jetbrains-mono);
+}
+
+.arena-detail__power b {
+  color: var(--color-gold);
+}
+
+.arena-detail__text .arena-detail__family {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 12px;
+  background: var(--color-panel-sunken);
+  text-align: end;
+}
+
+.arena-detail__family .arena-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.arena-detail__family b {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-synergy__text {
+  margin: 0 0 var(--space-5);
+  font: var(--font-body);
+}
+
+.arena-synergy__tiers + .arena-synergy__text {
+  margin: var(--space-5) 0 0;
+}
+
+.arena-synergy__tiers {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-synergy__tiers li {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.arena-synergy__tiers b {
+  display: grid;
+  place-items: center;
+  height: var(--space-8);
+  background: var(--color-panel-sunken);
+  box-shadow: var(--panel-soft-border);
+  font: var(--font-number);
+}
+
+.arena-synergy__tiers .arena-synergy__tier--on {
+  color: var(--color-text-bright);
+}
+
+.arena-synergy__tier--on b {
+  background: var(--arena-family);
+  box-shadow: none;
+  color: var(--color-outline);
+}
+
+@media (max-height: 540px) {
+  .arena-detail {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .arena-detail__floor {
+    margin-bottom: 0;
+    padding: 12px 20px;
+  }
+
+  .arena-detail__floor > .arena-card {
+    width: 144px;
+    height: 216px;
+  }
+}

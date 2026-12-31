@@ -1,0 +1,26 @@
+<%# locals: (decks:, titled: true) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-window duel-decks season-decks", aria: { labelledby: "season-decks-heading" }) do %>
+  <header class="duel-window__bar">
+    <h2 id="season-decks-heading" class="<%= class_names("kicker", "visually-hidden": !titled) %>"><%= t("duels.season_decks.heading") %></h2>
+    <p class="duel-window__note"><b><%= decks.count %></b> / <%= decks.limit %></p>
+  </header>
+  <ul class="season-decks__list">
+    <% decks.rows.each do |row| %>
+      <li>
+        <%= link_to edit_arena_deck_path(token: row.token), class: "season-deck" do %>
+          <%= render "duels/season_deck", decks:, row: %>
+        <% end %>
+      </li>
+    <% end %>
+    <% decks.loadouts.each do |row| %>
+      <li class="season-deck season-deck--default"><%= render "duels/season_deck", decks:, row:, by_default: true %></li>
+    <% end %>
+  </ul>
+  <footer class="duel-window__foot">
+    <% if decks.room_left? %>
+      <%= render ButtonComponent.new(variant: :secondary, href: new_arena_deck_path) do %>+ <%= t("duels.decks.new") %><% end %>
+    <% else %>
+      <p class="duel-window__line"><%= Game::SaveArenaDeck.failure_message(:too_many_decks) %></p>
+    <% end %>
+  </footer>
+<% end %>

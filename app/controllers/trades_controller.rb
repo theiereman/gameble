@@ -231,7 +231,7 @@ class TradesController < ApplicationController
     end
 
     def duel_sheet(trade)
-      DuelChallengeSheet.new(current_player, decks: DeckList.new(current_player, locale: I18n.locale), friends: [ trade.friend ])
+      DuelChallengeSheet.new(current_player, decks: DuelDecks.for(current_player, locale: I18n.locale), friends: [ trade.friend ])
     end
 
     def load_holdings(friend)

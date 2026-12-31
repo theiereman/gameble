@@ -1,0 +1,236 @@
+/* ---- The end of a season duel, over the dimmed board: the final score, the verdict on the lit floor, what it earned. ---- */
+
+.arena-result {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgb(4 7 10 / 80%);
+  animation: arena-result-veil calc(150ms * var(--motion)) steps(3);
+}
+
+.arena-result__window {
+  --arena-px: 1px;
+  --arena-side: 110px;
+  --arena-band: 52px;
+
+  position: relative;
+  display: grid;
+  grid-template: 40px auto minmax(264px, auto) / 360px minmax(0, 1fr);
+  width: min(820px, 94%);
+  background: var(--color-panel);
+  box-shadow:
+    0 0 0 2px var(--color-line),
+    0 0 0 6px var(--color-outline),
+    0 12px 32px rgb(0 0 0 / 55%);
+}
+
+.arena-result__bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 14px;
+  background: var(--arena-rail);
+}
+
+.arena-result__bar p {
+  margin: 0;
+}
+
+.arena-result__against,
+.arena-result__label {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.arena-result__against b {
+  color: var(--color-text-bright);
+  font-weight: inherit;
+}
+
+.arena-result__window > .arena-score {
+  grid-column: 1 / -1;
+  gap: 14px;
+  padding: 0 14px;
+  box-shadow: none;
+}
+
+.arena-result__stage {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  border-right: 2px solid var(--color-line);
+  background:
+    var(--arena-verdict-light, linear-gradient(transparent, transparent)),
+    linear-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(var(--color-panel-raised), var(--color-backdrop));
+}
+
+.arena-result[data-outcome="win"] .arena-result__stage {
+  --arena-verdict-light: radial-gradient(ellipse 60% 55% at 50% 42%, rgb(244 197 66 / 28%), transparent 70%);
+}
+
+.arena-result__trophy {
+  width: 84px;
+  height: 72px;
+}
+
+.arena-result__verdict {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 400 84px / 68px var(--font-family-vt323);
+  text-shadow: 4px 4px 0 var(--color-outline);
+  text-transform: uppercase;
+}
+
+.arena-result[data-outcome="win"] .arena-result__verdict {
+  color: var(--color-gain-gold);
+}
+
+.arena-result[data-outcome="loss"] .arena-result__verdict {
+  color: var(--color-lanes-theirs);
+}
+
+.arena-result__side {
+  display: flex;
+  flex-direction: column;
+}
+
+.arena-result__facts {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 2px;
+  padding: 20px;
+}
+
+.arena-result__fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 60px;
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--color-panel-sunken);
+  color: var(--color-text-bright);
+  text-decoration: none;
+}
+
+.arena-result__fact .arena-result__label {
+  margin-right: auto;
+}
+
+.arena-result__rating {
+  align-items: center;
+}
+
+.arena-result__rating-now {
+  color: var(--color-text-max);
+  font: 700 22px / 22px var(--font-family-jetbrains-mono);
+}
+
+.arena-result__rating-change {
+  font: 700 18px / 22px var(--font-family-jetbrains-mono);
+}
+
+.arena-result__rating-change--up {
+  color: var(--color-gain);
+}
+
+.arena-result__rating-change--down {
+  color: var(--color-danger-text);
+}
+
+.arena-result__capsule:hover {
+  background: var(--color-panel-raised);
+}
+
+.arena-result__canister {
+  width: 20px;
+  height: 25px;
+}
+
+.arena-result__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+}
+
+.arena-result__actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 2px solid var(--color-line);
+  background: var(--color-panel-raised);
+}
+
+.arena-result__actions :is(form, .button) {
+  width: 100%;
+  margin: 0;
+}
+
+.arena-result__glow {
+  position: absolute;
+  inset: 0;
+  background: #e8f6ff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes arena-result-veil {
+  0% {
+    background-color: rgb(4 7 10 / 25%);
+  }
+}
+
+@media (max-height: 540px) {
+  .arena-result__window {
+    --arena-side: 90px;
+    --arena-band: 44px;
+
+    grid-template: 32px auto minmax(0, auto) / 250px minmax(0, 1fr);
+    width: min(600px, 94%);
+  }
+
+  .arena-result__window > .arena-score {
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .arena-result__stage {
+    gap: 10px;
+  }
+
+  .arena-result__trophy {
+    width: 56px;
+    height: 48px;
+  }
+
+  .arena-result__verdict {
+    font-size: 60px;
+    line-height: 48px;
+    text-shadow: 3px 3px 0 var(--color-outline);
+  }
+
+  .arena-result__facts {
+    padding: 12px;
+  }
+
+  .arena-result__fact {
+    min-height: 48px;
+  }
+
+  .arena-result__actions {
+    padding: 10px 12px 12px;
+  }
+}

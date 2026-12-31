@@ -7,7 +7,15 @@ module Game
 
     private
 
+    def season_duels? = DuelRules.in_force::KIND == :arena
+
+    def frozen_deck(player, deck_token)
+      season_duels? ? FrozenArenaDeck.for(player, deck_token:) : FrozenDeck.for(player, deck_token:)
+    end
+
     def snapshot(deck)
+      return deck.cards if deck.is_a?(FrozenArenaDeck::Frozen)
+
       deck.card_season_ids.zip(deck.cards).map { |id, card| { card_season_id: id, attack: card.attack, defence: card.defence } }
     end
 
@@ -54,7 +62,7 @@ module Game
     end
 
     def open_turn(duel, turn)
-      return Failure(:superseded) unless duel.lanes? && duel.current_rules?
+      return Failure(:superseded) unless duel.turns? && duel.current_rules?
       return Failure(:duel_over) unless duel.state == "active"
 
       turn == duel.awaited_turn ? Success() : Failure(:turn_over)

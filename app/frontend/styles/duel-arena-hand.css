@@ -1,0 +1,172 @@
+/* ---- The hands: the player's fanned over the desk, the opponent's face down over the top of the table. ---- */
+
+.arena-hand__fan,
+.arena-foe-hand {
+  --fan-count: 1;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand)[data-count="2"] {
+  --fan-count: 2;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand)[data-count="3"] {
+  --fan-count: 3;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand)[data-count="4"] {
+  --fan-count: 4;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand)[data-count="5"] {
+  --fan-count: 5;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand) > * {
+  --fan-place: 0;
+  --fan-off: calc(var(--fan-place) - (var(--fan-count) - 1) / 2);
+}
+
+:is(.arena-hand__fan, .arena-foe-hand) > :nth-child(2) {
+  --fan-place: 1;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand) > :nth-child(3) {
+  --fan-place: 2;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand) > :nth-child(4) {
+  --fan-place: 3;
+}
+
+:is(.arena-hand__fan, .arena-foe-hand) > :nth-child(5) {
+  --fan-place: 4;
+}
+
+.arena-hand {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 calc(12 * var(--arena-px)) 0 color-mix(in srgb, var(--color-backdrop) 45%, transparent));
+}
+
+.arena-hand__fan {
+  position: absolute;
+  inset: 0;
+}
+
+.arena-hand__card {
+  --fan-step: calc(134 * var(--arena-px));
+  --fan-aside: 0px;
+  --fan-x: calc(-50% + var(--fan-off) * var(--fan-step) + var(--fan-aside));
+
+  position: absolute;
+  top: calc(20 * var(--arena-px));
+  left: 50%;
+  width: var(--arena-hand-w);
+  height: var(--arena-hand-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * 2.5 * var(--arena-px)))
+    rotate(calc(var(--fan-off) * 3deg));
+  transition: transform calc(120ms * var(--motion)) ease-out;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.arena-hand__card:has(~ .arena-hand__card[aria-pressed="true"]) {
+  --fan-aside: calc(-4 * var(--arena-px));
+}
+
+.arena-hand__card[aria-pressed="true"] ~ .arena-hand__card {
+  --fan-aside: calc(44 * var(--arena-px));
+}
+
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
+  z-index: 3;
+  transform: translate(var(--fan-x), calc(-54 * var(--arena-px)));
+}
+
+.arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {
+  outline: 3px solid var(--color-accent);
+  outline-offset: calc(6 * var(--arena-px));
+}
+
+@media (hover: hover) {
+  .arena-hand__fan > .arena-hand__card:hover {
+    z-index: 4;
+  }
+
+  .arena-hand__fan > .arena-hand__card:not([aria-pressed="true"], .arena-hand__card--dear):hover {
+    transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * 2.5 * var(--arena-px)))
+      rotate(calc(var(--fan-off) * 3deg)) translateY(calc(-8 * var(--arena-px)));
+  }
+}
+
+.arena-hand__card.arena-hand__card--dragging {
+  z-index: 60;
+  cursor: grabbing;
+  pointer-events: none;
+  translate: var(--drag-x, 0) var(--drag-y, 0);
+  rotate: var(--drag-tilt, 0deg);
+  scale: 0.82;
+  transition:
+    rotate 120ms ease-out,
+    scale 120ms ease-out;
+}
+
+.arena-hand__fan > .arena-hand__card--dragging[aria-pressed="true"] {
+  transform: translate(var(--fan-x), 0);
+}
+
+.arena-hand__card--dear .arena-card {
+  background: color-mix(in srgb, var(--arena-rarity) 45%, #1b2430);
+}
+
+.arena-hand__card--dear :is(.arena-card__body, .arena-ribbon) {
+  filter: saturate(0.35) brightness(0.62);
+}
+
+.arena-hand__card--dear .arena-ribbon--power:hover {
+  filter: none;
+}
+
+.arena-hand__card--playable .arena-ribbon--cost {
+  animation: arena-cost-glint calc(1600ms * var(--motion)) ease-in-out infinite;
+}
+
+@keyframes arena-cost-glint {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.2);
+  }
+}
+
+.arena-foe-hand {
+  position: absolute;
+  top: calc(-168 * var(--arena-px));
+  left: 50%;
+  z-index: 4;
+  width: var(--arena-hand-w);
+  height: var(--arena-hand-h);
+  pointer-events: none;
+  rotate: 180deg;
+  translate: -50% 0;
+}
+
+.arena-foe-hand > .arena-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 0 3px var(--color-outline);
+  image-rendering: pixelated;
+  rotate: calc(var(--fan-off) * -9deg);
+  transform-origin: 50% 145%;
+}

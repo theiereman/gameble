@@ -15,14 +15,14 @@ module Game
       DuelSeat.joins("JOIN game_duels ON game_duels.id = game_duel_seats.duel_id").where(player_id: player.id).where(BADGE_SQL, Time.current).count
     end
 
-    LANES_VERSION = DuelRules.of_kind(:lanes)::VERSION
+    TURN_VERSIONS = DuelRules.turn_versions.join(", ")
 
     # The deferred half reads in SQL what DeferredDuels.awaited_roles reads from a duel.
     BADGE_SQL = <<~SQL.squish.freeze
       (game_duel_seats.mode = 'live' AND game_duel_seats.status = 'seated' AND game_duels.state = 'active')
       OR (game_duel_seats.status IN ('seated', 'invited') AND game_duels.move_deadline_at > ? AND (
         (game_duel_seats.mode IN ('live', 'deferred') AND game_duels.state = 'challenged' AND game_duel_seats.role = 'opponent')
-        OR (game_duel_seats.mode = 'deferred' AND game_duels.state = 'active' AND game_duels.rules_version = #{LANES_VERSION} AND NOT EXISTS (
+        OR (game_duel_seats.mode = 'deferred' AND game_duels.state = 'active' AND game_duels.rules_version IN (#{TURN_VERSIONS}) AND NOT EXISTS (
           SELECT 1 FROM game_duel_placements WHERE game_duel_placements.duel_id = game_duels.id
             AND game_duel_placements.turn = game_duels.revealed_turns + 1 AND game_duel_placements.role = game_duel_seats.role))
       ))

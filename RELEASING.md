@@ -131,28 +131,22 @@ Then check:
 
 To refuse a deploy, use **Reject** in the same review. Nothing has changed on the server, `main` and the releases are untouched, and the release image stays in its package. To deploy that candidate later, re-run the rejected run from the same run, or promote it again. A candidate dropped for good is followed by the next one (`v1.0.0-rc.3`), under the same version.
 
-## The switch to the lanes duel (release 1.4.11)
+## The switch to the season duel (first release with rules version 4)
 
-Release 1.4.11 changes the duel's rules, and one task ends what the shooting duel left. It is run by hand and is not part of the boot: it rebuilds every player's game decks, which would not fit in the 30 s wait for `/up`, and a later boot must not rewrite them.
+This release changes the duel's rules, and one task ends the duels of the earlier rules that are still open. It is run by hand, right after the deploy, and is not part of the boot.
 
-Before the release, count what it will end, on a restored copy of production data (production does not run the code yet). The task writes nothing:
-
-```sh
-bin/rails game:count_switch_leftovers
-```
-
-On staging after the candidate is deployed, and on production right after the deploy, run the switch twice in a row:
+Until it has run, an open duel of the earlier rules is frozen, and so are the cards staked on it: the new code refuses to act on it. On staging after the candidate is deployed, and on production right after the deploy, run the switch twice in a row:
 
 ```sh
-bin/kamal app exec -d staging --reuse "bin/rails game:switch_to_rules_version_3"
-bin/kamal app exec -d production --reuse "bin/rails game:switch_to_rules_version_3"
+bin/kamal app exec -d staging --reuse "bin/rails game:switch_to_rules_version_4"
+bin/kamal app exec -d production --reuse "bin/rails game:switch_to_rules_version_4"
 ```
 
-- [ ] the first run prints the counts, which match those made before the release give or take what players did since, then what it did, and ends with `done`;
+- [ ] the first run prints how many open duels it ended, and ends with `done`;
 - [ ] the second run ends with `nothing left to do`;
 - [ ] a run that exits with an error names what it could not handle: fix it and run it again.
 
-Until the switch has run, the new code refuses to act on a shooting duel. Do not run it again days later: it rebuilds the unedited game decks from the collection of that day.
+Publish the iOS and Android apps with this release: the duel board is laid out in landscape, and only an app that has the `arena` bridge component lets the phone turn.
 
 ## When something goes wrong
 

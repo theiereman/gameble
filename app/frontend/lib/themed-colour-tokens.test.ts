@@ -38,6 +38,7 @@ const OTHER_USES_OF_A_THEMED_COLOUR: Record<string, Record<string, string[]>> = 
   },
   "particles and sparks": {
     "lib/booster_sparks.ts": ["#66c0f4"],
+    "lib/duel_arena_palette.ts": ["#2a6f9a", "#66c0f4"],
   },
 }
 

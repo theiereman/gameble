@@ -2,7 +2,7 @@
 # a placement, a reveal or a change of presence commits.
 module DuelStream
   EVENTS = [ Game::PracticeDuelStarted, Game::DuelChallengeAccepted, Game::DuelCardsPlaced,
-    Game::DuelTurnRevealed, Game::DuelFinished, Game::DuelPresenceChanged ].freeze
+    Game::DuelTurnRevealed, Game::DuelFinished, Game::DuelPresenceChanged, Game::ArenaRatingsChanged ].freeze
 
   BATCH = AfterCommitBatch.new(:duel_stream_batches) { |duel_ids| duel_ids.uniq.each { DuelStreamJob.perform_later(it) } }
 

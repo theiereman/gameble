@@ -1,0 +1,49 @@
+<%# locals: (board:) %>
+<% name = duel_plain_name(board.opponent_player) %>
+<%= tag.section class: "arena-result", data: { outcome: board.result_look }, aria: { labelledby: "arena-result-title" } do %>
+  <div class="arena-result__window">
+    <header class="arena-result__bar">
+      <p class="arena-result__kicker kicker"><%= t("duels.arena.result.title") %></p>
+      <p class="arena-result__against"><%= t("duels.arena.result.against_html", name:) %></p>
+    </header>
+    <%= render "duels/arena/track", lead: board.lead, goal: board.goal, foe: name, figure: board.signed(board.lead) %>
+    <div class="arena-result__stage">
+      <% if board.outcome == :won %><%= pixel_icon("duel-trophy", class: "arena-result__trophy") %><% end %>
+      <h2 id="arena-result-title" class="arena-result__verdict"><%= t("duels.arena.result.#{board.outcome}") %></h2>
+    </div>
+    <div class="arena-result__side">
+      <div class="arena-result__facts">
+        <% if (change = board.rating_change) %>
+          <p class="arena-result__fact arena-result__rating">
+            <span class="arena-result__label"><%= t("duel_rankings.show.rating") %></span>
+            <b class="arena-result__rating-now" data-value="<%= change.after %>" data-delimiter="<%= t("number.format.delimiter") %>"><%= number_with_delimiter(change.after) %></b>
+            <b class="arena-result__rating-change arena-result__rating-change--<%= change.amount.negative? ? "down" : "up" %>" data-value="<%= change.amount %>"><%= board.signed(change.amount) %></b>
+          </p>
+        <% elsif board.practice && !board.guided %>
+          <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.lanes.result.practice") %></span></p>
+        <% end %>
+        <% if board.ending != :points %>
+          <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.arena.result.ending.#{board.ending}", limit: Game::SeasonDuels.turn_limit) %></span></p>
+        <% end %>
+        <% if board.capsule == :granted %>
+          <%= link_to booster_path, class: "arena-result__fact arena-result__capsule" do %>
+            <span class="arena-result__label"><%= t("duels.arena.result.capsule") %></span>
+            <%= pixel_icon("canister-small-duel", class: "arena-result__canister") %>
+            <%= chevron_icon(class: "arena-result__chevron") %>
+          <% end %>
+        <% elsif board.capsule %>
+          <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.board.capsule.#{board.capsule}") %></span></p>
+        <% end %>
+      </div>
+      <div class="arena-result__actions">
+        <% if board.guided %>
+          <%= render ButtonComponent.new(href: arena_decks_path) do %><%= t("duels.arena.result.compose") %><% end %>
+        <% elsif board.practice %>
+          <%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.arena.result.again") %><% end %>
+        <% end %>
+        <%= render ButtonComponent.new(variant: board.practice || board.guided ? :secondary : :primary, href: duels_path) do %><%= t("duels.arena.result.back") %><% end %>
+      </div>
+    </div>
+    <span class="arena-result__glow" aria-hidden="true"></span>
+  </div>
+<% end %>

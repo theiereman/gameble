@@ -1,0 +1,11 @@
+<%# locals: (lead:, goal:, foe:, figure: nil) %>
+<div class="arena-score">
+  <span class="arena-score__name arena-score__name--theirs"><%= foe %></span>
+  <%= tag.div class: arena_track_classes(lead, goal), role: "meter", aria: { label: t("duels.arena.track.label", goal:), valuemin: -goal, valuemax: goal,
+    valuenow: lead.clamp(-goal, goal), valuetext: t("duels.arena.track.value", lead:, goal:) }, data: { lead: } do %>
+    <span class="arena-track__cells"><span class="arena-track__fill"></span></span>
+    <span class="arena-track__middle"></span>
+    <span class="arena-track__lead"><%= figure || (lead.abs unless lead.zero?) %></span>
+  <% end %>
+  <span class="arena-score__name arena-score__name--mine"><%= t("duels.arena.you") %></span>
+</div>

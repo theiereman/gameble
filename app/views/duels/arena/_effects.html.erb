@@ -1,0 +1,20 @@
+<canvas id="arena-fx" class="arena__fx" aria-hidden="true"></canvas>
+<template data-arena-part="tube">
+  <span class="arena-tube" aria-hidden="true"><span class="arena-tube__reel"><i class="arena-tube__bar"></i><b class="arena-tube__lines"></b></span><canvas class="arena-tube__snow"></canvas></span>
+</template>
+<template data-arena-part="kindle"><span class="arena-kindle" aria-hidden="true"></span></template>
+<template data-arena-part="grit"><canvas class="arena-grit" aria-hidden="true"></canvas></template>
+<svg class="arena__filters" width="0" height="0" aria-hidden="true">
+  <% %i[mine theirs].product([ *0...Game::SeasonDuels.slots ]).each do |side, slot| %>
+    <filter id="arena-sync-<%= side %>-<%= slot %>" x="-15%" y="0%" width="130%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0001 0.055" numOctaves="3" seed="1" result="noise" />
+      <feColorMatrix in="noise" values="2.2 0 0 0 -.6  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="row" />
+      <feDisplacementMap in="SourceGraphic" in2="row" scale="0" xChannelSelector="R" yChannelSelector="G" result="slipped" />
+      <feColorMatrix in="slipped" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+      <feOffset dx="0" dy="0" result="red" />
+      <feColorMatrix in="slipped" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+      <feOffset dx="0" dy="0" result="blue" />
+      <feBlend in="red" in2="blue" mode="screen" />
+    </filter>
+  <% end %>
+</svg>

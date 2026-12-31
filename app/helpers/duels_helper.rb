@@ -83,20 +83,6 @@ module DuelsHelper
     total.zero? ? 0 : (record.wins * 100.0 / total).round
   end
 
-  RECORD_SEGMENTS = 60
-
-  # The record's thin bar: each segment the outcome it stands for, shared out by largest remainder.
-  def duel_record_segments(record)
-    total = duel_record_total(record)
-    return [ :none ] * RECORD_SEGMENTS if total.zero?
-
-    shares = { wins: record.wins, losses: record.losses, draws: record.draws }.transform_values { it * RECORD_SEGMENTS.quo(total) }
-    sizes = shares.transform_values(&:floor)
-    ranked = shares.each_with_index.sort_by { |(_, share), index| [ -(share % 1), index ] }.map(&:first)
-    ranked.first(RECORD_SEGMENTS - sizes.values.sum).each { |kind, _| sizes[kind] += 1 }
-    sizes.flat_map { |kind, size| [ kind ] * size }
-  end
-
   def duel_result_line_spoken(row)
     t("duels.board.result_spoken.#{row.outcome}", name: duel_plain_name(row.opponent), score: row.score, other_score: row.other_score)
   end

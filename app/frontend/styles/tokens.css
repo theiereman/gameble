@@ -62,6 +62,17 @@
   --color-goal-9: #ff775c;
   --color-goal-10: #9cc474;
   --color-on-goal: #06090d;
+  --color-ribbon-cost: #d9a21f;
+  --color-ribbon-attack: #e0752a;
+  --color-ribbon-life: #3f9fdc;
+  --color-ribbon-power: #b9c6d2;
+  --color-ribbon-up: #c8f04a;
+  --color-family-fps: #ff6b4a;
+  --color-family-rpg: #ffd34d;
+  --color-family-strategy: #4fd1c5;
+  --color-family-survival: #9ccc65;
+  --color-family-management: #c58b5c;
+  --color-family-arcade: #ff5fd2;
   --color-crest-lime: #a4d007;
   --color-crest-orange: #e8833a;
   --color-crest-glacier: #9ec3e6;
@@ -340,5 +351,8 @@
 
   /* The one soft drop shadow of dialogs and toasts. */
   --dock-shadow: 0 -16px 40px 8px rgba(0, 0, 0, 0.75), 0 0 0 1px #06090d;
+  --held-card-shadow: -6px 4px 12px rgba(0, 0, 0, 0.65);
+  --lifted-card-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
+  --art-shade: rgba(5, 8, 13, 0.75);
   --overlay-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }

@@ -1,0 +1,9 @@
+<%# locals: (tutorial:) %>
+<dl class="season-scene season-scene--families">
+  <% tutorial.families.each do |family| %>
+    <div class="season-scene__family arena-family--<%= family %>">
+      <dt><%= arena_family_icon(family) %><%= arena_family_name(family) %></dt>
+      <dd><%= t("duels.arena.families.#{family}.synergy") %></dd>
+    </div>
+  <% end %>
+</dl>

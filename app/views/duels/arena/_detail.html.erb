@@ -1,0 +1,13 @@
+<%# locals: (face:, key:, attack: face.attack, defence: face.defence, full: face.defence) %>
+<template id="arena-detail-<%= key %>" data-duel-arena-target="detail" data-key="<%= key %>" data-title="<%= t("duels.arena.card_sheet") %>">
+  <div class="arena-detail">
+    <div class="arena-detail__floor duel-floor"><%= render "duels/arena/card", face:, attack:, defence:, full:, place: :deck %></div>
+    <div class="arena-detail__text">
+      <p class="arena-detail__name"><%= arena_card_title(face) %></p>
+      <% if (power = arena_power_text(face)) %>
+        <p class="arena-detail__power"><% if (name = arena_power_name(face)) %><b><%= name %>.</b> <% end %><%= power %></p>
+      <% end %>
+      <p class="arena-detail__family"><%= arena_family_icon(face.family) %><b><%= arena_family_name(face.family) %></b> <%= t("duels.arena.families.#{face.family}.synergy") %><% if arena_family_weight(face) %> <%= arena_family_weight_text(face) %><% end %></p>
+    </div>
+  </div>
+</template>

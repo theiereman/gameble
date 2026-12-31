@@ -32,7 +32,7 @@ class DuelsAgenda
     def deferred_entry(duel)
       other = duel.seats.find { it.player_id != @player.id }
       DeferredEntry.new(token: duel.token, opponent: other&.player_id && Accounts::PlayerById.call(other.player_id), state: duel.state, due_at: duel.move_deadline_at,
-        scores: (scores_for(duel) if duel.lanes? && duel.state == "active"))
+        scores: (scores_for(duel) if duel.turns? && duel.state == "active"))
     end
 
     def scores_for(duel)
@@ -42,7 +42,7 @@ class DuelsAgenda
 
     def live_lanes_duel
       duel = Game::DuelInProgress.call(@player)&.duel
-      duel if duel&.lanes?
+      duel if duel&.turns?
     end
 
     def entry(duel)

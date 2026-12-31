@@ -1,9 +1,11 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/lanes_in_force"
 
 # The duel tutorial over the Duels screen on a phone: only a browser has the dialog's focus and a video's loading.
 class DuelTutorialTest < ApplicationSystemTestCase
   include SteamSignIn
+  include LanesInForce
 
   test "a first visit to the duels opens the tutorial, which is walked through once and replayed from its button" do
     sign_in_browser(accounts_players(:player).steam_id)

@@ -1,0 +1,10 @@
+<%# locals: (tutorial:) %>
+<% face = tutorial.sample %>
+<div class="season-scene season-scene--cards duel-floor">
+  <span class="season-scene__card" aria-hidden="true"><%= render "duels/arena/card", face:, place: :deck %></span>
+  <ul class="season-scene__legend">
+    <li><span class="arena-ribbon arena-ribbon--cost" aria-hidden="true"><b><%= face.cost %></b></span><%= t("duels.season_tutorial.cards.energy") %></li>
+    <li><span class="arena-ribbon arena-ribbon--attack" aria-hidden="true"><b><%= face.attack %></b></span><%= t("duels.season_tutorial.cards.attack") %></li>
+    <li><span class="arena-ribbon arena-ribbon--life" aria-hidden="true"><b><%= face.defence %></b></span><%= t("duels.season_tutorial.cards.defence") %></li>
+  </ul>
+</div>

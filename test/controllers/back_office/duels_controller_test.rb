@@ -1,12 +1,14 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/game/test/support/lanes_in_force"
 
 module BackOffice
   # How duels play per rules version, staff only: duels against players apart from practice duels.
   class DuelsControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
+    include LanesInForce
 
     def finished_duel(ending:, result:, mode: "live", capsule: nil, rules_version: 2, staked: false)
       duel = Game::Duel.create!(state: "finished", result:, ending:, ended_at: Time.current, started_at: 1.hour.ago, first_caller: "challenger",

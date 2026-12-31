@@ -7,7 +7,7 @@ class Game::FrozenDeckBudgetTest < ActiveSupport::TestCase
 
   setup do
     @lea = accounts_players(:player)
-    @rules = Game::DuelRules.in_force
+    @rules = Game::DuelRules.of_kind(:lanes)
   end
 
   test "a deck that costs more than the budget is refused as over budget" do

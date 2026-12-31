@@ -24,34 +24,34 @@ class Game::DuelLanesSchemaTest < ActiveSupport::TestCase
     Game::DuelPlacement.create!({ duel:, turn: 1, role: "challenger", position: 1, card_index: 0, lane: 1 }.merge(attributes))
   end
 
-  test "a lanes duel scores above 10, a version-1 duel does not, and no score is negative" do
+  test "a lanes duel scores above 10, a version-1 duel does not, and only a season duel scores below zero" do
     assert lanes_duel(challenger_score: 14, opponent_score: 12)
     refused { lanes_duel(rules_version: 1, challenger_score: 11) }
     refused { lanes_duel(rules_version: 1, challenger_score: 6, opponent_score: 5) }
     refused { lanes_duel(challenger_score: -1) }
+    assert lanes_duel(rules_version: 4, challenger_score: -12)
   end
 
-  test "a seat places once a turn, a card once, in a lane from 1 to 3" do
+  test "a seat places once a turn in a lane or slot from 1 to 5, and a card that came back may be placed again" do
     duel = lanes_duel
     assert place(duel)
     assert_raises(ActiveRecord::RecordNotUnique) { place(duel, card_index: 1, lane: 2) }
-    assert_raises(ActiveRecord::RecordNotUnique) { place(duel, turn: 2, position: 2, lane: 2) }
     assert place(duel, position: 2, card_index: 1, lane: 3)
     assert place(duel, role: "opponent")
-    assert place(duel, turn: 2, card_index: 2)
-    refused { place(duel, turn: 3, card_index: 3, lane: 4) }
+    assert place(duel, turn: 2, card_index: 0, lane: 5)
+    refused { place(duel, turn: 3, card_index: 3, lane: 6) }
     refused { place(duel, turn: 3, card_index: 3, lane: 0) }
   end
 
-  test "a placement stays within turn 1 to 4, position 1 to 3, card 0 to 11 and a known role" do
+  test "a placement stays within turn 1 to 200, position 1 to 5, card 0 to 14 and a known role" do
     duel = lanes_duel
-    refused { place(duel, turn: 5) }
+    refused { place(duel, turn: 201) }
     refused { place(duel, turn: 0) }
-    refused { place(duel, position: 4) }
-    refused { place(duel, card_index: 12) }
+    refused { place(duel, position: 6) }
+    refused { place(duel, card_index: 15) }
     refused { place(duel, card_index: -1) }
     refused { place(duel, role: "stranger") }
-    assert place(duel, card_index: 11, lane: 3, turn: 4)
+    assert place(duel, card_index: 14, lane: 5, turn: 200, position: 5)
   end
 
   test "a placement of no card is one row of position 1, with no card and no lane together" do
@@ -110,10 +110,10 @@ class Game::DuelLanesSchemaTest < ActiveSupport::TestCase
     duel = lanes_duel
     seat = Game::DuelSeat.create!(duel:, role: "challenger", player_id: @player.id, status: "seated")
     assert_equal 0, seat.seen_turn
-    assert seat.update_columns(seen_turn: 4, clock_restarted_turn: 2, recipe: "stars")
-    refused { seat.update_columns(seen_turn: 5) }
+    assert seat.update_columns(seen_turn: 200, clock_restarted_turn: 2, recipe: "stars")
+    refused { seat.update_columns(seen_turn: 201) }
     refused { seat.update_columns(clock_restarted_turn: 0) }
-    refused { seat.update_columns(clock_restarted_turn: 5) }
+    refused { seat.update_columns(clock_restarted_turn: 201) }
     refused { seat.update_columns(recipe: "chaos") }
   end
 
@@ -131,7 +131,8 @@ class Game::DuelLanesSchemaTest < ActiveSupport::TestCase
   end
 
   test "every check this schema adds is validated" do
-    names = %w[game_duels_lanes_check game_duels_started_lanes_check game_duels_scores_by_version_check game_duel_seats_seen_turn_check
+    names = %w[game_duels_lanes_v3_check game_duels_started_lanes_v3_check game_duels_scores_by_rules_check game_duels_season_check
+      game_duels_started_season_check game_duel_seats_seen_turn_check
       game_duel_seats_clock_restarted_turn_check game_duel_seats_recipe_check game_duel_notices_kind_v3_check]
     unvalidated = connection.select_values("SELECT conname FROM pg_constraint WHERE contype = 'c' AND NOT convalidated")
 

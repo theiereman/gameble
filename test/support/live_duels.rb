@@ -1,10 +1,12 @@
 require_relative "decks"
 require_relative "duels"
 require_relative "presences"
+require_relative "../../app/domains/game/test/support/lanes_in_force"
 
 # Builds alpha duels in the database from their models: two friends with a complete deck each, an active duel between
 # them, and rounds played by fixed moves.
 module LiveDuels
+  include LanesInForce
   include Decks
   include Duels
 

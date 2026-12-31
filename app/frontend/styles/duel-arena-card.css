@@ -1,0 +1,256 @@
+/* ---- A season duel card: a thin rarity border, its title and publisher, its cover, then its genre, year and number.
+   Every measure is a multiple of --card-px, one pixel of the drawing, so a board can draw its cards at any scale. ---- */
+
+.arena-family--fps {
+  --arena-family: var(--color-family-fps);
+}
+
+.arena-family--rpg {
+  --arena-family: var(--color-family-rpg);
+}
+
+.arena-family--strategy {
+  --arena-family: var(--color-family-strategy);
+}
+
+.arena-family--survival {
+  --arena-family: var(--color-family-survival);
+}
+
+.arena-family--management {
+  --arena-family: var(--color-family-management);
+}
+
+.arena-family--arcade {
+  --arena-family: var(--color-family-arcade);
+}
+
+.arena-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.arena-icon--family {
+  image-rendering: pixelated;
+}
+
+.arena-card {
+  --card-px: var(--arena-px, 1px);
+  --card-frame: calc(4 * var(--card-px));
+  --card-head: calc(40 * var(--card-px));
+  --card-line: calc(14 * var(--card-px));
+  --card-line-rarity: calc(16 * var(--card-px));
+  --card-title: 700 calc(12 * var(--card-px)) / calc(14 * var(--card-px)) var(--font-family-jetbrains-mono);
+  --card-note: 700 calc(10 * var(--card-px)) / calc(14 * var(--card-px)) var(--font-family-jetbrains-mono);
+  --card-note-tracking: calc(0.5 * var(--card-px));
+  --card-edge: calc(4 * var(--card-px));
+  --arena-rarity: var(--color-rarity-commune);
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--card-frame);
+  background: var(--arena-rarity);
+  box-shadow:
+    0 calc(-1 * var(--card-edge)) 0 0 var(--color-outline),
+    0 var(--card-edge) 0 0 var(--color-outline),
+    calc(-1 * var(--card-edge)) 0 0 0 var(--color-outline),
+    var(--card-edge) 0 0 0 var(--color-outline),
+    var(--card-face-bevel);
+  color: var(--color-text);
+  text-align: start;
+}
+
+.arena-card--uncommon {
+  --arena-rarity: var(--color-rarity-peu-commune);
+}
+
+.arena-card--rare {
+  --arena-rarity: var(--color-rarity-rare);
+}
+
+.arena-card--epic {
+  --arena-rarity: var(--color-rarity-epique);
+}
+
+.arena-card--legendary {
+  --arena-rarity: var(--color-rarity-legendaire);
+}
+
+.arena-card--token {
+  --arena-rarity: var(--color-dim);
+}
+
+.arena-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--card-px));
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--card-frame);
+  background: var(--color-panel);
+}
+
+.arena-card__head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--card-head);
+  padding: 0 calc(4 * var(--card-px)) 0 calc(7 * var(--card-px));
+  overflow: hidden;
+  background: var(--color-panel-raised);
+  box-shadow: inset calc(3 * var(--card-px)) 0 0 0 var(--arena-rarity);
+}
+
+/* Beside the cost, which covers the bar. */
+.arena-card:where(:has(> .arena-card__ribbons > .arena-ribbon--cost)) .arena-card__head {
+  padding-left: calc(30 * var(--card-px));
+}
+
+.arena-card__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-text-max);
+  font: var(--card-title);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.arena-card__publisher {
+  flex: none;
+  overflow: hidden;
+  color: var(--color-publisher);
+  font: var(--card-note);
+  line-height: calc(12 * var(--card-px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-card__art {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.arena-card__art::after {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: calc(8 * var(--card-px));
+  height: calc(8 * var(--card-px));
+  border: solid var(--color-text-max);
+  border-width: 0 2px 2px 0;
+  content: "";
+}
+
+.arena-card__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arena-card__art--icon {
+  display: grid;
+  place-items: center;
+  font-size: calc(56 * var(--card-px));
+}
+
+.arena-card__line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(4 * var(--card-px));
+  height: var(--card-line);
+  padding: 0 calc(4 * var(--card-px));
+  overflow: hidden;
+  background: var(--color-panel-raised);
+  font: var(--card-note);
+  letter-spacing: var(--card-note-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.arena-card__line--rarity {
+  height: var(--card-line-rarity);
+}
+
+.arena-card__genre {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--arena-rarity);
+  text-overflow: ellipsis;
+}
+
+.arena-card__note {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-muted);
+}
+
+.arena-card__rarity-icon {
+  flex: none;
+  width: calc(10 * var(--card-px));
+  height: calc(10 * var(--card-px));
+}
+
+/* ---- A phone's cards keep only their title on the board, and smaller lettering everywhere. ---- */
+
+@media (max-width: 719px), (max-height: 540px) {
+  .arena-card {
+    --card-frame: calc(3 * var(--card-px));
+    --card-head: calc(24 * var(--card-px));
+    --card-line: calc(12 * var(--card-px));
+    --card-line-rarity: calc(14 * var(--card-px));
+    --card-title: 700 calc(10 * var(--card-px)) / calc(11 * var(--card-px)) var(--font-family-jetbrains-mono);
+    --card-note: 700 calc(9 * var(--card-px)) / calc(12 * var(--card-px)) var(--font-family-jetbrains-mono);
+    --card-note-tracking: 0;
+    --card-edge: calc(3 * var(--card-px));
+  }
+
+  .arena-card__publisher {
+    display: none;
+  }
+
+  .arena-card__line {
+    padding: 0 calc(2 * var(--card-px));
+  }
+
+  .arena-card:where(:has(> .arena-card__ribbons > .arena-ribbon--cost)) .arena-card__head {
+    padding-left: calc(24 * var(--card-px));
+  }
+
+  .arena :is(.arena-slot, .arena-hand__card) .arena-card {
+    --card-head: calc(20 * var(--card-px));
+  }
+
+  .arena-slot .arena-card__line {
+    display: none;
+  }
+
+  .arena :is(.arena-slot, .arena-hand__card) .arena-card__name {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .arena-hand__fan .arena-card {
+    --card-title: 700 calc(9 * var(--card-px)) / calc(11 * var(--card-px)) var(--font-family-jetbrains-mono);
+  }
+
+  .arena-hand__fan > .arena-hand__card .arena-card__head {
+    padding: 0 0 0 calc(21 * var(--card-px));
+    letter-spacing: calc(-0.2 * var(--card-px));
+  }
+}

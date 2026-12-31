@@ -21,6 +21,8 @@ class DeckList
     end
   end
 
+  def choices = rows
+
   def count = decks.size
 
   def incomplete_count = rows.count { !it.complete? }

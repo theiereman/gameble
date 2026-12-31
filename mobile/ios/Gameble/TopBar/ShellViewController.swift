@@ -11,6 +11,7 @@ final class ShellViewController: UIViewController {
     private let statusBackdrop = UIView()
     private let pullBeam = PullBeamView()
     private var barShown = true
+    private var arenaShown = false
     private lazy var screensAboveTabBar = tabs.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor)
     private lazy var screensToScreenEdge = tabs.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
@@ -97,6 +98,27 @@ final class ShellViewController: UIViewController {
         tabBar.isHidden = !shown
         NSLayoutConstraint.deactivate([shown ? screensToScreenEdge : screensAboveTabBar])
         NSLayoutConstraint.activate([shown ? screensAboveTabBar : screensToScreenEdge])
+    }
+
+    var orientations: UIInterfaceOrientationMask {
+        arenaShown ? .landscape : .portrait
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { orientations }
+    override var prefersStatusBarHidden: Bool { arenaShown }
+    override var prefersHomeIndicatorAutoHidden: Bool { arenaShown }
+
+    // A season duel takes the whole screen on its side: no bars of the app or the system, and the phone held landscape.
+    func showArena(_ shown: Bool) {
+        arenaShown = shown
+        topBar.isHidden = shown
+        pullBeam.isHidden = shown
+        statusBackdrop.isHidden = shown
+        setTabBarShown(!shown)
+        setNeedsStatusBarAppearanceUpdate()
+        setNeedsUpdateOfHomeIndicatorAutoHidden()
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+        view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
     }
 
     private func tabTapped(_ index: Int) {

@@ -3,7 +3,7 @@ module Catalog
     def initialize(card_id: nil, attack: nil, defence: nil, **) = super
 
     def number_label(with_season: true)
-      label = "##{ActiveSupport::NumberHelper.number_to_delimited(number, delimiter: " ")}"
+      label = CardNumber.label(number)
       with_season ? "S#{season_number} · #{label}" : label
     end
   end

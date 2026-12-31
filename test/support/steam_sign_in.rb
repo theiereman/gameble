@@ -33,8 +33,9 @@ module SteamSignIn
 
   SESSION_COOKIE = "_gameble_session".freeze
 
-  # The duel tutorial opens over the Duels screen until it has been shown once: a signed-in browser has seen it.
+  # The duel tutorial and the guided duel offer open over the Duels screen until shown once: a signed-in browser has seen them.
   DUEL_TUTORIAL_SEEN = "gameble:duel-tutorial-seen".freeze
+  GUIDED_DUEL_OFFERED = "gameble:guided-duel-offered".freeze
 
   # Signs a system test's browser in without its screens: the session the
   # Steam mock opens in a throwaway integration session becomes the browser's
@@ -49,7 +50,7 @@ module SteamSignIn
       url: Capybara.current_session.server.base_url, path: "/")
     visit home_path(locale:)
     assert_signed_in
-    execute_script("localStorage.setItem(#{DUEL_TUTORIAL_SEEN.to_json}, '1')")
+    [ DUEL_TUTORIAL_SEEN, GUIDED_DUEL_OFFERED ].each { execute_script("localStorage.setItem(#{it.to_json}, '1')") }
   end
 
   private

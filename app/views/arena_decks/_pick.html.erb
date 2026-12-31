@@ -1,0 +1,8 @@
+<%# locals: (item:) %>
+<label class="arena-pick__label">
+  <%= check_box_tag "cards[]", item.slug, item.picked, id: "arena-pick-#{item.slug}", disabled: !item.owned, class: "arena-pick__box visually-hidden",
+        data: { action: "arena-deck#toggle", arena_deck_target: "box", family: item.family } %>
+  <%= render "duels/arena/card", face: item, place: :deck %>
+  <span class="arena-pick__tick"><%= pixel_icon("check", class: "arena-pick__tick-icon") %></span>
+  <span class="visually-hidden"><%= arena_card_label(item, attack: item.attack, defence: item.defence) %><%= " · #{t("arena_decks.edit.not_owned")}" unless item.owned %></span>
+</label>

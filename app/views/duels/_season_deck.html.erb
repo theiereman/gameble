@@ -1,0 +1,19 @@
+<%# locals: (decks:, row:, by_default: false) %>
+<span class="season-deck__info">
+  <span class="season-deck__name"><%= row.name %></span>
+  <span class="season-deck__families">
+    <% row.families.sort_by { -it.last }.each do |family, count| %>
+      <span class="season-deck__family"><%= arena_family_icon(family) %><span class="visually-hidden"><%= arena_family_name(family) %></span><%= count %></span>
+    <% end %>
+  </span>
+  <% if by_default %>
+    <span class="season-deck__default"><%= t("duels.season_decks.by_default") %></span>
+  <% elsif !row.usable %>
+    <span class="season-deck__missing"><%= row.complete? ? t("duels.season_decks.unusable") : t("duels.season_decks.incomplete", count: row.count, total: Game::SeasonDuels.deck_size) %></span>
+  <% end %>
+</span>
+<span class="season-deck__covers" aria-hidden="true">
+  <% decks.covers(row).each do |url| %>
+    <span class="season-deck__cover"><%= tag.img src: url, alt: "", loading: "lazy", width: 80, height: 37, class: "season-deck__art" if url %></span>
+  <% end %>
+</span>

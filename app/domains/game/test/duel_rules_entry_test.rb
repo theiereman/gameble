@@ -6,7 +6,7 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
 
-  OTHER_VERSION = 4
+  OTHER_VERSION = 5
 
   setup do
     @lea = accounts_players(:player)
@@ -34,14 +34,15 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
   end
 
   test "a version resolves to its rules and its kind" do
-    assert_equal [ Game::DuelRules, Game::DuelRules::V2, Game::DuelRules::V3 ], [ 1, 2, 3 ].map { Game::DuelRules.for(it) }
-    assert_equal %i[rounds shooting lanes], [ 1, 2, 3 ].map { Game::DuelRules.for(it)::KIND }
+    assert_equal [ Game::DuelRules, Game::DuelRules::V2, Game::DuelRules::V3, Game::DuelRules::V4 ], [ 1, 2, 3, 4 ].map { Game::DuelRules.for(it) }
+    assert_equal %i[rounds shooting lanes arena], [ 1, 2, 3, 4 ].map { Game::DuelRules.for(it)::KIND }
     assert_equal Game::DuelRules.for(2), Game::DuelRules.of_kind(:shooting)
-    assert_raises(KeyError) { Game::DuelRules.for(4) }
+    assert_equal [ 3, 4 ], Game::DuelRules.turn_versions
+    assert_raises(KeyError) { Game::DuelRules.for(5) }
   end
 
   test "a duel reads its kind from its version" do
-    assert_equal %i[rounds shooting lanes], [ 1, 2, 3 ].map { Game::Duel.new(rules_version: it).kind }
+    assert_equal %i[rounds shooting lanes arena], [ 1, 2, 3, 4 ].map { Game::Duel.new(rules_version: it).kind }
   end
 
   test "a challenge and a practice take the current version and keep it" do
@@ -52,11 +53,11 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     with_current(OTHER_VERSION) { assert_equal Game::DuelRules.for(3)::VERSION, Game::Duel.find(duel.id).rules_version }
   end
 
-  test "new duels are to start under the lanes rules, which price a card and a deck" do
+  test "new duels are to start under the season rules, with decks of fifteen cards" do
     rules = Game::DuelRules.for(Game::DuelRules::CURRENT_VERSION)
 
-    assert_equal :lanes, rules::KIND
-    assert_equal [ 85, 6 ], [ rules.deck_budget, rules.cost(2, 3) ]
+    assert_equal :arena, rules::KIND
+    assert_equal 15, rules::DECK_SIZE
   end
 
   test "every operation that plays an active duel refuses a duel of another version than the current one" do

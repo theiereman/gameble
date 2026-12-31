@@ -1,0 +1,69 @@
+/* ---- The six families of a side: faint until a card of theirs is in play, framed in their colour once active. ---- */
+
+.arena-families {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  margin: 0;
+  list-style: none;
+}
+
+.arena-chip {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--arena-px));
+  width: 100%;
+  height: calc(30 * var(--arena-px));
+  padding: 0 calc(10 * var(--arena-px));
+  border: 0;
+  background: #0c1219;
+  box-shadow:
+    inset 0 2px 0 rgb(0 0 0 / 45%),
+    0 1px 0 rgb(255 255 255 / 5%);
+  color: var(--color-muted);
+  font: var(--arena-label);
+  letter-spacing: var(--tracking-label);
+  text-align: start;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.arena-chip .arena-icon {
+  width: calc(22 * var(--arena-px));
+  height: calc(22 * var(--arena-px));
+  opacity: 0.45;
+}
+
+.arena-chip__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-chip__count {
+  font-size: calc(14 * var(--arena-px));
+  letter-spacing: 0;
+}
+
+.arena-chip--started {
+  color: var(--color-text);
+}
+
+.arena-chip--started .arena-icon {
+  opacity: 1;
+}
+
+.arena-chip--started .arena-chip__count {
+  color: var(--color-text-max);
+}
+
+.arena-chip--on .arena-chip__count {
+  color: var(--arena-family);
+}
+
+.arena-chip--on {
+  background: color-mix(in srgb, var(--arena-family) 20%, var(--color-panel-sunken));
+  box-shadow: inset 0 0 0 2px var(--arena-family);
+  color: var(--color-text-max);
+}

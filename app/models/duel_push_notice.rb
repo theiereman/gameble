@@ -15,7 +15,7 @@ module DuelPushNotice
       duel = Game::DuelsById.call([ event.data[:duel_id] ]).first
       return [] unless duel&.deferred?
 
-      seats = duel.seats.index_by(&:role)
+      seats = duel.seats.sort_by(&:role).index_by(&:role)
       case event
       when Game::DuelChallengeSent then to(seats, "opponent", "duel_received")
       when Game::DuelChallengeAccepted then to(seats, "challenger", "duel_accepted")

@@ -14,6 +14,7 @@ module Game
         GoalsReached.removed(aftermath)
         SetTierFeed.removed(aftermath)
         Metrics.removed(aftermath)
+        SeasonRatings.removed(aftermath)
       end
     end
   end

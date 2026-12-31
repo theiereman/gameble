@@ -28,10 +28,17 @@ module Game
     DuelRoundRow = Data.define(:number, :called, :card_season_id, :opponent_card_season_id, :stat, :direction, :value, :opponent_value,
       :outcome, :automatic, :opponent_automatic)
     DuelStakeRow = Data.define(:by_you, :card_season_id, :quantity)
-    DuelPlacementRow = Data.define(:card_season_id, :lane)
+    # A season duel names the game (`card_id`), the lanes duel an edition of it (`card_season_id`).
+    DuelPlacementRow = Data.define(:lane, :card_season_id, :card_id) do
+      def initialize(lane:, card_season_id: nil, card_id: nil) = super
+    end
     # `yours` and `theirs` are nil for a seat that placed nothing before the turn closed.
     DuelTurnRow = Data.define(:number, :yours, :theirs) do
-      def card_season_ids = (yours.to_a + theirs.to_a).map(&:card_season_id)
+      def placements = yours.to_a + theirs.to_a
+
+      def card_season_ids = placements.filter_map(&:card_season_id)
+
+      def card_ids = placements.filter_map(&:card_id)
     end
     DuelRow = Data.define(:ended_at, :score, :opponent_score, :result, :rounds, :rules_version, :mode, :ending, :turns, :stakes) do
       def card_season_ids
@@ -53,7 +60,9 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages, :missions) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages, :missions, :season) do
+      def season_card_ids = season.card_ids + duels.flat_map(&:turns).flat_map(&:card_ids)
+
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -100,7 +109,8 @@ module Game
         daily_pixel_plays: daily_pixel_plays(player),
         squad_wars: squad_wars(player),
         messages: messages(player),
-        missions: missions(player)
+        missions: missions(player),
+        season: SeasonExportOf.call(player)
       )
     end
 
@@ -309,7 +319,7 @@ module Game
     end
 
     def self.duel_turns(duel, role)
-      return [] unless duel.lanes?
+      return [] unless duel.lanes? || duel.arena?
 
       foe = DuelRules.other(role).to_s
       by_turn = duel.placements.group_by(&:turn)
@@ -320,7 +330,7 @@ module Game
     end
 
     def self.placements_of(duel, role, rows)
-      rows&.reject(&:no_card?)&.map { DuelPlacementRow.new(card_season_id: duel.snapshot(role).fetch(it.card_index)[:card_season_id], lane: it.lane) }
+      rows&.reject(&:no_card?)&.map { DuelPlacementRow.new(lane: it.lane, **duel.snapshot(role).fetch(it.card_index).slice(:card_season_id, :card_id)) }
     end
 
     def self.duel_round(round, role)
@@ -333,6 +343,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :missions, :squad_invitations, :set_refs, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :missions, :squad_invitations, :set_refs, :trades, :custom_sets, :followed_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :placements_of
   end
 end

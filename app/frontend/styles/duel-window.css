@@ -1,0 +1,74 @@
+/* ---- A window of the season duels: a panel under a console bar that names it, a figure at the bar's right end, its
+   actions on a raised foot. The floor is the blueprint a duel is played on. ---- */
+
+.panel.duel-window {
+  display: block;
+  padding: 2px;
+}
+
+.duel-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 3px 14px;
+  border-bottom: 2px solid var(--color-line);
+  background: linear-gradient(#223244, #18232f);
+}
+
+.duel-window__bar .kicker {
+  margin: 0;
+}
+
+.duel-window__note {
+  margin: 0 0 0 auto;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-window__note b {
+  color: var(--color-text-bright);
+  font-weight: inherit;
+}
+
+.duel-window__line {
+  margin: 0;
+  padding: 16px 14px;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.duel-window__foot {
+  padding: 14px 20px;
+  border-top: 2px solid var(--color-line);
+  background: var(--color-panel-raised);
+}
+
+.duel-window__foot .button {
+  width: 100%;
+  margin: 0;
+}
+
+.duel-window__foot > .duel-window__line {
+  padding: 0;
+}
+
+.duel-friends > .duel-online__list {
+  padding: 8px 14px;
+}
+
+.duel-floor {
+  background:
+    radial-gradient(
+      ellipse 55% 45% at 50% 38%,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(var(--color-panel-raised), var(--color-backdrop));
+}

@@ -1,0 +1,131 @@
+/* ---- What the effects put on the board while they play: the pixels over it, a card's image losing sync, the line that
+   switches it on, the grain it leaves in. ---- */
+
+.arena__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.arena__filters {
+  position: absolute;
+}
+
+.arena-card--lost {
+  background: none;
+  box-shadow: none;
+}
+
+.arena-card--lost > :not(.arena-tube) {
+  visibility: hidden;
+}
+
+.arena-tube {
+  position: absolute;
+  inset: 0 calc(-2 * var(--card-px)) 0 calc(-6 * var(--card-px));
+  z-index: 5;
+  display: block;
+  pointer-events: none;
+}
+
+.arena-tube__reel {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--color-outline);
+}
+
+.arena-tube__frame.arena-card {
+  position: absolute;
+  inset: 0 calc(2 * var(--card-px)) 0 calc(6 * var(--card-px));
+  width: auto;
+}
+
+.arena-tube__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(22 * var(--card-px));
+  background:
+    linear-gradient(
+        90deg,
+        transparent 58%,
+        var(--color-line-deep) 58% 66%,
+        transparent 66% 70%,
+        var(--color-accent) 70% 72%,
+        transparent 72%
+      )
+      0 40% / 100% 28% no-repeat,
+    var(--color-outline);
+  box-shadow:
+    inset 0 1px 0 var(--color-accent),
+    inset 0 -1px 0 #d4f1ff;
+}
+
+.arena-tube__snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.arena-tube__lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 42%) 0 1px, transparent 1px 3px);
+}
+
+.arena-kindle {
+  position: absolute;
+  top: 0;
+  left: calc(-6 * var(--arena-px));
+  right: calc(-2 * var(--arena-px));
+  z-index: 6;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  border-top: 2px solid #fff;
+  background:
+    linear-gradient(
+      rgb(212 241 255 / 75%) 0 2px,
+      color-mix(in srgb, var(--color-accent) 40%, transparent) 2px 8px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 50%) 0 1px, transparent 1px 3px), rgb(8 16 26 / 88%);
+  pointer-events: none;
+}
+
+.arena-grit,
+.arena-slot > .arena-slot__card--crumbling {
+  position: absolute;
+  inset: calc(-12 * var(--arena-px));
+  width: calc(100% + 24 * var(--arena-px));
+  height: calc(100% + 24 * var(--arena-px));
+}
+
+.arena-grit {
+  z-index: 4;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.arena-slot > .arena-slot__card--crumbling {
+  padding: calc(12 * var(--arena-px));
+}
+
+.arena-slot > .arena-slot__card--gone:not(.arena-slot__card--crumbling) {
+  visibility: hidden;
+}
+
+.arena-slot > .arena-slot__flying {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+}

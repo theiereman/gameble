@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/lock_races"
+require_relative "support/lanes_in_force"
 
 class Game::PlaceCardsConcurrencyTest < ActiveSupport::TestCase
   include LockRaces
+  include LanesInForce
 
   self.use_transactional_tests = false
 

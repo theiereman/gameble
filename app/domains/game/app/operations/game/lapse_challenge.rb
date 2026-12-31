@@ -10,7 +10,7 @@ module Game
         duel, seats = lock_duel(duel)
         step due(DuelClock::LAPSABLE, duel, seats, move_number)
         step(DuelClock.new(duel, seats.values).action(Time.current) == :lapse ? Success() : Failure(:not_due))
-        step(duel.lanes? && duel.state == "active" ? lapse_unplayed(player, duel, seats) : lapse(player, duel, seats))
+        step(duel.turns? && duel.state == "active" ? lapse_unplayed(player, duel, seats) : lapse(player, duel, seats))
         duel
       end
     end

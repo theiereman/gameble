@@ -40,9 +40,13 @@ class DuelChallengeSheet
 
   def head_to_head = @head_to_head ||= Game::DuelRecord.against(@player, [ *friends, *picked_friend ].uniq)
 
-  def decks = @decks.rows
+  def decks = @decks.choices
 
-  def deck_token = (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
+  def deck_token
+    return @decks.chosen_token if @decks.is_a?(ArenaDeckList)
+
+    (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
+  end
 
   def ready? = decks.any?(&:complete?)
 

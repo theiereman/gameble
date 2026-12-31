@@ -13,7 +13,7 @@ module Game
         war = Squads::WarBetween.for(player, friend)
         step war_challenge_free(player, friend, war)
         step free(player, friend, days)
-        deck = step FrozenDeck.for(player, deck_token:)
+        deck = step frozen_deck(player, deck_token)
         duel = open_challenge(player, friend, deck, days, squad_war_id: war&.id)
         step duel_published(DuelChallengeSent, player, duel, duel.seats.index_by { it.role.to_sym })
         enqueue_deadline(duel)
