@@ -126,14 +126,14 @@
 .arena-deck__specials {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 28px 24px;
+  gap: 40px 24px;
 }
 
 .arena-deck__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 148px);
   justify-content: space-between;
-  gap: 32px 16px;
+  gap: 40px 18px;
 }
 
 .arena-pick--special {
@@ -162,7 +162,12 @@
 }
 
 .arena-pick__label {
+  --pick-frame: 8px;
+  --pick-foot: 28px;
+  --pick-icon: 18px;
+
   position: relative;
+  isolation: isolate;
   display: block;
   height: 222px;
   cursor: pointer;
@@ -172,33 +177,41 @@
   z-index: 3;
 }
 
-.arena-pick__label:is(:hover, :has(:checked), :has(:focus-visible)):not(:has(:disabled:not(:checked))) .arena-card {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
+.arena-deck__form:has(.arena-pick__box:checked) {
+  --pick-rest: saturate(0.6) brightness(0.7);
 }
 
-.arena-pick__label:has(:focus-visible) .arena-card {
-  outline-color: var(--color-text-max);
+.arena-deck--full .arena-pick__label {
+  --pick-rest: saturate(0.55) brightness(0.5);
 }
 
-.arena-pick__label:has(:disabled:not(:checked)) {
+.arena-pick__label .arena-card {
+  filter: var(--pick-rest, none);
+  transition: filter 120ms linear;
+}
+
+.arena-pick__label:is(:hover, :has(:checked), :has(:focus-visible)):not(:has(:disabled)) .arena-card {
+  filter: none;
+}
+
+.arena-pick__label:is(:hover, :has(:focus-visible)):not(:has(:disabled)) .arena-card {
+  outline: 3px solid var(--color-text-max);
+}
+
+.arena-pick__label:has(:disabled) {
   cursor: not-allowed;
 }
 
-.arena-pick--locked .arena-card {
-  filter: grayscale(1) brightness(0.55);
+.arena-pick--locked .arena-pick__label .arena-card {
+  filter: grayscale(1) brightness(0.4);
 }
 
 .arena-pick__tick {
   position: absolute;
-  bottom: -18px;
-  left: 50%;
-  z-index: 3;
+  inset: calc(-1 * var(--pick-frame)) calc(-1 * var(--pick-frame)) calc(-1 * var(--pick-foot));
+  z-index: -1;
   display: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
+  place-items: end center;
   background: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-outline);
   color: var(--color-outline);
@@ -209,8 +222,9 @@
 }
 
 .arena-pick__tick-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--pick-icon);
+  height: var(--pick-icon);
+  margin-bottom: 3px;
 }
 
 .arena-deck__delete {
@@ -225,7 +239,7 @@
 
   .arena-deck__grid {
     grid-template-columns: repeat(7, 148px);
-    gap: 32px 0;
+    gap: 40px 0;
   }
 }
 
@@ -270,7 +284,7 @@
 
   .arena-deck__grid {
     grid-template-columns: repeat(auto-fill, 100px);
-    gap: 28px 8px;
+    gap: 32px 8px;
   }
 
   .arena-pick--special {
@@ -283,13 +297,11 @@
   }
 
   .arena-pick__label {
-    height: 150px;
-  }
+    --pick-frame: 4px;
+    --pick-foot: 24px;
+    --pick-icon: 14px;
 
-  .arena-pick__tick {
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
+    height: 150px;
   }
 
   .arena-pick .arena-card {
