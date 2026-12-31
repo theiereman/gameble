@@ -7,6 +7,11 @@ import ArenaDeckController from "./arena_deck_controller"
 const boxes = () => [...document.querySelectorAll<HTMLInputElement>("input[name='cards[]']")]
 const locked = () => document.querySelector<HTMLInputElement>(".arena-pick--locked input")!
 const spare = () => boxes().find((box) => !box.checked && box !== locked())!
+const shownPicks = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-arena-deck-target=pick]")].filter((pick) => !pick.hidden)
+const freeSlots = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-arena-deck-target=slot]")].filter((slot) => !slot.hidden).length
+const checkedSlugs = () => boxes().flatMap((box) => (box.checked ? [box.value] : []))
 const count = () => document.querySelector("[data-arena-deck-target=count]")!.textContent
 
 describe("the season deck editor on the server markup", () => {
@@ -29,5 +34,22 @@ describe("the season deck editor on the server markup", () => {
         .filter((box) => !box.checked)
         .every((box) => box.disabled),
     ).toBe(true)
+  })
+
+  it("shows the chosen games in the bar, and a click on one takes it out of the deck", async () => {
+    await mount(editorHtml, { "arena-deck": ArenaDeckController })
+    const free = spare()
+    const [first, second] = shownPicks()
+    expect([shownPicks().map((pick) => pick.dataset.slug), freeSlots()]).toEqual([checkedSlugs(), 0])
+
+    first.querySelector("button")!.click()
+
+    expect(checkedSlugs()).not.toContain(first.dataset.slug)
+    expect([count(), shownPicks().length, freeSlots(), free.disabled]).toEqual(["14", 14, 1, false])
+    expect(document.activeElement).toBe(second.querySelector("button"))
+
+    free.click()
+
+    expect([shownPicks().map((pick) => pick.dataset.slug), freeSlots()]).toEqual([checkedSlugs(), 0])
   })
 })

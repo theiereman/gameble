@@ -2472,11 +2472,13 @@ en:
     edit:
       delete: Delete this deck
       delete_confirm: Delete the deck %{name}?
+      drop: "Remove %{title}"
       name: Deck name
       not_owned: Not owned yet
       owned_html:
         one: "<b>%{count}</b> of %{total} owned"
         other: "<b>%{count}</b> of %{total} owned"
+      picks: "Games in the deck"
       save: Save
       title: Season deck
       tally: Games picked by family

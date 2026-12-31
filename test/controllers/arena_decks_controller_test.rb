@@ -55,6 +55,9 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='cards[]']", 17
     assert_select "input[name='cards[]'][checked]", 15
     assert_select ".arena-pick--locked input[disabled][value=?]", slugs([ unowned_card ]).sole
+    assert_equal slugs(card_ids).sort, css_select(".arena-deck__pick[data-slug]:not([hidden])").pluck("data-slug").sort
+    assert_select ".arena-deck__pick[data-slug][hidden]", 1
+    assert_select ".arena-deck__pick--empty:not([hidden])", 0
     assert_html_fixture("arena_deck_editor", "section.arena-deck")
   end
 
@@ -79,6 +82,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
   test "a new deck starts empty and a deleted one leaves the list" do
     get new_arena_deck_path(locale: :en)
     assert_select "input[name='cards[]'][checked]", 0
+    assert_select ".arena-deck__pick--empty:not([hidden])", 15
 
     delete arena_deck_path(token: @deck.token, locale: :en)
 

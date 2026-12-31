@@ -35,9 +35,11 @@ class ArenaDeckEditor
     end
   end
 
-  def pips = Array.new(size) { it < picked_count }
+  def slots_filled = Array.new(size) { it < picked_count }
 
-  def picked_count = groups.sum { |group| group.items.count(&:picked) }
+  def pickable = items.select { it.owned || it.picked }
+
+  def picked_count = items.count(&:picked)
 
   def card_ids_of(slugs)
     by_slug = faces.values.to_h { [ it.slug, it.card_id ] }
@@ -45,6 +47,8 @@ class ArenaDeckEditor
   end
 
   private
+    def items = groups.flat_map(&:items)
+
     def collection = @collection ||= Game::ArenaCollection.call(@player)
 
     def faces = @faces ||= Catalog::CardFaces.call(collection.map(&:card_id), locale: @locale)

@@ -6102,12 +6102,14 @@ fr:
     edit:
       delete: Supprimer ce deck
       delete_confirm: Supprimer le deck %{name} ?
+      drop: "Retirer %{title}"
       name: Nom du deck
       not_owned: Pas encore possédée
       owned_html:
         one: "<b>%{count}</b> sur %{total} possédée"
         other: "<b>%{count}</b> sur %{total} possédées"
         zero: "Aucune sur %{total} possédée"
+      picks: "Jeux du deck"
       save: Enregistrer
       title: Deck de saison
       tally: Jeux choisis par famille

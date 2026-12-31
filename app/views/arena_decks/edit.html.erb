@@ -11,18 +11,28 @@
       <%= render "arena_decks/family", group: %>
     <% end %>
     <%= render PanelComponent.new(class: "arena-deck__dock dock") do %>
+      <ul class="arena-deck__picks" aria-label="<%= t(".picks") %>">
+        <% @editor.pickable.each do |item| %>
+          <%= tag.li class: "arena-deck__pick", hidden: !item.picked, data: { arena_deck_target: "pick", slug: item.slug } do %>
+            <button type="button" class="arena-deck__drop" data-action="arena-deck#drop" data-tip="<%= t(".drop", title: item.title) %>" aria-label="<%= t(".drop", title: item.title) %>">
+              <% if item.image_url.present? %>
+                <%= tag.img src: item.image_url, alt: "", loading: "lazy", width: 80, height: 37, class: "arena-deck__pick-art" %>
+              <% else %>
+                <%= arena_family_icon(item.family) %>
+              <% end %>
+              <span class="arena-deck__cross"><%= action_icon("close") %></span>
+            </button>
+          <% end %>
+        <% end %>
+        <% @editor.slots_filled.each do |filled| %><%= tag.li class: "arena-deck__pick arena-deck__pick--empty", hidden: filled, aria: { hidden: true }, data: { arena_deck_target: "slot" } %><% end %>
+      </ul>
       <label class="arena-deck__name">
         <span class="visually-hidden"><%= t(".name") %></span>
         <%= text_field_tag :name, @editor.name, maxlength: @editor.name_limit, placeholder: t(".name"), class: "arena-deck__name-field", autocomplete: "off" %>
       </label>
-      <div class="arena-deck__progress">
-        <p class="arena-deck__count" aria-live="polite">
-          <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
-        </p>
-        <span class="arena-deck__pips" aria-hidden="true">
-          <% @editor.pips.each do |filled| %><%= tag.i class: class_names("arena-deck__pip", "arena-deck__pip--filled": filled), data: { arena_deck_target: "pip" } %><% end %>
-        </span>
-      </div>
+      <p class="arena-deck__count" aria-live="polite">
+        <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
+      </p>
       <ul class="arena-deck__tally" aria-label="<%= t(".tally") %>">
         <% @editor.groups.each do |group| %>
           <li class="arena-deck__tally-item arena-family--<%= group.family %>">
