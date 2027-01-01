@@ -56,9 +56,13 @@ module ArenaHelper
 
   def arena_power_name(face) = (t("duels.arena.powers.#{face.power}.name") if face.power)
 
+  def arena_token_art(token) = tag.span(image_tag(vite_asset_path("images/pixel/duel-token-#{token.to_s.dasherize}.svg"), alt: "", class: "arena-card__sprite"), class: "arena-card__art")
+
   def arena_art(face, size)
+    return arena_token_art(face.token) if face.token
+
     width, height = ART_SIZE.fetch(size)
-    cover = arena_cover(face)
+    cover = face.image_url
     return tag.span(arena_family_icon(face.family), class: "arena-card__art arena-card__art--icon") if cover.blank?
 
     tag.span(class: "arena-card__art", data: { controller: "card-art", card_art_url_value: cover, card_art_width_value: width,
@@ -77,8 +81,6 @@ module ArenaHelper
     else { revive: "↺", summon: "✚", boost: "▲" }.fetch(event.kind, "")
     end
   end
-
-  def arena_cover(face) = face.token ? vite_asset_path("images/duel-tokens/#{face.token.to_s.dasherize}.webp") : face.image_url
 
   def arena_card_label(face, attack:, defence:)
     label = t("duels.arena.card_label", title: arena_card_title(face), family: arena_family_name(face.family),

@@ -152,7 +152,7 @@
   content: "";
 }
 
-.arena-card__canvas {
+:is(.arena-card__canvas, .arena-card__sprite) {
   position: absolute;
   inset: 0;
   width: 100%;

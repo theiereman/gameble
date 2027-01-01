@@ -39,6 +39,7 @@ import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { FAMILY_ICONS } from "./family_icons.mjs"
 import { DUEL_ART } from "./duel_art.mjs"
+import { DUEL_TOKENS } from "./duel_tokens.mjs"
 import { feedDecors } from "./feed_decors.mjs"
 import { crestPieces } from "./crest.mjs"
 import { actionIcons } from "./action_icons.mjs"
@@ -1843,6 +1844,7 @@ for (const [name, icon] of Object.entries(BACK_OFFICE_ICONS)) files.set(`office-
 for (const [name, icon] of Object.entries(PICOIN_MARKS)) files.set(`${name}.svg`, iconSvg(name, icon))
 for (const [key, icon] of Object.entries(FAMILY_ICONS)) files.set(`family-${key}.svg`, iconSvg(`family-${key}`, icon))
 for (const [name, icon] of Object.entries(DUEL_ART)) files.set(`${name}.svg`, iconSvg(name, icon))
+for (const [name, icon] of Object.entries(DUEL_TOKENS)) files.set(`${name}.svg`, iconSvg(name, icon))
 files.set("wordmark-sweep.svg", wordmarkSweepSvg())
 for (const [key, { frames }] of Object.entries(AVATAR_ANIMATIONS)) {
   const icon = ICONS[`avatar-${key}`]
@@ -1962,6 +1964,7 @@ const DESCRIPTIONS = {
   ...Object.fromEntries(Object.entries(BACK_OFFICE_ICONS).map(([name, { look }]) => [`office-${name}.svg`, `Back-office tile icon, ${name.replace("-", " ")}: ${look}, 11 × 11 (text colour)`])),
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),
   ...Object.fromEntries(Object.entries(DUEL_ART).map(([name, { look }]) => [`${name}.svg`, `Season duel: ${look}`])),
+  ...Object.fromEntries(Object.entries(DUEL_TOKENS).map(([name, { look }]) => [`${name}.svg`, `Season duel, a summoned unit: ${look}, 26 × 28`])),
   ...Object.fromEntries(Object.entries(FAMILY_ICONS).map(([key, { look }]) => [`family-${key}.svg`, `Season duel family, ${key}: ${look}, 11 × 11`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",
   "starfield.svg": "Star field tile, 480 × 480 CSS px, repeated under the content; a few stars faintly tinted gold, orange, blue or red",

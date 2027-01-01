@@ -4,11 +4,13 @@ class ArenaHelperTest < ActionView::TestCase
   Progress = Struct.new(:family, :count, :tier, :tiers)
   Weighed = Struct.new(:family, :rarity)
 
-  test "every summoned unit has a cover of its own, drawn like a game's" do
-    covers = Game::SeasonDuels.tokens.map { ApplicationController.helpers.arena_cover(SeasonTutorial.face(it)) }
+  test "every summoned unit has a drawing of its own among the pixel art" do
+    Game::SeasonDuels.tokens.each do |token|
+      drawing = "duel-token-#{token.to_s.dasherize}"
 
-    assert_equal covers.uniq, covers
-    assert(covers.all? { it.end_with?(".webp") })
+      assert_includes ApplicationController.helpers.arena_art(SeasonTutorial.face(token), :slot), drawing
+      assert_path_exists Rails.root.join("app/frontend/images/pixel/#{drawing}.svg")
+    end
   end
 
   test "fills the bar by hundredths of the goal, on the side of the player ahead" do
