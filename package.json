@@ -16,7 +16,7 @@
     "@hotwired/hotwire-native-bridge": "1.2.2",
     "@hotwired/stimulus": "3.2.2",
     "@hotwired/turbo-rails": "8.0.23",
-    "chart.js": "4.6.3",
+    "chart.js": "4.6.4",
     "pixelcrush": "0.2.1",
     "sortablejs": "1.15.7",
     "stimulus-vite-helpers": "3.1.0"
@@ -26,10 +26,10 @@
     "@types/sortablejs": "1.15.9",
     "happy-dom": "21.0.4",
     "prettier": "3.10.3",
-    "stylelint": "18.2.0",
+    "stylelint": "18.3.0",
     "stylelint-config-standard": "41.1.0",
     "typescript": "7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vite-plugin-ruby": "^5.2.6",
     "vitest": "5.1.2"
   }

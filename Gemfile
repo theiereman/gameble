@@ -60,7 +60,7 @@ gem "view_component", "~> 4.25.0"
 gem "http_accept_language", "~> 2.1.1"
 
 # Page long lists, such as the library's shelves (Consistency Conventions: Pagination) [https://github.com/ddnexus/pagy]
-gem "pagy", "~> 43.8.12"
+gem "pagy", "~> 43.9.0"
 
 # Sign in with Steam over OpenID 2.0, POST-only and CSRF-protected [https://github.com/omniauth/omniauth]
 gem "omniauth", "~> 2.4.1"
@@ -88,7 +88,7 @@ gem "faraday", "~> 2.17.0"
 gem "faraday-retry", "~> 2.4.0"
 
 # Translate and condense release notes in the back office [https://github.com/anthropics/anthropic-sdk-ruby]
-gem "anthropic", "~> 2.24.0"
+gem "anthropic", "~> 2.25.0"
 
 # Read the initiative's epics from its TOML ticket file to create the roadmap milestones [https://github.com/fbernier/tomlrb]
 gem "tomlrb", "~> 3.0.0"
@@ -117,7 +117,7 @@ group :development, :test do
   gem "packwerk-extensions", "~> 0.4.0", require: false
 
   # Find missing translations [https://github.com/glebm/i18n-tasks]
-  gem "i18n-tasks", "~> 1.2.0", require: false
+  gem "i18n-tasks", "~> 1.3.0", require: false
 end
 
 group :development do
