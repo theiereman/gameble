@@ -185,6 +185,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "the Me page with a stage of two chosen cards is captured for the browser tests" do
     travel_to Time.utc(2026, 1, 14, 12)
+    @player.update_columns(created_at: Time.current)
     choose(:common_card_one, :rare_card_one)
     unlock_card_back!(@player, "set-theme-rpg")
     sign_in(@player)
