@@ -52,4 +52,17 @@ describe("the season deck editor on the server markup", () => {
 
     expect([shownPicks().map((pick) => pick.dataset.slug), freeSlots()]).toEqual([checkedSlugs(), 0])
   })
+
+  it("swaps the deck's legendary for the one just chosen, even in a full deck", async () => {
+    await mount(editorHtml, { "arena-deck": ArenaDeckController })
+    const first = boxes().find((box) => box.dataset.rarity === "legendary")!
+    const second = spare()
+    second.dataset.rarity = "legendary"
+    first.dispatchEvent(new Event("input", { bubbles: true }))
+    expect([count(), first.checked, second.disabled]).toEqual(["15", true, false])
+
+    second.click()
+
+    expect([count(), first.checked, second.checked, first.disabled]).toEqual(["15", false, true, false])
+  })
 })

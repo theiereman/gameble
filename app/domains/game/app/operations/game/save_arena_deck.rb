@@ -1,5 +1,5 @@
 module Game
-  # Writes a season duel deck: up to fifteen games of the season pool, each once, every one owned in some edition.
+  # Writes a season duel deck: up to fifteen games of the season pool, each once, a single legendary, every one owned in some edition.
   class SaveArenaDeck < Operation
     MOST_DECKS = 5
     DEFAULT_NAME = "Deck %d".freeze
@@ -48,7 +48,9 @@ module Game
       return Failure(:not_in_pool) unless card_ids.all? { pool.key?(it) }
 
       held = HeldGames.call(player.id, card_ids:)
-      card_ids.all? { held.key?(it) } ? Success() : Failure(:card_not_owned)
+      return Failure(:card_not_owned) unless card_ids.all? { held.key?(it) }
+
+      DuelRules.arena.too_many_legendaries?(pool.values_at(*card_ids)) ? Failure(:too_many_legendaries) : Success()
     end
 
     def written(player, deck, name, card_ids)

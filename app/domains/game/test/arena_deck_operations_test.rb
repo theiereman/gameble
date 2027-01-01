@@ -28,6 +28,16 @@ class Game::ArenaDeckOperationsTest < ActiveSupport::TestCase
     cases.each { |card_ids, code| assert_equal Dry::Monads::Failure(code), save(card_ids), code }
   end
 
+  test "a deck holds a single legendary" do
+    legendaries = Game::DuelRules.arena::Pool.entries.select { it.rarity == :legendary }.first(2).map(&:appid)
+    editions = arena_editions(legendaries).values
+    hold_all(@lea, editions - @owned)
+    both = editions.map { card_of(it) }
+
+    assert_equal Dry::Monads::Failure(:too_many_legendaries), save(both)
+    assert_predicate save(both.first(1)), :success?
+  end
+
   test "a name that is no text leaves the deck its default name" do
     assert_equal "Deck 1", Game::SaveArenaDeck.new.call(player: @lea, name: { "a" => "b" }, card_ids: []).value!.name
   end

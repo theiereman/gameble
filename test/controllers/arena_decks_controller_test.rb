@@ -23,7 +23,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
   # Cost, attack and life of each game of the deck, by slug.
   def pool_stats
-    games = Game::DuelRules.arena::Pool.entries.first(15).map { [ it.cost, it.attack, it.defence ] }
+    games = Game::ArenaPool.games(pool_appids(15)).map { [ it.cost, it.attack, it.defence ] }
     slugs(arena_editions(pool_appids(15)).values.map { card_of(it) }).zip(games).to_h
   end
 
@@ -34,7 +34,11 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck/
     assert_select ".season-deck[href] .season-deck__cover", 15
-    assert_equal %w[Assault Conquest Shelter], css_select(".season-deck--default .season-deck__name").map(&:text)
+    assert_equal %w[Assault Conquest Shelter], css_select("[aria-labelledby=season-loadouts-heading] .season-deck--default .season-deck__name").map(&:text)
+    assert_select "[aria-labelledby=season-decks-heading]" do
+      assert_select ".duel-window__note", text: "1 / 5"
+      assert_select ".season-deck", 1
+    end
     assert_select ".season-deck--default a", 0
     assert_select ".season-deck__missing", 0
     assert_select "#season-tutorial .duel-tutorial__step", 6

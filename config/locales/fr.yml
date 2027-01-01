@@ -7485,6 +7485,7 @@ fr:
       deck_not_found: "Ce deck est introuvable."
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       deck_too_large: "Un deck de saison tient quinze cartes au plus."
+      too_many_legendaries: "Un deck de saison tient une seule légendaire."
       not_in_pool: "Ce jeu n'est pas dans le pool de duel de cette saison."
       not_rated: Ce duel ne compte pas pour le classement de la saison.
       game_already_in_deck: "Ce jeu est déjà dans le deck."

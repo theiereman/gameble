@@ -4,7 +4,7 @@
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.tabs.duels"), duels_path %><% end %>
 <% deck = @editor.deck %>
-<section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-layout="wide" data-controller="arena-deck" data-arena-deck-size-value="<%= @editor.size %>">
+<section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-layout="wide" data-controller="arena-deck" data-arena-deck-size-value="<%= @editor.size %>" data-arena-deck-most-legendaries-value="<%= @editor.most_legendaries %>">
   <%= form_with url: (deck ? arena_deck_path(token: deck.token) : arena_decks_path), method: (deck ? :patch : :post), class: "arena-deck__form" do %>
     <h1 id="arena-deck-heading" class="visually-hidden"><%= t(".title") %></h1>
     <% @editor.groups.each do |group| %>

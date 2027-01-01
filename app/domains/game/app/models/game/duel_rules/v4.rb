@@ -11,6 +11,7 @@ module Game
       SEASON = 1
       GOAL = 100
       DECK_SIZE = 15
+      MOST_LEGENDARIES = 1
       STARTING_HAND = 4
       PILE = DECK_SIZE - STARTING_HAND
       HAND_LIMIT = 5
@@ -68,6 +69,8 @@ module Game
       def other(role) = role == :challenger ? :opponent : :challenger
 
       def energy(turn) = [ FIRST_ENERGY + turn - 1, MOST_ENERGY ].min
+
+      def too_many_legendaries?(cards) = cards.count { it.rarity == :legendary } > MOST_LEGENDARIES
 
       def open?(slot, turn) = turn >= OPENS_ON_TURN.fetch(slot)
 

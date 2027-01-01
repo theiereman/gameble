@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
+const isLegendary = (box: HTMLInputElement): boolean => box.dataset.rarity === "legendary"
+
 export default class extends Controller<HTMLElement> {
   static targets = ["box", "count", "pick", "slot", "tally"]
-  static values = { size: Number }
+  static values = { size: Number, mostLegendaries: Number }
 
   declare readonly boxTargets: HTMLInputElement[]
   declare readonly countTarget: HTMLElement
@@ -10,6 +12,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly slotTargets: HTMLElement[]
   declare readonly tallyTargets: HTMLElement[]
   declare sizeValue: number
+  declare mostLegendariesValue: number
 
   private locked = new Set<HTMLInputElement>()
 
@@ -18,7 +21,8 @@ export default class extends Controller<HTMLElement> {
     this.toggle()
   }
 
-  toggle(): void {
+  toggle(event?: Event): void {
+    this.swapLegendary(event?.target)
     const picked = this.boxTargets.filter((box) => box.checked)
     const full = picked.length >= this.sizeValue
     this.countTarget.textContent = String(picked.length)
@@ -32,8 +36,20 @@ export default class extends Controller<HTMLElement> {
     }
     this.element.classList.toggle("arena-deck--full", full)
     for (const box of this.boxTargets) {
-      if (!this.locked.has(box)) box.disabled = full && !box.checked
+      if (!this.locked.has(box))
+        box.disabled = full && !box.checked && !(isLegendary(box) && this.legendariesFull(picked))
     }
+  }
+
+  private swapLegendary(chosen?: EventTarget | null): void {
+    if (!(chosen instanceof HTMLInputElement) || !chosen.checked || !isLegendary(chosen)) return
+    const others = this.boxTargets.filter((box) => box !== chosen && box.checked && isLegendary(box))
+    const extra = others.length + 1 - this.mostLegendariesValue
+    others.slice(0, Math.max(0, extra)).forEach((box) => (box.checked = false))
+  }
+
+  private legendariesFull(picked: HTMLInputElement[]): boolean {
+    return picked.filter(isLegendary).length >= this.mostLegendariesValue
   }
 
   drop({ currentTarget, detail }: MouseEvent): void {

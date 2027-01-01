@@ -25,6 +25,8 @@ class ArenaDeckEditor
 
   def size = Game::SeasonDuels.deck_size
 
+  def most_legendaries = Game::SeasonDuels.most_legendaries
+
   def name_limit = Game::SeasonDecks::NAME_LIMIT
 
   def groups

@@ -3494,6 +3494,7 @@ en:
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
       deck_too_large: A season deck holds fifteen cards at most.
+      too_many_legendaries: A season deck holds a single legendary.
       not_in_pool: This game is not in this season's duel pool.
       not_rated: This duel does not move the season ranking.
       game_already_in_deck: This game is already in the deck.

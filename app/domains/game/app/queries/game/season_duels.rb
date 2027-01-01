@@ -9,6 +9,8 @@ module Game
 
     def self.deck_size = rules::DECK_SIZE
 
+    def self.most_legendaries = rules::MOST_LEGENDARIES
+
     def self.slots = rules::SLOTS.size
 
     def self.goal = rules::GOAL
