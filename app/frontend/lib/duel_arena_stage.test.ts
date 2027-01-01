@@ -191,18 +191,19 @@ describe("the playback of a revealed turn on the board", () => {
     expect(points).toHaveBeenCalledOnce()
   })
 
-  it("crumbles the beaten side's cards before the result opens", () => {
+  it("breaks up the beaten side on a win, and opens the result only once it is over", () => {
     const root = board()
     root.append(serverTemplate('<section class="arena-result" data-outcome="win"></section>').content)
     const { effects, crumble } = watched(root)
+    const conquer = vi.spyOn(effects, "conquer")
     const length = new TurnStage(root, undefined, effects).play()
 
     vi.advanceTimersByTime(length - 1)
-
-    expect(crumble.mock.calls).toEqual([[root.querySelector('[data-side="theirs"]')]])
-    expect(root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList).not.toContain(
-      "arena-slot__card--gone",
-    )
+    expect(conquer).toHaveBeenCalledOnce()
+    expect(crumble).not.toHaveBeenCalled()
+    expect(root.classList).not.toContain("arena--replayed")
+    vi.advanceTimersByTime(1)
+    expect([...root.classList]).toEqual(expect.arrayContaining(["arena--replayed", "arena--conquered"]))
   })
 
   it("blows the whole board up on a defeat, and opens the result only once it is over", () => {

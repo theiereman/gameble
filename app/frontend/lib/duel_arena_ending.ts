@@ -19,8 +19,8 @@ const signed = (value: number) => (value < 0 ? `−${Math.abs(value)}` : `+${val
 const restore = (element: HTMLElement | null, ...properties: string[]) =>
   properties.forEach((property) => element?.style.removeProperty(property))
 
-// The result switches on like an old tube: a white line stretches, the window opens around it, the trophy drops in, the
-// verdict jitters and the rating counts to its new value.
+// The result switches on like an old tube: a white line stretches, the window opens around it, the verdict spelled over the
+// board takes its place, the trophy drops in, the verdict jitters and the rating counts to its new value.
 export function openResult(result: HTMLElement, effects: BoardEffects): void {
   const { layer } = effects
   const frame = part(result, "window")
@@ -35,15 +35,17 @@ export function openResult(result: HTMLElement, effects: BoardEffects): void {
   layer.move(result, OPENING_MS, () => {}, { clean })
   for (const element of [trophy, verdict]) element?.style.setProperty("opacity", "0")
   count.paint(0)
-  const spelled = !!verdict && effects.defeat.settle(verdict, SPELLED_MS, () => pronounce(layer, verdict, count))
+  const spoken = () => pronounce(layer, verdict, count)
+  const spelled =
+    !!verdict && [effects.defeat, effects.victory].some((ending) => ending.verdict.settle(verdict, SPELLED_MS, spoken))
   switchOn(layer, frame, part(result, "glow"), () => {
     restore(trophy, "opacity")
-    if (spelled) return
-    if (!trophy) return pronounce(layer, verdict, count)
+    if (!trophy) return spelled ? undefined : spoken()
     drop(layer, trophy, () => {
       effects.shake(3, 40, 220)
       sparkle(layer, trophy)
-      pronounce(layer, verdict, count)
+      effects.victory.rain()
+      if (!spelled) spoken()
     })
   })
 }

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest"
 import { Defeat, DEFEAT_MS } from "./duel_arena_defeat"
+import { Victory, VICTORY_MS } from "./duel_arena_victory"
 import type { PixelLayer } from "./duel_arena_pixels"
 import type { Word } from "./duel_arena_word"
 
@@ -56,9 +57,34 @@ describe("a lost board", () => {
     const defeat = new Defeat(pixels)
     defeat.play(portrait, word)
 
-    expect(defeat.settle(title(), 100, () => {})).toBe(false)
+    expect(defeat.verdict.settle(title(), 100, () => {})).toBe(false)
     form()
-    expect(defeat.settle(title(), 100, () => {})).toBe(true)
-    expect(defeat.settle(title(), 100, () => {})).toBe(false)
+    expect(defeat.verdict.settle(title(), 100, () => {})).toBe(true)
+    expect(defeat.verdict.settle(title(), 100, () => {})).toBe(false)
+  })
+})
+
+describe("a won board", () => {
+  const beaten = { ...portrait, pixels: portrait.pixels.map((pixel, at) => (at < (WIDTH * HEIGHT) / 2 ? pixel : 0)) }
+
+  it("breaks up the beaten half alone, then spells the verdict in the middle of the board", () => {
+    const { layer: pixels, at } = layer()
+    new Victory(pixels).play(beaten, word, HEIGHT / 2)
+
+    const whole = at(0)
+    expect(whole).toContain("3,3")
+    expect(whole).not.toContain(`3,${HEIGHT - 3}`)
+    const letters = at(VICTORY_MS)
+    expect(letters.size).toBe(20 * 40)
+    expect(letters).toContain(`${WIDTH / 2 - 10},${HEIGHT / 2 - 20}`)
+  })
+
+  it("leaves the board alone when nothing of the beaten side can be drawn", () => {
+    const { layer: pixels, form } = layer()
+    const victory = new Victory(pixels)
+    victory.play({ ...portrait, pixels: new Uint32Array(WIDTH * HEIGHT) }, word, HEIGHT / 2)
+    form()
+
+    expect(victory.verdict.settle(title(), 100, () => {})).toBe(false)
   })
 })

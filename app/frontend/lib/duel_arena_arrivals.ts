@@ -1,4 +1,5 @@
 import { SHATTERED } from "./duel_arena_defeat"
+import { CONQUERED } from "./duel_arena_victory"
 
 export const DRAWN = "arena-hand__card--drawn"
 export const DEALT = "arena-hand__card--dealt"
@@ -41,9 +42,9 @@ export function keepPlaybackMarks(root: HTMLElement): () => void {
       played: element.getAnimations?.()[0]?.currentTime ?? null,
     })),
   )
-  const shattered = root.classList.contains(SHATTERED)
+  const over = [SHATTERED, CONQUERED].filter((ending) => root.classList.contains(ending))
   return () => {
-    root.classList.toggle(SHATTERED, shattered)
+    root.classList.add(...over)
     kept.forEach(({ mark, at, played }) => {
       const element = root.querySelector<HTMLElement>(at)
       if (!element || !ARRIVALS.includes(mark)) return element?.classList.add(mark)

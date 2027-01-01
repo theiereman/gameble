@@ -1,6 +1,8 @@
+import { letter, picture, piecesOf, shuffled, tilesOf, type Tile } from "./duel_arena_debris"
 import { between, clamp, easeOut, ICE, LOSS, pick } from "./duel_arena_palette"
 import type { PixelLayer, Spot } from "./duel_arena_pixels"
 import type { Portrait } from "./duel_arena_portrait"
+import { SpelledVerdict } from "./duel_arena_verdict"
 import type { Word } from "./duel_arena_word"
 
 export const SHATTERED = "arena--shattered"
@@ -14,30 +16,29 @@ const STANDS_MS = 480
 export const DEFEAT_MS = BLAST_MS + GATHER_MS + STANDS_MS
 const LATEST_LEAVES = 0.4
 const LONGEST_WAIT_MS = 4000
-const LARGEST = 28
 const DRAG = 3.4
 const GRAVITY = 90
 const RING_STEPS = 220
 const SPARKS = 220
 
-type Goal = Spot & { side: number }
-type Debris = Goal & { vx: number; vy: number; leaves: number; bend: number; goal: Goal }
-type Formed = { word: Word; goals: Goal[]; middle: Spot }
+type Debris = Tile & { vx: number; vy: number; leaves: number; bend: number; goal: Tile }
 
 // A lost board blows up from its middle; its debris hangs in the air, then comes together as the verdict.
 export class Defeat {
-  private formed: Formed | null = null
+  readonly verdict: SpelledVerdict
 
-  constructor(private readonly layer: PixelLayer) {}
+  constructor(private readonly layer: PixelLayer) {
+    this.verdict = new SpelledVerdict(layer, () => LOSS[2])
+  }
 
   play(portrait: Portrait, word: Word): void {
     const { layer } = this
     const middle = { x: Math.round(portrait.width / 2), y: Math.round(portrait.height / 2) }
-    const goals = goalsOf(word)
-    if (!goals.length) return
+    const tiles = tilesOf(word)
+    if (!tiles.length) return
     const pieces = shuffled(piecesOf(portrait))
-    const debris = Array.from({ length: Math.max(pieces.length, goals.length) }, (_, at) =>
-      blown(pieces[at % pieces.length], portrait, goals[at % goals.length]),
+    const debris = Array.from({ length: Math.max(pieces.length, tiles.length) }, (_, at) =>
+      blown(pieces[at % pieces.length], portrait, tiles[at % tiles.length]),
     )
     this.throwSparks(middle)
     layer.show(
@@ -50,30 +51,7 @@ export class Defeat {
       },
       { fine: true },
     )
-    layer.move(this, BLAST_MS + GATHER_MS, () => {}, { after: () => (this.formed = { word, goals, middle }) })
-  }
-
-  // Once the result opens, the word shrinks into its place in the window; false when it never had time to form.
-  settle(title: HTMLElement, ms: number, after: () => void): boolean {
-    const { formed, layer } = this
-    if (!formed) return false
-    this.formed = null
-    const { word, goals, middle } = formed
-    const to = layer.centre(title)
-    const shrunk = widthOf(title) / (2 * layer.scale) / word.width
-    layer.show(
-      ms,
-      (p) => {
-        const k = p * p * (3 - 2 * p)
-        const size = 1 + (shrunk - 1) * k
-        const [x, y] = [middle.x + (to.x - middle.x) * k, middle.y + (to.y - middle.y) * k]
-        for (const goal of goals)
-          layer.square(x + goal.x * size, y + goal.y * size, goal.side * size, letter(word, goal, LOSS[2]))
-      },
-      { fine: true },
-    )
-    layer.move(this, ms, () => {}, { after })
-    return true
+    layer.move(this, BLAST_MS + GATHER_MS, () => {}, { after: () => this.verdict.form({ word, tiles, middle }) })
   }
 
   private draw(piece: Debris, portrait: Portrait, word: Word, middle: Spot, elapsed: number): void {
@@ -128,49 +106,13 @@ export class Defeat {
   }
 }
 
-function widthOf(title: HTMLElement): number {
-  const text = document.createRange()
-  text.selectNodeContents(title)
-  return text.getBoundingClientRect().width
-}
-
-const picture =
-  ({ x, y, side }: Goal, { pixels, width }: Portrait) =>
-  (across: number, down: number) =>
-    pixels[(y - side / 2 + Math.floor(down * side)) * width + x - side / 2 + Math.floor(across * side)]
-
-const letter =
-  ({ lit, width, height }: Word, { x, y, side }: Goal, tone: number) =>
-  (across: number, down: number) => {
-    const column = Math.floor(width / 2) + x - side / 2 + Math.floor(across * side)
-    const row = Math.floor(height / 2) + y - side / 2 + Math.floor(down * side)
-    return lit(column, row) ? tone : 0
-  }
-
 function flight({ x, y, vx, vy }: Debris, seconds: number): Spot {
   const gone = (1 - Math.exp(-DRAG * seconds)) / DRAG
   return { x: x + vx * gone, y: y + vy * gone + (GRAVITY * seconds * seconds) / 2 }
 }
 
-// Squares of several sizes that cover the board.
-function piecesOf({ width, height }: Portrait): Goal[] {
-  const pieces: Goal[] = []
-  const split = (column: number, row: number, side: number): void => {
-    if (column >= width || row >= height) return
-    if (side > LARGEST / 4 && Math.random() < (side === LARGEST ? 0.8 : 0.4)) {
-      const half = side / 2
-      for (const across of [0, half]) for (const down of [0, half]) split(column + across, row + down, half)
-      return
-    }
-    pieces.push({ x: column + side / 2, y: row + side / 2, side })
-  }
-  for (let row = 0; row < height; row += LARGEST)
-    for (let column = 0; column < width; column += LARGEST) split(column, row, LARGEST)
-  return pieces
-}
-
 // The nearer the middle, the harder it is thrown.
-function blown(piece: Goal, { width, height }: Portrait, goal: Goal): Debris {
+function blown(piece: Tile, { width, height }: Portrait, goal: Tile): Debris {
   const [x, y] = [piece.x - width / 2, piece.y - height / 2]
   const near = 1 - Math.min(1, Math.hypot(x, y) / (width / 2))
   const force = (between(0.35, 1.5) * width * (0.7 + near)) / Math.sqrt(piece.side / 7)
@@ -183,31 +125,4 @@ function blown(piece: Goal, { width, height }: Portrait, goal: Goal): Debris {
     bend: between(-46, 46),
     goal,
   }
-}
-
-// The tiles the letters are made of, placed from the middle of the word.
-function goalsOf({ width, height, lit }: Word): Goal[] {
-  const side = Math.max(2, Math.round(height / 40))
-  const goals: Goal[] = []
-  for (let row = 0; row < height; row += side)
-    for (let column = 0; column < width; column += side) {
-      const tile = Array.from({ length: side * side }, (_, at) =>
-        lit(column + (at % side), row + Math.floor(at / side)),
-      )
-      if (tile.some(Boolean))
-        goals.push({
-          x: column + side / 2 - Math.floor(width / 2),
-          y: row + side / 2 - Math.floor(height / 2),
-          side,
-        })
-    }
-  return shuffled(goals)
-}
-
-function shuffled<T>(items: T[]): T[] {
-  for (let at = items.length - 1; at > 0; at--) {
-    const other = Math.floor(Math.random() * (at + 1))
-    ;[items[at], items[other]] = [items[other], items[at]]
-  }
-  return items
 }

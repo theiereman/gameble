@@ -4,6 +4,7 @@ import { BoardMarks, GONE, UNCAUSED, type Fall } from "./duel_arena_marks"
 import { POINT_FLIES_MS, pointGap } from "./duel_arena_lead_effects"
 import { OPENING_MS, openResult } from "./duel_arena_ending"
 import { DEFEAT_MS, SHATTERED } from "./duel_arena_defeat"
+import { CONQUERED, VICTORY_MS } from "./duel_arena_victory"
 import { beats, type Beat, type Side } from "./duel_arena_replay"
 import { leadState, drawLead, type LeadState } from "./duel_arena_track"
 
@@ -23,7 +24,6 @@ const POWER_ENDS_MS = 1150
 const TIGHTENS_MS = 200
 const SETTLED_MS = 640
 const LOCKED_MS = 340
-const NEXT_LOSER_MS = 75
 const OWN_NAME = new Set(["power", "upkeep"])
 const BOOST_ENDS_MS = 700
 
@@ -85,6 +85,7 @@ export class TurnStage {
       .forEach((slot) => slot.classList.add("arena-slot--unlocked"))
     this.root.classList.replace("arena--replay", "arena--replayed")
     if (this.outcome === "loss") this.root.classList.add(SHATTERED)
+    if (this.outcome === "win") this.root.classList.add(CONQUERED)
     this.openResult()
     this.release()
   }
@@ -131,6 +132,7 @@ export class TurnStage {
 
   private duration(beat: Beat, falling: Fall[]): number {
     if (beat.kind === "end" && this.outcome === "loss") return LOCKED_MS + DEFEAT_MS
+    if (beat.kind === "end" && this.outcome === "win") return LOCKED_MS + VICTORY_MS
     if (beat.kind !== "strike") return BEAT_MS[beat.kind]
     const held = STRIKE_LANDS_MS + this.held(beat, falling)
     return held + (falling.length ? FALL_STARTS_MS + FALL_GOES_ON_MS : RETURN_MS)
@@ -219,23 +221,16 @@ export class TurnStage {
     this.paintLead({ ...this.shown, goal: this.after.goal })
   }
 
-  // The bar locks, then a beaten opponent's cards crumble one after the other; a player's own defeat blows the whole board up.
+  // The bar locks on the winner's side, then the beaten one breaks up: the opponent's half, or the player's whole board.
   private end(): void {
     if (this.outcome !== "win" && this.outcome !== "loss") return
-    const winner = this.outcome === "win" ? "mine" : "theirs"
-    if (this.after && Math.abs(this.after.lead) >= this.after.goal) this.effects.lead.lockBar(winner)
-    if (winner === "theirs")
-      return void this.later(LOCKED_MS, () => this.effects.shatter(this.root.querySelector(".arena-result__verdict")))
-    const losers = this.marks
-      .spots(`[data-side="theirs"]:has(> .arena-slot__card)`)
-      .map((spot) => this.marks.slot(spot))
-      .filter((slot) => this.marks.stands(slot)) as HTMLElement[]
-    losers.reverse().forEach((slot, index) =>
-      this.later(LOCKED_MS + index * NEXT_LOSER_MS, () => {
-        this.effects.crumble(slot)
-        slot.querySelector(":scope > .arena-slot__card")?.classList.add(GONE)
-      }),
-    )
+    const won = this.outcome === "win"
+    if (this.after && Math.abs(this.after.lead) >= this.after.goal) this.effects.lead.lockBar(won ? "mine" : "theirs")
+    this.later(LOCKED_MS, () => {
+      const verdict = this.root.querySelector<HTMLElement>(".arena-result__verdict")
+      if (won) this.effects.conquer(verdict)
+      else this.effects.shatter(verdict)
+    })
   }
 
   private get outcome(): string | undefined {

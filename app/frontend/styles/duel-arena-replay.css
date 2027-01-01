@@ -78,6 +78,16 @@
   visibility: hidden;
 }
 
+/* A won board has lost its opponent's half, and the winner's own stands back behind the verdict. */
+.arena--conquered :is(.arena-foe-hand, .arena-side--theirs, .arena-row--theirs) {
+  visibility: hidden;
+}
+
+.arena--conquered > :is(.arena__table, .arena__dock) {
+  filter: brightness(0.45);
+  transition: filter calc(500ms * var(--motion)) linear calc(260ms * var(--motion));
+}
+
 .arena--replay .arena-slot[data-arrived][data-side="theirs"] > .arena-slot__card,
 .arena--replay .arena-slot:has(.arena-mark[data-kind="summon"]) > .arena-slot__card {
   opacity: 0;

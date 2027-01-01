@@ -4,9 +4,10 @@ import { loseImage, type Loss } from "./duel_arena_image_loss"
 import { LeadEffects, tonesOf, towards } from "./duel_arena_lead_effects"
 import { between, clamp, colour, DUST, easeOut, ICE, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
 import { PixelLayer } from "./duel_arena_pixels"
-import { portraitOf } from "./duel_arena_portrait"
+import { BEATEN, portraitOf, WHOLE } from "./duel_arena_portrait"
 import { foe, type Side } from "./duel_arena_replay"
 import { cloneFirstElement } from "./templates"
+import { CONQUERED, Victory } from "./duel_arena_victory"
 import { wordOf } from "./duel_arena_word"
 
 export type Blow = { from: HTMLElement; to: HTMLElement; standing: boolean; clash: boolean }
@@ -40,11 +41,13 @@ export class BoardEffects {
   readonly layer: PixelLayer
   readonly lead: LeadEffects
   readonly defeat: Defeat
+  readonly victory: Victory
 
   constructor(private readonly root: HTMLElement) {
     this.layer = new PixelLayer(root, root.querySelector<HTMLCanvasElement>(".arena__fx"))
     this.lead = new LeadEffects(root, this.layer)
     this.defeat = new Defeat(this.layer)
+    this.victory = new Victory(this.layer)
   }
 
   prepare(): void {
@@ -183,14 +186,34 @@ export class BoardEffects {
 
   // The whole board blows up, and its debris spells the verdict.
   shatter(verdict: HTMLElement | null): void {
-    const [sheet, letters] = [this.part<HTMLCanvasElement>("grit"), this.part<HTMLCanvasElement>("grit")]
-    const { width, height } = this.layer.size()
-    const portrait = sheet && portraitOf(this.root, sheet, width, height)
-    const word = verdict && letters && wordOf(verdict, letters, { width: width * 0.66, height: height * 0.5 })
+    const { portrait, word } = this.spelling(verdict)
     if (!portrait || !word) return
     this.defeat.play(portrait, word)
     this.root.classList.add(SHATTERED)
     this.shake(10, 0, 520)
+  }
+
+  // The beaten side breaks up from the bar, whose wave lifts the winner's cards, and its debris spells the verdict.
+  conquer(verdict: HTMLElement | null): void {
+    const { portrait, word } = this.spelling(verdict, BEATEN)
+    const track = this.root.querySelector(".arena-track")
+    if (!portrait || !word || !track) return
+    this.victory.play(portrait, word, this.layer.centre(track).y)
+    this.root.classList.add(CONQUERED)
+    this.shake(6, 0, 420)
+    for (const slot of this.root.querySelectorAll<HTMLElement>('.arena-slot[data-side="mine"]')) {
+      const card = this.cardIn(slot)
+      if (card) this.layer.place(card, 420, (p) => ({ y: -12 * Math.sin(Math.PI * easeOut(p)) }))
+    }
+  }
+
+  private spelling(verdict: HTMLElement | null, seen = WHOLE) {
+    const [sheet, letters] = [this.part<HTMLCanvasElement>("grit"), this.part<HTMLCanvasElement>("grit")]
+    const { width, height } = this.layer.size()
+    return {
+      portrait: sheet && portraitOf(this.root, sheet, width, height, seen),
+      word: verdict && letters && wordOf(verdict, letters, { width: width * 0.66, height: height * 0.5 }),
+    }
   }
 
   // A card the opponent places leaves their hand face down and drops into its slot.
