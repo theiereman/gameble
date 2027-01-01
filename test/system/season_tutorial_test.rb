@@ -41,7 +41,7 @@ class SeasonTutorialTest < ApplicationSystemTestCase
     STEPS.each do |title|
       assert_selector "#season-tutorial[open] h3", text: title
       eventually("the caption of #{title.source} should be readable") { caption_bottom <= foot_top }
-      click_button(title == STEPS.last ? "GOT IT" : "CONTINUE")
+      find(".duel-tutorial__next", text: title == STEPS.last ? "GOT IT" : "CONTINUE").click
     end
     assert_no_selector "#season-tutorial[open]"
   end

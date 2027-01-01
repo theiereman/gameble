@@ -307,11 +307,6 @@
     margin-top: var(--space-2);
   }
 
-  .season-tutorial .duel-tutorial__dots {
-    margin-bottom: var(--space-3);
-    padding-top: 0;
-  }
-
   .season-scene--strike :is(.arena-card__head, .arena-ribbon--family) {
     display: none;
   }

@@ -41,11 +41,16 @@
   background: var(--color-panel);
 }
 
+/* One line, so that the way back never takes the caption's room. */
+.duel-tutorial .duel-tutorial__actions {
+  flex-wrap: nowrap;
+}
+
 /* The button's own display would otherwise show it. */
 .duel-tutorial__actions [hidden] {
   display: none;
 }
 
-.duel-tutorial__actions .duel-tutorial__next {
-  flex: 1;
+.duel-tutorial .duel-tutorial__actions > .button {
+  flex: 1 1 0;
 }

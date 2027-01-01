@@ -6,7 +6,8 @@
     <%= tag.a(t("duels.tutorial.button"), **bottom_sheet_opener("season-tutorial").deep_merge(
           class: "button button--secondary duel-tutorial__opener", data: { tutorial_target: "opener", action: "tutorial#restart" })) %>
   <% end %>
-  <%= render BottomSheetComponent.new(id: "season-tutorial", title: t("duels.tutorial.button")) do %>
+  <%= render BottomSheetComponent.new(id: "season-tutorial", title: t("duels.tutorial.button")) do |sheet| %>
+    <% sheet.with_info do %><span aria-hidden="true"><b data-tutorial-target="position">1</b> / <%= tutorial.scenes.size %></span><% end %>
     <div class="duel-tutorial__steps" aria-live="polite">
       <% tutorial.scenes.each.with_index(1) do |scene, number| %>
         <%= tag.section class: "duel-tutorial__step", hidden: number > 1, data: { tutorial_target: "step" } do %>
@@ -19,6 +20,6 @@
         <% end %>
       <% end %>
     </div>
-    <%= render "duels/tutorial_foot", steps: tutorial.scenes.size %>
+    <%= render "duels/tutorial_foot" %>
   <% end %>
 <% end %>
