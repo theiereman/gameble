@@ -117,7 +117,7 @@ group :development, :test do
   gem "packwerk-extensions", "~> 0.4.0", require: false
 
   # Find missing translations [https://github.com/glebm/i18n-tasks]
-  gem "i18n-tasks", "~> 1.2.0", require: false
+  gem "i18n-tasks", "~> 1.3.0", require: false
 end
 
 group :development do
