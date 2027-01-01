@@ -71,13 +71,6 @@
   white-space: nowrap;
 }
 
-.season-deck__default {
-  color: var(--color-text);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
 .season-deck__covers {
   display: grid;
   flex: none;

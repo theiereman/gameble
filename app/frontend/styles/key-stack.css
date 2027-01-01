@@ -33,7 +33,6 @@
   padding-bottom: var(--key-travel);
 }
 
-.duels__actions,
 .feed__controls,
 .segmented--vertical-on-phone {
   --key-layer: auto;
@@ -110,12 +109,6 @@
 
 .feed__controls > * {
   margin-bottom: calc(-1 * var(--key-travel));
-}
-
-/* Keys in one column. */
-.duels__actions > .duel-practice + .duel-practice,
-.duels__actions > .duel-practice + .duel-tutorial {
-  margin-top: calc(-1 * var(--key-travel));
 }
 
 @media (max-width: 719px) {

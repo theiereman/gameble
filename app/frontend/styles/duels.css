@@ -20,7 +20,7 @@
 .duels__actions {
   display: flex;
   flex-direction: column;
-  gap: var(--key-gap);
+  gap: var(--space-4);
 }
 
 .duels__actions .duel-practice {

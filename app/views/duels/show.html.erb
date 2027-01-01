@@ -33,6 +33,7 @@
       <%= render "duels/record", record: @history.record %>
       <% if season %>
         <%= render "duels/season_decks", decks: @decks %>
+        <%= render "duels/season_loadouts", decks: @decks %>
       <% else %>
         <%= render "duels/decks", decks: @decks, landing: @landing %>
       <% end %>

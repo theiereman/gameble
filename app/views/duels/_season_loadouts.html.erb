@@ -1,0 +1,11 @@
+<%# locals: (decks:) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-window duel-decks season-decks", aria: { labelledby: "season-loadouts-heading" }) do %>
+  <header class="duel-window__bar">
+    <h2 id="season-loadouts-heading" class="kicker"><%= t("duels.season_decks.loadouts") %></h2>
+  </header>
+  <ul class="season-decks__list">
+    <% decks.loadouts.each do |row| %>
+      <li class="season-deck season-deck--default"><%= render "duels/season_deck", decks:, row: %></li>
+    <% end %>
+  </ul>
+<% end %>

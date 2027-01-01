@@ -6,4 +6,5 @@
 <section class="decks-screen page page--regular" aria-labelledby="season-decks-screen-heading">
   <h1 id="season-decks-screen-heading" class="visually-hidden"><%= t("duels.season_decks.heading") %></h1>
   <%= render "duels/season_decks", decks: @decks, titled: false %>
+  <%= render "duels/season_loadouts", decks: @decks %>
 </section>

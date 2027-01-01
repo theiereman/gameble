@@ -6511,7 +6511,7 @@ fr:
       heading: Decks de saison
       incomplete: "%{count} / %{total} jeux"
       unusable: Un jeu n'est plus possédé
-      by_default: Par défaut
+      loadouts: Decks par défaut
     loadouts:
       assault: Assaut
       conquest: Conquête

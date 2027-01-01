@@ -52,12 +52,13 @@ class DuelGuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#arena-guide", 0
   end
 
-  test "the guided duel's result leads to the player's decks, not to another practice" do
+  test "the guided duel's result leads to the duels screen and its decks, not to another practice" do
     duel = started
     duel.update_columns(state: "finished", ending: "points", result: "challenger", ended_at: Time.current)
     get duel_path(token: duel.token, locale: :en)
 
-    assert_select ".arena-result a[href=?]", arena_decks_path(locale: :en)
+    assert_select ".arena-result__actions a", 1
+    assert_select ".arena-result__actions a[href=?]", duels_path(locale: :en), text: "Build my deck"
     assert_select ".arena-result form", 0
   end
 end

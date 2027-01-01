@@ -2995,7 +2995,7 @@ en:
       heading: Season decks
       incomplete: "%{count} / %{total} games"
       unusable: A game is no longer owned
-      by_default: Default
+      loadouts: Default decks
     loadouts:
       assault: Assault
       conquest: Conquest
