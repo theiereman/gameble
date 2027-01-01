@@ -212,7 +212,7 @@
   display: none;
 }
 
-.arena-pile__fatigue {
+.arena-pile__dry {
   color: var(--color-danger-text);
   font: 700 calc(40 * var(--arena-px)) / 1 var(--font-family-jetbrains-mono);
 }

@@ -2,8 +2,10 @@
 <div class="arena-score">
   <span class="arena-score__name arena-score__name--theirs"><%= foe %></span>
   <%= tag.div class: arena_track_classes(lead, goal), role: "meter", aria: { label: t("duels.arena.track.label", goal:), valuemin: -goal, valuemax: goal,
-    valuenow: lead.clamp(-goal, goal), valuetext: t("duels.arena.track.value", lead:, goal:) }, data: { lead: } do %>
+    valuenow: lead.clamp(-goal, goal), valuetext: t("duels.arena.track.value", lead:, goal:) }, data: { lead:, goal:, full: Game::SeasonDuels.goal } do %>
     <span class="arena-track__cells"><span class="arena-track__fill"></span></span>
+    <span class="arena-track__wall arena-track__wall--theirs"></span>
+    <span class="arena-track__wall arena-track__wall--mine"></span>
     <span class="arena-track__middle"></span>
     <span class="arena-track__lead"><%= figure || (lead.abs unless lead.zero?) %></span>
   <% end %>

@@ -6,7 +6,7 @@ module Game
     Face = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token, :printed)
     Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
     Family = Data.define(:family, :count, :tier, :tiers, :values)
-    Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
+    Side = Data.define(:role, :hand, :hand_count, :deck_count, :score, :slots, :families)
     Event = Data.define(:side, :slot, :kind, :amount, :face, :cause, :by)
     Arrival = Data.define(:side, :slot)
     LastTurn = Data.define(:number, :events, :gains, :arrivals, :stands, :struck)
@@ -32,7 +32,7 @@ module Game
       own = active ? duel.placements.select { it.turn == board.turn && it.role == role.to_s } : []
 
       new(token: duel.token, stream_key: seat.stream_key, state: duel.state.to_sym, practice: duel.practice?, deferred: duel.deferred?,
-        move_number: duel.move_number, role:, turn: (board.turn if active), energy: (board.energy if active), goal: rules::GOAL,
+        move_number: duel.move_number, role:, turn: (board.turn if active), energy: (board.energy if active), goal: board.goal,
         mine: side(rules, board, role, face, hand: true), theirs: side(rules, board, foe, face, hand: false),
         ready: own.any?, committed: own.reject(&:no_card?).map { Committed.new(face: face.call(role, it.card_index), slot: it.lane - 1) },
         other_ready: active && duel.placements.any? { it.turn == board.turn && it.role == foe.to_s },
@@ -77,7 +77,7 @@ module Game
           face: shown, **(standing.fetch(number) || { attack: nil, defence: nil, full: nil }))
       end
       Side.new(role:, hand: (hand ? board.hand(role).map { face.call(role, it) } : []), hand_count: board.hand(role).size,
-        deck_count: board.deck(role).size, fatigue: (board.next_fatigue(role) if board.deck(role).empty?), score: board.scores.fetch(role),
+        deck_count: board.deck(role).size, score: board.scores.fetch(role),
         slots:, families: families(rules, board, role))
     end
 

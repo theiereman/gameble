@@ -95,8 +95,10 @@ module ArenaHelper
   end
 
   def arena_track_classes(lead, goal)
-    tens, units = (lead.abs * 100 / goal).clamp(0, 100).divmod(10)
+    full = Game::SeasonDuels.goal
+    tens, units = ([ lead.abs, goal ].min * 100 / full).divmod(10)
     class_names("arena-track", "arena-track--tens-#{tens}", "arena-track--units-#{units}",
+      "arena-track--goal-#{goal * 10 / full}": goal < full, "arena-track--full": lead.abs >= goal,
       "arena-track--ahead": lead.positive?, "arena-track--behind": lead.negative?)
   end
 

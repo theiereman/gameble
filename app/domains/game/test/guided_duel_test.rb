@@ -74,16 +74,16 @@ class Game::GuidedDuelTest < ActiveSupport::TestCase
   test "the short pile runs dry on the first turn played alone, whatever the player does" do
     [ {}, { Game::GuidedDuel::READY_OR_NOT => 2, Game::GuidedDuel::ION_FURY => 4 } ].each do |cards|
       board = played_alone(cards)
-      assert_equal [ :fatigue ], explained(board)
-      assert_equal 1, board.fatigue(:challenger)
+      assert_equal [ :shrink ], explained(board)
+      assert_operator board.goal, :<, rules::GOAL
     end
   end
 
   test "what the player meets alone is explained once it has happened, one thing at a time and never twice" do
-    turns = [ {}, { Game::GuidedDuel::COUNTER_STRIKE => 2 }, {}, {} ]
+    turns = [ {}, { Game::GuidedDuel::COUNTER_STRIKE => 2 }, {} ]
     struck_by_the_edge = { 617480 => 1 }
 
-    assert_equal [ [ :fatigue ], [ :legendary ], [ :edge ], [] ], (1..4).map { explained(played_alone(*turns.first(it), bot: struck_by_the_edge)) }
+    assert_equal [ [ :shrink ], [ :legendary ], [ :edge ] ], (1..3).map { explained(played_alone(*turns.first(it), bot: struck_by_the_edge)) }
   end
 
   test "after the script the bot plans its own turns" do

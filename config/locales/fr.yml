@@ -6299,7 +6299,7 @@ fr:
         summons: "Finissez le tour pour voir arriver les Recrues."
         family: "Trois cartes FPS sont en jeu : leur famille est active et chacune gagne 1 en attaque. Avec une quatrième, ce serait 2."
         your_turn: "À vous de jouer : terminez la partie."
-        fatigue: "Votre pioche est vide : chaque carte à piocher vous coûte des points, un de plus à chaque fois."
+        shrink: "Les deux pioches sont vides, la barre rétrécit : %{goal} points d'avance suffisent, puis 10 de moins à chaque tour."
         legendary: "%{card} est légendaire : son pouvoir, Ace, vient de blesser toutes les cartes adverses, même celles du bord."
         edge: "Une carte du bord frappe en diagonale, et la carte touchée lui rend le coup."
         next: "Continuer"
@@ -6387,9 +6387,6 @@ fr:
             one: "%{count} carte dans la pioche adverse"
             other: "%{count} cartes dans la pioche adverse"
             zero: La pioche adverse est vide
-        fatigue:
-          mine: Votre pioche est vide. La prochaine carte à piocher vous coûtera %{count}.
-          theirs: La pioche adverse est vide. La prochaine carte à piocher lui coûtera %{count}.
         label:
           mine: Votre pioche
           theirs: Pioche adverse
@@ -6429,7 +6426,7 @@ fr:
           text: Invoque 2 Esprits cendrés 2/3. Vos cartes RPG gagnent +1 ATQ et +1 PV pour la partie. Elle se relève une fois.
         endurance:
           name: Endurance
-          text: Tant qu'elle est en jeu, la fatigue vous coûte moitié moins de points.
+          text: À chaque tour, elle regagne 2 PV.
         escape:
           name: Fuite des Enfers
           text: Inflige 3 dégâts à la carte visée et à ses voisines. La première fois qu'elle tombe, elle revient dans votre main avec +2 ATQ.
@@ -6476,6 +6473,7 @@ fr:
       ready: Prêt
       rotate: Tournez votre téléphone pour jouer.
       result:
+        played_out: "Plus de cartes à jouer : les derniers tours sont déjà comptés."
         compose: "Composer mon deck"
         again: Rejouer
         back: Retour aux duels
@@ -6549,10 +6547,10 @@ fr:
         turn: Tour %{number}
       families:
         title: Les familles
-        caption: "Plusieurs cartes d'une même famille en jeu débloquent son bonus."
-      fatigue:
-        title: La fatigue
-        caption: "Une fois votre pioche vide, chaque carte à piocher vous coûte des points, un de plus à chaque fois. Au tour %{limit}, le meneur gagne."
+        caption: "En jeu, plusieurs cartes d'une famille débloquent son bonus. Une seule légendaire par deck."
+      shrink:
+        title: La barre rétrécit
+        caption: "Une fois les deux pioches vides, l'avance à prendre baisse de %{step} points par tour. Au tour %{limit}, le meneur gagne."
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

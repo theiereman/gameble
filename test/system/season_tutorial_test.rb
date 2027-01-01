@@ -6,7 +6,7 @@ require_relative "../support/steam_sign_in"
 class SeasonTutorialTest < ApplicationSystemTestCase
   include SteamSignIn
 
-  STEPS = [ /Winning/i, /Playing a card/i, /Striking/i, /The slots/i, /Families/i, /Fatigue/i ].freeze
+  STEPS = [ /Winning/i, /Playing a card/i, /Striking/i, /The slots/i, /Families/i, /The bar shrinks/i ].freeze
 
   setup { sign_in_browser(accounts_players(:player).steam_id) }
 

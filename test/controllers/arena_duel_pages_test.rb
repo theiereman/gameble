@@ -139,6 +139,22 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".arena-console__end", 0
   end
 
+  test "a duel that ends because nobody has a card left says its last turns are counted" do
+    duel = started
+    frail = duel.snapshot(:challenger).map { it.merge(cost: 0, attack: 1, defence: 1, family: "fps", power: nil) }
+    duel.update_columns(challenger_cards: [ *frail.first(14), frail.last.merge(attack: 2, defence: 9) ], opponent_cards: frail,
+      challenger_draw_order: (0...15).to_a, opponent_draw_order: (0...15).to_a)
+    until duel.reload.state == "finished"
+      board = duel.revealed_board
+      cards = board.hand(:challenger).zip(open_middle(board.turn)).select(&:last).map { |card, slot| { card:, slot: } }
+      play_turn(duel, board.turn, cards, cards)
+    end
+
+    open_board(duel)
+
+    assert_select ".arena-result[data-outcome=win] .arena-result__label", text: I18n.t("duels.arena.result.played_out", locale: :en)
+  end
+
   test "a rated season duel won shows the duel capsule and the rating it moved" do
     duel = started
     duel.update_columns(state: "finished", ending: "points", result: "challenger", mode: "live", ended_at: Time.current, capsule: "granted")

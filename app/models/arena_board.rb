@@ -75,17 +75,19 @@ class ArenaBoard
     { **stand.to_h, base: face.attack, base_defence: face.defence, shifts: stand.shifts.map(&:to_h), end: (slot.to_h.slice(:attack, :defence, :full) if slot.face) }
   end
 
+  # Neither side had a card left: the score already counts the turns that were still to come.
+  def played_out?
+    return false unless %i[points spent].include?(ending) && last_turn&.struck == mine.slots.size && last_turn.number < Game::SeasonDuels.turn_limit
+
+    sides = [ mine, theirs ]
+    sides.all? { it.hand_count.zero? && it.deck_count.zero? } && sides.any? { |side| side.slots.any?(&:face) }
+  end
+
   def last_turn_number = last_turn&.number
 
   def opening_hand? = last_turn.nil? && !finished?
 
   def opening?(slot) = last_turn.present? && !finished? && slot.open && slot.face.nil? && slot.opens_on == turn
-
-  # What drawing from an empty pile cost, by the power that drew; nil for the card drawn as the turn ends.
-  def fatigue_costs(side)
-    events = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
-    events.group_by(&:cause).transform_values { |drawn| drawn.sum(&:amount) }
-  end
 
   private
 

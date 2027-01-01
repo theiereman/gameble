@@ -39,7 +39,7 @@ const numbered = (side: string, figures: object) => {
 }
 
 const track = (lead: number) =>
-  `<div class="arena-track" data-lead="${lead}" aria-valuemax="100"><span class="arena-track__lead"></span></div>`
+  `<div class="arena-track" data-lead="${lead}" data-full="100" aria-valuemax="100"><span class="arena-track__lead"></span></div>`
 
 const watched = (root: HTMLElement) => {
   const effects = new BoardEffects(root)
@@ -168,7 +168,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.append(serverTemplate(track(6)).content)
     root.querySelector('[data-side="mine"]')!.append(mark("plan", { amount: 6 }))
     const { effects, points, strike } = watched(root)
-    new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+    new TurnStage(root, { lead: 0, goal: 100, full: 100 }, effects).play()
 
     vi.advanceTimersByTime(ARRIVED)
     expect(points.mock.calls).toEqual([[root.querySelector('[data-side="mine"]'), "mine", 6]])
@@ -183,7 +183,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
     root.querySelector('[data-side="mine"]')!.append(mark("out", { by: 2 }), mark("bonus", { by: 2, amount: 2 }))
     const { effects, points } = watched(root)
-    const length = new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+    const length = new TurnStage(root, { lead: 0, goal: 100, full: 100 }, effects).play()
 
     vi.advanceTimersByTime(ARRIVED + FALLS + 90)
     expect(points.mock.calls).toEqual([[root.querySelector('[data-side="mine"]'), "mine", 2]])
@@ -314,7 +314,7 @@ describe("the playback of a revealed turn on the board", () => {
     it("sends the damage past its life from it to the bar, before the next strike", () => {
       const root = edgeKill()
       const { effects, points } = watched(root)
-      new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+      new TurnStage(root, { lead: 0, goal: 100, full: 100 }, effects).play()
       const lead = () => root.querySelector(".arena-track__lead")!.textContent
 
       vi.advanceTimersByTime(FALLS + 89)
@@ -370,17 +370,36 @@ describe("the playback of a revealed turn on the board", () => {
     expect(hurt.mock.calls.filter(([slot]) => slot === mine)).toEqual([[mine, 3, false]])
   })
 
-  it("sends what fatigue costs from the pile to the bar as the turn settles", () => {
+  it("scores an empty slot in two halves for a card that strikes twice", () => {
     const root = board()
-    root.append(serverTemplate(`<div data-side="theirs" class="arena-pile"></div>${track(3)}`).content)
-    root.querySelector(".arena-pile")!.append(mark("fatigue", { amount: 3 }))
+    root.append(serverTemplate(track(10)).content)
+    const [mine, theirs] = ["mine", "theirs"].map((side) => root.querySelector<HTMLElement>(`[data-side="${side}"]`)!)
+    theirs.querySelector(".arena-slot__card")!.remove()
+    mine.dataset.twice = "true"
+    mine.append(mark("points", { amount: 10 }))
     const { effects, points } = watched(root)
-    const length = new TurnStage(root, { lead: 0, goal: 100 }, effects).play()
+    const length = new TurnStage(root, { lead: 0, goal: 100, full: 100 }, effects).play()
+
+    vi.advanceTimersByTime(length)
+    expect(points.mock.calls).toEqual([
+      [theirs, "mine", 5],
+      [theirs, "mine", 5],
+    ])
+  })
+
+  it("closes the ends of the bar in as the turn settles, when the lead that wins has shrunk", () => {
+    const root = board()
+    root.append(serverTemplate(track(12).replace('aria-valuemax="100"', 'aria-valuemax="80"')).content)
+    const { effects } = watched(root)
+    const tighten = vi.spyOn(effects.lead, "tighten")
+    const length = new TurnStage(root, { lead: 12, goal: 90, full: 100 }, effects).play()
+    const bar = root.querySelector(".arena-track")!
 
     vi.advanceTimersByTime(length - SETTLES)
-    expect(points.mock.calls).toEqual([[root.querySelector(".arena-pile"), "mine", 3]])
-    vi.advanceTimersByTime(300 + 2 * 34)
-    expect(root.querySelector(".arena-track__lead")!.textContent).toBe("3")
+    expect(bar.classList).toContain("arena-track--goal-9")
+    vi.advanceTimersByTime(SETTLES)
+    expect(tighten).toHaveBeenCalledOnce()
+    expect(bar.className).toMatch(/--goal-8(?!.*--goal-9)/)
   })
 
   it("gives a card a strike killed its full life back as it revives", () => {
@@ -402,7 +421,7 @@ describe("the playback of a revealed turn on the board", () => {
     root.querySelector('[data-side="theirs"] > .arena-slot__card')!.remove()
     root.querySelector('[data-side="mine"]')!.append(mark("points", { amount: 6 }))
     root.append(serverTemplate(track(10)).content)
-    const length = new TurnStage(root, { lead: -2, goal: 100 }).play()
+    const length = new TurnStage(root, { lead: -2, goal: 100, full: 100 }).play()
     const lead = () => root.querySelector(".arena-track__lead")!.textContent
 
     expect(lead()).toBe("2")

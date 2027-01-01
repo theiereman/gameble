@@ -1,6 +1,6 @@
 # The steps of the season duel tutorial, each drawn with the board's own cards and slots.
 class SeasonTutorial
-  SCENES = %w[lead cards strike edges families fatigue].freeze
+  SCENES = %w[lead cards strike edges families shrink].freeze
 
   Face = Data.define(:token, :family, :rarity, :cost, :attack, :defence, :power, :title, :image_url, :printed)
   Cell = Data.define(:face, :defence, :mark, :kind)
@@ -13,6 +13,8 @@ class SeasonTutorial
   def scenes = SCENES
 
   def lead = figures[:goal] * 13 / 20
+
+  def shrunk_goal = figures[:goal] - 3 * figures[:step]
 
   def sample = self.class.face(:titan, cost: 3)
 
@@ -27,7 +29,8 @@ class SeasonTutorial
 
   def families = Game::SeasonDuels.families
 
-  def figures = { goal: Game::SeasonDuels.goal, first: Game::SeasonDuels.energy.first, most: Game::SeasonDuels.energy.last, limit: Game::SeasonDuels.turn_limit }
+  def figures = { goal: Game::SeasonDuels.goal, first: Game::SeasonDuels.energy.first, most: Game::SeasonDuels.energy.last, limit: Game::SeasonDuels.turn_limit,
+    step: Game::SeasonDuels.goal_step }
 
   private
     def hurt(token, by:)

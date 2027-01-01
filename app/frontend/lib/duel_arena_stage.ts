@@ -20,6 +20,7 @@ const POINTS_LEAVE_MS = 110
 const LANDS_MS = FOE_FLIES_MS + SLAM_MS
 const POWER_ACTS_MS = 500
 const POWER_ENDS_MS = 1150
+const TIGHTENS_MS = 200
 const SETTLED_MS = 640
 const LOCKED_MS = 340
 const NEXT_LOSER_MS = 75
@@ -208,7 +209,14 @@ export class TurnStage {
     this.fall(falling)
     this.figures.endAll()
     this.sendPoints(this.marks.settled())
+    this.later(TIGHTENS_MS, () => this.tighten())
     this.later(SETTLED_MS, () => this.paintLead(this.after))
+  }
+
+  private tighten(): void {
+    if (!this.after || !this.shown || this.after.goal >= this.shown.goal) return
+    this.effects.lead.tighten()
+    this.paintLead({ ...this.shown, goal: this.after.goal })
   }
 
   // The bar locks, then a beaten opponent's cards crumble one after the other; a player's own defeat blows the whole board up.
@@ -292,16 +300,15 @@ export class TurnStage {
     this.shown = state
   }
 
-  // Points leave the card or the pile they come from, one grain each, and push the bar a notch as they reach it.
+  // Points leave the card they come from, one grain each, and push the bar a notch as they reach it.
   private sendPoints(marks: HTMLElement[]): void {
     for (const mark of marks) {
       const amount = Number(mark.dataset.amount ?? 0)
-      const from = mark.closest<HTMLElement>(".arena-slot, .arena-pile__summary, [data-side]")
+      const from = mark.closest<HTMLElement>(".arena-slot, [data-side]")
       if (!amount || !from) continue
       const side = this.marks.sign(mark) > 0 ? "mine" : "theirs"
       const overflowing = mark.dataset.kind === "overflow"
-      const figure = mark.dataset.kind === "fatigue" ? `-${amount}` : `+${amount}`
-      if (!OWN_NAME.has(mark.dataset.kind!)) this.effects.gained(from, side, figure, overflowing ? 14 : 0)
+      if (!OWN_NAME.has(mark.dataset.kind!)) this.effects.gained(from, side, `+${amount}`, overflowing ? 14 : 0)
       this.fly(from, side, amount)
     }
   }

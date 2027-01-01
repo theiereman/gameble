@@ -109,11 +109,39 @@ export class LeadEffects {
     }
   }
 
+  // The ends of the bar close in: each throws sparks towards the middle.
+  tighten(): void {
+    const wall = this.wall()
+    for (const way of [-1, 1]) {
+      const { x, y } = this.leadEnd(way * wall)
+      this.layer.show(90, () => this.layer.fill(x - 1, y - 7, 2, 14, LOSS[0]))
+      for (let i = 0; i < 12; i++)
+        this.layer.throw({
+          x,
+          y: y + between(-6, 6),
+          vx: -way * between(20, 150),
+          vy: between(-70, 50),
+          gravity: 160,
+          drag: 3,
+          width: pick([1, 2]),
+          colour: pick(LOSS),
+          life: between(220, 460),
+        })
+    }
+  }
+
+  // Where the bar ends now, in hundredths of what it was when the duel began.
+  private wall(): number {
+    const { goal, full } = this.root.querySelector<HTMLElement>(".arena-track")?.dataset ?? {}
+    return goal && full ? (Number(goal) * 100) / Number(full) : 100
+  }
+
   private leadEnd(percent?: number): Spot {
     const track = this.root.querySelector<HTMLElement>(".arena-track")
     if (!track) return { x: 0, y: 0 }
-    const goal = Number(track.getAttribute("aria-valuemax")) || 100
-    const lead = percent ?? clamp((Number(track.dataset.shown ?? track.dataset.lead) * 100) / goal, -100, 100)
+    const full = Number(track.dataset.full) || 100
+    const wall = this.wall()
+    const lead = clamp(percent ?? (Number(track.dataset.shown ?? track.dataset.lead) * 100) / full, -wall, wall)
     const { x, y } = this.layer.centre(track)
     return { x: x + (track.offsetWidth * lead) / 200 / (2 * this.layer.scale), y }
   }

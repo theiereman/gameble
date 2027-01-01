@@ -23,7 +23,6 @@
   .arena-mark--bonus,
   .arena-mark--plan,
   .arena-mark--overflow,
-  .arena-mark--fatigue,
   .arena-mark--out
 ) {
   display: none;

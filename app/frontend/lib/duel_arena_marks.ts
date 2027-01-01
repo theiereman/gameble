@@ -7,9 +7,8 @@ export type Fall = { spot: Spot; at: number; only: string; last: boolean }
 
 export const UNCAUSED = ":not([data-cause])"
 export const GONE = "arena-slot__card--gone"
-const SCORED = ':is([data-kind="points"], [data-kind="bonus"], [data-kind="fatigue"])'
+const SCORED = ':is([data-kind="points"], [data-kind="bonus"])'
 const ALL_COLUMNS = 5
-const TAKEN_FROM_BEARER = ["overflow", "fatigue"]
 
 // Reads what a turn did from the marks the server left on the board's slots.
 export class BoardMarks {
@@ -159,8 +158,7 @@ export class BoardMarks {
   }
 
   settled(): HTMLElement[] {
-    const kinds = ':is([data-kind="bonus"], [data-kind="fatigue"])'
-    return [...this.root.querySelectorAll<HTMLElement>(`.arena-mark${kinds}${UNCAUSED}:not([data-by])`)]
+    return [...this.root.querySelectorAll<HTMLElement>(`.arena-mark[data-kind="bonus"]${UNCAUSED}:not([data-by])`)]
   }
 
   caused(cause: number, kind: string): HTMLElement[] {
@@ -181,10 +179,10 @@ export class BoardMarks {
     return marks.reduce((sum, mark) => sum + Number(mark.dataset.amount ?? 0) * this.sign(mark), 0)
   }
 
-  // Points count for the side that carries them, except those that went past its card or that fatigue costs it.
+  // Points count for the side that carries them, except those that went past its card.
   sign(mark: HTMLElement): number {
     const mine = mark.closest<HTMLElement>("[data-side]")?.dataset.side === "mine"
-    return mine === TAKEN_FROM_BEARER.includes(mark.dataset.kind!) ? -1 : 1
+    return mine === (mark.dataset.kind === "overflow") ? -1 : 1
   }
 
   // A card falls with the power or the strike that killed it; one that lost what held it up, as the turn settles.

@@ -2786,7 +2786,7 @@ en:
         summons: "End the turn to see the Recruits arrive."
         family: "Three FPS cards are in play: their family is active and each gains 1 attack. A fourth would make it 2."
         your_turn: "Your turn: finish the duel."
-        fatigue: "Your pile is empty: every card you draw costs you points, one more each time."
+        shrink: "Both piles are empty, so the bar shrinks: a lead of %{goal} points is enough, then 10 fewer each turn."
         legendary: "%{card} is a legendary: its power, Ace, has just hurt every opposing card, even on the edge."
         edge: "A card on the edge strikes diagonally, and the card it hits strikes back."
         next: "Continue"
@@ -2871,9 +2871,6 @@ en:
           theirs:
             one: "%{count} card left in your opponent's deck"
             other: "%{count} cards left in your opponent's deck"
-        fatigue:
-          mine: Your deck is empty. The next card you draw will cost you %{count}.
-          theirs: Your opponent's deck is empty. The next card they draw will cost them %{count}.
         label:
           mine: Your deck
           theirs: Your opponent's deck
@@ -2913,7 +2910,7 @@ en:
           text: Summons 2 Ashen spirits 2/3. Your RPG cards gain +1 attack and +1 HP for the game. It rises once.
         endurance:
           name: Endurance
-          text: While it is in play, fatigue costs you half as many points.
+          text: Every turn, it gets 2 HP back.
         escape:
           name: Escape from the Underworld
           text: Deals 3 damage to its target and the cards next to it. The first time it falls, it goes back to your hand with +2 attack.
@@ -2960,6 +2957,7 @@ en:
       ready: Ready
       rotate: Turn your phone on its side to play.
       result:
+        played_out: "No cards left to play: the last turns are already counted."
         compose: "Build my deck"
         again: Play again
         back: Back to duels
@@ -3032,10 +3030,10 @@ en:
         turn: Turn %{number}
       families:
         title: Families
-        caption: Several cards of one family in play unlock its bonus.
-      fatigue:
-        title: Fatigue
-        caption: "Once your draw pile is empty, every card you draw costs you points, one more each time. At turn %{limit}, whoever leads wins."
+        caption: In play, cards of one family unlock its bonus. One legendary per deck.
+      shrink:
+        title: The bar shrinks
+        caption: "Once both draw piles are empty, the lead you need drops by %{step} points a turn. At turn %{limit}, whoever leads wins."
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"

@@ -6,15 +6,12 @@
       <% if state.deck_count.positive? %>
         <%= arena_back_image(board.players.fetch(side).back, :l) %>
       <% else %>
-        <span class="arena-pile__fatigue">−<%= state.fatigue %></span>
+        <span class="arena-pile__dry">0</span>
       <% end %>
       <span class="arena-pile__foot"><small><%= t("duels.arena.pile.name") %></small><b class="arena-pile__count"><%= state.deck_count %></b></span>
-      <% board.fatigue_costs(side).each do |cause, points| %>
-        <%= tag.span "−#{points}", class: "arena-mark arena-mark--fatigue", data: { kind: "fatigue", amount: points, cause: }, aria: { hidden: true } %>
-      <% end %>
     </summary>
     <p class="arena-pile__tip">
-      <%= state.deck_count.positive? ? t("duels.arena.pile.count.#{side}", count: state.deck_count) : t("duels.arena.pile.fatigue.#{side}", count: state.fatigue) %>
+      <%= t("duels.arena.pile.count.#{side}", count: state.deck_count) %>
     </p>
   </details>
 </div>

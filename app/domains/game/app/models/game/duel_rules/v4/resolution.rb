@@ -2,7 +2,7 @@ module Game
   class DuelRules
     module V4
       # One revealed turn, worked on copies of the board's sides: the placed cards arrive, their powers fire (legendaries first),
-      # the columns strike from left to right, each one's damage landing before the next, and both sides draw or tire.
+      # the columns strike from left to right, each one's damage landing before the next, and both sides draw.
       # Nothing more happens once a power or a column has filled the bar.
       class Resolution
         Blow = Data.define(:role, :slot, :by, :amount)
@@ -41,6 +41,8 @@ module Game
           ROLES.each { @sides[it][:score] += @gains[it] }
           self
         end
+
+        def decided? = ROLES.map { side(it)[:score] + @gains[it] }.reduce(:-).abs >= @board.goal
 
         def card_of(role, unit) = @board.unit_card(role, unit)
 
@@ -103,9 +105,7 @@ module Game
 
         def draw(role, count)
           count.times do
-            next tire(role) if side(role)[:deck].empty?
-
-            side(role)[:hand] << side(role)[:deck].shift if side(role)[:hand].size < HAND_LIMIT
+            side(role)[:hand] << side(role)[:deck].shift if side(role)[:deck].any? && side(role)[:hand].size < HAND_LIMIT
           end
         end
 
@@ -129,8 +129,6 @@ module Game
             end
           end
         end
-
-        def decided? = ROLES.map { side(it)[:score] + @gains[it] }.reduce(:-).abs >= GOAL
 
         def play_powers(arrivals)
           ranked = arrivals.each_with_index.sort_by { |(role, _, unit), order| [ -RARITIES.index(card_of(role, unit).rarity), order ] }
@@ -297,14 +295,6 @@ module Game
           score_bonus(role, slot, points, unit, by:)
           side(role)[:recycled] << unit[:card]
           side(role)[:deck] << unit[:card]
-        end
-
-        # Drawing from an empty deck costs points, one more each time; the cards in play feel nothing of it.
-        def tire(role)
-          side(role)[:fatigue] += 1
-          tired = Powers.fatigue_cost(side(role)[:fatigue], slots(role).compact.map { card_of(role, it).power })
-          side(role)[:score] -= tired
-          @events << Event.new(role:, slot: nil, kind: :fatigue, amount: tired, card: nil)
         end
       end
     end

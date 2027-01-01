@@ -169,21 +169,6 @@
   font: var(--font-body-small);
 }
 
-.season-scene__pile {
-  width: 96px;
-  height: 128px;
-  border: 2px dashed var(--color-danger-text);
-  background: color-mix(in srgb, var(--color-danger-text) 14%, transparent);
-}
-
-.season-scene--fatigue .season-scene__mark:nth-of-type(3) {
-  font-size: 2.5rem;
-}
-
-.season-scene--fatigue .season-scene__mark:nth-of-type(4) {
-  font-size: 3.5rem;
-}
-
 @media (max-width: 719px) {
   .season-scene {
     --scene-height: clamp(168px, calc(100dvh - 436px), 280px);

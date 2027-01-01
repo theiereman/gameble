@@ -158,7 +158,7 @@
     display: inline;
   }
 
-  .arena-pile__fatigue {
+  .arena-pile__dry {
     order: 1;
     font-size: calc(14 * var(--arena-px));
   }

@@ -47,10 +47,10 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
 
   test "a shorter pile runs dry sooner, and the cards left out of it do not count as fallen" do
     board = rules.start(mode: :practice, challenger: deck, opponent: deck, decks: rules::ROLES.index_with { (0...rules::DECK_SIZE).to_a }, pile: 1)
-    tired = play(skip_turns(board, 1), challenger: at([ 0, 2 ]))
+    dry = play(skip_turns(board, 1), challenger: at([ 0, 2 ]))
 
     assert_equal [ 4 ], board.deck(:challenger)
-    assert_equal [ 1, 0 ], [ tired.fatigue(:challenger), tired.cards_out(:challenger) ]
+    assert_equal [ 80, 0 ], [ dry.goal, dry.cards_out(:challenger) ]
   end
 
   test "the centre opens first, then its neighbours, then the edges" do
@@ -143,12 +143,12 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
   end
 
   test "a power that fills the bar ends the duel before any card strikes" do
-    expansion = card(9, 9, rarity: :legendary, power: :expansion)
-    board = without_deck(start(challenger: deck(expansion)), :challenger)
-    board = board.with(sides: board.sides.merge(challenger: board.side(:challenger).merge(score: -98)))
+    wonder = card(9, 9, family: :strategy, rarity: :legendary, power: :cultural_victory)
+    board = start(challenger: deck(wonder))
+    board = board.with(sides: board.sides.merge(challenger: board.side(:challenger).merge(score: 95)))
     board = play(board, challenger: at([ 0, 2 ]))
 
-    assert_equal [ :points, :opponent, 0, -101 ], [ board.ending, board.result, board.turns.last.struck, board.scores.fetch(:challenger) ]
+    assert_equal [ :points, :challenger, 0, 103 ], [ board.ending, board.result, board.turns.last.struck, board.scores.fetch(:challenger) ]
   end
 
   test "a duel still undecided at the turn limit goes to the leader" do
@@ -164,34 +164,36 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     assert_equal [ :points, 2 ], rules.replay(start(challenger: deck(giant)), turns).then { [ it.ending, it.revealed_turns ] }
   end
 
-  test "drawing from an empty deck costs points, one more each time, and wears no card" do
-    board = play(without_deck(start(challenger: deck(card(0, 30))), :challenger), challenger: at([ 0, 2 ]))
-    board = skip_turns(board, 1)
+  def dry(board) = board.with(sides: rules::ROLES.index_with { board.side(it).merge(deck: []) })
 
-    assert_equal [ 2, -3 ], [ board.fatigue(:challenger), board.scores.fetch(:challenger) ]
-    assert_equal 0, board.slots(:challenger)[2][:worn]
+  test "the lead that wins shrinks every turn once both decks are empty, down to its last step" do
+    one_sided = play(without_deck(start, :challenger))
+    board = dry(start)
+
+    assert_equal [ 100, { challenger: 0, opponent: 0 } ], [ one_sided.goal, one_sided.scores ]
+    assert_equal [ 90, 80, 70, 10, 10 ], [ 1, 2, 3, 9, 12 ].map { skip_turns(board, it).goal }
   end
 
-  test "a power that draws from an empty deck tires its side once a card, and points back at the power" do
-    expansion = card(0, 5, rarity: :legendary, power: :expansion)
-    board = play(without_deck(start(challenger: deck(expansion)), :challenger), challenger: at([ 0, 2 ]))
-    tired = board.turns.last.events.select { it.kind == :fatigue && it.role == :challenger }
+  test "a lead the bar shrinks down to wins as the turn ends, and a bar already full shrinks no more" do
+    { 89 => [ nil, 90 ], 90 => [ :points, 90 ], 101 => [ :points, 100 ] }.each do |lead, (ending, goal)|
+      board = dry(start)
+      board = play(board.with(sides: board.sides.merge(challenger: board.side(:challenger).merge(score: lead))))
 
-    assert_equal [ [ 1, 0 ], [ 2, 0 ], [ 3, nil ] ], tired.map { [ it.amount, it.cause ] }
-    assert_equal(-6, board.scores.fetch(:challenger))
+      assert_equal [ ending, goal ], [ board.ending, board.goal ], lead
+    end
+  end
+
+  test "endurance gives its card two life back every turn" do
+    lasting = card(0, 9, family: :survival, rarity: :epic, power: :endurance)
+    board = play(start(challenger: deck(lasting), opponent: deck(card(3, 9))), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal [ 1, 2 ], [ board, play(board) ].map { it.slots(:challenger)[2][:worn] }
   end
 
   test "a full hand draws nothing from a deck that still holds cards" do
     board = skip_turns(start, 3)
 
-    assert_equal [ 5, 10, 0 ], [ board.hand(:challenger).size, board.deck(:challenger).size, board.fatigue(:challenger) ]
-  end
-
-  test "endurance halves what fatigue costs while it is in play" do
-    lasting = card(0, 30, rarity: :epic, power: :endurance)
-    board = play(without_deck(start(challenger: deck(lasting)), :challenger), challenger: at([ 0, 2 ]))
-
-    assert_equal(-(1 + 1 + 2 + 2), skip_turns(board, 3).scores.fetch(:challenger))
+    assert_equal [ 5, 10 ], [ board.hand(:challenger).size, board.deck(:challenger).size ]
   end
 
   test "two sides that run out of cards end the duel on the lead" do
@@ -200,7 +202,28 @@ class Game::DuelRulesV4Test < ActiveSupport::TestCase
     board = play(board.with(sides:), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
 
     assert_equal [ :spent, :challenger ], [ board.ending, board.result ]
-    assert_equal({ challenger: 0, opponent: -1 }, board.scores)
+    assert_equal({ challenger: 1, opponent: 0 }, board.scores)
+  end
+
+  def last_cards(challenger:, opponent:)
+    board = start(challenger: deck(challenger), opponent: deck(opponent))
+    board = board.with(sides: rules::ROLES.index_with { board.side(it).merge(deck: [], hand: [ 0 ]) })
+    play(board, challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+  end
+
+  test "once neither side has a card left, the duel ends at once on the score its last turns lead to" do
+    { 0 => [ :spent, :draw, 0, 10 ], 2 => [ :points, :challenger, 16, 10 ], 10 => [ :points, :challenger, 50, 50 ] }.each do |attack, (ending, result, lead, goal)|
+      board = last_cards(challenger: card(attack, 99), opponent: card(0, attack))
+
+      assert_equal [ ending, result, 1, lead, goal ], [ board.ending, board.result, board.revealed_turns, board.lead(:challenger), board.goal ]
+    end
+  end
+
+  test "a card still to come back to a hand keeps the duel going" do
+    board = last_cards(challenger: card(0, 2, rarity: :epic, power: :death_loop), opponent: card(1, 99))
+
+    assert_nil board.ending
+    assert_equal [ 0 ], play(board).hand(:challenger)
   end
 
   test "a family's synergy grows with its cards in play, and a legendary counts twice" do

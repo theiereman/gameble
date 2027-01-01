@@ -17,8 +17,9 @@ module Game
         CULTURE_POINTS = 8
         EXPANSION_DRAW = 2
         COASTER_POINTS = 2
+        ENDURANCE_HEALS = 2
 
-        EACH_TURN = %i[cultural_victory harvest roller_coaster infirmary].freeze
+        EACH_TURN = %i[cultural_victory harvest roller_coaster infirmary endurance].freeze
 
         def self.acts_each_turn?(power) = EACH_TURN.include?(power)
 
@@ -29,9 +30,6 @@ module Game
         def self.return_boost(power) = RETURN_BOOSTS.fetch(power)
 
         def self.strikes_twice?(power) = power == :dash
-
-        # The nth card drawn from an empty deck costs n points, half as many when a power softens it.
-        def self.fatigue_cost(times, powers) = powers.include?(:endurance) ? times.ceildiv(2) : times
 
         def self.play(turn, role, slot, unit, power)
           return turn.summon(role, slot, *SUMMONS.fetch(power)) if SUMMONS.key?(power)
@@ -63,9 +61,13 @@ module Game
             builders.each { it[:attack_bonus] += 1 unless it.equal?(unit) }
             turn.gain(role, builders.size)
           when :roller_coaster then turn.gain(role, COASTER_POINTS)
-          when :infirmary then turn.units_of(role, :management).each { it[:worn] = [ it[:worn] - 1, 0 ].max }
+          when :infirmary then heal(turn.units_of(role, :management), 1)
+          when :endurance then heal([ unit ], ENDURANCE_HEALS)
           end
         end
+
+        def self.heal(units, amount) = units.each { it[:worn] = [ it[:worn] - amount, 0 ].max }
+        private_class_method :heal
 
         def self.hurt_foes(turn, foe, amount, slots)
           slots.each { turn.hurt(foe, it, amount, turn.counts(foe)) if turn.slots(foe)[it] }

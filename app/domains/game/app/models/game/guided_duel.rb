@@ -1,7 +1,7 @@
 module Game
   # The first duel a player learns on, under the season's own rules. Its first turns are scripted, a step at a time; then the
   # player finishes the duel alone, and what they had not met yet is explained once it has happened. Both decks are drawn in
-  # a fixed order from a short pile, so that fatigue comes early.
+  # a fixed order from a short pile, so that the bar shrinks early.
   module GuidedDuel
     Step = Data.define(:key, :act, :spot, :side, :slot, :card, :foe) do
       def initialize(key:, act:, spot: nil, side: nil, slot: nil, card: nil, foe: nil) = super
@@ -28,7 +28,7 @@ module Game
     ].freeze
     BOT_SCRIPT = [ {}, { THYMESIA => 2 }, { TYRANNY => 4 } ].freeze
     HANDOVER = [ read(:family, :family), read(:your_turn, :hand) ].freeze
-    DISCOVERIES = %i[fatigue legendary edge].freeze
+    DISCOVERIES = %i[shrink legendary edge].freeze
 
     def self.cards = snapshot(DECK)
 
@@ -65,15 +65,16 @@ module Game
     def self.discoveries(board)
       alone = board.turns.drop(SCRIPT.size)
       alone.each_index.with_object([]) do |last, found|
-        latest_first = alone.first(last + 1).reverse.flat_map(&:events)
+        latest_first = alone.first(last + 1).reverse
         unexplained = DISCOVERIES - found.compact.map(&:key)
         found << unexplained.filter_map { discovery(it, latest_first) }.first
       end
     end
 
-    def self.discovery(key, events)
+    def self.discovery(key, turns)
+      events = turns.flat_map(&:events)
       case key
-      when :fatigue then read(:fatigue, :pile) if events.any? { it.kind == :fatigue && it.role == :challenger }
+      when :shrink then read(:shrink, :track) if turns.first.goal < DuelRules.arena::GOAL
       when :legendary
         fired = events.find { it.kind == :power && it.role == :challenger && it.card == DECK.index(COUNTER_STRIKE) }
         read(:legendary, :slot, side: :mine, slot: fired.slot, card: fired.card) if fired

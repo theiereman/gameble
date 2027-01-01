@@ -22,7 +22,9 @@
         <% elsif board.practice && !board.guided %>
           <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.lanes.result.practice") %></span></p>
         <% end %>
-        <% if board.ending != :points %>
+        <% if board.played_out? %>
+          <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.arena.result.played_out") %></span></p>
+        <% elsif board.ending != :points %>
           <p class="arena-result__fact"><span class="arena-result__label"><%= t("duels.arena.result.ending.#{board.ending}", limit: Game::SeasonDuels.turn_limit) %></span></p>
         <% end %>
         <% if board.capsule == :granted %>
