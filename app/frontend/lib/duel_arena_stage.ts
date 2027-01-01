@@ -33,6 +33,7 @@ export class TurnStage {
   private readonly figures: CardFigures
   private readonly marks: BoardMarks
   private finished = false
+  private striking: HTMLElement[] = []
   private openedAt = -OPENING_MS
   private shown: LeadState | undefined
   private release: () => void = () => {}
@@ -116,9 +117,12 @@ export class TurnStage {
     }
     if (beat.kind === "plan") this.move(this.marks.worth(this.marks.plans()))
     if (beat.kind === "strike") {
-      this.marks.dealt(beat.strikers).forEach(({ slot, mark }) => this.figures.hit(slot, Number(mark.dataset.amount)))
-      const scored = this.marks.blows(beat).flatMap(({ from }) => this.marks.scored(from))
-      this.move(this.marks.worth([...scored, ...this.marks.spoils(beat)]))
+      this.marks.hits(beat).forEach(({ slot, amount }) => this.figures.hit(slot, amount))
+      const scored = this.marks.blows(beat).map(({ from }) => {
+        const points = this.marks.pointsOf(beat, from)
+        return from.dataset.side === "mine" ? points : -points
+      })
+      this.move(scored.reduce((sum, points) => sum + points, this.marks.worth(this.marks.spoils(beat))))
     }
     falling.forEach((fall) => this.leave(fall))
     falling.filter((fall) => fall.last).forEach((fall) => done(this.marks.slot(fall.spot)))
@@ -133,7 +137,7 @@ export class TurnStage {
 
   private held(beat: Extract<Beat, { kind: "strike" }>, falling: Fall[]): number {
     if (falling.length) return KILL_HOLDS_MS
-    return this.marks.dealt(beat.strikers).length ? HIT_HOLDS_MS : MISS_HOLDS_MS
+    return this.marks.hits(beat).length ? HIT_HOLDS_MS : MISS_HOLDS_MS
   }
 
   private fall(falling: Fall[]): void {
@@ -165,17 +169,15 @@ export class TurnStage {
   private strike(beat: Extract<Beat, { kind: "strike" }>, falling: Fall[]): void {
     const blows = this.marks.blows(beat)
     const held = this.held(beat, falling)
-    blows.forEach((blow) => {
-      blow.from.classList.add("arena-slot--strike")
-      this.effects.strike(blow)
-    })
-    this.later(this.duration(beat, falling), () =>
-      blows.forEach((blow) => blow.from.classList.remove("arena-slot--strike")),
-    )
+    const strikers = blows.map(({ from }) => from)
+    this.raise(strikers)
+    blows.forEach((blow) => this.effects.strike(blow))
+    this.marks.answerMark(beat)?.classList.add("arena-mark--shown")
+    this.later(this.duration(beat, falling), () => this.striking === strikers && this.raise([]))
     this.later(STRIKE_LANDS_MS, () => {
       this.effects.shake(falling.length ? 7 : held === HIT_HOLDS_MS ? 4 : 3, held, falling.length ? 300 : 240)
-      blows.forEach((blow) => (blow.standing ? this.effects.recoil(blow) : this.missed(blow)))
-      this.marks.dealt(beat.strikers).forEach(({ slot, mark }) => this.hurt(slot, mark, falling))
+      blows.forEach((blow) => (blow.standing ? this.effects.recoil(blow) : this.missed(beat, blow)))
+      this.marks.hits(beat).forEach(({ slot, amount }) => this.hurt(slot, amount, falling))
     })
     this.later(STRIKE_LANDS_MS + held + FALL_STARTS_MS, () => {
       if (falling.length) this.effects.shake(5, 0, 260)
@@ -185,18 +187,24 @@ export class TurnStage {
     })
   }
 
-  private missed(blow: Blow): void {
+  private raise(strikers: HTMLElement[]): void {
+    this.striking.forEach((slot) => slot.classList.remove("arena-slot--strike"))
+    strikers.forEach((slot) => slot.classList.add("arena-slot--strike"))
+    this.striking = strikers
+  }
+
+  private missed(beat: Extract<Beat, { kind: "strike" }>, blow: Blow): void {
     this.effects.through(blow.to)
-    const points = this.marks.scored(blow.from)
-    if (!points.length) return
-    this.effects.gained(blow.to, blow.from.dataset.side as Side, `+${this.marks.sum(points)}`)
-    this.later(POINTS_LEAVE_MS, () => this.fly(blow.to, blow.from.dataset.side as Side, this.marks.sum(points)))
+    const points = this.marks.pointsOf(beat, blow.from)
+    if (!points) return
+    this.effects.gained(blow.to, blow.from.dataset.side as Side, `+${points}`)
+    this.later(POINTS_LEAVE_MS, () => this.fly(blow.to, blow.from.dataset.side as Side, points))
   }
 
   private settle(falling: Fall[]): void {
     this.root
       .querySelectorAll<HTMLElement>(`.arena-slot > .arena-mark[data-kind="hit"]:not([data-by])${UNCAUSED}`)
-      .forEach((mark) => this.hurt(mark.parentElement!, mark, falling))
+      .forEach((mark) => this.hurt(mark.parentElement!, Number(mark.dataset.amount), falling))
     this.fall(falling)
     this.figures.endAll()
     this.sendPoints(this.marks.settled())
@@ -234,7 +242,7 @@ export class TurnStage {
     this.later(POWER_ACTS_MS, () => {
       this.marks.caused(beat.cause, "summon").forEach((slot) => this.land(slot))
       const hits = this.root.querySelectorAll<HTMLElement>(`.arena-mark[data-cause="${beat.cause}"][data-kind="hit"]`)
-      hits.forEach((mark) => this.hurt(mark.parentElement!, mark, falling, false))
+      hits.forEach((mark) => this.hurt(mark.parentElement!, Number(mark.dataset.amount), falling, false))
       if (hits.length) this.effects.shake(4, HIT_HOLDS_MS, 240)
       this.marks.caused(beat.cause, "boost").forEach((slot) => this.boost(slot))
       this.root
@@ -247,8 +255,7 @@ export class TurnStage {
     this.later(POWER_ENDS_MS, () => source?.classList.remove("arena-slot--powering"))
   }
 
-  private hurt(slot: HTMLElement, mark: HTMLElement, falling: Fall[], counted = true): void {
-    const amount = Number(mark.dataset.amount)
+  private hurt(slot: HTMLElement, amount: number, falling: Fall[], counted = true): void {
     if (counted) this.figures.hit(slot, amount)
     const killed = falling.some((fall) => fall.last && this.marks.slot(fall.spot) === slot)
     this.effects.hurt(slot, amount, killed)

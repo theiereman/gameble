@@ -36,8 +36,10 @@
   position: absolute;
   inset: 0;
   display: block;
+  box-sizing: border-box;
+  padding: 0 calc(2 * var(--card-px)) 0 calc(6 * var(--card-px));
   overflow: hidden;
-  background: var(--color-outline);
+  background: var(--color-outline) content-box;
 }
 
 .arena-tube__frame.arena-card {
@@ -48,8 +50,8 @@
 
 .arena-tube__bar {
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(22 * var(--card-px));
+  inset: 0 calc(2 * var(--card-px)) auto calc(6 * var(--card-px));
+  height: calc(22 * var(--arena-slot-w) / 172);
   background:
     linear-gradient(
         90deg,
@@ -68,23 +70,24 @@
 
 .arena-tube__snow {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: calc(6 * var(--card-px));
+  width: calc(100% - 8 * var(--card-px));
   height: 100%;
   image-rendering: pixelated;
 }
 
 .arena-tube__lines {
   position: absolute;
-  inset: 0;
+  inset: 0 calc(2 * var(--card-px)) 0 calc(6 * var(--card-px));
   background: repeating-linear-gradient(0deg, rgb(0 0 0 / 42%) 0 1px, transparent 1px 3px);
 }
 
 .arena-kindle {
   position: absolute;
   top: 0;
-  left: calc(-6 * var(--arena-px));
-  right: calc(-2 * var(--arena-px));
+  left: 0;
+  right: 0;
   z-index: 6;
   box-sizing: border-box;
   height: 100%;
@@ -100,12 +103,19 @@
   pointer-events: none;
 }
 
+/* The ribbons stick out of the card: they are cut at its edge while it is dark. */
+:has(> .arena-kindle) .arena-card__ribbons {
+  clip-path: inset(-100vh -100vw -100vh var(--ribbon-overhang));
+}
+
 .arena-grit,
 .arena-slot > .arena-slot__card--crumbling {
+  --grain-margin: calc(12 * var(--arena-slot-w) / 172);
+
   position: absolute;
-  inset: calc(-12 * var(--arena-px));
-  width: calc(100% + 24 * var(--arena-px));
-  height: calc(100% + 24 * var(--arena-px));
+  inset: calc(-1 * var(--grain-margin));
+  width: calc(100% + 2 * var(--grain-margin));
+  height: calc(100% + 2 * var(--grain-margin));
 }
 
 .arena-grit {
@@ -115,7 +125,7 @@
 }
 
 .arena-slot > .arena-slot__card--crumbling {
-  padding: calc(12 * var(--arena-px));
+  padding: var(--grain-margin);
 }
 
 .arena-slot > .arena-slot__card--gone:not(.arena-slot__card--crumbling) {
@@ -128,4 +138,5 @@
   z-index: 6;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }

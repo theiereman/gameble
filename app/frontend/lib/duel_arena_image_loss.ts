@@ -3,9 +3,7 @@ import type { PixelLayer } from "./duel_arena_pixels"
 
 export type Loss = { towards: 1 | -1; ms: number; slip: number; force: number }
 
-const REEL_GAP = 280
-const SNOW_WIDTH = 180
-const SNOW_HEIGHT = 258
+const SNOW_WIDTH = 172
 const BAR_HEIGHT = 22
 const BEAT_MS = 32
 
@@ -23,7 +21,8 @@ export function loseImage(card: HTMLElement, tube: HTMLElement, layer: PixelLaye
   card.append(tube)
   card.classList.add("arena-card--lost")
   const sync = syncFilter(card, reel, layer.scale)
-  const snow = snowOn(tube.querySelector("canvas"))
+  const tall = Math.round(layer.slot.height * 2)
+  const snow = snowOn(tube.querySelector<HTMLCanvasElement>(".arena-tube__snow"), tall)
   const px = (value: number) => `${(value * layer.scale).toFixed(1)}px`
   let beat = -1
   layer.move(
@@ -31,9 +30,9 @@ export function loseImage(card: HTMLElement, tube: HTMLElement, layer: PixelLaye
     ms,
     (p) => {
       const offset = slip * slipped(p)
-      const edge = towards < 0 ? SNOW_HEIGHT - offset : offset - BAR_HEIGHT
+      const edge = towards < 0 ? tall - offset : offset - BAR_HEIGHT
       frames[0].style.translate = `0 ${px(towards * offset)}`
-      frames[1].style.translate = `0 ${px(towards * (offset - REEL_GAP))}`
+      frames[1].style.translate = `0 ${px(towards * (offset - tall - BAR_HEIGHT))}`
       bar.style.translate = `0 ${px(edge)}`
       lines.style.opacity = (0.8 * force * (1 - p * p)).toFixed(2)
       const glow = 1 + 0.35 * force * (1 - p) ** 3 + (p < 0.12 ? 0.5 * force : 0)
@@ -94,18 +93,18 @@ function syncFilter(card: HTMLElement, reel: HTMLElement, scale: number): SyncFi
 
 type Snow = (progress: number, bar: number | null, force: number, beat: number) => void
 
-function snowOn(canvas: HTMLCanvasElement | null): Snow {
+function snowOn(canvas: HTMLCanvasElement | null, tall: number): Snow {
   const context = canvas?.getContext?.("2d")
   if (!canvas || !context) return () => {}
   canvas.width = SNOW_WIDTH
-  canvas.height = SNOW_HEIGHT
-  const image = context.createImageData(SNOW_WIDTH, SNOW_HEIGHT)
+  canvas.height = tall
+  const image = context.createImageData(SNOW_WIDTH, tall)
   const pixels = new Uint32Array(image.data.buffer)
   return (progress, bar, force, beat) => {
     pixels.fill(0)
     const much = 0.26 * force * (1 - progress) ** 1.3
     const drift = Math.random() * 60
-    for (let y = 0; y < SNOW_HEIGHT; y++) {
+    for (let y = 0; y < tall; y++) {
       const near = bar === null ? 20 : Math.min(20, Math.abs(y - bar))
       const density =
         much * 2.6 * noise(y * 0.045 + drift, beat) ** 3 + 0.42 * force * (1 - near / 20) * (1 - progress * 0.6)

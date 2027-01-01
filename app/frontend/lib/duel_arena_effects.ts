@@ -5,7 +5,7 @@ import { LeadEffects, tonesOf, towards } from "./duel_arena_lead_effects"
 import { between, clamp, colour, DUST, easeOut, ICE, LOSS, pick, spring, type Colour } from "./duel_arena_palette"
 import { PixelLayer } from "./duel_arena_pixels"
 import { portraitOf } from "./duel_arena_portrait"
-import { foe, target, type Side } from "./duel_arena_replay"
+import { foe, type Side } from "./duel_arena_replay"
 import { cloneFirstElement } from "./templates"
 import { wordOf } from "./duel_arena_word"
 
@@ -16,7 +16,8 @@ export const BLOW_MS = 80
 export const FOE_FLIES_MS = 200
 export const SLAM_MS = 65
 
-const CARD = ":scope > :is(.arena-slot__card:not(.arena-slot__card--gone), .arena-hand__card)"
+const PLACED = ":scope > .arena-hand__card"
+const REVEALED = ":scope > .arena-slot__card:not(.arena-slot__card--gone)"
 const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"]
 const SHAKE = [
   [0.9, -0.5],
@@ -56,13 +57,12 @@ export class BoardEffects {
   }
 
   // Wind-up, blow, then back with a spring; two cards facing each other meet in the middle.
-  strike({ from, standing, clash }: Blow): void {
+  strike({ from, to, standing, clash }: Blow): void {
     const card = this.cardIn(from)
     if (!card) return
     const up = towards(sideOf(from))
-    const column = Number(from.dataset.slot)
-    const x = (target(column) - column) * 90
-    const y = up * (clash ? 34 : standing ? 74 : 96)
+    const x = (Number(to.dataset.slot) - Number(from.dataset.slot)) * 90
+    const y = up * (clash ? 0.26 : standing ? 0.57 : 0.74) * this.layer.slot.height
     this.layer.place(
       card,
       WIND_UP_MS,
@@ -92,6 +92,7 @@ export class BoardEffects {
 
   hurt(slot: HTMLElement, amount: number, killed: boolean): void {
     const { x, y } = this.layer.centre(slot)
+    const reach = this.layer.slot.height * 0.48
     this.loseImage(slot, {
       towards: towards(foe(sideOf(slot))),
       ms: killed ? 260 : 340,
@@ -102,7 +103,7 @@ export class BoardEffects {
       const aside = i & 1 ? 1 : -1
       this.layer.throw({
         x: x + aside * 42,
-        y: y + between(-62, 62),
+        y: y + between(-reach, reach),
         vx: aside * between(140, 460),
         vy: 0,
         drag: 5.5,
@@ -246,7 +247,7 @@ export class BoardEffects {
     const rim = this.rimOf(card)
     const rank = this.rankOf(card)
     this.shake(1 + rank * 0.6, 25 + rank * 8, 200)
-    this.raiseDust(x, y + 63, 6 + rank * 2)
+    this.raiseDust(x, y + this.layer.slot.height * 0.49, 6 + rank * 2)
     this.layer.place(card, 220, (p) => ({ y: 5 * spring(p), wide: 1 + 0.02 * spring(p), tall: 1 - 0.025 * spring(p) }))
     this.layer.show(200, (p, elapsed) =>
       this.frame(
@@ -289,6 +290,7 @@ export class BoardEffects {
     if (!veil) return
     const height = card.offsetHeight
     const { x, y } = this.layer.centre(card)
+    const { slot } = this.layer
     let sparked = 0
     this.layer.move(
       veil,
@@ -301,8 +303,8 @@ export class BoardEffects {
         sparked = lit
         for (const way of [-1, 1])
           this.layer.throw({
-            x: x + way * 43,
-            y: y - 64 + 129 * lit,
+            x: x + (way * slot.width) / 2,
+            y: y + slot.height * (lit - 0.5),
             vx: way * between(40, 150),
             vy: 0,
             drag: 5,
@@ -335,11 +337,14 @@ export class BoardEffects {
   }
 
   private frame(x: number, y: number, out: number, tone: Colour, density: number): void {
-    this.layer.outline(x - 43 - out, y - 64.5 - out, 86 + out * 2, 129 + out * 2, tone, density)
+    const { width, height } = this.layer.slot
+    const [left, top] = [x - width / 2 - out, y - height / 2 - out]
+    this.layer.outline(left, top, width + out * 2, Math.round(height) + out * 2, tone, density)
   }
 
+  // A card that fell stays hidden in its slot until the next turn, under the one placed there since.
   private cardIn(slot: HTMLElement): HTMLElement | null {
-    return slot.querySelector<HTMLElement>(CARD)
+    return slot.querySelector<HTMLElement>(PLACED) ?? slot.querySelector<HTMLElement>(REVEALED)
   }
 
   private rankOf(card: HTMLElement): number {

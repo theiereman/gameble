@@ -188,7 +188,8 @@
 }
 
 .arena--replay .arena-mark--power.arena-mark--shown,
-.arena--replay .arena-mark--upkeep.arena-mark--shown {
+.arena--replay .arena-mark--upkeep.arena-mark--shown,
+.arena--replay .arena-mark--riposte.arena-mark--shown {
   top: -18%;
   z-index: 8;
   border: 2px solid currentcolor;

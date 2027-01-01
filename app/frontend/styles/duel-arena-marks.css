@@ -29,6 +29,10 @@
   display: none;
 }
 
+.arena-mark--riposte {
+  color: var(--color-text-max);
+}
+
 .arena-mark--boost {
   color: var(--color-lime);
 }

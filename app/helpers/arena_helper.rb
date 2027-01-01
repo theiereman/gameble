@@ -56,6 +56,12 @@ module ArenaHelper
 
   def arena_power_name(face) = (t("duels.arena.powers.#{face.power}.name") if face.power)
 
+  def arena_weight_tip(face) = arena_tip(t("duels.arena.rarities.#{face.rarity}"), arena_family_weight_text(face))
+
+  def arena_power_tip(face) = arena_tip(arena_power_name(face), arena_power_text(face))
+
+  def arena_tip(title, text) = { tip: text, tip_title: title, tip_hover: true }
+
   def arena_token_art(token) = tag.span(image_tag(vite_asset_path("images/pixel/duel-token-#{token.to_s.dasherize}.svg"), alt: "", class: "arena-card__sprite"), class: "arena-card__art")
 
   def arena_art(face, size)

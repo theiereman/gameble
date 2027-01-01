@@ -55,6 +55,18 @@ class ArenaBoard
 
   def fallen_at(side, slot) = events_at(side, slot).reverse.find { it.kind == :out && it.face }&.face
 
+  def strikes_twice?(side, slot)
+    face = slot.face || fallen_at(side, slot.number)
+    face.present? && Game::SeasonDuels.strikes_twice?(face.power)
+  end
+
+  # The card an edge one struck hit it back: the only hit an edge card takes from a card in play.
+  def ripostes?(side, slot)
+    return false unless last_turn
+
+    last_turn.events.any? { it.kind == :hit && it.side != side && it.by == slot && edge?(it.slot) && it.amount.to_i.positive? }
+  end
+
   def stand_at(side, slot)
     stand = last_turn&.stands&.dig(side, slot.number)
     return unless stand
@@ -76,6 +88,8 @@ class ArenaBoard
   end
 
   private
+
+  def edge?(number) = mine.slots[number].edge
 
   def dressed(player)
     return Player.new(player: nil, avatar: Game::AvatarCatalog.default, back: Game::CardBackCatalog.find(Game::CardBackCatalog::STANDARD)) unless player

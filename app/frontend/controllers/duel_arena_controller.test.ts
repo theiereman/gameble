@@ -76,6 +76,23 @@ describe("the season duel board on the server markup", () => {
     expect(card.querySelector(".arena-kindle")).toBeNull()
   })
 
+  it("lights a card that lands where another one fell on the turn before", async () => {
+    await start()
+    const card = hand()[0]
+    const flight: { onfinish: (() => void) | null } = { onfinish: null }
+    const fallen = document.createElement("span")
+    fallen.className = "arena-slot__card arena-slot__fallen"
+    slot(2).append(fallen)
+    card.animate = vi.fn(() => flight as unknown as Animation)
+    vi.spyOn(card, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 150))
+    card.click()
+    slot(2).click()
+
+    flight.onfinish!()
+
+    await vi.waitFor(() => expect(card.querySelector(".arena-kindle")).toBeNull())
+  })
+
   it("leaves a closed slot empty and puts the card back down in the hand", async () => {
     await start()
     const card = hand()[0]

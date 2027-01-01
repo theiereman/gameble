@@ -24,6 +24,7 @@ type Motion = Ends & { from: number; ms: number; draw: (progress: number) => voi
 type Ends = { clean?: () => void; after?: () => void }
 
 const SLOT_WIDTH = 172
+const SLOT_HEIGHT = 258
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((step) => (step + 0.5) / 16)
 const within = (share: number) => clamp(share, 0, 0.999)
 const LONGEST_FRAME_MS = 40
@@ -47,6 +48,8 @@ export class PixelLayer {
   private drawings: Drawing[] = []
   private motions = new Map<object, Motion>()
   scale = 1
+  // A slot in the layer's own pixels: always as wide, and as tall as its board draws it.
+  slot = { width: SLOT_WIDTH / 2, height: SLOT_HEIGHT / 2 }
 
   constructor(
     private readonly root: HTMLElement,
@@ -177,6 +180,7 @@ export class PixelLayer {
     const rect = this.root.getBoundingClientRect()
     const slot = this.root.querySelector(".arena-slot")?.getBoundingClientRect()
     this.scale = (slot?.width || SLOT_WIDTH) / SLOT_WIDTH
+    this.slot = { width: SLOT_WIDTH / 2, height: (slot?.height || SLOT_HEIGHT * this.scale) / (2 * this.scale) }
     const width = Math.max(1, Math.round(rect.width / (2 * this.scale)))
     const height = Math.max(1, Math.round(rect.height / (2 * this.scale)))
     if (!this.context) return

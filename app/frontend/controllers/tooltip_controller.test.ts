@@ -8,6 +8,9 @@ const PAGE = `
   <button id="second" data-tip="Second tip">i</button>
   <button id="rich" data-tip-content="odds">i</button>
   <div id="odds" hidden><p>MISSION CAPSULE</p><table><tbody><tr><th>Uncommon</th><td>80%</td></tr></tbody></table></div>
+  <button id="power" data-tip="Summons 2 Recruits" data-tip-title="Squad" data-tip-hover="true">i</button>
+  <button id="family" data-tip-content="synergy" data-tip-hover="true">FPS</button>
+  <template id="synergy"><p>Your FPS cards gain attack.</p></template>
   <p id="elsewhere"></p>
   ${tooltip}
 `
@@ -68,6 +71,12 @@ describe("the tooltip of a host that names an element", () => {
     expect(shownTip()).toBeNull()
   })
 
+  it("copies what a template holds", () => {
+    point("pointerover", "family")
+
+    expect(element("tooltip").querySelector("p")?.textContent).toBe("Your FPS cards gain attack.")
+  })
+
   it("goes back to a plain tip on the next host", () => {
     point("pointerover", "rich")
     point("pointerover", "first")
@@ -77,7 +86,31 @@ describe("the tooltip of a host that names an element", () => {
   })
 })
 
+describe("the tooltip's title", () => {
+  it("heads the tip of a host that gives one, and leaves with it", () => {
+    point("pointerover", "power")
+    expect(element("tooltip").dataset.title).toBe("Squad")
+
+    point("pointerover", "first")
+    expect(element("tooltip").hasAttribute("data-title")).toBe(false)
+  })
+})
+
+describe("the tooltip while a button of the mouse is held", () => {
+  it("stays away from what a drag passes over", () => {
+    element("first").dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse", buttons: 1 }))
+
+    expect(shownTip()).toBeNull()
+  })
+})
+
 describe("the tooltip under a finger", () => {
+  it.each(["power", "family"])("leaves a tap on the %s to the host's own action", (id) => {
+    point("pointerup", id, "touch")
+
+    expect(shownTip()).toBeNull()
+  })
+
   it("opens on a tap, not while a scroll passes over, and closes on a second tap or a tap elsewhere", () => {
     point("pointerover", "first", "touch")
     expect(shownTip()).toBeNull()

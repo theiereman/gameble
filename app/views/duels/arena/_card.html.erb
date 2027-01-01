@@ -22,17 +22,9 @@
   <span class="arena-card__ribbons">
     <% if place != :slot %><span class="arena-ribbon arena-ribbon--cost"><b><%= face.cost %></b></span><% end %>
     <% weight = arena_family_weight(face) %>
-    <span class="<%= class_names("arena-ribbon", "arena-ribbon--family", "arena-ribbon--weighted": weight) %>"><%= safe_join(Array.new(weight || 1) { arena_family_icon(face.family) }) %>
-      <% if weight %>
-        <% if place != :deck %><span class="arena-card__tip"><strong><%= t("duels.arena.rarities.#{face.rarity}") %></strong> <%= arena_family_weight_text(face) %></span><% end %>
-      <% end %>
-    </span>
+    <%= tag.span safe_join(Array.new(weight || 1) { arena_family_icon(face.family) }), class: class_names("arena-ribbon", "arena-ribbon--family", "arena-ribbon--weighted": weight), data: (arena_weight_tip(face) if weight && place != :deck) %>
     <span class="arena-ribbon arena-ribbon--attack"><b><%= attack %></b></span>
     <span class="arena-ribbon arena-ribbon--life"><b><%= defence %></b></span>
-    <% if (kind = arena_power_kind(face)) %>
-      <span class="arena-ribbon arena-ribbon--power arena-ribbon--<%= kind %>">
-        <% if place != :deck %><span class="arena-card__tip"><strong><%= arena_power_name(face) %></strong> <%= arena_power_text(face) %></span><% end %>
-      </span>
-    <% end %>
+    <% if (kind = arena_power_kind(face)) %><%= tag.span class: "arena-ribbon arena-ribbon--power arena-ribbon--#{kind}", data: (arena_power_tip(face) if place != :deck) %><% end %>
   </span>
 <% end %>

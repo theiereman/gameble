@@ -20,6 +20,18 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     duel
   end
 
+  def rig(duel, role, values)
+    cards = duel.snapshot(role)
+    duel.update_columns("#{role}_cards": [ cards.first.merge(cost: 0, **values), *cards.drop(1) ], "#{role}_draw_order": cards.each_index.to_a)
+  end
+
+  def play_turn(duel, turn, mine, theirs)
+    bot = Accounts::PlayersById.call(duel.seats.map(&:player_id)).find(&:bot?)
+    { @lea => mine, bot => theirs }.each { |player, cards| Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards:).value! }
+  end
+
+  def open_middle(turn) = [ 2, 1, 3 ].select { Game::SeasonDuels.slot_openings.fetch(it) <= turn }
+
   def assert_no_draw_order(text, duel)
     assert_no_match(/draw_?order/i, text)
     %i[challenger opponent].each { assert_not_includes text.delete(" \n"), duel.reload.draw_order(it).to_json }
@@ -85,6 +97,22 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select "#duel-board[data-duel-arena-turn-value='1']"
     assert_select ".arena-row--mine .arena-slot[data-slot='2'][data-arrived]", 1
     assert_select ".arena-row--mine .arena-slot[data-arrived]", 1
+  end
+
+  test "a card on an edge is hit back by the one it strikes, and a card that strikes twice says so" do
+    duel = started
+    rig(duel, :challenger, { attack: 1, defence: 9, power: "dash" })
+    rig(duel, :opponent, { attack: 2, defence: 9, power: nil })
+    opens = Game::SeasonDuels.slot_openings.values_at(0, 1).max
+    (1...opens).each { play_turn(duel, it, [], []) }
+    play_turn(duel, opens, [ { card: 0, slot: 0 } ], [ { card: 0, slot: 1 } ])
+
+    open_board(duel)
+
+    assert_select ".arena-row--mine .arena-slot[data-slot='0'][data-twice=true]", 1
+    assert_select ".arena-slot[data-twice]", 1
+    assert_select ".arena-mark--riposte", 1
+    assert_select ".arena-row--theirs .arena-slot[data-slot='1'] .arena-mark--riposte", text: "Strikes back"
   end
 
   test "a card refused by the rules sends the player back to the board with the reason" do

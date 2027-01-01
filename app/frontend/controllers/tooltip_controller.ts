@@ -1,7 +1,8 @@
-import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom"
+import { autoUpdate, computePosition, flip, offset, shift, type Placement } from "@floating-ui/dom"
 import { Controller } from "@hotwired/stimulus"
 
 const HOST = "[data-tip], [data-tip-content]"
+const HOVER_ONLY = "data-tip-hover"
 const PANEL_CLASS = "tooltip--panel"
 const GAP_TO_HOST = 8
 const GAP_TO_SCREEN_EDGE = 8
@@ -15,7 +16,8 @@ export default class extends Controller<HTMLElement> {
   }
 
   hover(event: PointerEvent): void {
-    if (event.pointerType !== "touch") this.show(hostOf(event.target) ?? focusedHost())
+    if (event.pointerType === "touch") return
+    this.show(event.buttons ? null : (hostOf(event.target) ?? focusedHost()))
   }
 
   leaveWindow(event: PointerEvent): void {
@@ -25,7 +27,7 @@ export default class extends Controller<HTMLElement> {
   tap(event: PointerEvent): void {
     if (event.pointerType !== "touch") return
     const host = hostOf(event.target)
-    this.show(host === this.host ? null : host)
+    this.show(host === this.host || host?.hasAttribute(HOVER_ONLY) ? null : host)
   }
 
   focus(): void {
@@ -54,10 +56,12 @@ export default class extends Controller<HTMLElement> {
   }
 
   private fill(host: HTMLElement): boolean {
-    const { tip, tipContent } = host.dataset
+    const { tip, tipContent, tipTitle } = host.dataset
     const content = tipContent ? document.getElementById(tipContent) : null
     this.element.classList.toggle(PANEL_CLASS, content !== null)
-    if (content) this.element.replaceChildren(...content.cloneNode(true).childNodes)
+    this.element.toggleAttribute("data-title", Boolean(tipTitle))
+    if (tipTitle) this.element.dataset.title = tipTitle
+    if (content) this.element.replaceChildren(...copyOf(content).childNodes)
     else this.element.textContent = tip ?? ""
     return content !== null || Boolean(tip)
   }
@@ -66,7 +70,7 @@ export default class extends Controller<HTMLElement> {
     if (!host.checkVisibility()) return this.hide()
     const { x, y } = await computePosition(host, this.element, {
       strategy: "fixed",
-      placement: "top",
+      placement: (host.dataset.tipPlacement as Placement | undefined) ?? "top",
       middleware: [offset(GAP_TO_HOST), flip({ padding: GAP_TO_SCREEN_EDGE }), shift({ padding: GAP_TO_SCREEN_EDGE })],
     })
     if (host !== this.host) return
@@ -77,6 +81,10 @@ export default class extends Controller<HTMLElement> {
 
 function hostOf(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(HOST) : null
+}
+
+function copyOf(content: HTMLElement): Node {
+  return (content instanceof HTMLTemplateElement ? content.content : content).cloneNode(true)
 }
 
 function focusedHost(): HTMLElement | null {

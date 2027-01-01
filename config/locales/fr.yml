@@ -6306,6 +6306,7 @@ fr:
       you: Vous
       energy: Énergie
       marks:
+        riposte: Riposte
         drawn:
           zero: "+0 carte"
           one: "+1 carte"

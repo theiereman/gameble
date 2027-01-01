@@ -58,6 +58,7 @@ const ARRIVED = 460
 const LANDS = 240
 const FALLS = 555
 const SETTLES = 720
+const NEXT_ROUND = 580
 
 const classes = (side: string) => document.querySelector(`.arena-slot[data-side="${side}"]`)!.classList
 
@@ -326,23 +327,47 @@ describe("the playback of a revealed turn on the board", () => {
     })
   })
 
-  it("lets an edge card strike, then takes back the hit of the card it struck, which kills it", () => {
-    const edge = slot("mine", 4).replace("arena-slot", "arena-slot arena-slot--edge")
-    document.body.replaceChildren(serverTemplate(`<div class="arena">${edge}${slot("theirs", 3)}</div>`).content)
+  it("lets an edge card strike, then the card it struck hit it back, before either falls", () => {
+    const edge = slot("mine", 0).replace("arena-slot", "arena-slot arena-slot--edge")
+    document.body.replaceChildren(serverTemplate(`<div class="arena">${edge}${slot("theirs", 1)}</div>`).content)
     const root = document.querySelector<HTMLElement>(".arena")!
-    root.querySelector('[data-side="mine"] > .arena-slot__card')!.classList.add("arena-slot__fallen")
-    root.querySelector('[data-side="mine"]')!.append(mark("hit", { by: 3, amount: 6 }), mark("out", { by: 3 }))
-    const { effects, hurt } = watched(root)
-    const length = new TurnStage(root, undefined, effects).play()
-    const strikes = length - SETTLES - 815
+    const [mine, theirs] = ["mine", "theirs"].map((side) => root.querySelector<HTMLElement>(`[data-side="${side}"]`)!)
+    for (const fallen of root.querySelectorAll(".arena-slot__card")) fallen.classList.add("arena-slot__fallen")
+    mine.append(mark("hit", { by: 1, amount: 6 }), mark("out", { by: 1 }))
+    theirs.append(mark("hit", { by: 0, amount: 5 }), mark("out", { by: 0 }), mark("riposte", {}))
+    const { effects, hurt, strike } = watched(root)
+    new TurnStage(root, undefined, effects).play()
 
-    vi.advanceTimersByTime(strikes + LANDS - 1)
-    expect(classes("mine")).toContain("arena-slot--strike")
-    expect(hurt).not.toHaveBeenCalled()
-    vi.advanceTimersByTime(1)
-    expect(hurt.mock.calls).toEqual([[root.querySelector('[data-side="mine"]'), 6, true]])
+    vi.advanceTimersByTime(LANDS)
+    expect(hurt.mock.calls).toEqual([[theirs, 5, false]])
+    expect(strike.mock.calls.map(([blow]) => blow.from)).toEqual([mine])
+    vi.advanceTimersByTime(NEXT_ROUND - LANDS)
+    expect(strike.mock.calls.map(([blow]) => blow.from)).toEqual([mine, theirs])
+    expect(theirs.querySelector('[data-kind="riposte"]')!.classList).toContain("arena-mark--shown")
+    vi.advanceTimersByTime(LANDS)
+    expect(hurt).toHaveBeenLastCalledWith(mine, 6, true)
+    expect(root.querySelector(".arena-slot__card--gone")).toBeNull()
     vi.advanceTimersByTime(FALLS - LANDS)
-    expect(root.querySelector(".arena-slot__fallen")!.classList).toContain("arena-slot__card--gone")
+    expect(root.querySelectorAll(".arena-slot__card--gone")).toHaveLength(2)
+  })
+
+  it("lets a card that strikes twice land two blows of its attack, the card facing it striking once", () => {
+    const root = board()
+    const [mine, theirs] = ["mine", "theirs"].map((side) => root.querySelector<HTMLElement>(`[data-side="${side}"]`)!)
+    mine.dataset.twice = "true"
+    const defence = numbered("theirs", { defence: 12, full: 12 })
+    theirs.append(mark("hit", { by: 2, amount: 10 }))
+    mine.append(mark("hit", { by: 2, amount: 3 }))
+    const { effects, hurt, strike } = watched(root)
+    new TurnStage(root, undefined, effects).play()
+
+    vi.advanceTimersByTime(ARRIVED + LANDS)
+    expect(defence()).toBe("7")
+    vi.advanceTimersByTime(NEXT_ROUND)
+    expect(defence()).toBe("2")
+    expect(strike.mock.calls.map(([blow]) => blow.from)).toEqual([theirs, mine, mine])
+    expect(classes("mine")).toContain("arena-slot--strike")
+    expect(hurt.mock.calls.filter(([slot]) => slot === mine)).toEqual([[mine, 3, false]])
   })
 
   it("sends what fatigue costs from the pile to the bar as the turn settles", () => {

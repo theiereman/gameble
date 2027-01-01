@@ -4,14 +4,15 @@
   <% state.families.each do |family| %>
     <% key = "family-#{side}-#{family.family}" %>
     <li>
-      <%= tag.button type: "button", class: class_names("arena-chip", "arena-family--#{family.family}", "arena-chip--started": family.count.positive?, "arena-chip--on": family.tier.positive?), data: { action: "duel-arena#showDetail", detail_key: key },
+      <%= tag.button type: "button", class: class_names("arena-chip", "arena-family--#{family.family}", "arena-chip--started": family.count.positive?, "arena-chip--on": family.tier.positive?), data: { action: "duel-arena#showDetail", detail_key: key, tip_content: "arena-#{key}", tip_placement: "right", tip_hover: true },
         aria: { label: arena_family_chip_label(family) } do %>
         <%= arena_family_icon(family.family) %>
         <span class="arena-chip__name"><%= arena_family_name(family.family) %></span>
         <span class="arena-chip__count"><%= arena_family_progress(family) %></span>
       <% end %>
-      <template data-duel-arena-target="detail" data-key="<%= key %>" data-title="<%= t("duels.arena.families.count", family: arena_family_name(family.family), count: family.count) %>">
+      <template id="arena-<%= key %>" data-duel-arena-target="detail" data-key="<%= key %>" data-title="<%= t("duels.arena.families.count", family: arena_family_name(family.family), count: family.count) %>">
         <div class="arena-synergy arena-family--<%= family.family %>">
+          <p class="arena-synergy__title"><%= t("duels.arena.families.count", family: arena_family_name(family.family), count: family.count) %></p>
           <p class="arena-synergy__text"><%= t("duels.arena.families.#{family.family}.synergy") %></p>
           <ol class="arena-synergy__tiers">
             <% family.tiers.zip(family.values).each_with_index do |(cards, value), index| %>

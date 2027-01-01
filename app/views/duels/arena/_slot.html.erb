@@ -7,7 +7,7 @@
 <% stand = board.stand_at(side, slot) if slot.face || fallen %>
 <%= tag.div class: class_names("arena-slot", "arena-slot--edge": slot.edge, "arena-slot--closed": !slot.open, "arena-slot--filled": slot.face, "arena-slot--committed": committed),
   data: { slot: slot.number, side:, duel_arena_target: (side == :mine ? "slot" : nil), action: (side == :mine ? "click->duel-arena#placeOnSlot" : nil),
-    open: (slot.open && slot.face.nil?), arrived: board.arrived?(side, slot.number) || nil, opening: opening || nil, stand: } do %>
+    open: (slot.open && slot.face.nil?), arrived: board.arrived?(side, slot.number) || nil, opening: opening || nil, stand:, twice: board.strikes_twice?(side, slot) || nil } do %>
   <% if side == :mine && board.accepting_cards? && slot.open && !slot.face && !committed %>
     <button type="button" class="arena-slot__drop" aria-label="<%= t("duels.arena.slot", number: slot.number + 1) %>"></button>
   <% end %>
@@ -26,6 +26,7 @@
   <% end %>
   <% if opening %><span class="arena-slot__lock arena-slot__opening" aria-hidden="true"><%= arena_lock_icon %><%= arena_opening_turn(slot.opens_on) %></span><% end %>
   <% if slot.edge && slot.open %><%= arena_edge_arrow(slot.number.zero? ? :left : :right) %><% end %>
+  <% if board.ripostes?(side, slot.number) %><span class="arena-mark arena-mark--riposte" data-kind="riposte" aria-hidden="true"><%= t("duels.arena.marks.riposte") %></span><% end %>
   <% events.each_with_index do |event, order| %>
     <% next if event.kind == :hit && event.amount.to_i.zero? %>
     <%= tag.span arena_mark_text(event), class: "arena-mark arena-mark--#{event.kind} arena-mark--delay-#{[ slot.number + order, 6 ].min}",

@@ -129,10 +129,6 @@
   filter: saturate(0.35) brightness(0.62);
 }
 
-.arena-hand__card--dear .arena-ribbon--power:hover {
-  filter: none;
-}
-
 .arena-hand__card--playable .arena-ribbon--cost {
   animation: arena-cost-glint calc(1600ms * var(--motion)) ease-in-out infinite;
 }

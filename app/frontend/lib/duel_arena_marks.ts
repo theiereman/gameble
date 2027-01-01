@@ -1,6 +1,8 @@
-import { edge, foe, strikeOf, type Beat, type Power, type Side, type Spot } from "./duel_arena_replay"
+import { edge, foe, strikeOf, target, type Beat, type Power, type Side, type Spot } from "./duel_arena_replay"
 import type { Blow } from "./duel_arena_effects"
 
+type Strike = Extract<Beat, { kind: "strike" }>
+export type Hit = { slot: HTMLElement; amount: number }
 export type Fall = { spot: Spot; at: number; only: string; last: boolean }
 
 export const UNCAUSED = ":not([data-cause])"
@@ -27,11 +29,23 @@ export class BoardMarks {
   // Every card in play strikes, except one that fell before its column's turn or whose column the end of the duel cut off.
   fighters(): Spot[] {
     const struck = Number(this.root.dataset.struck ?? ALL_COLUMNS)
-    return this.spots(":not(.arena-slot--committed):has(> .arena-slot__card)").filter((spot) => {
-      const slot = this.slot(spot)!
-      if (spot.slot >= struck) return false
-      return !slot.querySelector(":scope > .arena-slot__fallen") || !this.fellBeforeStriking(spot.slot, this.outs(slot))
-    })
+    return this.spots(":not(.arena-slot--committed):has(> .arena-slot__card)")
+      .filter((spot) => {
+        const slot = this.slot(spot)!
+        if (spot.slot >= struck) return false
+        return (
+          !slot.querySelector(":scope > .arena-slot__fallen") || !this.fellBeforeStriking(spot.slot, this.outs(slot))
+        )
+      })
+      .map((spot) => ({ ...spot, twice: this.strikesTwice(this.slot(spot)), answered: this.isAnswered(spot) }))
+  }
+
+  private isAnswered(spot: Spot): boolean {
+    return edge(spot.slot) && !!this.slot(spot)?.querySelector(':scope > [data-kind="hit"][data-by]')
+  }
+
+  private strikesTwice(slot: HTMLElement | null): boolean {
+    return slot?.dataset.twice !== undefined
   }
 
   private fellBeforeStriking(column: number, outs: HTMLElement[]): boolean {
@@ -67,9 +81,13 @@ export class BoardMarks {
     return [...(own ? [own] : []), ...bonuses]
   }
 
-  blows(beat: Extract<Beat, { kind: "strike" }>): Blow[] {
-    const clash = beat.strikers.length > 1
+  // A second strike moves only the card that strikes twice; an answer, the card that was struck.
+  blows(beat: Strike): Blow[] {
+    if (beat.round === "answer") return this.answers(beat)
+    const again = beat.round === "again"
+    const clash = beat.strikers.length > 1 && !again
     return beat.strikers.flatMap((spot, index) => {
+      if (again && !spot.twice) return []
       const from = this.slot(spot)
       const to = this.slot(beat.struck[index])
       return from && to ? [{ from, to, standing: this.stands(to), clash }] : []
@@ -80,8 +98,46 @@ export class BoardMarks {
     return !!slot?.querySelector(`:scope > .arena-slot__card:not(.${GONE})`)
   }
 
+  private answers(beat: Strike): Blow[] {
+    return beat.strikers.flatMap((spot, index) => {
+      const from = this.slot(beat.struck[index])
+      const to = this.slot(spot)
+      return from && to ? [{ from, to, standing: true, clash: false }] : []
+    })
+  }
+
+  answerMark(beat: Strike): Element | null | undefined {
+    return beat.round === "answer" ? this.slot(beat.struck[0])?.querySelector('[data-kind="riposte"]') : null
+  }
+
+  hits(beat: Strike): Hit[] {
+    return this.dealt(beat.strikers).flatMap(({ slot, mark }) => {
+      const amount = this.hitNow(beat, slot, Number(mark.dataset.by), Number(mark.dataset.amount))
+      return amount ? [{ slot, amount }] : []
+    })
+  }
+
+  private hitNow(beat: Strike, slot: HTMLElement, by: number, amount: number): number {
+    const number = Number(slot.dataset.slot)
+    if (beat.round && edge(number)) return beat.round === "answer" ? amount : 0
+    const striker = this.slot({ side: foe(slot.dataset.side as Side), slot: by })
+    return this.share(beat, amount, number === target(by) && this.strikesTwice(striker))
+  }
+
+  pointsOf(beat: Strike, striker: HTMLElement): number {
+    return this.share(beat, this.sum(this.scored(striker)), this.strikesTwice(striker))
+  }
+
+  // The server tells both strikes as one blow of twice the attack; everything else lands with the first.
+  private share(beat: Strike, amount: number, twice: boolean): number {
+    if (!beat.round) return amount
+    if (beat.round === "answer") return 0
+    if (twice) return amount / 2
+    return beat.round === "first" ? amount : 0
+  }
+
   // The hits a strike deals, the one it aimed and the ones it splashed, and the one an edge card takes back.
-  dealt(strikers: Spot[], kind = "hit"): { slot: HTMLElement; mark: HTMLElement }[] {
+  private dealt(strikers: Spot[], kind = "hit"): { slot: HTMLElement; mark: HTMLElement }[] {
     return strikers.flatMap(({ side, slot }) => {
       const given = `.arena-slot[data-side="${foe(side)}"]:not(.arena-slot--edge) > [data-kind="${kind}"][data-by="${slot}"]`
       const taken = `.arena-slot--edge[data-side="${side}"][data-slot="${slot}"] > [data-kind="${kind}"][data-by]`
@@ -94,7 +150,7 @@ export class BoardMarks {
 
   // What a strike scores once its victims fall: what went past their life, and what a survivor earns by falling.
   spoils(beat: Beat): HTMLElement[] {
-    if (beat.kind !== "strike") return []
+    if (beat.kind !== "strike" || beat.more) return []
     return ["overflow", "bonus"].flatMap((kind) => this.dealt(beat.strikers, kind).map(({ mark }) => mark))
   }
 
@@ -113,11 +169,11 @@ export class BoardMarks {
     ].flatMap((mark) => mark.closest<HTMLElement>(".arena-slot") ?? [])
   }
 
-  scored(slot: HTMLElement): HTMLElement[] {
+  private scored(slot: HTMLElement): HTMLElement[] {
     return [...slot.querySelectorAll<HTMLElement>(`.arena-mark[data-kind="points"]${UNCAUSED}`)]
   }
 
-  sum(marks: HTMLElement[]): number {
+  private sum(marks: HTMLElement[]): number {
     return marks.reduce((sum, mark) => sum + Number(mark.dataset.amount ?? 0), 0)
   }
 

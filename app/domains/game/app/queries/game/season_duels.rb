@@ -31,6 +31,8 @@ module Game
 
     def self.family_weight(rarity) = rules::Families.weight(rarity)
 
+    def self.strikes_twice?(power) = rules::Powers.strikes_twice?(power)
+
     def self.slot_openings = rules::OPENS_ON_TURN
 
     def self.token(key) = rules::Tokens.card(key)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { beats, target } from "./duel_arena_replay"
+import { beats, strikeOf, target } from "./duel_arena_replay"
 
 describe("the playback of a revealed turn", () => {
   it.each([
@@ -37,6 +37,20 @@ describe("the playback of a revealed turn", () => {
       strikers: [{ side: "theirs", slot: 0 }],
       struck: [{ side: "mine", slot: 1 }],
     })
+  })
+
+  it("spreads a strike over a second one and an answer, and lets what it kills fall with the last", () => {
+    const edgeCard = { side: "mine", slot: 0, twice: true, answered: true } as const
+    const played = beats([], [edgeCard, { side: "theirs", slot: 1 }])
+
+    expect(played.map((beat) => (beat.kind === "strike" ? beat.round : beat.kind))).toEqual([
+      "first",
+      "again",
+      "answer",
+      undefined,
+      "settle",
+    ])
+    expect(strikeOf(played, edgeCard)).toBe(2)
   })
 
   it("plays the arrival powers in the order they fired before the strikes, the upkeep after them", () => {

@@ -54,24 +54,26 @@ export function crumble(card: HTMLElement, grit: HTMLCanvasElement, layer: Pixel
   const grain = sheet
   const context = grit.getContext?.("2d")
   if (!grain || !context) return
-  grit.width = WIDTH
-  grit.height = HEIGHT
   card.after(grit)
   card.classList.add("arena-slot__card--crumbling")
   const centre = layer.centre(card)
   const { width, height } = card.getBoundingClientRect()
+  const grainSize = width / WIDTH
+  const tall = Math.min(HEIGHT, Math.round(height / grainSize))
+  grit.width = WIDTH
+  grit.height = tall
   Object.assign(card.style, {
     maskImage: `url(${grain.url})`,
     maskRepeat: "no-repeat",
-    maskSize: `${width}px ${height * STEPS}px`,
+    maskSize: `${width}px ${HEIGHT * grainSize * STEPS}px`,
   })
-  const image = context.createImageData(WIDTH, HEIGHT)
+  const image = context.createImageData(WIDTH, tall)
   const pixels = new Uint32Array(image.data.buffer)
   let shown = -1
   const dust = (x: number, y: number) =>
     layer.throw({
       x: centre.x + (x - WIDTH / 2) / 2,
-      y: centre.y + (y - HEIGHT / 2) / 2,
+      y: centre.y + (y - tall / 2) / 2,
       vx: between(-34, 34),
       vy: between(-70, 6),
       drag: 1.2,
@@ -87,9 +89,9 @@ export function crumble(card: HTMLElement, grit: HTMLCanvasElement, layer: Pixel
       const step = Math.min(STEPS - 1, Math.floor(progress ** 1.1 * STEPS))
       if (step === shown) return
       shown = step
-      card.style.maskPosition = `0 ${-step * height}px`
+      card.style.maskPosition = `0 ${-step * HEIGHT * grainSize}px`
       pixels.fill(0)
-      for (let y = MARGIN; y < HEIGHT - MARGIN; y++)
+      for (let y = MARGIN; y < tall - MARGIN; y++)
         for (let x = MARGIN; x < WIDTH - MARGIN; x++) {
           const at = y * WIDTH + x
           const left = grain.when[at] - step / (STEPS - 1)

@@ -2793,6 +2793,7 @@ en:
       you: You
       energy: Energy
       marks:
+        riposte: Strikes back
         drawn:
           one: "+1 card"
           other: "+%{count} cards"

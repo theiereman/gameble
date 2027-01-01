@@ -28,6 +28,14 @@
     translate 120ms;
 }
 
+.tooltip[data-title]::before {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  content: attr(data-title);
+}
+
 /* Filled from an element: a small panel. */
 .tooltip--panel {
   width: 300px;
