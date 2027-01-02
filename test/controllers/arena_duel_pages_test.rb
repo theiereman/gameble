@@ -45,13 +45,14 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
-  test "the app that can give a duel the whole screen is asked to, and an app that cannot keeps its bars" do
+  test "the app that can give a duel the whole screen is asked to, and an app that cannot puts its tabs away" do
     duel = started
     sign_in(@lea)
 
     [ [ "bridge-components: [top-bar arena]", 1 ], [ "bridge-components: [top-bar]", 0 ] ].each do |components, asked|
       get duel_path(token: duel.token, locale: :en), headers: { "User-Agent" => "Gameble Android; Hotwire Native Android; #{components}" }
       assert_select ".arena-page--immersive [data-controller='bridge--arena']", asked
+      assert_select "[data-controller~='bridge--sheet'][data-bridge--sheet-tabs-away-value=true]"
     end
   end
 

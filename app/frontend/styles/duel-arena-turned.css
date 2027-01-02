@@ -4,7 +4,9 @@
 @media (orientation: portrait) and (max-width: 719px) {
   body:has(.arena) {
     --arena-top: 0px;
-    --arena-wide: calc(100dvh - var(--arena-top));
+    --arena-start: max(0px, env(safe-area-inset-top, 0px) - 12px);
+    --arena-end: max(0px, env(safe-area-inset-bottom, 0px) - 12px);
+    --arena-wide: calc(100dvh - var(--arena-top) - var(--arena-start) - var(--arena-end));
     --arena-tall: 100vw;
   }
 
@@ -13,17 +15,18 @@
   }
 
   .arena {
-    --arena-margin: max(12px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+    --arena-margin: 12px;
 
     inset: var(--arena-top) auto auto 100vw;
-    width: var(--arena-wide);
+    width: calc(100dvh - var(--arena-top));
     height: var(--arena-tall);
+    padding: 0 var(--arena-end) 0 var(--arena-start);
     rotate: 90deg;
     transform-origin: 0 0;
   }
 
   body:has(.arena) .modal {
-    inset: calc(var(--arena-top) + var(--arena-wide) / 2) auto auto 50vw;
+    inset: calc(var(--arena-top) + var(--arena-start) + var(--arena-wide) / 2) auto auto 50vw;
     width: min(var(--modal-width), calc(var(--arena-wide) - 2 * var(--space-gutter-phone)));
     max-width: none;
     margin: 0;

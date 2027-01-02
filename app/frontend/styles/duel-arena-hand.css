@@ -56,6 +56,8 @@
 .arena-hand__card {
   --fan-step: calc(134 * var(--arena-px));
   --fan-aside: 0px;
+  --fan-arc: 2.5;
+  --fan-turn: 3deg;
   --fan-x: calc(-50% + var(--fan-off) * var(--fan-step) + var(--fan-aside));
 
   position: absolute;
@@ -68,8 +70,8 @@
   background: none;
   cursor: grab;
   touch-action: none;
-  transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * 2.5 * var(--arena-px)))
-    rotate(calc(var(--fan-off) * 3deg));
+  transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * var(--fan-arc) * var(--arena-px)))
+    rotate(calc(var(--fan-off) * var(--fan-turn)));
   transition: transform calc(120ms * var(--motion)) ease-out;
   user-select: none;
   -webkit-user-select: none;
@@ -100,8 +102,8 @@
   }
 
   .arena-hand__fan > .arena-hand__card:not([aria-pressed="true"], .arena-hand__card--dear):hover {
-    transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * 2.5 * var(--arena-px)))
-      rotate(calc(var(--fan-off) * 3deg)) translateY(calc(-8 * var(--arena-px)));
+    transform: translate(var(--fan-x), calc(var(--fan-off) * var(--fan-off) * var(--fan-arc) * var(--arena-px)))
+      rotate(calc(var(--fan-off) * var(--fan-turn))) translateY(calc(-8 * var(--arena-px)));
   }
 }
 

@@ -7,6 +7,7 @@
 <% content_for :no_tab_bar, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
 <% if @arena_board %>
+  <% content_for :native_tabs_away, true %>
   <section class="<%= class_names("page page--full arena-page", "arena-page--immersive": native_arena?) %>" aria-labelledby="duel-heading">
     <% if native_arena? %><div hidden data-controller="bridge--arena"></div><% end %>
     <%= turbo_stream_from(*DuelStream.streamables(@arena_board.stream_key), channel: DuelSeatChannel) %>

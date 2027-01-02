@@ -25,7 +25,9 @@ class UprightDuelTest < ApplicationSystemTestCase
     assert_selector ".arena-hand__card--playable"
     assert_equal({ "left" => 0, "top" => 0, "width" => 390, "height" => 750 }, box_of("#duel-board"))
     assert_operator box_of(".arena-row--mine")["left"], :<, box_of(".arena-row--theirs")["left"]
+    assert_operator box_of(".arena-console__menu")["left"], :<, box_of(".arena-console__end")["left"]
 
+    wait_for_the_deal
     find(".arena-hand__card--playable", match: :first).drag_to(find(".arena-row--mine .arena-slot[data-open=true]"))
     assert_selector ".arena-row--mine .arena-slot--planned .arena-hand__card"
 
@@ -38,6 +40,12 @@ class UprightDuelTest < ApplicationSystemTestCase
   end
 
   private
+    def wait_for_the_deal
+      eventually("the hand should be dealt") do
+        evaluate_script("[...document.querySelectorAll('.arena-hand__card')].every((card) => card.getAnimations().length === 0)")
+      end
+    end
+
     def box_of(selector)
       evaluate_script(<<~JS)
         (({ left, top, width, height }) => ({ left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) }))(

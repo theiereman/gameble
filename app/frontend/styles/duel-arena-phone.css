@@ -1,5 +1,6 @@
-/* ---- A phone held sideways, drawn at 844 by 390: the families, the pile and the turn in a plate on each side, the hand
-   over the desk between the menu and the energy. ---- */
+/* ---- A phone, drawn at 844 by 390 in three columns: the opponent's plate, the board over a hand that shows only the
+   top of its cards, then the player's plate over the energy, the end of the turn and the menu. The slots take the
+   height a taller screen leaves. ---- */
 
 @media (max-height: 540px), (orientation: portrait) and (max-width: 719px) {
   body:has(.arena) .top-bar {
@@ -17,47 +18,52 @@
   .arena {
     --arena-margin: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --arena-px: min((var(--arena-wide) - 2 * var(--arena-margin)) / 820, var(--arena-tall) / 390);
-    --arena-side: calc(148 * var(--arena-px));
-    --arena-band: calc(36 * var(--arena-px));
-    --arena-slot-w: calc(92 * var(--arena-px));
-    --arena-slot-h: calc(100 * var(--arena-px));
-    --arena-slot-gap: calc(8 * var(--arena-px));
-    --arena-hand-w: calc(88 * var(--arena-px));
-    --arena-hand-h: calc(132 * var(--arena-px));
+    --arena-side: calc(136 * var(--arena-px));
+    --arena-band: calc(30 * var(--arena-px));
+    --arena-brow: calc(18 * var(--arena-px));
+    --arena-slot-w: calc(102 * var(--arena-px));
+    --arena-slot-gap: calc(6 * var(--arena-px));
+    --arena-row-gap: calc(12 * var(--arena-px));
+    --arena-slot-h: min(
+      (var(--arena-tall) - 90 * var(--arena-px) - var(--arena-brow) - var(--arena-band)) / 2 - var(--arena-row-gap),
+      1.44 * var(--arena-slot-w)
+    );
+    --arena-board-h: calc(var(--arena-brow) + 2 * (var(--arena-slot-h) + var(--arena-row-gap)) + var(--arena-band));
+    --arena-console-h: calc(2 * var(--space-button-height) + 52 * var(--arena-px) + 16px);
+    --arena-hand-w: calc(86 * var(--arena-px));
+    --arena-hand-h: calc(129 * var(--arena-px));
     --arena-name: 400 calc(18 * var(--arena-px)) / 1 var(--font-family-vt323);
 
     inset: 0;
-    grid-template-rows: calc(286 * var(--arena-px)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     background: var(--stage-floor);
   }
 
   .arena__table {
-    grid-template: calc(264 * var(--arena-px)) / var(--arena-side) minmax(0, 1fr) var(--arena-side);
-    align-content: end;
+    grid-area: 1 / 1;
+    grid-template:
+      var(--arena-brow) calc(var(--arena-board-h) - var(--arena-brow)) minmax(0, 1fr)
+      / var(--arena-side) minmax(0, 1fr) var(--arena-side);
     margin: 0 var(--arena-margin);
   }
 
   .arena__table::before {
-    grid-area: 1 / 1 / 2 / 4;
-    background: var(--stage-floor);
-    box-shadow: var(--panel-border);
+    content: none;
   }
 
   .arena-side {
     z-index: 1;
     display: grid;
-    grid-area: 1 / 1;
+    grid-area: 1 / 1 / 4 / 2;
     grid-template: calc(32 * var(--arena-px)) auto minmax(0, 1fr) / minmax(0, 1fr) auto;
-    margin: 2px 0 2px 2px;
+    margin: 6px 0;
     background: var(--arena-plate);
-    border-right: 2px solid var(--color-line);
+    box-shadow: var(--panel-border);
   }
 
   .arena-side--mine {
-    grid-area: 1 / 3;
-    margin: 2px 2px 2px 0;
-    border-right: 0;
-    border-left: 2px solid var(--color-line);
+    grid-area: 1 / 3 / 4 / 4;
+    margin-bottom: calc(var(--arena-console-h) + 8px);
   }
 
   .arena-side > .arena-side__bar {
@@ -97,7 +103,7 @@
 
   .arena-chip {
     gap: calc(6 * var(--arena-px));
-    height: calc(26 * var(--arena-px));
+    height: calc(24 * var(--arena-px));
     padding: 0 calc(6 * var(--arena-px));
     letter-spacing: 0;
   }
@@ -164,9 +170,8 @@
   }
 
   .arena-mat {
-    grid-area: 1 / 2;
+    grid-area: 2 / 2;
     grid-template-rows: minmax(0, 1fr) var(--arena-band) minmax(0, 1fr);
-    margin: 2px 0;
   }
 
   .arena-mat > .arena-score {
@@ -204,12 +209,15 @@
   }
 
   .arena__dock {
-    grid-template-columns: var(--arena-side) minmax(0, 1fr) var(--arena-side);
-    padding: 0 var(--arena-margin);
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: end;
+    height: calc(100% - var(--arena-board-h));
+    margin: 0 calc(var(--arena-margin) + var(--arena-side) + 4px);
   }
 
   .arena-dock__vent {
-    visibility: hidden;
+    display: none;
   }
 
   .arena-hand {
@@ -218,8 +226,10 @@
 
   .arena-hand__card {
     --fan-step: calc(86 * var(--arena-px));
+    --fan-arc: 1.2;
+    --fan-turn: 2deg;
 
-    top: calc(-1 * var(--arena-px));
+    top: calc(3 * var(--arena-px));
   }
 
   .arena-hand__card:has(~ .arena-hand__card[aria-pressed="true"]) {
@@ -231,7 +241,7 @@
   }
 
   .arena-hand__fan > .arena-hand__card[aria-pressed="true"] {
-    transform: translate(var(--fan-x), calc(-8 * var(--arena-px)));
+    transform: translate(var(--fan-x), calc(-22 * var(--arena-px)));
   }
 
   .arena-hand__fan > .arena-hand__card[aria-pressed="true"] .arena-card {
@@ -239,7 +249,7 @@
   }
 
   .arena-foe-hand {
-    top: calc(-105 * var(--arena-px));
+    top: calc(-107 * var(--arena-px));
   }
 
   .arena-foe-hand > .arena-back {
@@ -249,12 +259,21 @@
   }
 
   .arena-console {
-    justify-content: flex-start;
-    gap: calc(6 * var(--arena-px));
-    padding: calc(4 * var(--arena-px)) 0 0;
+    position: absolute;
+    bottom: 6px;
+    left: calc(100% + 4px);
+    justify-content: flex-end;
+    gap: 6px;
+    width: var(--arena-side);
+    height: var(--arena-console-h);
+    padding: 0 6px 6px;
     border: 0;
-    background: none;
-    box-shadow: none;
+    box-shadow: var(--panel-border);
+  }
+
+  .arena-console > .button {
+    padding-inline: 0;
+    white-space: nowrap;
   }
 
   .arena-energy {
@@ -273,27 +292,5 @@
 
   .arena-energy__pip {
     height: calc(10 * var(--arena-px));
-  }
-
-  .arena-console__menu.button {
-    position: absolute;
-    bottom: calc(10 * var(--arena-px));
-    left: var(--arena-margin);
-    width: var(--space-button-height);
-    padding-inline: 0;
-  }
-
-  .arena-console__menu-icon {
-    display: block;
-    width: 21px;
-    height: 21px;
-  }
-
-  .arena-console__menu-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
