@@ -1,4 +1,5 @@
 import { SHATTERED } from "./duel_arena_defeat"
+import { boxOf } from "./duel_arena_turned"
 import { CONQUERED } from "./duel_arena_victory"
 
 export const DRAWN = "arena-hand__card--drawn"
@@ -20,9 +21,10 @@ export function playOnce(card: HTMLElement, arrival: string): void {
 
 // A card drawn or dealt sets off from the player's own pile.
 function leaveFromPile(card: HTMLElement): void {
-  const pile = card.closest(".arena")?.querySelector(".arena-pile--mine .arena-pile__summary")?.getBoundingClientRect()
-  if (!pile) return
-  const at = card.getBoundingClientRect()
+  const summary = card.closest(".arena")?.querySelector(".arena-pile--mine .arena-pile__summary")
+  if (!summary) return
+  const pile = boxOf(summary)
+  const at = boxOf(card)
   card.style.setProperty("--from-x", `${pile.left + pile.width / 2 - (at.left + at.width / 2)}px`)
   card.style.setProperty("--from-y", `${pile.top + pile.height / 2 - (at.top + at.height / 2)}px`)
 }

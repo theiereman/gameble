@@ -10,7 +10,6 @@
     <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
           data-duel-practice-leave-url-value="<%= leave_duel_practice_path(token: board.token) %>"></span>
   <% end %>
-  <p class="arena__rotate"><%= t("duels.arena.rotate") %></p>
   <h1 id="duel-heading" class="visually-hidden"><%= t("duels.arena.title", name: duel_plain_name(board.opponent_player)) %></h1>
   <div class="arena__table">
     <div class="arena-foe-hand" data-count="<%= board.theirs.hand_count %>" aria-label="<%= t("duels.arena.foe_hand", count: board.theirs.hand_count) %>">

@@ -128,7 +128,7 @@
   color: var(--color-outline);
 }
 
-@media (max-height: 540px) {
+@media (max-height: 540px), (orientation: portrait) and (max-width: 719px) {
   .arena-detail {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

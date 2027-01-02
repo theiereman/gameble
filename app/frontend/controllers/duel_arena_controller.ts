@@ -14,6 +14,7 @@ import { DEALT, DRAWN, keepPlaybackMarks, playOnce } from "../lib/duel_arena_arr
 import { CardDrag, DRAGGING, glide } from "../lib/duel_arena_drag"
 import { BoardEffects } from "../lib/duel_arena_effects"
 import { TurnStage } from "../lib/duel_arena_stage"
+import { boxOf, elementAt } from "../lib/duel_arena_turned"
 import { leadState, type LeadState } from "../lib/duel_arena_track"
 import { paintHand, paintPips, paintSlots } from "../lib/duel_arena_paint"
 import { LongPress } from "../lib/duel_arena_press"
@@ -299,14 +300,13 @@ export default class extends Controller<HTMLElement> {
   }
 
   private slotAt(point: { x: number; y: number }): HTMLElement | undefined {
-    const hit = document.elementFromPoint?.(point.x, point.y)
+    const hit = elementAt(point)
     return this.slotTargets.find((slot) => slot.dataset.open === "true" && hit && slot.contains(hit))
   }
 
   private overHand(point: { x: number; y: number }): boolean {
     if (!this.hasFanTarget) return false
-    const box = this.formTarget.getBoundingClientRect()
-    return point.y >= box.top
+    return point.y >= boxOf(this.formTarget).top
   }
 
   private put(card: HTMLButtonElement, slot: HTMLElement): void {

@@ -1,3 +1,5 @@
+import { boxOf } from "./duel_arena_turned"
+
 export type Portrait = { pixels: Uint32Array; width: number; height: number }
 
 const PAINT = /rgba?\([^)]+\)/
@@ -19,7 +21,7 @@ export function portraitOf(
   sheet.height = height
   const context = sheet.getContext?.("2d", { willReadFrequently: true })
   if (!context) return null
-  const board = root.getBoundingClientRect()
+  const board = boxOf(root)
   context.imageSmoothingEnabled = false
   context.scale(width / board.width, height / board.height)
   context.translate(-board.left, -board.top)
@@ -31,7 +33,7 @@ export function portraitOf(
 }
 
 function paint(context: CanvasRenderingContext2D, element: HTMLElement): void {
-  const { left, top, width, height } = element.getBoundingClientRect()
+  const { left, top, width, height } = boxOf(element)
   if (width < 2 || height < 2) return
   const style = getComputedStyle(element)
   if (style.visibility === "hidden" || style.opacity === "0") return

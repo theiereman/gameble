@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { placeBubble, type Box } from "../lib/bubble_place"
+import { boxOf } from "../lib/duel_arena_turned"
 
 const LIT = "guideLit"
 const IN_SIGHT = ".arena-energy, .arena-console__end, .arena-hand__card, .arena-slot__card"
 
-function boxOf(element: Element, origin: DOMRect): Box {
-  const { left, top, width, height } = element.getBoundingClientRect()
+function boxWithin(origin: Box, element: Element): Box {
+  const { left, top, width, height } = boxOf(element)
   return { left: left - origin.left, top: top - origin.top, width, height }
 }
 
@@ -88,11 +89,11 @@ export default class extends Controller<HTMLElement> {
   private place = (): void => {
     const lit = this.litElements
     if (this.element.hidden || !lit.length) return
-    const origin = this.board.getBoundingClientRect()
-    const { width, height } = this.element.getBoundingClientRect()
+    const origin = boxOf(this.board)
+    const { width, height } = boxOf(this.element)
     const frame = { left: 8, top: 8, width: origin.width - 16, height: origin.height - 16 }
-    const inSight = [...this.board.querySelectorAll(IN_SIGHT)].map((element) => boxOf(element, origin))
-    const targets = lit.map((element) => boxOf(element, origin))
+    const inSight = [...this.board.querySelectorAll(IN_SIGHT)].map((element) => boxWithin(origin, element))
+    const targets = lit.map((element) => boxWithin(origin, element))
     const at = placeBubble({ width, height }, targets, frame, inSight)
     this.element.style.setProperty("--guide-x", `${Math.round(at.left)}px`)
     this.element.style.setProperty("--guide-y", `${Math.round(at.top)}px`)

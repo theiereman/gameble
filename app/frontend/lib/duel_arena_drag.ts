@@ -1,3 +1,5 @@
+import { boxOf, pointOf } from "./duel_arena_turned"
+import { dispatchGameble } from "./events"
 import { motionReduced } from "./motion"
 
 export type Point = { x: number; y: number }
@@ -34,8 +36,9 @@ export class CardDrag {
     private readonly hooks: DragHooks,
   ) {
     this.card = event.currentTarget as HTMLElement
-    this.start = { x: event.clientX, y: event.clientY }
+    this.start = pointOf(event)
     this.last = this.start
+    if (event.pointerType === "touch") this.holdTouch()
     const options = { signal: this.abort.signal }
     window.addEventListener("pointermove", (moved) => this.follow(moved), options)
     window.addEventListener("pointerup", (released) => this.release(released), options)
@@ -49,8 +52,14 @@ export class CardDrag {
     window.setTimeout(() => (this.moved = false))
   }
 
+  // In the apps a card pulled down the screen would also pull the page to refresh it.
+  private holdTouch(): void {
+    dispatchGameble("gameble:touch-held", { held: true })
+    this.abort.signal.addEventListener("abort", () => dispatchGameble("gameble:touch-held", { held: false }))
+  }
+
   private follow(event: PointerEvent): void {
-    const point = { x: event.clientX, y: event.clientY }
+    const point = pointOf(event)
     if (!this.moved && !travelled(this.start, point)) return
     if (!this.moved) {
       this.moved = true
@@ -68,7 +77,7 @@ export class CardDrag {
   private release(event: PointerEvent): void {
     this.abort.abort()
     if (!this.moved) return
-    this.hooks.drop(this.card, { x: event.clientX, y: event.clientY })
+    this.hooks.drop(this.card, pointOf(event))
     window.setTimeout(() => (this.moved = false))
   }
 
@@ -81,11 +90,11 @@ type Flight = { leaves?: () => void; lands?: () => void }
 
 // Moves the card to wherever `move` puts it, then animates it from where it was on screen to its new place.
 export function glide(card: HTMLElement, move: () => void, { leaves = () => {}, lands = () => {} }: Flight = {}): void {
-  const before = card.getBoundingClientRect()
+  const before = boxOf(card)
   move()
   card.classList.remove(DRAGGING)
   for (const name of ["--drag-x", "--drag-y", "--drag-tilt"]) card.style.removeProperty(name)
-  const after = card.getBoundingClientRect()
+  const after = boxOf(card)
   if (motionReduced() || !after.width || typeof card.animate !== "function") return
   const dx = before.left + before.width / 2 - (after.left + after.width / 2)
   const dy = before.top + before.height / 2 - (after.top + after.height / 2)

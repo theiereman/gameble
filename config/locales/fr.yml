@@ -6472,7 +6472,6 @@ fr:
         token: Invocation
         uncommon: Peu commune
       ready: Prêt
-      rotate: Tournez votre téléphone pour jouer.
       result:
         played_out: "Plus de cartes à jouer : les derniers tours sont déjà comptés."
         compose: "Composer mon deck"

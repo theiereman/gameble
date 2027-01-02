@@ -1,6 +1,7 @@
 import type { Tile } from "./duel_arena_debris"
 import { letter } from "./duel_arena_debris"
 import type { PixelLayer, Spot } from "./duel_arena_pixels"
+import { boxOf } from "./duel_arena_turned"
 import type { Word } from "./duel_arena_word"
 
 type Tone = Parameters<typeof letter>[2]
@@ -47,5 +48,5 @@ export class SpelledVerdict {
 function widthOf(title: HTMLElement): number {
   const text = document.createRange()
   text.selectNodeContents(title)
-  return text.getBoundingClientRect().width
+  return boxOf(text).width
 }

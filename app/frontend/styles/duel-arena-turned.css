@@ -1,0 +1,70 @@
+/* ---- A phone held upright: the board, its windows and its notices are drawn on their side, over the whole screen.
+   duel_arena_turned.ts turns the measures of the browser the same way. ---- */
+
+@media (orientation: portrait) and (max-width: 719px) {
+  body:has(.arena) {
+    --arena-top: 0px;
+    --arena-wide: calc(100dvh - var(--arena-top));
+    --arena-tall: 100vw;
+  }
+
+  :root[data-native-bar] body:has(.arena-page:not(.arena-page--immersive) .arena) {
+    --arena-top: var(--topbar-height);
+  }
+
+  .arena {
+    --arena-margin: max(12px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+
+    inset: var(--arena-top) auto auto 100vw;
+    width: var(--arena-wide);
+    height: var(--arena-tall);
+    rotate: 90deg;
+    transform-origin: 0 0;
+  }
+
+  body:has(.arena) .modal {
+    inset: calc(var(--arena-top) + var(--arena-wide) / 2) auto auto 50vw;
+    width: min(var(--modal-width), calc(var(--arena-wide) - 2 * var(--space-gutter-phone)));
+    max-width: none;
+    margin: 0;
+    rotate: 90deg;
+    translate: -50% -50%;
+  }
+
+  body:has(.arena) .modal:has(.arena-detail) {
+    width: min(calc(var(--arena-wide) * 0.94), 640px);
+  }
+
+  body:has(.arena) .modal .modal__panel {
+    max-height: calc(var(--arena-tall) - 2 * var(--space-4));
+    padding-bottom: var(--space-4);
+    box-shadow: var(--panel-border), var(--overlay-shadow);
+  }
+
+  body:has(.arena) .modal .bottom-sheet__body {
+    padding-bottom: var(--space-2);
+  }
+
+  body:has(.arena) .modal .modal__handle {
+    display: none;
+  }
+
+  body:has(.arena) .modal .modal__head {
+    padding-top: 0;
+  }
+
+  body:has(.arena) .modal .modal__head .modal__close {
+    position: static;
+    width: var(--space-touch-min);
+    height: var(--space-touch-min);
+    margin-right: -14px;
+    clip-path: none;
+  }
+
+  body:has(.arena) .toasts {
+    bottom: 50dvh;
+    left: var(--space-7);
+    rotate: 90deg;
+    transform-origin: 0 100%;
+  }
+}

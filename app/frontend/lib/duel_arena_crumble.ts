@@ -1,5 +1,6 @@
 import { between, ICE, INK, pick, type Colour } from "./duel_arena_palette"
 import type { PixelLayer } from "./duel_arena_pixels"
+import { boxOf } from "./duel_arena_turned"
 
 const WIDTH = 196
 const HEIGHT = 282
@@ -57,7 +58,7 @@ export function crumble(card: HTMLElement, grit: HTMLCanvasElement, layer: Pixel
   card.after(grit)
   card.classList.add("arena-slot__card--crumbling")
   const centre = layer.centre(card)
-  const { width, height } = card.getBoundingClientRect()
+  const { width, height } = boxOf(card)
   const grainSize = width / WIDTH
   const tall = Math.min(HEIGHT, Math.round(height / grainSize))
   grit.width = WIDTH

@@ -1,7 +1,7 @@
 /* ---- A phone held sideways, drawn at 844 by 390: the families, the pile and the turn in a plate on each side, the hand
    over the desk between the menu and the energy. ---- */
 
-@media (max-height: 540px) {
+@media (max-height: 540px), (orientation: portrait) and (max-width: 719px) {
   body:has(.arena) .top-bar {
     display: none;
   }
@@ -16,7 +16,7 @@
 
   .arena {
     --arena-margin: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-    --arena-px: min((100vw - 2 * var(--arena-margin)) / 820, 100dvh / 390);
+    --arena-px: min((var(--arena-wide) - 2 * var(--arena-margin)) / 820, var(--arena-tall) / 390);
     --arena-side: calc(148 * var(--arena-px));
     --arena-band: calc(36 * var(--arena-px));
     --arena-slot-w: calc(92 * var(--arena-px));
@@ -295,26 +295,5 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-}
-
-/* ---- A phone held upright is asked to turn. ---- */
-
-@media (orientation: portrait) and (max-width: 719px) {
-  .arena {
-    display: grid;
-    grid-template: 1fr / 1fr;
-    place-items: center;
-  }
-
-  .arena > :not(.arena__rotate) {
-    display: none;
-  }
-
-  .arena__rotate {
-    display: block;
-    color: var(--color-text-max);
-    font: var(--font-label);
-    text-align: center;
   }
 }

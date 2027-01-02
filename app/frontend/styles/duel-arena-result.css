@@ -193,7 +193,7 @@
   }
 }
 
-@media (max-height: 540px) {
+@media (max-height: 540px), (orientation: portrait) and (max-width: 719px) {
   .arena-result__window {
     --arena-side: 90px;
     --arena-band: 44px;

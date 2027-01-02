@@ -4,7 +4,7 @@
 
 .arena {
   --motion: 1;
-  --arena-px: min(100vw / 1440, (100dvh - var(--topbar-height)) / 844);
+  --arena-px: min(var(--arena-wide) / 1440, (var(--arena-tall) - var(--topbar-height)) / 844);
   --arena-side: calc(208 * var(--arena-px));
   --arena-row: calc(286 * var(--arena-px));
   --arena-band: calc(44 * var(--arena-px));
@@ -60,8 +60,9 @@ html[data-motion="reduced"] .arena {
   padding: 0;
 }
 
-.arena__rotate {
-  display: none;
+body:has(.arena) {
+  --arena-wide: 100vw;
+  --arena-tall: 100dvh;
 }
 
 body:has(.arena) .announcement {
@@ -328,7 +329,8 @@ html:has(.arena) {
 
 /* ---- A window too low for two buttons under each other: the menu keeps only its icon, beside the end of the turn. ---- */
 
-@media (min-height: 541px) and (max-height: 779px) {
+@media (min-height: 541px) and (max-height: 779px) and (orientation: landscape),
+  (min-height: 541px) and (max-height: 779px) and (min-width: 720px) {
   .arena-console {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--space-button-height);

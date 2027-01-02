@@ -6,7 +6,7 @@
   left: 0;
   z-index: 40;
   width: max-content;
-  max-width: min(320px, 44vw);
+  max-width: min(320px, calc(var(--arena-wide) * 0.44));
   filter: drop-shadow(var(--overlay-shadow));
   translate: var(--guide-x, 0) var(--guide-y, 0);
   transition: translate calc(220ms * var(--motion)) ease-out;

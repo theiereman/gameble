@@ -2956,7 +2956,6 @@ en:
         token: Summoned
         uncommon: Uncommon
       ready: Ready
-      rotate: Turn your phone on its side to play.
       result:
         played_out: "No cards left to play: the last turns are already counted."
         compose: "Build my deck"

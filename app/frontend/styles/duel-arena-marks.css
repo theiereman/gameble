@@ -6,7 +6,7 @@
   left: 50%;
   z-index: 2;
   padding: 0 var(--space-2);
-  font: 800 clamp(1.1rem, 4.6dvh, 2.4rem) / 1 var(--font-family-jetbrains-mono);
+  font: 800 clamp(1.1rem, calc(var(--arena-tall) * 0.046), 2.4rem) / 1 var(--font-family-jetbrains-mono);
   -webkit-text-stroke: 0.2em var(--color-outline);
   paint-order: stroke fill;
   pointer-events: none;

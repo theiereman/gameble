@@ -1,4 +1,5 @@
 import { clamp, GLYPH_COLUMNS, INK, litCells, type Colour } from "./duel_arena_palette"
+import { boxOf } from "./duel_arena_turned"
 
 export type Pose = { x?: number; y?: number; wide?: number; tall?: number; turn?: number }
 export type Spot = { x: number; y: number }
@@ -60,8 +61,8 @@ export class PixelLayer {
 
   centre(element: Element): Spot {
     this.fit()
-    const rect = element.getBoundingClientRect()
-    const board = this.root.getBoundingClientRect()
+    const rect = boxOf(element)
+    const board = boxOf(this.root)
     const cell = 2 * this.scale
     return {
       x: Math.round((rect.left - board.left + rect.width / 2) / cell),
@@ -177,8 +178,9 @@ export class PixelLayer {
   // One layer pixel is two of the drawing's, whatever the size the board is shown at.
   private fit(): void {
     if (this.frame) return
-    const rect = this.root.getBoundingClientRect()
-    const slot = this.root.querySelector(".arena-slot")?.getBoundingClientRect()
+    const rect = boxOf(this.root)
+    const firstSlot = this.root.querySelector(".arena-slot")
+    const slot = firstSlot && boxOf(firstSlot)
     this.scale = (slot?.width || SLOT_WIDTH) / SLOT_WIDTH
     this.slot = { width: SLOT_WIDTH / 2, height: (slot?.height || SLOT_HEIGHT * this.scale) / (2 * this.scale) }
     const width = Math.max(1, Math.round(rect.width / (2 * this.scale)))

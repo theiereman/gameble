@@ -115,7 +115,7 @@
   z-index: 7;
   padding: 2px 8px;
   background: color-mix(in srgb, var(--color-outline) 85%, transparent);
-  font-size: clamp(1.4rem, 7dvh, 2.4rem);
+  font-size: clamp(1.4rem, calc(var(--arena-tall) * 0.07), 2.4rem);
 }
 
 @keyframes arena-unlock {
@@ -203,7 +203,7 @@
   top: -18%;
   z-index: 8;
   border: 2px solid currentcolor;
-  font-size: clamp(0.9rem, 4dvh, 1.5rem);
+  font-size: clamp(0.9rem, calc(var(--arena-tall) * 0.04), 1.5rem);
   white-space: nowrap;
   animation-duration: calc(1700ms * var(--motion));
 }
