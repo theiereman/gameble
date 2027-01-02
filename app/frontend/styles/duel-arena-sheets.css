@@ -25,8 +25,13 @@
 
 .arena-detail__text {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-3) 14px;
+}
+
+.arena-detail__text > p {
+  grid-column: 1 / -1;
 }
 
 .arena-detail__text p {
@@ -40,27 +45,25 @@
   font: 700 20px / 28px var(--font-family-jetbrains-mono);
 }
 
-.arena-detail__power b {
-  color: var(--color-gold);
-}
+/* What a card does, beside the ribbon that says it on the card. */
+.arena-detail__trait {
+  --card-px: 1px;
+  --ribbon-width: 36px;
+  --ribbon-height: 25px;
+  --ribbon-notch: 7px;
+  --ribbon-motif: 20px;
+  --ribbon-pixel: 2px;
 
-.arena-detail__text .arena-detail__family {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 6px 12px;
+  padding: 8px 12px;
   background: var(--color-panel-sunken);
-  text-align: end;
 }
 
-.arena-detail__family .arena-icon {
-  width: 17px;
-  height: 17px;
-}
-
-.arena-detail__family b {
+.arena-detail__trait b {
+  display: block;
   color: var(--color-muted);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
@@ -130,6 +133,23 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-5);
+  }
+
+  .bottom-sheet:has(.arena-detail) {
+    width: min(94vw, 640px);
+    max-width: none;
+  }
+
+  .arena-detail__text {
+    gap: var(--space-2) 10px;
+  }
+
+  .arena-detail__trait {
+    padding: 6px 8px;
+  }
+
+  .arena-detail__trait p {
+    font: var(--font-body-small);
   }
 
   .arena-detail__floor {

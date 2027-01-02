@@ -2825,34 +2825,35 @@ en:
         chip_on: "%{family}: level %{level} active, %{count} in play, see the synergy"
         legendary_weight: "A legendary counts as two cards."
         level: "Lvl %{level}"
-        weight: "Counts as two %{family} cards."
+        weight: "Counts as 2 %{family} cards."
         arcade:
           name: Arcade
-          synergy: Your Arcade cards also hurt the cards next to their target, never the edges.
+          synergy: Damage to neighbouring cards.
           tier: "%{cards} cards: %{value} splash damage"
         count: "%{family}: %{count} in play"
         fps:
           name: FPS
-          synergy: Your FPS cards gain attack.
+          synergy: Extra attack.
           tier: "%{cards} cards: +%{value} attack"
+        from: "%{family}, from %{count} in play"
         label:
           mine: Your families in play
           theirs: Your opponent's families in play
         management:
           name: Management
-          synergy: Your Management cards gain attack for each turn they stay in play, up to 3 turns.
+          synergy: Extra attack each turn.
           tier: "%{cards} cards: +%{value} attack per turn"
         rpg:
           name: RPG
-          synergy: Your RPG cards gain HP.
+          synergy: Extra HP.
           tier: "%{cards} cards: +%{value} HP"
         strategy:
           name: Strategy
-          synergy: Every turn, each of your Strategy cards in play scores points.
+          synergy: Extra points each turn.
           tier: "%{cards} cards: %{value} points per card"
         survival:
           name: Survival
-          synergy: A Survival card that falls goes back under your deck once and scores points.
+          synergy: Goes back into the deck once destroyed.
           tier: "%{cards} cards: %{value} points"
       foe_hand:
         one: Your opponent holds %{count} card

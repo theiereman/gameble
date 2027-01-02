@@ -4,10 +4,24 @@
     <div class="arena-detail__floor duel-floor"><%= render "duels/arena/card", face:, attack:, defence:, full:, place: :deck %></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name"><%= arena_card_title(face) %></p>
-      <% if (power = arena_power_text(face)) %>
-        <p class="arena-detail__power"><% if (name = arena_power_name(face)) %><b><%= name %>.</b> <% end %><%= power %></p>
+      <% if (kind = arena_power_kind(face)) %>
+        <div class="arena-detail__trait">
+          <span class="arena-ribbon arena-ribbon--power arena-ribbon--<%= kind %>" aria-hidden="true"></span>
+          <p><b><%= arena_power_name(face) %></b> <%= arena_power_text(face) %></p>
+        </div>
+      <% elsif (origin = arena_power_text(face)) %>
+        <p><%= origin %></p>
       <% end %>
-      <p class="arena-detail__family"><%= arena_family_icon(face.family) %><b><%= arena_family_name(face.family) %></b> <%= t("duels.arena.families.#{face.family}.synergy") %><% if arena_family_weight(face) %> <%= arena_family_weight_text(face) %><% end %></p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><%= arena_family_icon(face.family) %></span>
+        <p><b><%= t("duels.arena.families.from", family: arena_family_name(face.family), count: Game::SeasonDuels.synergy(face.family).tiers.first) %></b> <%= t("duels.arena.families.#{face.family}.synergy") %></p>
+      </div>
+      <% if arena_family_weight(face) %>
+        <div class="arena-detail__trait">
+          <span class="arena-ribbon arena-ribbon--family arena-ribbon--weighted" aria-hidden="true"><%= safe_join(Array.new(arena_family_weight(face)) { arena_family_icon(face.family) }) %></span>
+          <p><b><%= t("duels.arena.rarities.#{face.rarity}") %></b> <%= arena_family_weight_text(face) %></p>
+        </div>
+      <% end %>
     </div>
   </div>
 </template>

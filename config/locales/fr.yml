@@ -6339,34 +6339,35 @@ fr:
         chip_on: "%{family} : niveau %{level} actif, %{count} en jeu, voir la synergie"
         legendary_weight: "Une légendaire compte pour deux cartes."
         level: "Niv. %{level}"
-        weight: "Compte pour deux cartes %{family}."
+        weight: "Compte pour 2 cartes %{family}."
         arcade:
           name: Arcade
-          synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.
+          synergy: Dégâts aux cartes voisines.
           tier: "%{cards} cartes : %{value} dégâts autour"
         count: "%{family} : %{count} en jeu"
         fps:
           name: FPS
-          synergy: Vos cartes FPS gagnent de l'attaque.
+          synergy: Attaque supplémentaire.
           tier: "%{cards} cartes : +%{value} ATQ"
+        from: "%{family}, dès %{count} en jeu"
         label:
           mine: Vos familles en jeu
           theirs: Les familles adverses en jeu
         management:
           name: Gestion
-          synergy: Vos cartes Gestion gagnent de l'attaque pour chaque tour passé en jeu, jusqu'à 3 tours.
+          synergy: Attaque supplémentaire par tour.
           tier: "%{cards} cartes : +%{value} ATQ par tour"
         rpg:
           name: RPG
-          synergy: Vos cartes RPG gagnent des PV.
+          synergy: PV supplémentaires.
           tier: "%{cards} cartes : +%{value} PV"
         strategy:
           name: Stratégie
-          synergy: À chaque tour, chacune de vos cartes Stratégie en jeu rapporte des points.
+          synergy: Points supplémentaires par tour.
           tier: "%{cards} cartes : %{value} points par carte"
         survival:
           name: Survie
-          synergy: Une carte Survie qui tombe retourne une fois sous votre pioche et rapporte des points.
+          synergy: Retourne dans la pioche après destruction.
           tier: "%{cards} cartes : %{value} points"
       foe_hand:
         one: Votre adversaire a %{count} carte en main

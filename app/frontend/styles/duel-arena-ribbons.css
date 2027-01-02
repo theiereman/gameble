@@ -7,6 +7,7 @@
   --ribbon-notch: calc(7 * var(--card-px));
   --ribbon-motif: calc(var(--ribbon-height) - 5 * var(--card-px));
   --ribbon-overhang: calc(4 * var(--card-px));
+  --ribbon-pixel: calc(2 * var(--card-px));
 
   position: absolute;
   top: calc(12 * var(--card-px));
@@ -70,8 +71,8 @@
 }
 
 .arena-ribbon > .arena-icon {
-  width: calc(22 * var(--card-px));
-  height: calc(22 * var(--card-px));
+  width: calc(11 * var(--ribbon-pixel));
+  height: calc(11 * var(--ribbon-pixel));
 }
 
 .arena-ribbon--cost {
@@ -89,25 +90,29 @@
   --ribbon-image: url("../images/pixel/duel-ribbon-life.svg");
 }
 
+/* A power's motif keeps its own pixels whole, so that it has one shape at every size. */
 .arena-ribbon--power {
   --ribbon-colour: var(--color-ribbon-power);
-  --ribbon-motif: calc(var(--ribbon-height) - 9 * var(--card-px));
+  --ribbon-motif: calc(var(--ribbon-rows) * var(--ribbon-pixel));
 }
 
 .arena-ribbon--summon {
+  --ribbon-rows: 8;
   --ribbon-image: url("../images/pixel/duel-power-summon.svg");
 }
 
 .arena-ribbon--damage {
-  --ribbon-motif: calc(var(--ribbon-height) - 5 * var(--card-px));
+  --ribbon-rows: 11;
   --ribbon-image: url("../images/pixel/duel-power-damage.svg");
 }
 
 .arena-ribbon--gain {
+  --ribbon-rows: 9;
   --ribbon-image: url("../images/pixel/duel-power-gain.svg");
 }
 
 .arena-ribbon--ward {
+  --ribbon-rows: 10;
   --ribbon-image: url("../images/pixel/duel-power-ward.svg");
 }
 
@@ -148,18 +153,10 @@
     --ribbon-notch: calc(5 * var(--card-px));
     --ribbon-motif: calc(var(--ribbon-height) - 3 * var(--card-px));
     --ribbon-overhang: calc(2 * var(--card-px));
+    --ribbon-pixel: var(--card-px);
 
     top: calc(6 * var(--card-px));
     gap: calc(4 * var(--card-px));
-  }
-
-  .arena-ribbon--power {
-    --ribbon-motif: calc(var(--ribbon-height) - 6 * var(--card-px));
-  }
-
-  .arena-ribbon > .arena-icon {
-    width: calc(11 * var(--card-px));
-    height: calc(11 * var(--card-px));
   }
 
   .arena :is(.arena-slot, .arena-hand__card) .arena-card__ribbons {

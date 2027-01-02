@@ -22,7 +22,7 @@
 </button>      <template id="arena-family-theirs-fps" data-duel-arena-target="detail" data-key="family-theirs-fps" data-title="FPS: 0 in play">
         <div class="arena-synergy arena-family--fps">
           <p class="arena-synergy__title">FPS: 0 in play</p>
-          <p class="arena-synergy__text">Your FPS cards gain attack.</p>
+          <p class="arena-synergy__text">Extra attack.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: +1 attack</span></li>
               <li class=""><b>4</b><span>4 cards: +2 attack</span></li>
@@ -39,7 +39,7 @@
 </button>      <template id="arena-family-theirs-rpg" data-duel-arena-target="detail" data-key="family-theirs-rpg" data-title="RPG: 0 in play">
         <div class="arena-synergy arena-family--rpg">
           <p class="arena-synergy__title">RPG: 0 in play</p>
-          <p class="arena-synergy__text">Your RPG cards gain HP.</p>
+          <p class="arena-synergy__text">Extra HP.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: +1 HP</span></li>
               <li class=""><b>4</b><span>4 cards: +2 HP</span></li>
@@ -57,7 +57,7 @@
 </button>      <template id="arena-family-theirs-strategy" data-duel-arena-target="detail" data-key="family-theirs-strategy" data-title="Strategy: 0 in play">
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__title">Strategy: 0 in play</p>
-          <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
+          <p class="arena-synergy__text">Extra points each turn.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>2</b><span>2 cards: 4 points per card</span></li>
               <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
@@ -74,7 +74,7 @@
 </button>      <template id="arena-family-theirs-survival" data-duel-arena-target="detail" data-key="family-theirs-survival" data-title="Survival: 0 in play">
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__title">Survival: 0 in play</p>
-          <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
+          <p class="arena-synergy__text">Goes back into the deck once destroyed.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 2 points</span></li>
               <li class=""><b>5</b><span>5 cards: 18 points</span></li>
@@ -91,7 +91,7 @@
 </button>      <template id="arena-family-theirs-management" data-duel-arena-target="detail" data-key="family-theirs-management" data-title="Management: 0 in play">
         <div class="arena-synergy arena-family--management">
           <p class="arena-synergy__title">Management: 0 in play</p>
-          <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
+          <p class="arena-synergy__text">Extra attack each turn.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
               <li class=""><b>5</b><span>5 cards: +4 attack per turn</span></li>
@@ -108,7 +108,7 @@
 </button>      <template id="arena-family-theirs-arcade" data-duel-arena-target="detail" data-key="family-theirs-arcade" data-title="Arcade: 0 in play">
         <div class="arena-synergy arena-family--arcade">
           <p class="arena-synergy__title">Arcade: 0 in play</p>
-          <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
+          <p class="arena-synergy__text">Damage to neighbouring cards.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
               <li class=""><b>5</b><span>5 cards: 2 splash damage</span></li>
@@ -265,8 +265,11 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Recruit</p>
-        <p class="arena-detail__power">Summoned by a power.</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+        <p>Summoned by a power.</p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -332,8 +335,14 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Apex Legends</p>
-        <p class="arena-detail__power"><b>Squad.</b> Summons 2 Recruits 1/1 next to it.</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+        <div class="arena-detail__trait">
+          <span class="arena-ribbon arena-ribbon--power arena-ribbon--summon" aria-hidden="true"></span>
+          <p><b>Squad</b> Summons 2 Recruits 1/1 next to it.</p>
+        </div>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -428,7 +437,10 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">DOOM Eternal</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -463,7 +475,7 @@
 </button>      <template id="arena-family-mine-fps" data-duel-arena-target="detail" data-key="family-mine-fps" data-title="FPS: 3 in play">
         <div class="arena-synergy arena-family--fps">
           <p class="arena-synergy__title">FPS: 3 in play</p>
-          <p class="arena-synergy__text">Your FPS cards gain attack.</p>
+          <p class="arena-synergy__text">Extra attack.</p>
           <ol class="arena-synergy__tiers">
               <li class="arena-synergy__tier--on"><b>3</b><span>3 cards: +1 attack</span></li>
               <li class=""><b>4</b><span>4 cards: +2 attack</span></li>
@@ -480,7 +492,7 @@
 </button>      <template id="arena-family-mine-rpg" data-duel-arena-target="detail" data-key="family-mine-rpg" data-title="RPG: 0 in play">
         <div class="arena-synergy arena-family--rpg">
           <p class="arena-synergy__title">RPG: 0 in play</p>
-          <p class="arena-synergy__text">Your RPG cards gain HP.</p>
+          <p class="arena-synergy__text">Extra HP.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: +1 HP</span></li>
               <li class=""><b>4</b><span>4 cards: +2 HP</span></li>
@@ -498,7 +510,7 @@
 </button>      <template id="arena-family-mine-strategy" data-duel-arena-target="detail" data-key="family-mine-strategy" data-title="Strategy: 0 in play">
         <div class="arena-synergy arena-family--strategy">
           <p class="arena-synergy__title">Strategy: 0 in play</p>
-          <p class="arena-synergy__text">Every turn, each of your Strategy cards in play scores points.</p>
+          <p class="arena-synergy__text">Extra points each turn.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>2</b><span>2 cards: 4 points per card</span></li>
               <li class=""><b>4</b><span>4 cards: 8 points per card</span></li>
@@ -515,7 +527,7 @@
 </button>      <template id="arena-family-mine-survival" data-duel-arena-target="detail" data-key="family-mine-survival" data-title="Survival: 0 in play">
         <div class="arena-synergy arena-family--survival">
           <p class="arena-synergy__title">Survival: 0 in play</p>
-          <p class="arena-synergy__text">A Survival card that falls goes back under your deck once and scores points.</p>
+          <p class="arena-synergy__text">Goes back into the deck once destroyed.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 2 points</span></li>
               <li class=""><b>5</b><span>5 cards: 18 points</span></li>
@@ -532,7 +544,7 @@
 </button>      <template id="arena-family-mine-management" data-duel-arena-target="detail" data-key="family-mine-management" data-title="Management: 0 in play">
         <div class="arena-synergy arena-family--management">
           <p class="arena-synergy__title">Management: 0 in play</p>
-          <p class="arena-synergy__text">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
+          <p class="arena-synergy__text">Extra attack each turn.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: +2 attack per turn</span></li>
               <li class=""><b>5</b><span>5 cards: +4 attack per turn</span></li>
@@ -549,7 +561,7 @@
 </button>      <template id="arena-family-mine-arcade" data-duel-arena-target="detail" data-key="family-mine-arcade" data-title="Arcade: 0 in play">
         <div class="arena-synergy arena-family--arcade">
           <p class="arena-synergy__title">Arcade: 0 in play</p>
-          <p class="arena-synergy__text">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
+          <p class="arena-synergy__text">Damage to neighbouring cards.</p>
           <ol class="arena-synergy__tiers">
               <li class=""><b>3</b><span>3 cards: 1 splash damage</span></li>
               <li class=""><b>5</b><span>5 cards: 2 splash damage</span></li>
@@ -643,7 +655,7 @@
     
   </span>
 </span>
-</button>      <button type="button" class="arena-hand__card" aria-label="Counter-Strike 2, FPS, Legendary, cost 6, attack 6, 8 HP. Counts as two FPS cards." aria-pressed="false" data-duel-arena-target="handCard" data-index="5" data-cost="6" data-detail-key="hand-5" data-title="Counter-Strike 2" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
+</button>      <button type="button" class="arena-hand__card" aria-label="Counter-Strike 2, FPS, Legendary, cost 6, attack 6, 8 HP. Counts as 2 FPS cards." aria-pressed="false" data-duel-arena-target="handCard" data-index="5" data-cost="6" data-detail-key="hand-5" data-title="Counter-Strike 2" data-action="click-&gt;duel-arena#selectCard pointerdown-&gt;duel-arena#grab contextmenu-&gt;duel-arena#holdDetail:prevent">
         <span class="arena-card arena-family--fps arena-card--legendary arena-card--hand">
   <span class="arena-card__body">
     <span class="arena-card__head">
@@ -663,7 +675,7 @@
   </span>
   <span class="arena-card__ribbons">
     <span class="arena-ribbon arena-ribbon--cost"><b>6</b></span>
-    <span class="arena-ribbon arena-ribbon--family arena-ribbon--weighted" data-tip="Counts as two FPS cards." data-tip-title="Legendary" data-tip-hover="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+    <span class="arena-ribbon arena-ribbon--family arena-ribbon--weighted" data-tip="Counts as 2 FPS cards." data-tip-title="Legendary" data-tip-hover="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
     <span class="arena-ribbon arena-ribbon--attack"><b>6</b></span>
     <span class="arena-ribbon arena-ribbon--life"><b>8</b></span>
     <span class="arena-ribbon arena-ribbon--power arena-ribbon--damage" data-tip="Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game." data-tip-title="Ace" data-tip-hover="true"></span>
@@ -725,7 +737,10 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Ready or Not</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -759,7 +774,10 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Ion Fury</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>
@@ -793,8 +811,18 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Counter-Strike 2</p>
-        <p class="arena-detail__power"><b>Ace.</b> Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game.</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack. Counts as two FPS cards.</p>
+        <div class="arena-detail__trait">
+          <span class="arena-ribbon arena-ribbon--power arena-ribbon--damage" aria-hidden="true"></span>
+          <p><b>Ace</b> Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game.</p>
+        </div>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
+        <div class="arena-detail__trait">
+          <span class="arena-ribbon arena-ribbon--family arena-ribbon--weighted" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+          <p><b>Legendary</b> Counts as 2 FPS cards.</p>
+        </div>
     </div>
   </div>
 </template>
@@ -828,7 +856,10 @@
 </span></div>
     <div class="arena-detail__text">
       <p class="arena-detail__name">Hunt: Showdown 1896</p>
-      <p class="arena-detail__family"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"><b>FPS</b> Your FPS cards gain attack.</p>
+      <div class="arena-detail__trait">
+        <span class="arena-ribbon arena-ribbon--family" aria-hidden="true"><img alt="" class="arena-icon arena-icon--family" src="/assets/family-fps.svg"></span>
+        <p><b>FPS, from 3 in play</b> Extra attack.</p>
+      </div>
     </div>
   </div>
 </template>

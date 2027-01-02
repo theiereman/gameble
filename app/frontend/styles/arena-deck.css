@@ -91,7 +91,7 @@
   left: 0;
   width: 16px;
   height: 16px;
-  background: var(--ribbon-image) center / 12px no-repeat var(--color-ribbon-power);
+  background: var(--ribbon-image) center / auto calc(var(--ribbon-rows) * 1px) no-repeat var(--color-ribbon-power);
   image-rendering: pixelated;
 }
 
@@ -456,14 +456,10 @@
     --ribbon-height: 18px;
     --ribbon-figure: 14px;
     --ribbon-notch: 5px;
+    --ribbon-pixel: 1px;
 
     top: 6px;
     left: -2px;
     gap: 4px;
-  }
-
-  .arena-pick .arena-ribbon > .arena-icon {
-    width: 11px;
-    height: 11px;
   }
 }
